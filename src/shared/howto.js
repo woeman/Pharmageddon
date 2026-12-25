@@ -3,7 +3,7 @@
 import { HOWTO, warning } from './howto-text.js';
 
 const KEY = 'pharmageddon.howto.v1';
-const isTouch = () => matchMedia('(pointer: coarse)').matches;
+const isTouch = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches);
 /** Which of the three screens in `fit` this is. */
 const screenNow = () => (isTouch() ? (innerWidth > innerHeight ? 'sideways' : 'upright') : 'computer');
 
