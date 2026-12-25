@@ -25,6 +25,10 @@ export const ZOMBIES = {
     doses: 2, speed: 0.085, spend: 25, damage: 1, size: 1, weave: 0.18,
     look: { art: 'tourist', shirt: '#2fd0c0', hair: '#c9762b', hat: 'sunnies' },
   },
+  council: {
+    doses: 3, speed: 0.055, spend: 40, damage: 1, size: 1.05,
+    look: { shirt: '#ff8a1f', hair: '#4a3a2a', hat: 'hardhat', vest: true },
+  },
   // Not a zombie and can't be cured. A dose just shoos it; miss it and it
   // steals from the till.
   ibis: {
