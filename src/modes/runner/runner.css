@@ -1,10 +1,10 @@
 /* Only what differs from siege.css, which the page loads first. */
 :root { --ink: #1d0f33; --plum: #3a1d66; --pink: #ff4fa0; --gold: #ffcf2a; --teal: #2fd8c8; --paper: #fff4e0; --shout: Bungee, "Bangers", sans-serif; }
-#street { image-rendering: pixelated; cursor: grab; outline: none; }
+#street { image-rendering: pixelated; outline: none; }
 #over { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 h1, h2, .money, .shift, #banner, .go, .round { letter-spacing: 0; }
 h1 { font-size: clamp(30px, 9.6vw, 46px); transform: none; margin: 0 0 4px; color: var(--paper); }
-h1 + h2 { font-size: clamp(38px, 12.2vw, 60px); line-height: .94; color: var(--gold); margin-bottom: 12px; text-wrap: balance; }
+h1 + h2 { font-size: clamp(36px, 11.4vw, 56px); line-height: .94; color: var(--gold); margin-bottom: 12px; text-wrap: balance; }
 h2 { font-size: 30px; text-wrap: balance; }
 .go { border-radius: 6px; font-size: 21px; background: var(--gold); box-shadow: 0 5px 0 var(--ink), inset 0 -5px 0 #f28a1a; }
 .go:active { box-shadow: 0 1px 0 var(--ink), inset 0 -5px 0 #f28a1a; }
@@ -48,6 +48,15 @@ h2 { font-size: 30px; text-wrap: balance; }
 .him canvas { width: 120px; height: 160px; image-rendering: pixelated; border-radius: 3px; }
 .him b { font: 19px/1.05 var(--shout); font-weight: 400; } .him p { margin: 5px 0 0; }
 dd { font-size: 18px; }
-@media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: 26px; padding-right: 26px; } .row { grid-template-columns: 1fr auto 1fr; } #sub { text-align: left; max-width: 60%; padding-left: 26px; } }
-@media (min-width: 700px) and (min-aspect-ratio: 1/1) { .title { background: linear-gradient(90deg, #1d0f3300 44%, #1d0f33e6 66%); } .title .card { margin: auto 4vw auto auto; width: min(46%, 460px); } h1 { font-size: clamp(26px, 3.4vw, 42px); } h1 + h2 { font-size: clamp(36px, 4.6vw, 58px); } }
+@media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: max(26px, env(safe-area-inset-left)); padding-right: max(26px, env(safe-area-inset-right)); } #slam { right: max(12px, env(safe-area-inset-right)); } .row { grid-template-columns: 1fr auto 1fr; } #sub { text-align: left; max-width: 60%; padding-left: 26px; } }
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) { .title { background: linear-gradient(90deg, #1d0f3300 44%, #1d0f33e6 66%); } .title .card { margin: auto 4vw auto auto; width: min(46%, 460px); } h1 { font-size: clamp(26px, 3.4vw, 42px); } h1 + h2 { font-size: clamp(32px, 4.2vw, 54px); } }
+@media (max-width: 374px) { .route { font-size: 14px; padding: 8px 6px 8px 8px; } }
 @media (max-height: 640px) { h2 { font-size: 24px; } .go { min-height: 46px; font-size: 18px; } #banner { top: 30%; } #slam { height: 60px; } }
+/* A phone held sideways: use the width, so there is less to scroll. */
+@media (max-height: 480px) and (min-width: 640px) {
+  #panel.dim .card { width: min(100%, 780px); padding-inline: max(18px, env(safe-area-inset-left)); }
+  #panel.dim .card p { margin: 5px 0 8px; }
+  .wares, .keys, .routes { grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  #panel.dim dl { grid-template-columns: 1fr auto 1fr auto; margin: 8px 0; }
+  #panel.dim .go { margin-top: 9px; }
+}
