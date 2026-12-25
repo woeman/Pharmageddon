@@ -9,6 +9,7 @@ export const PAGES = [
   { id: 'swipe', page: 'swipe.html' },
   { id: 'garden', page: 'garden.html' },
   { id: 'battle', page: 'battle.html' },
+  { id: 'match', page: 'match.html' },
 ];
 
 /** The page for a mode, or undefined if it isn't built yet. */

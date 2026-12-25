@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: Bitter Pill</title>
+<meta name="claude:search" content="Bitter Pill, a mode of Pharmageddon, a cheeky zombie arcade game. A match three puzzle set in a timber pharmacy on a very steep street, where the whole shop leans whichever way you swipe and the pills roll that way. Matching medicines cures the zombies climbing the front steps. Drawn as glowing stained glass.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c0f33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/match/match.css">
+</head>
+<body>
+<canvas id="street" tabindex="0" aria-label="The shelf of pills. Swipe a pill to swap it with the one beside it."></canvas>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="money"><span id="till">$0</span><small id="combo"></small></div>
+    <div class="shift"><span id="shift">Shift 1</span><div class="bar"><i id="progress"></i></div><small id="left"></small></div>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="banner" role="status"></p>
+</div>
+<div id="tray" hidden>
+  <div class="door"><b>Screen door</b><span id="hinges" role="img"></span></div>
+  <button id="pestle" disabled><i id="charge"></i><img src="assets/match/pestle.webp" alt=""><span>Pestle</span></button>
+</div>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/match/main.js"></script>
+</body>
+</html>

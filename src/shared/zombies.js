@@ -39,6 +39,14 @@ export const ZOMBIES = {
     doses: 4, speed: 0.06, spend: 0, damage: 1, size: 1, joins: true,
     look: { art: 'intern', shirt: '#f4efff', hair: '#5b2a86', lanyard: true },
   },
+  influencer: {
+    doses: 2, speed: 0.07, spend: 35, damage: 1, size: 1,
+    look: { shirt: '#b48be8', hair: '#f0c04a' },
+  },
+  founder: {
+    doses: 32, speed: 0.03, spend: 260, damage: 3, size: 1.3, boss: true,
+    look: { shirt: '#8f9a3a', hair: '#3a2a20' },
+  },
   bodycorp: {
     doses: 32, speed: 0.034, spend: 220, damage: 3, size: 1.75, boss: true,
     look: { art: 'chairman', shirt: '#4b2a7b', hair: '#c9c2d8', suit: true },

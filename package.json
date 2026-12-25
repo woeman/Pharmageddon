@@ -10,6 +10,7 @@
     "balance:fling": "node tools/fling.js",
     "balance:garden": "node tools/garden.js",
     "balance:battle": "node tools/balance-battle.js",
+    "balance:match": "node tools/match.js",
     "offline": "node tools/offline-files.js"
   }
 }

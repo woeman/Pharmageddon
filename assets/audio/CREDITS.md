@@ -1,6 +1,6 @@
 # Music and sound credits
 
-The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). The zombie voices and game effects (`groan-*`, `horde-loop`, `dose`, `cure`, `sale`, `buy`, `raid`, `slam`, and `squawk`, `clash-*`, `perfect`, `blister`, `smoko` and `signature`) are made from maths in `effects.py` and `effects_battle.py` and use no recordings.
+The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). The zombie voices and game effects (`groan-*`, `horde-loop`, `dose`, `cure`, `sale`, `buy`, `raid`, `slam`, `squawk`, `clash-*`, `perfect`, `blister`, `smoko`, `signature`, `match-clear`, `match-roll` and `match-bottle`) are made from maths in `effects.py`, `effects_battle.py` and `effects_match.py` and use no recordings.
 
 The music files are finished recordings that use these instrument libraries:
 
@@ -16,6 +16,6 @@ The music files are finished recordings that use these instrument libraries:
 | [Black and Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Lecolds | CC0 1.0 | Twangy hollowbody guitar, club guitar |
 | [Ethan Winer Collection](https://github.com/sfzinstruments/EthanWiner.Soundfonts) | Ethan Winer | Public domain | Temple blocks |
 
-The pluck, saw lead, square lead, melodica and poly synth are synthesised by Cadence.
+The pluck, saw lead, square lead, melodica, celesta and poly synth are synthesised by Cadence.
 
 None of these licences requires a credit; this list is a thank-you and a record. The sources and licences are as listed in Cadence's own CREDITS.md. GeneralUser GS's author notes that he cannot be certain where every sample in it first came from.
