@@ -161,6 +161,11 @@ test('a damaged save is tidied, not believed', () => {
   assert.equal(createChase(SCENES[0], { deli: p.deli }).layers, RULES.layers);
 });
 
+test('no scene is a gold mine next to the others', () => {
+  const pay = SCENES.map((scene) => { const runs = Array.from({ length: 12 }, (_, i) => play(scene, SKILLS.fair, i * 31 + 7)); return runs.reduce((a, s) => a + s.till, 0) / runs.reduce((a, s) => a + s.time, 0); });
+  pay.forEach((p, i) => { if (i) assert.ok(p < pay[i - 1] * 3 && p < 26, `${SCENES[i].id}: $${p.toFixed(1)} a second`); });
+});
+
 test('all his looks and everyone else are painted', () => {
   const need = ['back', 'front', 'legA', 'legB', 'lining'].flatMap((n) => [1, 2, 3, 4].map((k) => `hero-${k}-${n}`));
   for (const who of Object.keys(FOLK)) need.push(`zombie-${who}`, `cured-${who}`);
