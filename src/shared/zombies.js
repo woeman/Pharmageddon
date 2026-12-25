@@ -33,15 +33,15 @@ export const ZOMBIES = {
   // steals from the till.
   ibis: {
     doses: 1, speed: 0.125, spend: 0, damage: 0, size: 0.72, weave: 0.5, steals: 25,
-    look: { body: 'ibis' },
+    look: { art: 'ibis', body: 'ibis' },
   },
   intern: {
     doses: 4, speed: 0.06, spend: 0, damage: 1, size: 1, joins: true,
-    look: { shirt: '#f4efff', hair: '#5b2a86', lanyard: true },
+    look: { art: 'intern', shirt: '#f4efff', hair: '#5b2a86', lanyard: true },
   },
   bodycorp: {
     doses: 32, speed: 0.034, spend: 220, damage: 3, size: 1.75, boss: true,
-    look: { shirt: '#4b2a7b', hair: '#c9c2d8', suit: true },
+    look: { art: 'chairman', shirt: '#4b2a7b', hair: '#c9c2d8', suit: true },
   },
 };
 

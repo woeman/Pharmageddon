@@ -1,10 +1,12 @@
 // Draws Pop Goes the Blister on a canvas. Everything is in the rules' units
 // (160 tall, x = 0 in the middle), scaled up to the screen.
 import { ZOMBIES } from '../../shared/zombies.js';
-import { INK, drawFolk, drawHero } from '../../shared/sprites.js';
+import { drawFolk, drawHero } from '../../shared/sprites.js';
 import { WORLD, RULES, height } from './config.js';
 import { folkX } from './sim.js';
 
+// Black ink on cream paper, with vermilion as the only loud colour. Teal means medicine.
+const INK = '#1a1716', RED = '#d23a22';
 const FONT = '"Bangers", "Impact", sans-serif';
 const TAU = Math.PI * 2;
 const { ground: GROUND, tall: TALL } = WORLD;
@@ -14,8 +16,8 @@ const paintings = ['toad-leap', 'toad-puff', 'toad-sit', 'ibis-up', 'ibis-down',
 
 // Foil print, tablet and shine for each medicine. Teal always means healing.
 const LOOKS = {
-  nozombitol: { band: '#e8347c', pill: '#2fd0c0', shine: '#c9fff6', name: 'NOZOMBITOL' },
-  shufflease: { band: '#5a4be0', pill: '#8fe9ff', shine: '#ffffff', name: 'SHUFFLEASE' },
+  nozombitol: { band: RED, pill: '#2fd0c0', shine: '#c9fff6', name: 'NOZOMBITOL' },
+  shufflease: { band: '#4a4440', pill: '#8fe9ff', shine: '#ffffff', name: 'SHUFFLEASE' },
   placebolol: { band: '#f0a530', pill: '#fff3dc', shine: '#ffffff', name: 'PLACEBOLOL' },
   resurrectalol: { band: '#ffd23c', pill: '#ffc21a', shine: '#fff8c8', name: '' },
 };
@@ -50,14 +52,13 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     backdrop.width = canvas.width; backdrop.height = canvas.height;
     const b = backdrop.getContext('2d');
     b.scale(dpr, dpr);
-    b.fillStyle = '#c4246f'; b.fillRect(0, 0, W, H);
-    b.fillStyle = '#7a3a80'; b.fillRect(0, (GROUND - 6) * k, W, H);
+    b.fillStyle = '#f5e8d2'; b.fillRect(0, 0, W, H);
+    b.fillStyle = '#ddd0b9'; b.fillRect(0, (GROUND - 6) * k, W, H);
     if (!img) return;
     const edge = wide ? 0.817 : 0.82, line = (GROUND - 7) * k;
     const scale = Math.max(W / img.width, line / (img.height * edge), (H - line) / (img.height * (1 - edge)));
     b.imageSmoothingQuality = 'high';
     b.drawImage(img, (W - img.width * scale) / 2, line - img.height * edge * scale, img.width * scale, img.height * scale);
-    b.fillStyle = 'rgba(60,16,90,.16)'; b.fillRect(0, 0, W, line); // sit it back a little
   }
 
   const toUnits = (px, py) => ({ x: (px - W / 2) / k, y: py / k });
@@ -168,7 +169,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
   const at = (x, y, scale, paint, angle = 0) => {
     c.save(); c.translate(x, y); if (angle) c.rotate(angle); c.scale(scale, Math.abs(scale)); paint(); c.restore();
   };
-  function shadow(x, y, r) { c.fillStyle = 'rgba(29,16,38,.3)'; c.beginPath(); c.ellipse(x, y, r, r * 0.22, 0, 0, TAU); c.fill(); }
+  function shadow(x, y, r) { c.fillStyle = 'rgba(26,23,22,.3)'; c.beginPath(); c.ellipse(x, y, r, r * 0.22, 0, 0, TAU); c.fill(); }
 
   function drawOne(z) {
     const kind = ZOMBIES[z.type], y = GROUND + z.row * 4, tall = height(kind);
@@ -184,15 +185,15 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     const pips = z.maxDoses <= 6 ? z.maxDoses : 1;
     for (let i = 0; i < pips; i++) {
       const full = pips === 1 ? z.doses / z.maxDoses : Math.max(0, Math.min(1, z.doses - i));
-      c.fillStyle = '#5b4670'; c.fillRect(z.x - w / 2 + (i * w) / pips + 0.2, top, w / pips - 0.4, 1.6);
-      c.fillStyle = '#ff3d7f'; c.fillRect(z.x - w / 2 + (i * w) / pips + 0.2, top, (w / pips - 0.4) * full, 1.6);
+      c.fillStyle = '#b9ac98'; c.fillRect(z.x - w / 2 + (i * w) / pips + 0.2, top, w / pips - 0.4, 1.6);
+      c.fillStyle = RED; c.fillRect(z.x - w / 2 + (i * w) / pips + 0.2, top, (w / pips - 0.4) * full, 1.6);
     }
   }
   function drawBrolly(x, y, r) {
     c.lineWidth = 1; c.strokeStyle = INK; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + r * 0.9); c.stroke();
     for (let i = 0; i < 4; i++) {
-      c.fillStyle = i % 2 ? '#c9c2d8' : '#4b2a7b';
+      c.fillStyle = i % 2 ? '#d8cfc0' : '#3a3532';
       const a0 = Math.PI + (i * Math.PI) / 4, a1 = a0 + Math.PI / 4;
       c.beginPath(); c.moveTo(x, y - r * 0.62); c.lineTo(x + Math.cos(a0) * r, y + Math.sin(a0) * r * 0.6);
       c.quadraticCurveTo(x + Math.cos((a0 + a1) / 2) * r * 1.1, y + Math.sin((a0 + a1) / 2) * r * 0.75, x + Math.cos(a1) * r, y + Math.sin(a1) * r * 0.6);
@@ -203,9 +204,9 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
   function drawStaff(s) {
     s.interns.forEach((_, i) => {
       const x = (i % 2 ? 1 : -1) * (9.5 + Math.floor(i / 2) * 3);
-      at(x, GROUND - 7, 0.22, () => drawFolk(c, ZOMBIES.intern.look, { time: clock * 0.4, phase: i, cured: true, skin: i % 2 ? '#8c5a3a' : '#f0c39a' }));
+      at(x, GROUND - 7, 0.22, () => drawFolk(c, ZOMBIES.intern.look, { time: clock * 0.4, phase: i, cured: true, flip: i % 2 === 0, skin: i % 2 ? '#8c5a3a' : '#f0c39a' }));
       const beat = (clock * 0.5 + i * 0.5) % 1; // smitten, constantly
-      c.globalAlpha = 1 - beat; c.fillStyle = '#ff3d7f'; c.font = '4px sans-serif'; c.textAlign = 'center';
+      c.globalAlpha = 1 - beat; c.fillStyle = RED; c.font = '4px sans-serif'; c.textAlign = 'center';
       c.fillText('♥', x - x * beat * 0.5, GROUND - 26 - beat * 7); c.globalAlpha = 1;
     });
     if (slam) return; // he's busy, see drawGolden
@@ -217,9 +218,9 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     const top = GROUND - 11, left = -11.5, w = 23;
     shadow(0, GROUND + 4, 17);
     c.lineWidth = 0.9; c.strokeStyle = INK; c.lineJoin = 'round';
-    for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff6e6' : '#e8347c'; c.fillRect(left + (i * w) / 6, top + 2, w / 6 + 0.1, 13); }
+    for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff6e6' : RED; c.fillRect(left + (i * w) / 6, top + 2, w / 6 + 0.1, 13); }
     c.strokeRect(left, top + 2, w, 13);
-    c.fillStyle = '#ffd9a0'; c.beginPath(); c.roundRect(left - 1.5, top, w + 3, 2.6, 0.8); c.fill(); c.stroke();
+    c.fillStyle = '#e9dcc0'; c.beginPath(); c.roundRect(left - 1.5, top, w + 3, 2.6, 0.8); c.fill(); c.stroke();
     c.fillStyle = INK; c.beginPath(); c.roundRect(-9.4, top + 4.6, 18.8, 7.4, 1); c.fill();
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = '#ffd23c'; c.font = `4px ${FONT}`; c.fillText('DOSE & SONS', 0, top + 7.2);
@@ -227,7 +228,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     // The five shelves' worth of stock left to lose
     for (let i = 0; i < s.shelves; i++) {
       c.save(); c.translate((i - (RULES.shelves - 1) / 2) * 4.5, top + 0.6); c.scale(0.155, 0.155);
-      c.lineWidth = 4; c.fillStyle = ['#2fd0c0', '#ff8a3c', '#a06bff', '#ff8a3c', '#2fd0c0'][i];
+      c.lineWidth = 4; c.fillStyle = ['#2fd0c0', RED, '#8a8078', RED, '#2fd0c0'][i];
       c.beginPath(); c.roundRect(-11, -26, 22, 28, 4); c.fill(); c.stroke();
       c.fillStyle = '#fff'; c.fillRect(-10, -18, 20, 11); c.beginPath(); c.roundRect(-8, -34, 16, 9, 2); c.fill(); c.stroke();
       c.restore();
@@ -247,7 +248,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     }
     const w = p.cols * n + 3, h = p.rows * n + 3, golden = p.med === 'resurrectalol';
     c.save(); c.translate(p.x, p.y); c.rotate(p.a);
-    c.fillStyle = 'rgba(29,16,38,.35)'; c.beginPath(); c.roundRect(-w / 2 + 0.8, -h / 2 + 1.3, w, h, 2.2); c.fill();
+    c.fillStyle = 'rgba(26,23,22,.35)'; c.beginPath(); c.roundRect(-w / 2 + 0.8, -h / 2 + 1.3, w, h, 2.2); c.fill();
     // Foil, with a printed band and a hard shine across it
     c.fillStyle = golden ? '#ffe690' : '#d9d5e6'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 2.2); c.fill();
     c.save(); c.clip();
@@ -353,13 +354,13 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
   }
 
   // ---- The rest -----------------------------------------------------------------
-  /** A brush stroke in healing teal: fat in the middle, dry at the ends. */
+  /** A brush stroke of ink with a vermilion heart: fat in the middle, dry at the ends. */
   function drawTrails() {
     for (const [id, pts] of strokes) {
       while (pts.length && clock - pts[0].t > 0.2) pts.shift();
       if (!pts.length) { if (typeof id === 'symbol') strokes.delete(id); continue; }
       if (pts.length < 2) continue;
-      for (const [w, col] of [[4.6, INK], [3.1, '#2fd0c0'], [1.3, '#eafffb']]) {
+      for (const [w, col] of [[4.6, INK], [1.7, RED]]) {
         const l = [], r = [];
         pts.forEach((p, i) => {
           const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)];
@@ -418,7 +419,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     prune(floats, (f) => f.age < f.life);
   }
   function drawPetals(dt) {
-    c.fillStyle = '#b98cff';
+    c.fillStyle = '#d23a22';
     for (const p of petals) {
       if (!calm) { p.y += p.v * dt; p.x += p.v * dt * 0.6; p.r += dt; }
       if (p.y > 1) p.y = 0; if (p.x > 1) p.x = 0;

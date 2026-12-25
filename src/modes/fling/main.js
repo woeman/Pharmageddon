@@ -1,6 +1,7 @@
 // Runs Take Two and Fling in the page: input, screens and the frame loop.
 import { openBusiness } from '../../shared/economy.js';
-import { loadArt } from '../../shared/sprites.js';
+import { heroReveal, loadArt } from '../../shared/sprites.js';
+import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
@@ -20,7 +21,6 @@ const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 sound.names = ['dose', 'cure', 'sale', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'siege-calm', 'boss'];
-loadArt();
 loadFlingArt();
 const world = await loadWorld();
 const mode = world.mode('fling');
@@ -46,6 +46,7 @@ const capsules = (n) => `<span class="marks" role="img" aria-label="${n} of 3 ca
 const nextUp = () => { const i = LEVELS.findIndex((l) => !progress.marks(l.id)); return i < 0 ? 0 : i; };
 
 function titleScreen() {
+  loadArt('fling', heroStage(storage));
   game = null;
   $('hud').hidden = true;
   const started = nextUp() > 0 || progress.marks(LEVELS[0].id) > 0;
@@ -70,6 +71,7 @@ function levelScreen() {
 }
 
 function play(i, { again = false } = {}) {
+  loadArt('fling', heroStage(storage));
   index = i;
   hide();
   $('hud').hidden = false;
@@ -101,6 +103,7 @@ function endScreen() {
     return;
   }
   const newMack = level.id === 'mack' && !progress.mack;
+  const look = heroStage(storage);
   const record = business.bank('fling', { cash: game.till, cures: game.cures, takings: game.till });
   progress.clear(level.id, game.marks);
   if (newMack) progress.rescueMack();
@@ -120,6 +123,7 @@ function endScreen() {
       <dt>Banked${record ? ', your best boat yet' : ''}</dt><dd>$${game.till}</dd>
     </dl>
     ${payLine(business, 'fling')}
+    ${heroReveal('fling', look, heroStage(storage))}
     ${last ? '' : `<button class="go" id="next">Next: ${LEVELS[index + 1].title}</button>`}
     <button class="go quiet" id="again">${game.marks < 3 ? `Again, in ${level.par === 1 ? 'one fling' : `${level.par} flings`}` : 'Play it again'}</button>
     <button class="go quiet" id="pick">Choose a boat</button>

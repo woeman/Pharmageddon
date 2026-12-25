@@ -1,14 +1,16 @@
 // Draws Take Two and Fling on a canvas. The rules never need this file.
 import { ZOMBIES } from '../../shared/zombies.js';
-import { INK, drawFolk, drawHero } from '../../shared/sprites.js';
+import { drawFolk, drawHero } from '../../shared/sprites.js';
 import { RULES, MEDICINES, MATERIALS } from './config.js';
 import { HULL, flightPath, folkSize, maxSpeed, swell } from './sim.js';
 
+// A 1950s travel poster: coral, cream, turquoise and navy.
+const INK = '#14284b', CREAM = '#ffeccb', CORAL = '#f4553a';
 const FONT = '"Bangers", "Impact", sans-serif';
 const LEDGE = 7.75;                       // where his shoes go
 const JETTY = 2.95;                       // where cured customers climb out
 const STAGE = { w: 10, up: 12.9, down: 2.6 }; // metres that must always be in view
-const HULLS = [['#d8325f', '#ffd9a0'], ['#1f9e94', '#fff6e6'], ['#5b2a86', '#ffc23a'], ['#e2702f', '#fff6e6']];
+const HULLS = [[CORAL, CREAM], ['#168f93', CREAM], ['#1f4a7a', '#ffc23a'], ['#e79a2b', CREAM]];
 const PRAISE = { 2: 'REPEAT SCRIPT!', 3: 'BULK BILLED!', 4: 'HERD IMMUNITY!' };
 const OBJECTIONS = ['OBJECTION!', 'SECONDED!', 'NOT IN THE BY-LAWS!', 'POINT OF ORDER!', 'ALL IN FAVOUR?'];
 const BONKS = ['oof', 'braaains?', 'rude', 'my avo!'];
@@ -51,17 +53,16 @@ export function createView(canvas, { calm = false } = {}) {
     const b = backdrop.getContext('2d');
     b.scale(dpr, dpr);
     b.imageSmoothingQuality = 'high';
-    b.fillStyle = '#4a1d7a'; b.fillRect(0, 0, W, H);
+    b.fillStyle = CORAL; b.fillRect(0, 0, W, H);
     if (art.river) {
       // The far bank is 637 pixels down the painting; the sun is 1057 across.
       const k = Math.max(S / 62, W / 1536, (H - Y(1.5)) / 387, (Y(1.5) / 637) * 0.8), top = Y(1.5) - 637 * k;
       const left = Math.max(W - 1536 * k, Math.min(0, X(6.6) - 1057 * k));
       b.drawImage(art.river, left, top, 1536 * k, 1024 * k);
       if (top > -1) {
-        b.fillStyle = '#441c6a'; b.fillRect(0, 0, W, top + 1);
-        const g = b.createLinearGradient(0, top, 0, top + 150 * k);
-        g.addColorStop(0, '#441c6a'); g.addColorStop(1, '#441c6a00');
-        b.fillStyle = g; b.fillRect(0, top, W, 150 * k);
+        // Tall phones see more sky: the same clouds, upside down
+        b.save(); b.translate(0, top + 1); b.scale(1, -1);
+        b.drawImage(art.river, 0, 0, 1536, 500, left, 0, 1536 * k, 500 * k); b.restore();
       }
     }
     if (art.cliff) {
@@ -91,7 +92,7 @@ export function createView(canvas, { calm = false } = {}) {
       bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.4 * S, r: (0.06 + Math.random() * 0.1) * S, colour: colours[i % colours.length], age: 0, spin: Math.random() * 6 });
     }
   }
-  const spray = (x, power) => burst(X(x), Y(0), ['#ffd9a0', '#ff9a6b', '#c25fd0', '#fff'], 12, power);
+  const spray = (x, power) => burst(X(x), Y(0), [CREAM, '#ff8a6b', '#35b5b2', '#fff'], 12, power);
 
   function react(e) {
     const x = e.x === undefined ? 0 : X(e.x), y = e.y === undefined ? Y(0) : Y(e.y);
@@ -109,7 +110,7 @@ export function createView(canvas, { calm = false } = {}) {
         break;
       case 'keg':
         shake = 1; rings.push({ x, y, age: 0, size: 1.6 });
-        burst(x, y, ['#8a3fd0', '#b6ff5c', '#5b2a86', '#ffd23c'], 20, 1.3);
+        burst(x, y, ['#1f4a7a', '#b6ff5c', INK, '#ffd23c'], 20, 1.3);
         float('GLUG!', x, y - S, { colour: '#b6ff5c', size: 34 });
         break;
       case 'dose': case 'thud':
@@ -192,7 +193,7 @@ export function createView(canvas, { calm = false } = {}) {
       c.beginPath(); c.moveTo(-h, -y); c.lineTo(h, -y); c.lineTo(k, y); c.lineTo(-k, y); c.closePath();
       c.fillStyle = paintwork; c.fill();
       c.save(); c.clip();
-      c.fillStyle = 'rgba(29,16,38,.28)'; c.fillRect(-h, y - 0.42, boat.w, 0.5);
+      c.fillStyle = 'rgba(20,40,75,.28)'; c.fillRect(-h, y - 0.42, boat.w, 0.5);
       c.fillStyle = 'rgba(255,190,90,.5)'; c.fillRect(h - 0.4, -y, 0.4, HULL);
       c.fillStyle = trim; c.fillRect(-h, -y, boat.w, 0.17);
       c.restore();
@@ -219,7 +220,7 @@ export function createView(canvas, { calm = false } = {}) {
         const along = w > h, long = along ? w : h, thin = along ? h : w;
         if (!along) c.rotate(Math.PI / 2);
         c.beginPath(); c.rect(-long / 2, -thin / 2, long, thin);
-        c.fillStyle = { timber: '#b8763a', glass: 'rgba(190,255,248,.42)', tin: '#c9c2d8', steel: '#a83a72' }[what] ?? '#b8763a';
+        c.fillStyle = { timber: '#b8763a', glass: 'rgba(190,255,248,.42)', tin: '#c3d0d8', steel: '#3f6791' }[what] ?? '#b8763a';
         c.fill();
         c.save(); c.clip();
         if (what === 'timber') {
@@ -229,7 +230,7 @@ export function createView(canvas, { calm = false } = {}) {
         } else if (what === 'glass') {
           c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(-long / 2, -thin / 2, long, thin * 0.28);
         } else {
-          c.fillStyle = what === 'tin' ? '#8f86a6' : '#7a2456';
+          c.fillStyle = what === 'tin' ? '#8296ab' : '#294a70';
           for (let i = -long / 2 + 0.08; i < long / 2; i += 0.22) c.fillRect(i, -thin / 2, 0.09, thin);
         }
         c.restore();
@@ -262,8 +263,8 @@ export function createView(canvas, { calm = false } = {}) {
     const lean = Math.abs(Math.sin(f.body.getAngle()));
     const top = Y(p.y) - (f.h * (1 - lean) + f.w * lean) * 0.5 * S - 11, w = Math.max(24, f.w * S);
     c.fillStyle = INK; c.beginPath(); c.roundRect(X(p.x) - w / 2 - 2, top - 2, w + 4, 10, 4); c.fill();
-    c.fillStyle = '#5b4670'; c.fillRect(X(p.x) - w / 2, top, w, 6);
-    c.fillStyle = '#ff3d7f'; c.fillRect(X(p.x) - w / 2, top, w * (z.doses / z.maxDoses), 6);
+    c.fillStyle = '#8fa3b8'; c.fillRect(X(p.x) - w / 2, top, w, 6);
+    c.fillStyle = CORAL; c.fillRect(X(p.x) - w / 2, top, w * (z.doses / z.maxDoses), 6);
     c.fillStyle = INK;
     if (z.maxDoses <= 6) for (let i = 1; i < z.maxDoses; i++) c.fillRect(X(p.x) - w / 2 + (w * i) / z.maxDoses - 0.75, top, 1.5, 6);
   }
@@ -304,7 +305,7 @@ export function createView(canvas, { calm = false } = {}) {
     c.beginPath(); c.rect(2.62, -1.75, 0.1, 1.25); c.fill(); c.stroke();
     c.beginPath(); c.roundRect(2.02, -2.2, 1.34, 0.56, 0.08); c.fillStyle = '#fff6e6'; c.fill(); c.stroke();
     c.scale(0.01, 0.01);
-    c.fillStyle = '#b3124f'; c.font = `27px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Dose & Sons', 269, -190);
+    c.fillStyle = CORAL; c.font = `27px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Dose & Sons', 269, -190);
     c.restore();
   }
 
@@ -328,12 +329,12 @@ export function createView(canvas, { calm = false } = {}) {
     };
     line(0, 1); c.lineTo(W + 20, H + 20); c.lineTo(-20, H + 20); c.closePath();
     const g = c.createLinearGradient(0, Y(0), 0, H);
-    g.addColorStop(0, 'rgba(196,60,110,.62)'); g.addColorStop(0.25, 'rgba(98,38,128,.8)'); g.addColorStop(1, 'rgba(50,18,86,.94)');
+    g.addColorStop(0, 'rgba(22,150,152,.66)'); g.addColorStop(0.25, 'rgba(14,112,126,.82)'); g.addColorStop(1, 'rgba(16,58,98,.95)');
     c.fillStyle = g; c.fill();
     c.lineCap = 'round';
-    line(0, 1); c.lineWidth = 4; c.strokeStyle = '#ffd9a0'; c.stroke();
+    line(0, 1); c.lineWidth = 4; c.strokeStyle = CREAM; c.stroke();
     c.lineWidth = 2.5;
-    for (const [dy, col] of [[0.32, '#ff8a5c99'], [0.8, '#e2508a88'], [1.5, '#9a4fd077']]) {
+    for (const [dy, col] of [[0.32, '#ffeccbaa'], [0.8, '#ff7a5caa'], [1.5, '#49c4bf77']]) {
       c.setLineDash([S * 0.9, S * 0.7, S * 0.3, S * 1.1]); c.lineDashOffset = Math.sin(t * 0.5 + dy) * S;
       line(dy, 0.6); c.strokeStyle = col; c.stroke();
     }
@@ -466,7 +467,7 @@ export function createView(canvas, { calm = false } = {}) {
     prune(floats, (f) => f.age < f.life);
   }
   function drawPetals(dt) {
-    c.fillStyle = '#b98cff';
+    c.fillStyle = CREAM;
     for (const p of petals) {
       if (!calm) { p.y += p.v * dt; p.x += p.v * dt * 0.6; p.r += dt; }
       if (p.y > 1) p.y = 0;

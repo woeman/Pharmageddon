@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Four are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game) and Herbs & Spite (garden defence). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Four are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game) and Herbs & Spite (garden defence).
 
 ## Play it
 
@@ -72,7 +72,8 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `assets/town` | Its pixel art |
 | `src/shared/progress.js` | How far the player has come, and which of the hero's four looks to draw |
 | `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |
-| `src/shared/sprites.js` | Character drawing: paintings from `assets/characters`, with drawn stand-ins |
+| `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
+| `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |
