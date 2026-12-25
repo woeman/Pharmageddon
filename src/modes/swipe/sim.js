@@ -46,10 +46,10 @@ export function startSession(s) {
 }
 
 // ---- Where the crowd is ---------------------------------------------------
-// They walk in from both sides. `y` is progress, 1 being the stall. The path
-// is never shorter or longer than a sensible phone's, so on a wide screen they
-// start below 0 and have further to come, not faster feet.
-const lane = (s) => clamp(s.width / 2 + 6, 42, 70);
+// They walk in from both sides. `y` is progress, 1 being the stall. On a wide
+// screen they start below 0, so they have a bit further to come, but the path
+// stretches too or a computer would be far easier than a phone.
+const lane = (s) => clamp(s.width / 2 + 6, 42, 60 + s.width * 0.14);
 export const folkX = (s, z) => z.side * (WORLD.stall + (lane(s) - WORLD.stall) * (1 - z.y));
 const progressAt = (s, x) => 1 - (Math.abs(x) - WORLD.stall) / (lane(s) - WORLD.stall);
 export const mouthY = (z) => WORLD.ground - 0.77 * height(ZOMBIES[z.type]);
@@ -227,13 +227,16 @@ function fizzUp(s, x) {
   else { s.fizz.push({ x, left: RULES.fizzSeconds }); s.events.push({ type: 'fizz', x }); }
 }
 
+/** How long a tablet stays good on the ground. */
+export const floorLife = (s) => RULES.floorSeconds * (s.samples.floor ? 3 : 1);
+
 function stepTablets(s, dt) {
   const crowd = inView(s);
   const seek = RULES.seek + s.samples.avo * 7;
   for (const t of s.tablets) {
     t.age += dt;
     if (t.floor) {
-      if (t.age > RULES.floorSeconds * (s.samples.floor ? 3 : 1)) { t.gone = true; continue; }
+      if (t.age > floorLife(s)) { t.gone = true; continue; }
       const z = crowd.find((o) => o.kind === 'zombie' && !(o.chew > s.time) && Math.abs(folkX(s, o) - t.x) < 4 * ZOMBIES[o.type].size);
       if (z) { z.chew = s.time + RULES.chewSeconds; swallow(s, t, z); }
       continue;
@@ -414,6 +417,7 @@ function raid(s, z) {
 }
 
 function endSession(s) {
+  if (s.packs.some((p) => p.med === 'resurrectalol')) s.charge = 1; // still in the air: keep it for next time
   s.packs = []; s.tablets = []; s.toads = []; s.birds = []; s.fizz = []; s.wash = 0;
   s.phase = s.session === SESSIONS.length ? 'won' : 'samples';
   s.offer = offer(s);
@@ -426,6 +430,7 @@ function offer(s) {
   const pool = Object.keys(SAMPLES).filter((k) => k !== 'restock' && s.samples[k] < SAMPLES[k].max);
   const picks = hurt ? ['restock'] : [];
   while (picks.length < 3 && pool.length) picks.push(...pool.splice(Math.floor(s.rng() * pool.length), 1));
+  if (!picks.length) picks.push('restock'); // every sample taken, but there must be something to press
   return picks.sort(() => s.rng() - 0.5);
 }
 
