@@ -257,3 +257,10 @@ test('Maximum Daily Dose cures the garden and the mud, but only dents the commit
   s.phase = 'closed';
   assert.equal(legend(s), false);
 });
+
+test('an extra paling takes one more break-in, and turns each of them into spite', () => {
+  const s = quiet({ shed: { paling: 2 } }), plain = quiet();
+  for (const g of [s, plain]) { add(g, 'shuffler', 2, ROWS - 0.05); wait(g, 1); }
+  assert.equal(s.palings, RULES.palings + 1);
+  assert.ok(Math.abs(s.spite - plain.spite - 2 * RULES.grudge) < 0.01);
+});

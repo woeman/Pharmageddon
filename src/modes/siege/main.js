@@ -37,15 +37,20 @@ const legend = createLegend({
 });
 
 // ---- Screens ------------------------------------------------------------
+// A double tap must not press whatever button the next screen puts there.
+let shownAt = 0;
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 300) { e.preventDefault(); e.stopPropagation(); } }, true);
 function show(html, actions = {}, dim = true) {
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
+  shownAt = performance.now();
   for (const [id, run] of Object.entries(actions)) {
     $(id).addEventListener('click', () => { sound.unlock(); run(); });
   }
   panel.scrollTop = 0;
 }
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; $('street').focus({ preventScroll: true }); }
 /** For screens that turn up mid-tap: wait a moment before the buttons work, so
  *  the last frantic taps of a shift don't buy something or skip ahead. */
 function settle() {
@@ -110,6 +115,7 @@ function shopScreen(focus) {
     <button class="go" id="next">Next: ${shiftPlan(game.shift + 1).title}</button>
   </div>`, { ...buys, next: nextShift });
   if (focus && !$(focus).disabled) $(focus).focus({ preventScroll: true });
+  if (focus) shownAt = 0; // still the same shop
 }
 
 function endScreen(won) {
@@ -220,8 +226,11 @@ $('slam').addEventListener('pointerdown', () => { if (!paused) slam(game); });
 // Keyboard and screen readers only: a tap has slammed already, and may have refilled the pestle.
 $('slam').addEventListener('click', (e) => { if (!paused && !e.detail) slam(game); });
 $('pause').addEventListener('click', pause);
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // nor does pressing one with the mouse take it
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
+  // Enter presses a screen's main button (space is the slam), for browsers where Tab skips buttons
+  if (e.key === 'Enter' && panel.firstChild && !panel.matches('.settling') && (e.target === document.body || e.target === $('street'))) { e.preventDefault(); panel.querySelector('.go:not(.quiet)')?.click(); return; }
   if (e.code === 'Space' && game.phase === 'shift' && !paused) { e.preventDefault(); slam(game); }
   if (e.key === 'Escape' || e.key.toLowerCase() === 'p') paused ? resume() : pause();
 });

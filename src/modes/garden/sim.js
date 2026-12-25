@@ -21,7 +21,7 @@ export function createGarden(night, { rng = Math.random, herbs = Object.keys(HER
     spite: RULES.spite + 25 * level('compost'),
     trickle: RULES.trickle * (1 + 0.12 * level('worms')),
     companion: RULES.companion + 0.05 * level('labels'),
-    palings, maxPalings: palings,
+    palings, maxPalings: palings, grudge: RULES.grudge * level('paling'),
     rest: Object.fromEntries(herbs.map((h) => [h, 0])),
     till: 0, takings: 0, cures: 0, combo: 0, bestCombo: 0, trampled: 0, charge: 0,
     lastCols: [], water: 0, tide: false, motion: null, rushed: false,
@@ -320,6 +320,7 @@ function breakIn(s, z) {
   z.gone = true;
   s.palings = Math.max(0, s.palings - ZOMBIES[z.type].damage);
   if (s.combo >= 5) s.events.push({ type: 'comboLost' });
+  earn(s, s.grudge); // nothing makes spite like a break-in
   s.combo = 0;
   if (ZOMBIES[z.type].boss) s.motion = null;
   s.events.push({ type: 'raid', z });

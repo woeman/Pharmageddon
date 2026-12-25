@@ -62,7 +62,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Tap when the closing ring meets the dashed one to hit harder, or to brace. Timed taps can be turned off from the pause screen.
 - Repeating an attitude weakens it. Full grit unlocks the pet's signature move.
 - Beat a rival to hire their pet. The last rival opens once the other five are beaten.
-- On a keyboard, 1 to 4 pick a move and space times the tap.
+- On a keyboard, 1 to 4 pick a move, 5 opens the bag, 6 swaps pets and space times the tap.
 
 **Bitter Pill** is at <http://localhost:8000/match.html>.
 

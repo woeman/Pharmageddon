@@ -37,7 +37,7 @@
 }
 @media (max-height: 560px) {
   #tray { left: auto; min-height: 60px; padding-block: 4px; max-width: 360px; } #queue img { width: 20px; height: 20px; } #tray p { font-size: 13px; } #tray b { font-size: 20px; }
-  #queue img:first-child { width: 40px; height: 40px; } #tip { font-size: 16px; }
+  #queue img:first-child { width: 40px; height: 40px; } #tip { font-size: 16px; left: 30%; }
   .levels { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
   .level { font-size: 13px; padding-inline: 2px; }
   .level .marks { gap: 2px; }

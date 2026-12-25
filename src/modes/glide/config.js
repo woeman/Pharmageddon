@@ -13,6 +13,7 @@ export const RULES = {
   crispSlope: -0.12, crispSpeed: 12, crispPush: 1.6,
   crumple: 15.5,         // hitting the ground harder than this crumples him
   crumpleKeeps: 0.7,
+  stiffDrag: 0.12, stiffCrumple: 1.1, // what a coat of starch takes off the drag, and adds to that landing
   torn: 0.4,           // of the chain, lost in a crumple
   reach: 1.7, reachSpeed: 0.11, // how far the draught from his coat carries, at rest and for each m/s
   handReach: 1.5,      // how far the people in the chain can pass medicine
@@ -78,11 +79,11 @@ export const ROUNDS = [
     suburbs: ['Taringa', 'St Lucia', 'Chelmer', 'Indooroopilly'],
     tip: 'Someone from the weather report is stuck up there on her own balloon. She says it might rain.',
     first: ['barbie', 'loungers', 'juno'], mix: { loungers: 3, kiter: 2, barbie: 2, forward: 1, tablets: 2, riders: 1 } },
-  { id: 'g6', title: 'Heavy traffic', to: 'Mt Gravatt', sky: 'golden', long: 1800, wide: [15, 21], tall: [7, 10.5], storm: 15.5, start: 155,
+  { id: 'g6', title: 'Heavy traffic', to: 'Mt Gravatt', sky: 'golden', long: 1800, wide: [15, 21], tall: [7, 10.5], storm: 15.2, start: 155,
     suburbs: ['Greenslopes', 'Holland Park', 'Tarragindi', 'Mt Gravatt'],
     tip: 'A front rower only shifts for somebody going faster than he is. Hit him at full tilt, and then enjoy the weight.',
     first: ['forward', 'loungers', 'tablets', 'forward'], mix: { forward: 3, riders: 2, maggie: 1, barbie: 1, loungers: 2, tradies: 2, tablets: 1 } },
-  { id: 'g7', title: 'Four o\'clock, February', to: 'Wynnum', sky: 'storm', long: 1950, wide: [14, 23], tall: [6, 11], storm: 16.4, start: 105,
+  { id: 'g7', title: 'Four o\'clock, February', to: 'Wynnum', sky: 'storm', long: 1950, wide: [14, 23], tall: [6, 11], storm: 15.8, start: 125,
     suburbs: ['Cannon Hill', 'Tingalpa', 'Manly West', 'Wynnum'],
     tip: 'It is already raining behind him. A little damp dries off in the wind. Soggy is another matter.',
     first: ['tablets', 'loungers'], mix: { loungers: 3, riders: 2, maggie: 2, barbie: 2, kiter: 2, forward: 1, joggers: 1, tablets: 2 } },
@@ -98,7 +99,7 @@ export const ENDLESS = { id: 'endless', title: 'Until it rains', to: 'the horizo
 
 // What the haberdasher sells. The numbers are used in sim.js.
 export const SHOP = {
-  starch: { name: 'Spray starch', blurb: 'The coat holds its shape, so he glides further.', cost: [180, 520, 1100], max: 3 },
+  starch: { name: 'Spray starch', blurb: 'The coat holds its shape, so he glides further and lands softer.', cost: [180, 520, 1100], max: 3 },
   buttons: { name: 'Brass buttons', blurb: 'Heavier. He drops into a valley like a dropped tray.', cost: [200, 560, 1200], max: 3 },
   stitching: { name: 'Double stitching', blurb: 'Fewer people come off the chain in a bad landing.', cost: [220, 640], max: 2 },
   wax: { name: 'Oilskin wax', blurb: 'Rain takes longer to soak in. Smells of boat.', cost: [240, 700, 1500], max: 3 },

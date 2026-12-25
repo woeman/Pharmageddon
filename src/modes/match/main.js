@@ -61,7 +61,8 @@ function show(html, actions = {}, dim = true) {
 }
 // A double tap shouldn't press whatever turns up where the last button was.
 panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; canvas.focus({ preventScroll: true }); }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 function indoors() { $('hud').hidden = true; tray.hidden = true; $('banner').classList.remove('on'); arm(false); view.cursor = null; if (!demo) backdropGame(); }
@@ -164,7 +165,7 @@ function backdropGame() {
 function endScreen(won) {
   legend.save();
   const plan = planFor(index), clean = game.hinges === game.maxHinges, done = game;
-  const late = index >= SHIFTS.length, last = index === SHIFTS.length - 1;
+  const late = index >= SHIFTS.length, last = index === SHIFTS.length - 1, early = done.phase === 'open';
   const first = won && !late && !progress.shift(plan.id);
   if (won && !late) progress.clear(plan.id, clean);
   if (won && late) progress.late = index - SHIFTS.length + 1;
@@ -176,8 +177,8 @@ function endScreen(won) {
   view.setLook(look);
   indoors();
   show(`<div class="card">
-    <h2>${won ? (last ? 'The Founder is off the tonic' : 'All sorted') : 'The door is off its hinges'}</h2>
-    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got through the door. He straightened one pill, and nodded.' : 'The shop is still standing. At an angle, but standing.') : world.pick('game_over')}</p>
+    <h2>${won ? (last ? 'The Founder is off the tonic' : 'All sorted') : early ? 'Closed early' : 'The door is off its hinges'}</h2>
+    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got through the door. He straightened one pill, and nodded.' : 'The shop is still standing. At an angle, but standing.') : early ? 'He turned the sign over. It slid off the door and down the hill.' : world.pick('game_over')}</p>
     ${hired ? `<div class="meet"><img src="${portrait('intern', 'cured')}" alt=""><div><b>${fergus.name}, ${fergus.age}, joins</b><p>He adds 10% to every sale here. Smitten by: ${fergus.smitten_by.toLowerCase()}.</p></div></div>` : ''}
     <dl>
       <dt>Zombies cured</dt><dd>${done.cures}</dd>
@@ -207,9 +208,11 @@ function pause() {
     ${feel.button()}
     <button class="go quiet" id="again">Start this shift again</button>
     <button class="go quiet" id="quit">Leave the shop</button>
-  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { paused = false; startShift(index); }, quit: () => { paused = false; shiftsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { paused = false; startShift(index); }, quit: () => { if (game.cures) leave(); else { paused = false; shiftsScreen(); } } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
+/** Stop here, and keep what has been earned so far. */
+function leave() { paused = false; endScreen(game.phase === 'won'); }
 
 // ---- Playing -------------------------------------------------------------------
 const ready = () => !paused && !legend.busy && !demo && game?.phase === 'open' && !beats.length && wait <= 0;
@@ -218,9 +221,10 @@ function play(list) { beats.push(...list); view.hint = null; }
  *  player can already start the next swipe. */
 const settled = () => !paused && !legend.busy && !demo && game?.phase === 'open' && beats.every((b) => b.type === 'climb');
 let next = null; // a swipe made while things settle
+let hurry = false; // touching the shelf mid-chain plays the rest of it quickly
 function go(a, way) {
   view.held = null; drag = null; view.drag = null;
-  if (!ready()) { next = settled() ? { a, way } : null; return; }
+  if (!ready()) { if (settled()) next = { a, way }; else { next = null; hurry = true; } return; }
   next = null;
   play(swipe(game, a, way));
 }
@@ -246,7 +250,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const i = view.pick(e.clientX, e.clientY);
   if (i < 0) { view.held = null; arm(false); return; }
   if (armed) { whack(i); return; }
-  if (!settled()) return;
+  if (!settled()) { hurry = true; return; }
   // Tap one, then the one beside it, works as well as swiping.
   const from = view.held, way = from !== null && Object.keys(WAYS).find((w) => beside(game, from, w) === i);
   if (way) { go(from, way); return; }
@@ -263,10 +267,14 @@ canvas.addEventListener('pointermove', (e) => {
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { drag = null; view.drag = null; });
 $('pestle').addEventListener('click', () => { sound.unlock(); if (game.charge < 1) return; arm(!armed); if (armed) banner('Tap a pill. Every one like it goes.', 2600); });
 $('pause').addEventListener('click', pause);
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // nor does pressing one with the mouse take it
 addEventListener('keydown', (e) => {
   if (legend.busy) return;
-  if (e.key === 'Escape' && armed) { arm(false); return; }
-  if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && panel.firstChild && (e.target === document.body || e.target === canvas)) { e.preventDefault(); panel.querySelector('.go:not(.quiet)')?.click(); return; }
+  const key = e.key.toLowerCase(); // caps lock or not
+  if (key === 'escape' && armed) { arm(false); return; }
+  if (key === 'escape' || key === 'p') { paused ? resume() : pause(); return; }
   if (paused || demo || !game || !panel.matches(':empty') || e.target.closest?.('button')) return;
   const way = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
   if (way) {
@@ -282,9 +290,10 @@ addEventListener('keydown', (e) => {
     }
   }
   if ((e.key === 'Enter' || e.key === ' ') && view.cursor !== null) { e.preventDefault(); if (armed) whack(view.cursor); else view.held = view.held === view.cursor ? null : view.cursor; }
-  if (e.key === 'g' && game.charge >= 1) $('pestle').click();
+  if (key === 'g' && game.charge >= 1) $('pestle').click();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('pagehide', () => { if (!demo && game.cures) leave(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 function layout() {
   view.resize();
@@ -391,7 +400,8 @@ function soundtrack(dt) {
 // ---- Loop -----------------------------------------------------------------------------------------
 let last = performance.now();
 function tick(real) {
-  const dt = impact.time(real);
+  if (!beats.length && wait <= 0) hurry = false;
+  const dt = impact.time(real) * (hurry ? 2.5 : 1);
   if (wait > 0) wait -= game.phase === 'open' ? dt : real;
   if (dosing && ready()) { dosing = false; next = null; legend.use(); return; }
   if (next && ready()) go(next.a, next.way);
