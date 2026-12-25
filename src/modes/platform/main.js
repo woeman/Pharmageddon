@@ -130,6 +130,7 @@ function startSheet(i) {
   hud();
   layout();
   view.reset(game);
+  $('hint').classList.remove('on');
   banner(game.plan.title);
   if (i === 0) hint(touchy ? 'Hold an arrow to run. Jump is on the right.' : 'Arrow keys to run, space to jump.', 5);
 }
@@ -153,7 +154,7 @@ addEventListener('pageshow', (e) => { if (e.persisted && live && settled === gam
 function endScreen(won) {
   const done = game, m = marks(game), total = pay(game), extra = index >= SHEETS.length, last = index === SHEETS.length - 1;
   const first = won && last && !progress.sheet('s10'), hired = game.hired && !progress.priya;
-  const before = heroStage(storage), record = settle(), look = heroStage(storage);
+  const before = heroStage(storage), banked = done.cures ? total : 0, record = settle(), look = heroStage(storage);
   indoors();
   show(`<div class="card">
     <h2>${won ? (last ? 'As built' : m.everyone ? 'Signed off' : 'Signed off, with notes') : 'Off the bridge'}</h2>
@@ -163,7 +164,7 @@ function endScreen(won) {
     <dl>
       <dt>Zombies cured</dt><dd>${done.cures}/${done.total}</dd>
       <dt>Most on one ring</dt><dd>${done.best}</dd>
-      <dt>Banked for the business${record ? ', a record' : ''}</dt><dd>$${total}</dd>
+      <dt>Banked for the business${record ? ', a record' : ''}</dt><dd>$${banked}</dd>
     </dl>
     ${first ? '<p>Variations are open. Taller, sleepier, and there is no last one.</p>' : ''}
     ${look > before ? `<div class="meet look"><canvas id="face-look" aria-hidden="true"></canvas><div><b>${LOOKS[look].name}</b><p>${LOOKS[look].line}</p></div></div>` : ''}
@@ -284,7 +285,8 @@ function hush() { letGo(); pad.hidden = true; $('hint').classList.remove('on'); 
 function layout() {
   const row = document.querySelector('#hud .row');
   view.insets.top = (row?.getBoundingClientRect().bottom || 56) + 4;
-  view.insets.bottom = pad.hidden || innerWidth > innerHeight ? 0 : Math.min(190, innerHeight * 0.24);
+  // Keep his feet above the buttons, if there are any.
+  view.insets.bottom = pad.offsetHeight ? Math.min(190, innerHeight * 0.24) : 0;
   view.resize();
 }
 addEventListener('resize', layout);
