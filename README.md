@@ -183,6 +183,7 @@ To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to
 | `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
 | `src/shared/epic.js`, `epic.css` | Big hits for every mode: pauses, camera kicks, streaks, the super move and the calm setting. Draw flashes through `impact`, which allows two a second at most |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
+| `src/shared/voice.js` | The made-up talking voices: who sounds like what, the language, and the voices he can choose from |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/pages.js`, `modes.js` | The page each mode lives on, the way back to town, and what a job pays |
 | `src/shared/prizes.js` | Every outfit, prize pet and trophy, and what earns it. Change prizes here |

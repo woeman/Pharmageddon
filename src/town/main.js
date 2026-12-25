@@ -4,6 +4,7 @@ import { heroStage, readSave, reputation, staff, STAGES } from '../shared/progre
 import { loadWorld } from '../shared/world.js';
 import { feel } from '../shared/epic.js';
 import { sound } from '../shared/sound.js';
+import { voice, HERO_VOICES } from '../shared/voice.js';
 import { PAGES, pageFor } from '../shared/modes.js';
 import { caution, howToButton, openHowTo, sticker } from '../shared/howto.js';
 import { offerInstall, saveAfter } from '../shared/install.js';
@@ -45,7 +46,7 @@ const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town']; // the indoor tune comes the first time he goes in
 const collection = createCollection({ storage, button: $('today-open'), news: $('news'), sound });
 const petFace = petInfo.id === 'repeat' ? 'repeat-shout' : null; // only Repeat has a portrait
-const talk = createTalk($('talk'), { spots: atlas.faces, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
+const talk = createTalk($('talk'), { spots: atlas.faces });
 
 // ---- Art styles ---------------------------------------------------------
 let look = { id: town.data.look }, ground = null, mapPicture = null, turn = 0;
@@ -130,7 +131,7 @@ function start() {
     talk.say([
       { text: 'A tonic called VivaGlug has hit the shelves. It may cause mild undeath.' },
       { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
-      { who: petInfo.name, face: petFace, text: petInfo.enter_line },
+      { who: petInfo.name, face: petFace, voice: petInfo.id, text: petInfo.enter_line },
       { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
       { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town. Today has three little jobs, and prizes.' },
     ]);
@@ -152,7 +153,7 @@ function welcome() {
     town.data.stage = stage; town.save();
     sound.play('sting-wave-clear');
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
-    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, text: 'TALLER.' });
+    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: 'TALLER.' });
   }
   if (lines.length) talk.say(lines);
   collection.check();
@@ -278,9 +279,17 @@ function looksScreen(back = hide) {
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, staff: () => go(STAFF_ROOM), looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button><button class="button quiet" id="voice">${voiceLabel()}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, staff: () => go(STAFF_ROOM), looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, voice: nextVoice, quit: () => { remember(); titleScreen(); },
   });
+}
+/** One button goes through every voice he can have, then no talking at all. */
+const voiceLabel = () => (voice.off ? 'Talking is off' : `His voice: ${HERO_VOICES.find((v) => v.id === voice.mine).name}`);
+function nextVoice() {
+  const at = voice.off ? -1 : HERO_VOICES.findIndex((v) => v.id === voice.mine), next = HERO_VOICES[at + 1];
+  voice.off = !next;
+  if (next) { voice.mine = next.id; voice.preview(next.id); }
+  $('voice').textContent = voiceLabel();
 }
 
 function visitPlace(p) {
@@ -317,12 +326,12 @@ function meetRival(id) {
   const animal = world.battler.pets.find((p) => p.id === r.pet);
   const lines = [{ who: `${r.name}, ${r.shop}`, face, text: wins ? r.lines.after : r.lines.greeting }];
   if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ['Not today', null]] });
-  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: petFace, text: petInfo.enter_line });
+  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: petInfo.enter_line });
   talk.say(lines);
 }
 
 function readSign(i) { const text = world.town.signs[i % world.town.signs.length]; talk.say([{ who: 'Sign', text }]); }
-function chatTo(p) { say(p, world.town.gossip[(p.id * 7) % world.town.gossip.length]); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
+function chatTo(p) { const gossip = world.town.gossip[(p.id * 7) % world.town.gossip.length]; say(p, gossip); voice.say(`local-${p.id}`, gossip); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
 
 let reload = 0;
 function cure(z) {
