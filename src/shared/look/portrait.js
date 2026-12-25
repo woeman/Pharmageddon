@@ -13,6 +13,7 @@ const GRAND = [361.7, 265, 0.585], FIRE = [262, 112];
 const PAINTED = { stage1: 1, tower: 1, runner: 1, pyjamas: 1, reef: 1, guernsey: 1, hanbok: 1, stage3: 3, tartan: 3, storm: 3, curtain: 3, jacaranda: 3, stage4: GRAND, gold: GRAND };
 const here = (path) => new URL(`../../../assets/looks/${path}`, import.meta.url).href;
 
+const SKIN = new Set(['barelegs', 'shins', 'ankles', 'bare']);
 let sizes = null;
 const pictures = new Map();
 async function pixels(path) {
@@ -48,7 +49,7 @@ export function pieces(w, skin) {
 }
 
 /** One piece on to the picture so far. body is colour already multiplied by cover, as floats. */
-function lay(body, img, [x0, y0, w, h, rows], cloth, second, skin, until = H) {
+function lay(body, img, [x0, y0, w, h, rows], cloth, second, skin, until = H, shine = [1, 1, 1]) {
   const d = img.data, t = tile(cloth.print, cloth.c, 1), flat = cloth.print === 'plain' ? rgb(cloth.c[0]) : null, two = rgb(second ?? '#ffffff'), three = rgb(skin), c = [0, 0, 0], uv = rows > 2 && !flat, bare = rows > 2, row = w * 4;
   for (let y = 0; y < h && y + y0 < until; y++) for (let x = 0; x < w; x++) {
     const a = y * row + x * 4, cover = d[a] / 255, m = d[a + 1] / 255, n = d[a + 2] / 255, k = a + h * row, f = k + h * row, s = bare ? d[f + 2] / 255 : 0;
@@ -57,9 +58,9 @@ function lay(body, img, [x0, y0, w, h, rows], cloth, second, skin, until = H) {
     if (flat) { c[0] = flat[0]; c[1] = flat[1]; c[2] = flat[2]; } else if (m) { const bx = (x + x0 - 360) / S, by = (y + y0 - 1070) / S + 1521; const u = uv && d[f] ? d[f] - 128 : 0, v = uv && d[f + 1] ? d[f + 1] - 128 : 0; sample(t, bx + u, by + v, c); }
     // the shadows on cloth lean towards violet
     const q = cover > 0.02 ? Math.min(1, Math.max(0, (1 - (m + n + s) / cover) * 2)) : 0, r = 1 + 0.085 * q, b = 1 + 0.28 * q, left = 1 - cover;
-    body[o] = body[o] * left + d[k] + (m * c[0] + n * two[0]) * r + s * three[0];
-    body[o + 1] = body[o + 1] * left + d[k + 1] + m * c[1] + n * two[1] + s * three[1];
-    body[o + 2] = body[o + 2] * left + d[k + 2] + (m * c[2] + n * two[2]) * b + s * three[2];
+    body[o] = body[o] * left + d[k] * shine[0] + (m * c[0] + n * two[0]) * r + s * three[0];
+    body[o + 1] = body[o + 1] * left + d[k + 1] * shine[1] + m * c[1] + n * two[1] + s * three[1];
+    body[o + 2] = body[o + 2] * left + d[k + 2] * shine[2] + (m * c[2] + n * two[2]) * b + s * three[2];
     body[o + 3] = 255 - (255 - body[o + 3]) * left;
   }
 }
@@ -80,9 +81,10 @@ async function made(face, clothes) {
   sizes ??= fetch(here('pieces.json')).then((r) => r.json()).catch((e) => { sizes = null; throw e; });
   const all = await sizes, k = COAT[clothes.coat], list = pieces(clothes, face.skin).filter(([id]) => all[`${k}-${id}`]);
   const [coat, ...imgs] = await Promise.all([pixels(`p/${k}-coat.webp`), ...list.map(([id]) => pixels(`p/${k}-${id}.webp`))]);
+  const tan = rgb(face.skin).map((v, i) => v / rgb(FACE.skin)[i]); // the light on his knees is the colour of his knees
   const run = new Float32Array(W * H * 4), d = coat.data;
   for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; run[i] = d[i] * a; run[i + 1] = d[i + 1] * a; run[i + 2] = d[i + 2] * a; run[i + 3] = d[i + 3]; }
-  list.forEach(([id, cloth, second, until], i) => lay(run, imgs[i], all[`${k}-${id}`], cloth, second, face.skin, until));
+  list.forEach(([id, cloth, second, until], i) => lay(run, imgs[i], all[`${k}-${id}`], cloth, second, face.skin, until, SKIN.has(id) ? tan : undefined));
   const body = clear(), g = body.getContext('2d'), pic = g.createImageData(W, H);
   for (let i = 0; i < run.length; i += 4) { const a = run[i + 3]; if (a < 0.5) continue; for (let j = 0; j < 3; j++) pic.data[i + j] = (run[i + j] / a) * 255; pic.data[i + 3] = a; }
   g.putImageData(pic, 0, 0);
@@ -115,8 +117,8 @@ export function whole({ body, head }, face) {
 }
 /** Head and shoulders, drawn afresh at `size` pixels square. */
 export function closeUp({ body, head }, face, size = 960) {
-  const c = clear(size, size), g = c.getContext('2d'), z = size / 340;
-  g.imageSmoothingQuality = 'high'; g.setTransform(z, 0, 0, z, -339 * z, 78 * z);
+  const c = clear(size, size), g = c.getContext('2d'), z = size / 400;
+  g.imageSmoothingQuality = 'high'; g.setTransform(z, 0, 0, z, -309 * z, 100 * z);
   g.save(); g.scale(1 / head.s, 1 / head.s); g.translate(-head.x, -head.y); g.drawImage(body, 0, 0); g.restore();
   drawHead(g, face);
   return c;

@@ -4,6 +4,7 @@ import { openCloset, HANGERS } from '../shared/look/closet.js';
 import { PATTERNS } from '../shared/look/patterns.js';
 import { bust, closeUp, figure, whole } from '../shared/look/portrait.js';
 import { pen } from '../shared/look/pen.js';
+import { HERO_VOICES, voice } from '../shared/voice.js';
 import * as O from '../shared/look/options.js';
 import { SETS } from '../shared/look/sets.js';
 
@@ -18,6 +19,7 @@ const FACE_TABS = [
   ['Glasses', [['pick', 'eyewear', 'Glasses', O.EYEWEAR], ['dye', 'eyewearColour', 'Frames', O.DYES, (f) => f.eyewear !== 'none'], ['dye', 'lens', 'Lenses', O.DYES, (f) => ['shades', 'visor', 'goggles'].includes(f.eyewear)]]],
   ['Hats', [['pick', 'hat', 'On his head', O.HATS], ['dye', 'hatColour', 'Colour', O.DYES, (f) => f.hat !== 'none'], ['dye', 'bandColour', 'Trim', O.DYES, (f) => f.hat !== 'none']]],
   ['Jewellery', [['pick', 'earrings', 'Earrings', O.EARRINGS], ['pick', 'piercing', 'Piercing', O.PIERCINGS], ['dye', 'metal', 'Metal', O.METALS]]],
+  ['Voice', [['speak']]],
 ];
 const vest = (w) => !['none', 'braces'].includes(w.over), bare = (w) => ['cropped', 'shorts', 'kilt'].includes(w.legs) && w.feet !== 'tall';
 const CLOTHES_TABS = [
@@ -105,9 +107,13 @@ export function createMirror(ctx) {
     const v = clothes[key], n = PATTERNS[v.print].n;
     return `<fieldset><legend>${title}</legend><div class="prints">${Object.entries(PATTERNS).map(([id, p]) => `<button data-key="${key}.print" data-value="${id}" aria-pressed="${id === v.print}" aria-label="${p.name}${O.PRINT_COST[id] && !closet.has(`print:${id}`) ? `, ${dollars(O.PRINT_COST[id])}` : ''}" title="${p.name}"><canvas width="1" height="1" data-print="${key}:${id}"></canvas>${tag(O.PRINT_COST[id], `print:${id}`)}</button>`).join('')}</div></fieldset>${Array.from({ length: n }, (_, i) => dye(`${key}.${i}`, n === 1 ? 'Colour' : ['First colour', 'Second colour', 'Third colour'][i], O.DYES)).join('')}`;
   }
+  function speak() {
+    const own = voice.off ? '' : voice.mine;
+    return `<fieldset><legend>Voice</legend><div class="speaks">${HERO_VOICES.map((v) => `<button data-voice="${v.id}" aria-pressed="${v.id === own}"><b>${v.name}</b><span>${v.blurb}</span></button>`).join('')}<button data-voice="" aria-pressed="${voice.off}"><b>No talking</b><span>Everyone in town keeps it to themselves.</span></button></div></fieldset>`;
+  }
   function choices(tabs) {
     const from = mode === 'face' ? closet.face : clothes, [, rows] = tabs[at[mode]] ?? ['', []];
-    return rows.filter(([, , , , when]) => !when || when(from)).map(([kind, ...row]) => ({ pick, dye, cloth })[kind](...row)).join('');
+    return rows.filter(([, , , , when]) => !when || when(from)).map(([kind, ...row]) => ({ pick, dye, cloth, speak })[kind](...row)).join('');
   }
   function hangers() {
     return `<fieldset><legend>Hangers</legend><p class="note">A hanger keeps the whole look, hair and all. You have ${HANGERS - closet.data.hangers.length} spare.</p><div class="hung">${closet.data.hangers.map((h, i) => `<div><button data-hanger="${i}" aria-label="Look ${i + 1}: try it on"><canvas width="1" height="1" data-hung="${i}"></canvas></button><button class="bin" data-bin="${i}" aria-label="Take look ${i + 1} off its hanger">×</button></div>`).join('')}${closet.data.hangers.length < HANGERS ? '<button id="hang"><b>+</b><span>Hang up this look</span></button>' : ''}</div></fieldset>`;
@@ -133,6 +139,7 @@ export function createMirror(ctx) {
   const label = (key) => { const [k, id] = key.split(':'); return k === 'print' ? PATTERNS[id].name.toLowerCase() : ({ coat: O.COATS, top: O.TOPS, over: O.OVERS, neck: O.NECKS, legs: O.LEGS, feet: O.FEET, socks: O.SOCKS, pocket: O.POCKETS })[k][id].name.toLowerCase() + (k === 'coat' ? ' coat' : ''); };
   function wire(count) {
     for (const b of panel.querySelectorAll('[data-key]')) b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') change(b.dataset.key, b.dataset.value); });
+    for (const b of panel.querySelectorAll('[data-voice]')) b.addEventListener('click', () => { const id = b.dataset.voice; voice.off = !id; if (id) { voice.mine = id; voice.preview(id); } for (const o of panel.querySelectorAll('[data-voice]')) o.setAttribute('aria-pressed', o === b); });
     for (const b of panel.querySelectorAll('[data-own]')) b.addEventListener('change', () => change(b.dataset.own, b.value));
     for (const b of panel.querySelectorAll('[data-tab]')) {
       b.addEventListener('click', () => { at[mode] = Number(b.dataset.tab); ctx.noise('pop'); fresh(); slide(b.dataset.tab); });
@@ -164,7 +171,7 @@ export function createMirror(ctx) {
   function sets() {
     const s = SETS[set], cost = closet.due(s.clothes), short = cost > business.cash, wearing = town.data.wearing === 'made' && JSON.stringify(s.clothes) === JSON.stringify(closet.data.clothes);
     panel.innerHTML = `<div class="label" aria-live="polite"><h3>${s.name}</h3><p>${s.blurb}</p><div class="ways"><button class="go" id="wear-set" ${wearing || short ? 'disabled' : ''}>${wearing ? 'Wearing it' : cost ? `${short ? 'Costs' : 'Buy for'} ${dollars(cost)}` : 'Put it on'}</button><button class="go quiet" id="alter">Alter it</button></div></div>
-      <div class="rail sets">${SETS.map((o, i) => `<button data-set="${i}" aria-pressed="${i === set}" aria-label="${o.name}"><i style="background-position:${((i % 20) / 19) * 100}% ${Math.floor(i / 20) * 100}%"></i></button>`).join('')}</div>`;
+      <div class="rail sets" role="group" aria-label="Ready-made outfits">${SETS.map((o, i) => `<button data-set="${i}" aria-pressed="${i === set}" aria-label="${o.name}"><i style="background-position:${((i % 20) / 19) * 100}% ${Math.floor(i / 20) * 100}%"></i></button>`).join('')}</div>`;
     for (const b of panel.querySelectorAll('[data-set]')) b.addEventListener('click', () => choose(Number(b.dataset.set)));
     $('#wear-set').addEventListener('click', () => put(s.clothes));
     $('#alter').addEventListener('click', () => { remember(); clothes = structuredClone(s.clothes); ctx.go('make'); });
@@ -174,7 +181,7 @@ export function createMirror(ctx) {
   return {
     closet,
     open(to, node) { mode = to; panel = node; fresh(); draw(); if (to === 'sets') { const b = $(`[data-set="${set}"]`); b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.clientWidth) / 2; } },
-    close() { turn++; job++; },
+    close() { turn++; job++; voice.stop(); },
     step(by) { if (mode === 'sets') choose(set + by); },
     /** A painted outfit with his own face on it, or null when the painting will do. */
     async wearing(id) { return closet.plain ? null : whole(await figure(closet.face, id), closet.face); },

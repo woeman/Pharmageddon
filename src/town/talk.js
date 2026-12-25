@@ -6,7 +6,7 @@ export function createTalk(box, { faces, spots }) {
   const face = box.querySelector('canvas'), who = box.querySelector('b'), text = box.querySelector('p'), choices = box.querySelector('.choices'), more = box.querySelector('i');
   // Every look lays its faces out the same way, some of them larger.
   const sheetWidth = () => Math.max(...Object.values(spots).map(([x, , w]) => x + w)) + 1;
-  let queue = [], line = null, shown = 0, timer = 0, done = null;
+  let mine = null, queue = [], line = null, shown = 0, timer = 0, done = null;
 
   function next() {
     line = queue.shift();
@@ -15,7 +15,7 @@ export function createTalk(box, { faces, spots }) {
     who.hidden = !line.who;
     const at = spots[line.face];
     face.hidden = !at;
-    if (at) { const c = face.getContext('2d'); const k = faces.width / sheetWidth(); c.imageSmoothingEnabled = false; face.width = face.height = 72 * k; c.drawImage(faces, ...at.map((n) => n * k), 0, 0, 72 * k, 72 * k); }
+    if (at && mine && line.face === 'hero') { face.width = face.height = mine.width; face.getContext('2d').drawImage(mine, 0, 0); } else if (at) { const c = face.getContext('2d'); const k = faces.width / sheetWidth(); c.imageSmoothingEnabled = false; face.width = face.height = 72 * k; c.drawImage(faces, ...at.map((n) => n * k), 0, 0, 72 * k, 72 * k); }
     text.textContent = '';
     if (line.voice ?? line.face) voice.say(line.voice ?? line.face, line.text); else voice.stop(); // signs and news don't talk
     choices.replaceChildren();
@@ -56,6 +56,8 @@ export function createTalk(box, { faces, spots }) {
     get open() { return !!line; },
     tap,
     set faces(sheet) { faces = sheet; },
+    /** His own face from the mirror, or null for the painted one. */
+    set hero(picture) { mine = picture; },
     /** Lines are { who, face, voice, text, choices: [[label, run], …] }. The face does the talking unless `voice` says otherwise. */
     say(lines, after) { queue = [...lines]; done = after ?? null; box.hidden = false; next(); },
   };

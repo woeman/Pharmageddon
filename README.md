@@ -22,6 +22,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 - Three small jobs a day, called scripts. Each pays, and filling all three earns a stamp. Missing a day loses nothing.
 - Twenty outfits, twelve pet interns and twenty-seven trophies in bronze, silver and gold. Eight outfits come with the job or are sold in town. The rest, and five of the pets, are earned by playing. Nothing costs real money.
+- The wardrobe has a mirror. Hair and face covers 22 hairstyles, skin, eyes, beards, make-up, glasses, hats, jewellery and his voice, all free. Make your own puts clothes together piece by piece, in 36 prints and any colour. There are also forty ready-made outfits to buy or alter, and twelve hangers to keep whole looks on. The town and the staff room show him that way. The games keep their own paintings of him.
 - Everything is counted from the saves the games already keep, so old progress is credited the first time you look.
 
 **Every game has a How to play card.** It opens by itself the first time, and again from the title screen, the pause screen, the Games list and any door in town. It shows the controls for the device you're on. A game that isn't nice on that device says so before it opens.
@@ -188,6 +189,7 @@ To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to
 | `src/shared/pages.js`, `modes.js` | The page each mode lives on, the way back to town, and what a job pays |
 | `src/shared/prizes.js` | Every outfit, prize pet and trophy, and what earns it. Change prizes here |
 | `src/shared/collection.js`, `diary.js`, `gifts.js` | Today's scripts, handing out prizes, and what was done today |
+| `src/shared/look`, `src/collection/mirror.js` | His hair, face and clothes: what there is, how it is drawn, and the screen for choosing. Notes in `assets/looks/README.md` |
 | `src/collection`, `src/town/collection.js` | The staff room, and its button and news in town |
 | `src/shared/howto-text.js`, `assets/howto` | How each game is played, and how nice it is on each device. Change this when a game's controls change |
 | `src/shared/howto.js`, `howto.css` | The How to play card and its moving pictures of the controls |

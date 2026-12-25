@@ -14,6 +14,7 @@ import { createFolk } from './folk.js';
 import { createGround } from './ground.js';
 import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
+import { heroFace, heroWalks } from '../shared/look/hero.js';
 import { openTown, OUTFITS } from './save.js';
 import { createCollection, STAFF_ROOM } from './collection.js';
 import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
@@ -52,7 +53,12 @@ const talk = createTalk($('talk'), { spots: atlas.faces });
 let look = { id: town.data.look }, ground = null, mapPicture = null, turn = 0;
 const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
 /** The hero's clothes. His work clothes change by themselves as he gets more epic. */
-async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
+async function dress() { hero.sheet = await outfit(town.data.wearing); talk.hero = await heroFace(storage, look.id === 'pixel' ? 72 : 216).catch(() => null); }
+/** A walking sheet: the painted one, or one drawn from what he chose in the staff room's mirror. */
+async function outfit(id) {
+  const own = await heroWalks(storage, look.id, id, `${clothes(id).replace('assets/', '')}.webp`)?.catch(() => null);
+  return own ?? picture(clothes(id === 'made' ? 'town' : id)); // no mirror clothes when offline and never worn
+}
 /** Letters, colours and the title picture. */
 function theme(id) {
   document.documentElement.dataset.look = id;
@@ -208,10 +214,11 @@ async function shopScreen() {
     const own = town.owns(id), on = town.data.wearing === id;
     return `<button class="rack ${on ? 'on' : ''}" data-outfit="${id}" ${!own && business.cash < o.cost ? 'disabled' : ''}><canvas width="48" height="64"></canvas><b>${o.name}</b><span>${o.blurb}</span><em>${on ? 'Wearing' : own ? 'Put on' : dollars(o.cost)}</em></button>`;
   }).join('');
-  show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div><button class="button" id="dressing">Dressing room</button><p>The outfits you earn are kept in there.</p>`), { close: hide, dressing: () => go(`${STAFF_ROOM}#wardrobe`) });
+  show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div><button class="button" id="mirror">Change his hair, face and clothes</button><button class="button quiet" id="dressing">Outfits he has earned</button>`), { close: hide, dressing: () => go(`${STAFF_ROOM}#wardrobe`), mirror: () => go(`${STAFF_ROOM}#wardrobe/face`) });
+  let queue = Promise.resolve(); // one at a time: a changed face is painted on to each
   for (const b of panel.querySelectorAll('[data-outfit]')) {
     const id = b.dataset.outfit;
-    picture(clothes(id)).then((img) => drawHero(b.querySelector('canvas'), img), () => { b.disabled = true; }); // offline, and not worn before
+    queue = queue.then(() => (b.isConnected ? outfit(id) : null)).then((img) => { if (img) drawHero(b.querySelector('canvas'), img); }, () => { b.disabled = true; }); // offline, and not worn before
     b.addEventListener('click', async () => {
       if (town.owns(id)) town.wear(id); else if (town.buy(id, business)) sound.play('buy'); else return;
       await dress().catch(() => {}); // offline, and not worn before: keep the old clothes on for now
