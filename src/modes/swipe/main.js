@@ -1,7 +1,8 @@
 // Runs Pop Goes the Blister in the page: input, screens and the frame loop.
 import { openBusiness, comboMultiplier } from '../../shared/economy.js';
 import { ZOMBIES } from '../../shared/zombies.js';
-import { loadArt } from '../../shared/sprites.js';
+import { heroReveal, loadArt } from '../../shared/sprites.js';
+import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
@@ -18,7 +19,6 @@ let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
-loadArt();
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 sound.names = ['pop', 'foil', 'toad', 'croak', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'swipe-calm', 'swipe-frantic', 'boss'];
 const world = await loadWorld();
@@ -45,6 +45,7 @@ const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 
 function titleScreen() {
+  loadArt('swipe', heroStage(storage));
   $('hud').hidden = true;
   view.clear();
   game = createSwipe({ width: view.width });
@@ -63,6 +64,7 @@ function titleScreen() {
 }
 
 function newGame() {
+  loadArt('swipe', heroStage(storage));
   demo = null;
   game = createSwipe({ width: view.width });
   banked = false;
@@ -79,7 +81,7 @@ function nextSession() {
 
 const COUNTS = ['No shelves', 'One shelf', 'Two shelves', 'Three shelves', 'Four shelves', 'All five shelves'];
 const LIDS = { strength: '#e8347c', thumb: '#ff8a3c', bulk: '#a06bff', hands: '#2fd0c0', avo: '#8dbb4c', floor: '#c9762b', gloves: '#ffd23c', loyalty: '#ff4f9a', golden: '#ffc21a', restock: '#5a4be0' };
-const bottle = (key) => `<svg viewBox="0 0 54 54" aria-hidden="true"><g stroke="#1d1026" stroke-width="3.5" stroke-linejoin="round"><rect x="12" y="15" width="30" height="35" rx="6" fill="${LIDS[key]}"/><rect x="15" y="4" width="24" height="12" rx="3" fill="#fff"/><path d="M13 25h28v15H13z" fill="#fff6e6"/></g><path d="M27 27v11M21.500 32.500h11" stroke="#18a999" stroke-width="4"/></svg>`;
+const bottle = (key) => `<svg viewBox="0 0 54 54" aria-hidden="true"><g stroke="#1a1716" stroke-width="3.5" stroke-linejoin="round"><rect x="12" y="15" width="30" height="35" rx="6" fill="${LIDS[key]}"/><rect x="15" y="4" width="24" height="12" rx="3" fill="#fff"/><path d="M13 25h28v15H13z" fill="#fff6e6"/></g><path d="M27 27v11M21.500 32.500h11" stroke="#18a999" stroke-width="4"/></svg>`;
 
 function samplesScreen() {
   const wares = game.offer.map((key) => {
@@ -101,6 +103,7 @@ function samplesScreen() {
 }
 
 function endScreen(won) {
+  const look = heroStage(storage);
   let record = false;
   if (!banked) {
     record = business.bank('swipe', { cash: game.till, cures: game.cures, takings: game.takings });
@@ -118,6 +121,7 @@ function endScreen(won) {
       <dt>Banked for the business</dt><dd>$${game.till}</dd>
     </dl>
     ${payLine(business, 'swipe')}
+    ${heroReveal('swipe', look, heroStage(storage))}
     <button class="go" id="again">Play again</button>
     <button class="go quiet" id="home">Back to the title</button>
   </div>`, { again: newGame, home: titleScreen });

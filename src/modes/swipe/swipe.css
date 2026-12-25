@@ -1,5 +1,9 @@
 /* Only what differs from siege.css, which the page loads first. */
-.title { background: linear-gradient(#0000 45%, #2a0f48e6 78%); }
+:root { --ink: #1a1716; --plum: #3a3532; --pink: #d23a22; }
+#panel.dim { background: #1a1716d9; }
+.bar { background: #b9ac98; }
+#slam { background: #6b625a; }
+.title { background: linear-gradient(#0000 45%, #1a1716e6 78%); }
 .title .card { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 .bar.gold { height: 9px; margin-top: 4px; }
 .bar.gold i { background: var(--gold); }
@@ -13,5 +17,5 @@
 .samples .ware span { margin: 2px 0 0; }
 .samples .ware svg { grid-row: span 2; width: 54px; height: 54px; }
 .samples .ware:active { transform: translateY(3px); }
-.label { font-size: 15px; color: #e6d4f7; }
+.label { font-size: 15px; color: #e9dcc0; }
 @media (prefers-reduced-motion: reduce) { .bar.gold.full { animation: none; } }
