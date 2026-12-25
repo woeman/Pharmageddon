@@ -1,6 +1,10 @@
 // Which shifts are done, what the stockroom has sold, and whether Fergus does
 // the books. Money is in the shared business.
+import { STOCKROOM } from './config.js';
+
 const KEY = 'pharmageddon.match.v1';
+
+const whole = (n, most) => (Number.isFinite(n) ? Math.max(0, Math.min(most, Math.floor(n))) : 0);
 
 export function openProgress(storage) {
   let data = { shifts: {}, stock: {}, fergus: false, late: 0, met: [] };
@@ -8,6 +12,9 @@ export function openProgress(storage) {
     const saved = JSON.parse(storage?.getItem(KEY) ?? 'null');
     if (saved?.shifts) data = { ...data, ...saved, shifts: { ...saved.shifts }, stock: { ...saved.stock }, met: [...(saved.met ?? [])] };
   } catch { /* unreadable save: start fresh */ }
+  // A damaged save can't be allowed to stop a shift from opening.
+  data.stock = Object.fromEntries(Object.entries(STOCKROOM).map(([key, u]) => [key, whole(data.stock[key], u.max)]));
+  data.late = whole(data.late, 500);
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(data)); } catch { /* play on unsaved */ } };
   return {
     /** 0 not done, 1 done, 2 done with nobody through the door. */

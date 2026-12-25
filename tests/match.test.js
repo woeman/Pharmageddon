@@ -188,6 +188,17 @@ test('progress is remembered and survives a bad save', () => {
   const q = openProgress(storage);
   assert.equal(q.shift('s1'), 2);
   assert.ok(q.open(SHIFTS, 1) && !q.open(SHIFTS, 2) && q.fergus && q.stock.jar === 1);
+  saved['pharmageddon.match.v1'] = '{"shifts":{"s1":1},"stock":{"hinge":"2","jar":99,"pocket":-4},"late":"z"}';
+  const bent = openProgress(storage);
+  assert.deepEqual(bent.stock, { hinge: 0, pocket: 0, wax: 0, jar: 2 });
+  assert.equal(bent.late, 0);
+  assert.ok(createShop(SHIFTS[0], { rng: seeded(1), stock: bent.stock }).hinges > 0);
   saved['pharmageddon.match.v1'] = '{nope';
   assert.equal(openProgress(storage).shift('s1'), 0);
+});
+
+test('late nights give the Founder room, and holey shelves get one bottle', () => {
+  const boss = lateNight(4), at = boss.send.findIndex(([type]) => type === 'founder');
+  assert.ok(boss.send.slice(at + 1).every(([, gap]) => gap >= 6));
+  for (const n of [5, 12, 19]) assert.equal(lateNight(n).bottles, 1);
 });

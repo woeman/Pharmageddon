@@ -6,7 +6,9 @@ const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, 
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
+const KEY = 'pharmageddon.muted';
 let muted = false;
+try { muted = localStorage.getItem(KEY) === '1'; } catch { /* blocked: sound on */ }
 let list = null;
 const buffers = {};
 let playing = null; // { name, source, gain, level, startedAt }
@@ -34,7 +36,11 @@ export const sound = {
   /** What this mode wants loaded. Set before the first unlock(). */
   names: [],
   get muted() { return muted; },
-  set muted(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; },
+  set muted(v) {
+    muted = v;
+    if (out) out.gain.value = v ? 0 : 1;
+    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* this visit only */ }
+  },
   /** Browsers only allow sound after a tap, so call this from one. */
   unlock() {
     try {

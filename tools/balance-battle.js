@@ -46,14 +46,14 @@ export function fight(player, { rival, beaten = 0, pets, notes = {}, rng }) {
 
 /** Play the whole ladder, retrying each rival until it is beaten. */
 export function career(player, rng, tries = 30) {
-  const squad = { ponyo: { xp: 0, training: [] } };
+  const squad = { repeat: { xp: 0, training: [] } };
   const out = {};
   let second = null;
   for (const rival of Object.keys(RIVALS)) {
     const notes = {};
     let losses = 0, first = null;
     for (;;) {
-      const pets = [makePet('ponyo', squad.ponyo), ...(second ? [makePet(second, squad[second])] : [])];
+      const pets = [makePet('repeat', squad.repeat), ...(second ? [makePet(second, squad[second])] : [])];
       const b = fight(player, { rival, pets, notes, rng });
       first ??= b.phase === 'won';
       const xp = b.phase === 'won' ? RIVALS[rival].xp : 1;
@@ -66,7 +66,7 @@ export function career(player, rng, tries = 30) {
       if (++losses >= tries) return out;
     }
     const pet = RIVALS[rival].pet;
-    squad[pet] = { xp: squad.ponyo.xp, training: [] };
+    squad[pet] = { xp: squad.repeat.xp, training: [] };
     second = pet;
   }
   return out;
