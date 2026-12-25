@@ -132,8 +132,8 @@ const STAGE_NAMES = ['a Pharmacist', 'a Pharmacist of Note', 'a Local Hero', 'a 
 
 // ---- Places -------------------------------------------------------------
 const PERKS = {
-  city: { name: 'Stronger stock', does: (n) => `The pestle starts Last Counter Standing and Bitter Pill ${n * 30}% charged.` },
-  paddington: { name: 'Shelf braces', does: (n) => `The first ${n === 1 ? 'raid' : `${n} raids`} in Last Counter Standing and Bitter Pill ${n === 1 ? 'does' : 'do'} no harm.` },
+  city: { name: 'Stronger stock', does: (n) => `The pestle starts ${n * 30}% charged in Last Counter Standing, Bitter Pill and Steep Dose.` },
+  paddington: { name: 'Shelf braces', does: (n) => `The first ${n === 1 ? 'raid' : `${n} raids`} in Last Counter Standing, Bitter Pill and Steep Dose ${n === 1 ? 'does' : 'do'} no harm.` },
   wynnum: { name: 'Longer opening hours', does: (n) => `All three pharmacies earn ${n * 25}% more.` },
 };
 const door = (id) => {

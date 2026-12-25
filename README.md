@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Seven are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three) and The Ibis Has Landed (a chase).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Eight are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase) and Steep Dose (tower defence).
 
 ## Play it
 
@@ -78,6 +78,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Fifteen cures ready the decoy lunch, which sends her away and cures everyone close by.
 - On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy.
 
+**Steep Dose** is at <http://localhost:8000/tower.html>.
+
+- Tap a yard, then a piece of gear, and tap the gear again to put it there. Gear costs favours, and every cure earns some.
+- Low yards have better pressure, so gear works faster. High yards reach further.
+- Spilt medicine runs down the road and works on whoever is below. People, bins and pianos roll down too.
+- Tap the road to send the pharmacist there. He throws medicine at whoever is close.
+- Tap the big button to bring the next lot up. Going early earns favours.
+- Cure zombies to charge the pestle, which knocks everyone near him down the hill.
+- On a keyboard, the arrow keys pick a yard, the number keys pick gear, N brings up the next lot, C clears a cone or a bin chicken, and space is the pestle.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -133,6 +143,11 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/chase/sim.js`, `player.js` | Chase rules, with no drawing, and the pretend player that tests them |
 | `src/modes/chase/art.js`, `view.js`, `main.js`, `progress.js` | Puppets and props, the camera, screens and input, and which scenes are done |
 | `assets/chase` | Pieces cut from its painted poster |
+| `src/modes/tower/config.js` | Streets, gear, shifts, the shed and every number worth tuning |
+| `src/modes/tower/street.js` | Turns each street's corners into a road to walk up |
+| `src/modes/tower/sim.js` | Tower defence rules, with no drawing |
+| `src/modes/tower/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
+| `assets/tower`, `assets/audio/CREDITS-tower.md` | Its clay models, photographed in Blender, and the credits for its music |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

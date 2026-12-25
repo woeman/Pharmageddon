@@ -258,5 +258,41 @@
   "loopEnd": 32.977292,
   "bpm": 176,
   "beatsPerBar": 4
+ },
+ "tower-bin": {
+  "file": "tower-bin.mp3",
+  "seconds": 1.25
+ },
+ "tower-piano": {
+  "file": "tower-piano.mp3",
+  "seconds": 2.8
+ },
+ "tower-place": {
+  "file": "tower-place.mp3",
+  "seconds": 0.42
+ },
+ "tower-spray": {
+  "file": "tower-spray.mp3",
+  "seconds": 0.17
+ },
+ "tower-tumble": {
+  "file": "tower-tumble.mp3",
+  "seconds": 0.72
+ },
+ "tower-calm": {
+  "file": "tower-calm.mp3",
+  "seconds": 34.783,
+  "loopStart": 0.25,
+  "loopEnd": 35.03261,
+  "bpm": 138,
+  "beatsPerBar": 5
+ },
+ "tower-frantic": {
+  "file": "tower-frantic.mp3",
+  "seconds": 34.783,
+  "loopStart": 0.25,
+  "loopEnd": 35.03261,
+  "bpm": 138,
+  "beatsPerBar": 5
  }
 }
