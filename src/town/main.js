@@ -34,7 +34,7 @@ const rescued = (name) => staff(storage).includes(name);
 const folk = createFolk(grid, { rescued });
 
 const from = nearestFree(grid, town.data.x ?? START.x, town.data.y ?? START.y) ?? START;
-const hero = { x: from.x, y: from.y, face: Math.PI / 2, going: false, running: false, sheet: null, pace: 0 };
+const hero = { x: from.x, y: from.y, face: Math.PI / 2, going: false, running: false, sheet: null, pace: 0, stride: 0 };
 
 const battle = () => readSave(storage, 'pharmageddon.battle.v1');
 const beaten = (id) => battle().beaten?.[id] ?? 0;
@@ -131,7 +131,7 @@ function start() {
       { text: 'A tonic called VivaGlug has hit the shelves. It may cause mild undeath.' },
       { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
       { who: petInfo.name, face: petFace, text: petInfo.enter_line },
-      { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
+      { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Hold Shift to sprint. Space does whatever the button says.' },
       { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town. Today has three little jobs, and prizes.' },
     ]);
     collection.check();
@@ -387,6 +387,7 @@ function placeBubbles(dt) {
 
 // ---- Input --------------------------------------------------------------
 const keys = new Set();
+let sprint = false;
 const MOVES = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 let stick = null, trip = null, near = null;
 const busy = () => talk.open || screen !== null;
@@ -449,6 +450,7 @@ for (const id of ['today-open', 'news']) $(id).addEventListener('click', () => {
 $('looks-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); looksScreen(); } });
 $('menu-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); menuScreen(); } });
 addEventListener('keydown', (e) => {
+  sprint = e.shiftKey;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const press = e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE';
   if (screen) { if (e.key === 'Escape') panel.querySelector('#close')?.click(); return; }
@@ -457,14 +459,14 @@ addEventListener('keydown', (e) => {
   if (talk.open) { if (press && !e.repeat) { e.preventDefault(); talk.tap(); } return; }
   if (MOVES[e.code]) { e.preventDefault(); keys.add(e.code); trip = null; sound.unlock(); } else if (press && !e.repeat) { e.preventDefault(); act(); } else if (e.code === 'KeyM') mapScreen(); else if (e.code === 'KeyG') jobsScreen(); else if (e.code === 'KeyL') looksScreen(); else if (e.key === 'Escape' || e.code === 'KeyP') menuScreen();
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
+addEventListener('keyup', (e) => { sprint = e.shiftKey; keys.delete(e.code); });
+addEventListener('blur', () => { sprint = false; keys.clear(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sprint = false; keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', () => { if (ground) view.resize(); });
 
 // ---- Each frame ---------------------------------------------------------
-const WALK = 58, RUN = 118;
+const WALK = 58, RUN = 118, SPRINT = 205; // sprinting is for as long as Shift is held
 function stepHero(dt) {
   let dx = 0, dy = 0, push = 1;
   if (stick?.drag) { dx = stick.dx; dy = stick.dy; push = Math.hypot(dx, dy); }
@@ -479,8 +481,9 @@ function stepHero(dt) {
   const d = Math.hypot(dx, dy);
   if (!d) { hero.going = hero.running = false; hero.pace = 0; return; }
   // He sets off at a stride and breaks into a run.
-  hero.pace = last || push < 0.7 ? WALK : Math.min(RUN, Math.max(WALK, hero.pace) + 130 * dt);
+  hero.pace = last || push < 0.7 ? WALK : Math.min(sprint ? SPRINT : RUN, Math.max(WALK, hero.pace) + (sprint ? 320 : 130) * dt);
   hero.running = hero.pace > 88;
+  hero.stride += dt * (hero.pace > RUN ? 19 : hero.running ? 13 : 9);
   hero.face = Math.atan2(dy, dx);
   const go = Math.min(hero.pace * dt, trip ? d : 1e9);
   hero.going = move(grid, hero, (dx / d) * go, (dy / d) * go);
@@ -490,7 +493,7 @@ function stepPet(dt) {
   const behind = Math.cos(hero.face) >= 0 ? -1 : 1;
   const tx = hero.x + behind * 24, ty = hero.y - 3, dx = tx - pet.x, dy = ty - pet.y, d = Math.hypot(dx, dy);
   pet.going = d > 5;
-  if (pet.going) { const k = Math.min(1, dt * 3.4); pet.x += dx * k; pet.y += dy * k; }
+  if (pet.going) { const k = Math.min(1, dt * (hero.pace > RUN ? 6 : 3.4)); pet.x += dx * k; pet.y += dy * k; }
   pet.left = d > 9 ? dx < 0 : behind > 0;
   pet.shout = Math.max(0, pet.shout - dt);
 }
