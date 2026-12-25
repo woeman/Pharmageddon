@@ -124,7 +124,7 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/swipe/sim.js` | Swipe rules, with no drawing |
 | `src/modes/swipe/player.js` | A pretend player, for the title screen and the balance tool |
 | `src/modes/swipe/view.js`, `main.js` | Drawing, screens and input. The look is `siege.css` plus `swipe.css` |
-| `assets/swipe`, `assets/audio/CREDITS-swipe.md` | Its paintings, and the credits for its music |
+| `assets/swipe` | Its paintings |
 | `src/modes/fling/config.js` | Boats, medicines and every number worth tuning |
 | `src/modes/fling/sim.js` | Fling rules: floating, fizzing, foam and curing, with no drawing |
 | `src/modes/fling/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which boats are cleared |
@@ -147,7 +147,7 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/tower/street.js` | Turns each street's corners into a road to walk up |
 | `src/modes/tower/sim.js` | Tower defence rules, with no drawing |
 | `src/modes/tower/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
-| `assets/tower`, `assets/audio/CREDITS-tower.md` | Its clay models, photographed in Blender, and the credits for its music |
+| `assets/tower` | Its clay models, photographed in Blender |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
 `npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
