@@ -52,9 +52,11 @@ export function createMirror(ctx) {
   const worn = () => (town.data.wearing === 'made' ? closet.data.clothes : ctx.painting());
 
   // ---- The stage
+  /** The burning outfits are too busy to see a hairstyle against, so up close he borrows an ordinary coat. */
+  const near = (what) => (['stage4', 'gold'].includes(what) ? 'stage3' : what);
   let last = null; // the body as last drawn, so a new hairstyle doesn't mean new trousers
   async function draw(way = 0) {
-    const mine = ++turn, face = closet.face, what = mode === 'face' ? worn() : mode === 'sets' ? SETS[set].clothes : clothes;
+    const mine = ++turn, face = closet.face, what = mode === 'face' ? near(worn()) : mode === 'sets' ? SETS[set].clothes : clothes;
     // His skin shows on his hands, and his hair can hang behind the collar.
     const key = JSON.stringify([what, face.skin, face.hair, face.hairColour, face.hat]);
     let fig = last?.key === key ? last.fig : null;
