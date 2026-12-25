@@ -79,7 +79,7 @@ h1 + h2 { font-size: 30px; color: var(--teal); }
 @media (max-height: 520px) { #hint { bottom: calc(82px + env(safe-area-inset-bottom)); } .coins { grid-template-columns: repeat(6, 54px); } }
 @media (max-height: 480px) and (orientation: landscape) {
   .title { background: linear-gradient(90deg, #07080df5 44%, #07080d00 66%), var(--poster) 100% 0 / 52% auto no-repeat, var(--plum); }
-  .title .card { margin-left: 20px; margin-right: auto; width: min(400px, 48vw); } .title h1 { font-size: 44px; }
+  .title .card { margin-left: 20px; margin-right: auto; width: min(400px, 48vw); } .title h1 { font-size: 41px; }
 }
 /* With a keyboard, say which number picks up which coin. */
 @media (hover: hover) and (pointer: fine) {
