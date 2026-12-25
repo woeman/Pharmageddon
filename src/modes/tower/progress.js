@@ -1,12 +1,15 @@
 // Which shifts are done, what has been bought, and whether Noor is on staff.
 // Money is in the shared business.
+import { SHED } from './config.js';
+
 const KEY = 'pharmageddon.tower.v1';
+const whole = (n, most = Infinity) => (Number.isFinite(n) && n > 0 ? Math.min(most, Math.floor(n)) : 0);
 
 export function openProgress(storage) {
   let data = { shifts: {}, shed: {}, noor: false, closure: 0, met: [] };
   try {
     const saved = JSON.parse(storage?.getItem(KEY) ?? 'null');
-    if (saved?.shifts) data = { ...data, ...saved, shifts: { ...saved.shifts }, shed: { ...saved.shed }, met: [...(saved.met ?? [])] };
+    if (saved?.shifts) data = { ...data, ...saved, shifts: { ...saved.shifts }, shed: Object.fromEntries(Object.entries(SHED).map(([k, w]) => [k, whole(saved.shed?.[k], w.max)])), closure: whole(saved.closure), met: [...(saved.met ?? [])] };
   } catch { /* unreadable save: start fresh */ }
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(data)); } catch { /* play on unsaved */ } };
   return {
