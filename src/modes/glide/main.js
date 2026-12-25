@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
@@ -61,7 +62,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The delivery van is in the shop. The coat is not.</p>
     <button class="go" id="start">${begun ? 'Back in the air' : 'Take off'}</button>
-    ${modeLinks()}
+    ${modeLinks('glide')}
   </div></div>`, { start: begun ? roundsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -189,6 +190,7 @@ function pause() {
     <h2>Hanging in the air</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Keep flying</button>
+    ${howToButton('glide')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     ${feel.button()}
     <button class="go quiet" id="again">Start this delivery again</button>
@@ -369,3 +371,4 @@ view.warm(ROUNDS[0]);
 outForAFly();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('glide');

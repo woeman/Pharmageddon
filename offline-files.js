@@ -1,5 +1,5 @@
 // Made by `npm run offline`. Do not edit by hand.
-// Fingerprint: 5322094004b526b3
+// Fingerprint: 06fe4982aeb89304
 self.OFFLINE_FILES = [
   "./",
   "assets/audio/audio.json",
@@ -311,6 +311,19 @@ self.OFFLINE_FILES = [
   "assets/glide/hero-2.webp",
   "assets/glide/hero-3.webp",
   "assets/glide/hero-4.webp",
+  "assets/howto/autochess.webp",
+  "assets/howto/battle.webp",
+  "assets/howto/chase.webp",
+  "assets/howto/fling.webp",
+  "assets/howto/garden.webp",
+  "assets/howto/glide.webp",
+  "assets/howto/match.webp",
+  "assets/howto/platform.webp",
+  "assets/howto/runner.webp",
+  "assets/howto/siege.webp",
+  "assets/howto/stealth.webp",
+  "assets/howto/swipe.webp",
+  "assets/howto/tower.webp",
   "assets/icons/favicon.png",
   "assets/league/club.webp",
   "assets/league/crowd-frontrower.webp",
@@ -655,6 +668,9 @@ self.OFFLINE_FILES = [
   "src/shared/epic.css",
   "src/shared/epic.js",
   "src/shared/fonts.css",
+  "src/shared/howto-text.js",
+  "src/shared/howto.css",
+  "src/shared/howto.js",
   "src/shared/install.js",
   "src/shared/modes.js",
   "src/shared/progress.js",

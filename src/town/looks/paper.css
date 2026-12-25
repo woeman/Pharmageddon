@@ -37,7 +37,7 @@ html[data-look="paper"] #talk b { font: 400 19px/1.2 var(--logo); }
 html[data-look="paper"] #talk p { font-size: 18px; line-height: 1.4; }
 html[data-look="paper"] #talk > i { animation-timing-function: ease-in-out; }
 html[data-look="paper"] .choices { gap: 10px; }
-html[data-look="paper"] :is(.choices button:last-child:not(:first-child), .button.quiet) { background: #e9dec8; }
+html[data-look="paper"] :is(.choices button:not(:first-child), .button.quiet) { background: #e9dec8; }
 
 html[data-look="paper"] #panel:not(.title, .bench) { background: #8fa0a0c9; }
 html[data-look="paper"] .card { padding: 20px; }

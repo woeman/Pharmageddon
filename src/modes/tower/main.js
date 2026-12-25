@@ -3,6 +3,7 @@ import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, STREAKS, createLegend, feel, impact } from '../../shared/epic.js';
@@ -75,7 +76,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The Paddington pharmacy is at the top of a very steep hill. Borrow the neighbours' yards. Hose down whoever is coming up. Gravity is on your side.</p>
     <button class="go" id="start">${begun ? 'Back to the hill' : 'Put the kettle on'}</button>
-    ${modeLinks(world, 'tower')}
+    ${modeLinks('tower')}
   </div></div>`, { start: begun ? shiftsScreen : () => introScreen(SHIFTS[0]) }, false);
   offerInstall($('start').parentElement);
 }
@@ -199,6 +200,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('tower')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     ${feel.button()}
     <button class="go quiet" id="again">Start this shift again</button>
@@ -453,6 +455,7 @@ game = backdropGame();
 titleScreen();
 layout();
 requestAnimationFrame(frame);
+firstTime('tower');
 
 // For the browser test and for poking at in the console.
 window.towerGame = { get game() { return game; }, view, tick, startShift, SHIFTS, closure, choose, legend };

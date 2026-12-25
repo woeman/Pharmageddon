@@ -3,6 +3,7 @@ import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
@@ -66,7 +67,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>Behind the Wynnum pharmacy there is a garden, and tonight it's all that stands between the mudflats and the back fence. Plant herbs. Cure whoever wanders in.</p>
     <button class="go" id="start">${begun ? 'Back to the garden' : 'Start planting'}</button>
-    ${modeLinks(world, 'garden')}
+    ${modeLinks('garden')}
   </div></div>`, { start: begun ? nightsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -175,6 +176,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('garden')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     ${feel.button()}
     <button class="go quiet" id="again">Start this night again</button>
@@ -409,6 +411,7 @@ game = backdropGame();
 titleScreen();
 layout();
 requestAnimationFrame(frame);
+firstTime('garden');
 
 // For the browser test and for poking at in the console.
 window.gardenGame = { get game() { return game; }, view, legend, tick, startNight, colsOf };

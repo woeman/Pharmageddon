@@ -25,7 +25,7 @@ export const feel = {
   set calm(on) { chosen = on ? '1' : '0'; write(CALM, chosen); dress(); },
   label: () => (feel.calm ? 'Effects are calm' : 'Effects are epic'),
   /** For a pause screen: put button() in its HTML, and toggle as its action. */
-  button: () => `<button class="go quiet" id="feel">${feel.label()}</button>`,
+  button: (kind = 'go quiet') => `<button class="${kind}" id="feel">${feel.label()}</button>`,
   toggle() { feel.calm = !feel.calm; const b = document.getElementById('feel'); if (b) b.textContent = feel.label(); },
 };
 let chosen = null; // for when saving is blocked

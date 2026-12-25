@@ -116,12 +116,12 @@ export function createView(canvas, { curedLine = () => '' } = {}) {
 
   /** A cure lands harder the closer, bigger and later in a streak it is. */
   function cured(e, s, at) {
-    const { boss } = ZOMBIES[e.z.type], x = at.x, y = at.y - at.h * 0.5, hot = Math.min(1, s.combo / 40);
+    const { boss } = ZOMBIES[e.z.type], x = at.x, y = at.y - at.h * 0.5, hot = Math.min(1, e.combo / 40);
     burst(x, y, ['#b6ff5c', '#fff', '#2fd0c0', '#ffe45c'], boss ? 46 : 10 + Math.round(hot * 10), (at.h / 110) * (1 + hot * 0.4));
     star(x, y, at.h * (boss ? 1.4 : 0.62 + hot * 0.3), boss ? '#ffe45c' : hot > 0.5 ? '#ffb13c' : '#fff6e6', boss ? 0.6 : 0.24);
     impact.hit(boss ? 1 : e.tier ? 0.55 : 0.18 + hot * 0.12, { at: { x, y } });
     if (boss) { impact.slow(0.9, 0.25); focus = { x, y, age: 0 }; }
-    if (e.tier) float(`${s.combo} IN A ROW!`, W / 2, H * 0.36, { colour: '#ffe45c', size: Math.min(60, 34 + e.tier * 5), life: 1.3 });
+    if (e.tier) float(`${e.combo} IN A ROW!`, W / 2, H * 0.36, { colour: '#ffe45c', size: Math.min(60, 34 + e.tier * 5), life: 1.3 });
   }
   /** An inked manga impact star, behind whoever was hit. */
   function star(x, y, r, colour, life) { if (stars.length < 14) stars.push({ x, y, r, colour, life, age: 0, turn: Math.random() * 6 }); }

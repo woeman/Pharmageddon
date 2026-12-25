@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
@@ -58,7 +59,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>No bus is coming. He is the bus.</p>
     <button class="go" id="start">${begun ? 'Back on the road' : 'Start the service'}</button>
-    ${modeLinks()}
+    ${modeLinks('runner')}
   </div></div>`, { start: begun ? routesScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -177,6 +178,7 @@ function pause() {
     <h2>Layover</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Keep running</button>
+    ${howToButton('runner')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     ${feel.button()}
     <button class="go quiet" id="again">Start this route again</button>
@@ -344,6 +346,7 @@ if (view) {
   outForARun();
   titleScreen();
   requestAnimationFrame(frame);
+  firstTime('runner');
 } else {
   show(`<div class="card"><h2>${mode.name}</h2><p>This one is drawn in 3D, and this browser can't do that. Try another browser, or turn on hardware graphics in its settings.</p>${townLink()}</div>`);
 }

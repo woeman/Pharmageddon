@@ -6,6 +6,7 @@ import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { offerInstall } from '../../shared/install.js';
 import { STEP, createFling, launch, tap, step, legend as strike, patients, canLaunch, clampLaunch, maxSpeed } from './sim.js';
 import { LEVELS, MEDICINES } from './config.js';
@@ -65,7 +66,7 @@ function titleScreen() {
     <p>The zombies have taken to the river. He has a cliff, a golden pestle and some very large tablets. The fizz does the curing.</p>
     <button class="go" id="start">${started ? 'Keep flinging' : 'Start flinging'}</button>
     ${started ? '<button class="go quiet" id="pick">Choose a boat</button>' : ''}
-    ${modeLinks(world, 'fling')}
+    ${modeLinks('fling')}
   </div></div>`, { start: () => play(nextUp()), ...(started ? { pick: levelScreen } : {}) }, false);
   offerInstall($('start').parentElement);
 }
@@ -150,6 +151,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('fling')}
     <button class="go quiet" id="again">Start this boat again</button>
     <button class="go quiet" id="sound">${soundLabel()}</button>
     ${feel.button()}
@@ -318,6 +320,7 @@ function frame(now) {
 view.resize();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('fling');
 
 // For the browser test and for poking at in the console.
 window.fling = { get game() { return game; }, play, view, legend };

@@ -1,6 +1,7 @@
 // Draws the town in whichever look is on. Everything is placed in art pixels.
 // The pixel look draws one canvas pixel to each, which the page then scales up in
 // whole steps so every pixel stays square. The other looks draw up to three.
+import { feel } from '../shared/epic.js';
 import { WORLD, BUILDINGS, PROPS, BRIDGES, PLACES, RIVER, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS } from './layout.js';
 import { CHUNK } from './ground.js';
 import { sampler, GRASS } from './terrain.js';
@@ -15,7 +16,7 @@ export function facing(angle) {
   return turn <= 4 ? { row: turn, flip: false } : { row: 8 - turn, flip: true };
 }
 
-export function createView(canvas, { atlas, trees, calm }) {
+export function createView(canvas, { atlas, trees }) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const view = { w: 0, h: 0, x: 0, y: 0, z: 1, css: 1 };
   let look = null, paint = null, ground = null, zoom = 1;
@@ -108,7 +109,7 @@ export function createView(canvas, { atlas, trees, calm }) {
 
   function draw(s, dt) {
     time += dt;
-    const drift = calm ? 0 : time;
+    const drift = feel.calm ? 0 : time;
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
     const { hero, folk, heroSheet, pet, near } = s;
     const wantX = Math.max(0, Math.min(WORLD.w - view.w, hero.x - view.w / 2)), wantY = Math.max(0, Math.min(WORLD.h - view.h, hero.y - 26 - view.h / 2));
@@ -181,7 +182,7 @@ export function createView(canvas, { atlas, trees, calm }) {
       ctx.globalCompositeOperation = 'lighter';
       for (const o of still) {
         if (!seen(o.x, o.y, o.w, o.h + 40)) continue;
-        if (o.img === 'lamp') { ctx.globalAlpha = paint.glow.lamps + (calm ? 0 : Math.sin(time * 3 + o.x) * 0.06); ctx.drawImage(glow, snap(o.x - 48 - view.x), snap(o.y - 122 - view.y)); } else if (o.solid !== undefined || o.id === 'cafe') { ctx.globalAlpha = paint.glow.windows; ctx.drawImage(glow, snap(o.x - 60 - view.x), snap(o.y - 74 - view.y), 120, 96); }
+        if (o.img === 'lamp') { ctx.globalAlpha = paint.glow.lamps + (feel.calm ? 0 : Math.sin(time * 3 + o.x) * 0.06); ctx.drawImage(glow, snap(o.x - 48 - view.x), snap(o.y - 122 - view.y)); } else if (o.solid !== undefined || o.id === 'cafe') { ctx.globalAlpha = paint.glow.windows; ctx.drawImage(glow, snap(o.x - 60 - view.x), snap(o.y - 74 - view.y), 120, 96); }
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';

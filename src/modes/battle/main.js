@@ -5,6 +5,7 @@ import { openRoster } from '../../shared/roster.js';
 import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
@@ -81,7 +82,7 @@ function titleScreen() {
     <div class="card foot">
       <p>Rival pharmacy owners want your customers. Send in a pet intern to out-attitude theirs, and cure the queue outside.</p>
       <button class="go" id="start">${next === 'bulk' && !roster.beaten('bulk') ? 'Send in the parrot' : 'Choose a rival'}</button>
-      ${modeLinks()}
+      ${modeLinks('battle')}
     </div>
   </div>`, { start: () => (next === 'bulk' && !roster.beaten('bulk') ? challengeScreen('bulk') : rivalsScreen()) }, '');
   offerInstall($('start').parentElement);
@@ -493,6 +494,7 @@ function pause() {
   show(`<div class="card"><h2>Tea break</h2>
     <p>Brash beats cute. Cute beats sly. Sly beats brash. Watch their body language, then pick what beats it. Tap when the dashed ring meets the white one.</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('battle')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="taps">${tapLabel()}</button>
     ${feel.button()}
@@ -546,6 +548,7 @@ requestAnimationFrame(frame);
 const wanted = asked.get('rival');
 // Training that was owed when the page last closed comes first.
 trainScreen(() => { if (Object.hasOwn(RIVALS, wanted ?? '')) challengeScreen(wanted); else titleScreen(); });
+firstTime('battle');
 
 // For the browser test and for poking at in the console.
 window.battleGame = { get b() { return b; }, get busy() { return busy; }, get waiting() { return !!tapped; }, roster, business, beatenBy, view, legend };

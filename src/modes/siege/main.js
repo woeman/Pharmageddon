@@ -7,6 +7,7 @@ import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, legend as strike, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
@@ -64,7 +65,7 @@ function titleScreen() {
     <p>Tap zombies to dose them. Cured zombies become paying customers. Tap those too, and sell them some sunscreen.</p>
     ${saved}
     <button class="go" id="start">Open the pharmacy</button>
-    ${modeLinks(world, 'siege')}
+    ${modeLinks('siege')}
   </div></div>`, { start: newGame }, false);
   offerInstall($('start').parentElement);
 }
@@ -153,6 +154,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('siege')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     ${feel.button()}
     <button class="go quiet" id="quit">Close up and bank the till</button>
@@ -185,7 +187,7 @@ function drawHud() {
 
 // ---- Events from the rules ----------------------------------------------
 function handle(e) {
-  if (e.type === 'cure') { legend.cure(); e.tier = impact.streak(game.combo); }
+  if (e.type === 'cure') { legend.cure(); e.tier = impact.streak(e.combo); }
   view.react(e, game);
   if (e.type === 'shift') banner(game.shift === SHIFTS.length ? world.lines.hero_last_wave[0] : e.title);
   if (e.type === 'boss') { banner(world.zombieName(e.z.type)); sound.play('groan-hungry', -7); }
@@ -193,7 +195,7 @@ function handle(e) {
     banner(`${i.name}, ${i.age}, joins. Smitten by: ${i.smitten_by}`, 3600); sound.play('sting-cured'); }
   if (e.type === 'slam') banner('Pharmageddon!', 900);
   if (e.type === 'cure') {
-    sound.play('cure', Math.min(game.combo, 24) / 3);
+    sound.play('cure', Math.min(e.combo, 24) / 3);
     if (ZOMBIES[e.z.type].boss) sound.play('epic-boss');
   }
   if (['dose', 'sale', 'upsell', 'raid', 'slam', 'shoo'].includes(e.type)) sound.play(e.type);
@@ -259,7 +261,10 @@ function frame(now) {
     const real = dt;
     dt = impact.time(dt);
     step(game, dt);
-    for (const e of game.events.splice(0)) handle(e);
+    // A slam cures many at once: give each its own place in the streak, so none skips a milestone.
+    const events = game.events.splice(0), cures = events.filter((e) => e.type === 'cure');
+    cures.forEach((e, i) => { e.combo = game.combo - cures.length + 1 + i; });
+    for (const e of events) handle(e);
     if (wait > 0 && (wait -= real) <= 0) {
       if (game.phase === 'closed') endScreen(false);
       else if (game.phase === 'won') wonScreen();
@@ -275,6 +280,7 @@ function frame(now) {
 view.resize();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('siege');
 
 // For the browser test and for poking at in the console.
 window.siege = { get game() { return game; }, view, legend };

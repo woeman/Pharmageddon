@@ -161,8 +161,10 @@ test('a damaged save still lets a boat be cleared', () => {
 });
 
 test('every mode has a name and a way back to town', () => {
-  for (const { id } of PAGES) assert.ok(world.mode(id), id);
-  assert.match(modeLinks(), /href="\.\/"/);
+  for (const { id } of PAGES) {
+    assert.ok(world.mode(id), id);
+    assert.match(modeLinks(id), /href="\.\/"/);
+  }
 });
 
 test('Maximum Daily Dose gives everyone half their course, and never clears a fresh boat', () => {
