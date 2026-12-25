@@ -3,22 +3,30 @@
 // looks to draw. The score only ever adds up things already saved.
 import { openBusiness } from './economy.js';
 
-const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1';
+const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1', FLING = 'pharmageddon.fling.v1', GARDEN = 'pharmageddon.garden.v1';
 export const STAGES = [0, 8, 22, 42]; // reputation needed for each look
 
 export function readSave(storage, key) {
   try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? {}; } catch { return {}; }
 }
 
+/** Names of the interns on staff, whether the town or a game rescued them. */
+export function staff(storage) {
+  const names = new Set(Object.keys(readSave(storage, TOWN).interns ?? {}));
+  if (readSave(storage, FLING).mack === true) names.add('Mack');
+  if (readSave(storage, GARDEN).sione === true) names.add('Sione');
+  return [...names];
+}
+
 /** Reputation, and what it is made of. */
 export function reputation(storage) {
-  const business = openBusiness(storage), town = readSave(storage, TOWN), battle = readSave(storage, BATTLE);
+  const business = openBusiness(storage), battle = readSave(storage, BATTLE);
   const parts = {
     games: business.played().length * 3,
     cures: Math.min(10, Math.floor(Math.sqrt(business.cures / 10))),
     pharmacies: ['city', 'paddington', 'wynnum'].reduce((sum, id) => sum + business.level(id), 0),
     rivals: Object.values(battle.beaten ?? {}).filter(Boolean).length * 2,
-    interns: Object.keys(town.interns ?? {}).length,
+    interns: staff(storage).length,
   };
   return { ...parts, total: Object.values(parts).reduce((a, b) => a + b, 0) };
 }

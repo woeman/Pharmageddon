@@ -1,13 +1,23 @@
-// Which page each playable mode lives on, until the town hub joins them up.
+import { jobRate } from './economy.js';
+
+// Which page each playable mode lives on. The town opens them, so adding a
+// mode here is all it takes to open its door on the map.
+export const TOWN = './';
 export const PAGES = [
-  { id: 'siege', page: './' },
+  { id: 'siege', page: 'siege.html' },
   { id: 'fling', page: 'fling.html' },
   { id: 'swipe', page: 'swipe.html' },
   { id: 'garden', page: 'garden.html' },
 ];
 
-/** Buttons to every other mode, as HTML for a title screen. */
-export function modeLinks(world, current) {
-  return `<nav class="modes" aria-label="Other games">${PAGES.filter((m) => m.id !== current)
-    .map((m) => `<a class="go quiet" href="${m.page}">${world.mode(m.id).name}</a>`).join('')}</nav>`;
-}
+/** The page for a mode, or undefined if it isn't built yet. */
+export const pageFor = (id) => PAGES.find((m) => m.id === id)?.page;
+
+/** The way back to town, as HTML for any screen. */
+export const townLink = () => `<nav class="modes"><a class="go quiet" href="${TOWN}">Back to town</a></nav>`;
+
+/** For a mode's end screen: what the job is worth to the three pharmacies. */
+export const payLine = (business, id) => `<p>This job brings the three pharmacies $${jobRate(business.best(id))} an hour. Empty the till in town.</p>`;
+
+/** The way out of a mode, as HTML for its title screen. */
+export const modeLinks = () => townLink();
