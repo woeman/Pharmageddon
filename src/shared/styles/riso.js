@@ -1,4 +1,5 @@
 // Corner Store Riso: three spot inks and a teal, printed one after the other on uncoated stock.
+import { sharedCss } from './shared-css.js';
 const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 function field(S, cells, r, sx = 1, sy = 1) {
   const cx = Math.max(1, Math.round(cells * sx)), cy = Math.max(1, Math.round(cells * sy)), g = Float32Array.from({ length: cx * cy }, r), o = new Float32Array(S * S);
@@ -181,10 +182,11 @@ ${S} dialog::backdrop { background: ${U}cc; } ${S} dialog:not(.howto, .styles) l
 ${S} #news { ${slab('#5fd0c6', C, 5)} color: ${K}; border-radius: 0; padding: 12px 20px 16px 16px; } ${S} .bar { border-radius: 0; }
 @media (max-height: 480px) and (min-width: 560px) { ${S} body > header { background: ${P}; border-bottom: 4px solid ${U}; } ${S} #doors { background: none; border: 0; } }
 `;
+const PAINTS = { paper: '#f4efe4', ink: '#1b1840', line: '#1f3b96', soft: '#ffe98f', glow: '#ffd42e', onGlow: '#1b1840', red: '#b8261f', teal: '#04796f', font: '"Titan One", Barlow, sans-serif', weight: 400, round: '0', shade: '4px 4px 0 #ff625a', wall: 'radial-gradient(circle, #ff625a 2.6px, #0000 3.2px) 0 0 / 12px 12px, #ffd42e' };
 export default {
   id: 'riso', name: 'Corner Store Riso', ground: '#8d8a9c', calm: false, base: 'paper',
   blurb: 'A small-press zine in coral, blue and yellow ink, printed slightly out of line.',
-  css: CSS,
+  css: CSS + sharedCss('riso', PAINTS),
   textures: { stock },
   passes: [
     { name: 'mean', scale: .125, frag: `void main(){ vec2 t=1./uSize*.25; vec4 s=vec4(0); for(int i=0;i<4;i++){ vec2 d=vec2(i%2==0?-1.:1.,i<2?-1.:1.)*t; s+=vec4(texture(uSmooth,uv+d).rgb,min(1.,texture(uFlow,uv+d).a*1.5)); } o=s/4.; }` },

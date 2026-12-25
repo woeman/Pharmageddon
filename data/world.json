@@ -225,6 +225,13 @@
    "location": "carpark",
    "genre": "stealth",
    "setup": "He sneaks in for supplies and leaves the right money"
+  },
+  {
+   "id": "finale",
+   "name": "The Last Dose",
+   "location": "city",
+   "genre": "boss battle",
+   "setup": "He drank the lot. He is taller than the city now, and he would like to talk to you about it"
   }
  ],
  "zombies": [

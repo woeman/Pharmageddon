@@ -13,7 +13,7 @@ export function wear(style, { calm }) {
   const pictures = createPictures(style), src = document.querySelector('#town, #street, #river, #floor, #threads');
   const off = [() => pictures.stop(), () => css.remove(), () => { delete root.dataset.restyle; }];
   if (src) off.push(cover(src, style, calm));
-  return { ready: pictures.ready, ahead: pictures.ahead, stop: () => off.forEach((undo) => undo()) };
+  return { ready: pictures.ready, ahead: pictures.ahead, canvas: pictures.canvas, stop: () => off.forEach((undo) => undo()) };
 }
 
 function cover(src, style, calm) {
@@ -44,7 +44,7 @@ function cover(src, style, calm) {
     const at = `position:absolute;left:${src.offsetLeft}px;top:${src.offsetTop}px;width:${w}px;height:${h}px;pointer-events:none;z-index:${getComputedStyle(src).zIndex};margin:0;`;
     if (at !== spot) out.style.cssText = spot = at;
     if (clear) { const blank = 'blank' in src.dataset; out.hidden = blank; if (blank) return; }
-    if (w && h) styler(over ? [src, over] : [src], Math.round(w * px), Math.round(h * px), px, calm() ? 0 : (now - start) / 1000);
+    if (w && h) styler(over ? [src, over] : [src], Math.round(w * px), Math.round(h * px), px, calm() ? 0 : (now - start) / 1000, src.camera);
     out.dataset.frames = Number(out.dataset.frames ?? 0) + 1; // for the browser test
   }
   requestAnimationFrame(tick);

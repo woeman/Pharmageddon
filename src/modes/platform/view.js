@@ -496,6 +496,7 @@ export function createView(canvas, { look = 1, line = () => '', groan = () => ''
       const aimX = h.x + (s.w < roomW ? 0 : Math.max(-1.4, Math.min(1.4, h.vx * 0.3 + h.face * 0.5))) - roomW / 2, aimY = h.y - 1.1 - (roomH + top) / 2 + (h.vy > 9 ? 1.6 : 0);
       const clampX = s.w <= roomW ? (s.w - roomW) / 2 : Math.max(0, Math.min(s.w - roomW, aimX)), clampY = Math.max(-top - 1.6, Math.min(s.h - roomH + 0.3, aimY));
       if (!cam.ready) { cam.x = clampX; cam.y = clampY; cam.ready = true; } else { cam.x += (clampX - cam.x) * (1 - Math.exp(-dt * 6)); cam.y += (clampY - cam.y) * (1 - Math.exp(-dt * (h.ground || h.vy > 9 ? 7 : 3.2))); }
+      canvas.camera = { x: cam.x * T, y: cam.y * T }; // for an art style, so its marks travel with the picture
       // Steel that has just gone, or just come back.
       if (s.rubbers.length) { let key = ''; const spots = []; for (let i = 0; i < s.rubbed.length; i++) if (s.rubbed[i] > 0) { key += `${i},`; spots.push(i); } if (key !== rubKey) { const old = new Set(rubKey.split(',')), fresh = new Set(key.split(',')); for (const i of new Set([...old, ...fresh])) if (i !== '' && old.has(i) !== fresh.has(i)) dirty(i % s.w, Math.floor(i / s.w)); rubKey = key; } }
       for (const f of fx) { f.t += dt; if (f.type === 'bit' || f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 22 * dt; } }

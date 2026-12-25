@@ -18,6 +18,7 @@
     "balance:runner": "node tools/runner.js",
     "balance:platform": "node tools/platform.js",
     "balance:glide": "node tools/glide.js",
+    "balance:finale": "node tools/finale.js",
     "offline": "node tools/offline-files.js"
   }
 }

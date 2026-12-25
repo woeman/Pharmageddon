@@ -7,9 +7,11 @@ import { heroStage } from '../shared/progress.js';
 import { pageFor } from '../shared/pages.js';
 import { openRoster } from '../shared/roster.js';
 import { sound } from '../shared/sound.js';
+import { inStyle } from '../shared/style.js';
 import { loadWorld } from '../shared/world.js';
 import { openTown } from '../town/save.js';
 import { GRADES, gradeOf, PETS } from '../modes/battle/config.js';
+import { createMirror } from './mirror.js';
 import '../shared/install.js';
 
 const $ = (id) => document.getElementById(id);
@@ -56,13 +58,20 @@ const RACK = ['stage1', 'stage2', 'stage3', 'stage4', 'siege', 'office', 'tower'
 const picture = (id) => (id === 'town' ? `stage${heroStage(storage)}` : id);
 const portrait = (id) => `assets/collection/hero/${picture(id)}.webp`;
 const line = Object.keys(OUTFITS);
-let shown = town.data.wearing;
-function wardrobe() {
-  const owned = line.filter(town.owns).length;
-  $('room').innerHTML = `<h2>The wardrobe</h2><p class="lead">${owned} of ${line.length} outfits. He wears your pick around town.</p>
-    <div class="stage" id="stage"><img alt="" width="720" height="1080"><button class="turn" data-step="-1" aria-label="Previous outfit">‹</button><button class="turn" data-step="1" aria-label="Next outfit">›</button></div>
-    <div class="label" id="label" aria-live="polite"></div>
-    <div class="rail">${line.map((id) => `<button data-outfit="${id}" class="${town.owns(id) ? '' : 'locked'}" aria-label="${OUTFITS[id].name}"><i style="background-position-x:${(RACK.indexOf(picture(id)) / (RACK.length - 1)) * 100}%"></i>${town.owns(id) ? fresh(`outfit:${id}`) : ''}</button>`).join('')}</div>`;
+let shown = Object.hasOwn(OUTFITS, town.data.wearing) ? town.data.wearing : 'town', part = 'outfits', drawing = 0;
+const PARTS = { outfits: ['Outfits', () => `${line.filter(town.owns).length} of ${line.length} earned or bought.`], sets: ['Ready-made', () => 'Forty whole outfits, off the peg.'], make: ['Make your own', () => 'Every piece, print and colour.'], face: ['Hair and face', () => 'All free. Changes stick as you make them.'] };
+const mirror = createMirror({
+  storage, business, town, dollars, calm: () => feel.calm, painting: () => picture(town.data.wearing),
+  stage: (pic, near, way) => hang(pic, way, near), bought: dressed, say, go: (to) => { location.hash = `wardrobe/${to}`; },
+  noise: (kind) => { sound.unlock(); sound.play(kind, -6); },
+});
+function wardrobe(to) {
+  part = Object.hasOwn(PARTS, to) ? to : 'outfits';
+  mirror.close();
+  $('room').innerHTML = `<div class="top"><h2>The wardrobe</h2><nav class="parts" aria-label="Parts of the wardrobe">${Object.entries(PARTS).map(([id, [name]]) => `<a href="#wardrobe/${id}" aria-current="${id === part ? 'page' : 'false'}">${name}</a>`).join('')}</nav><p class="lead">${PARTS[part][1]()} He wears your pick around town.</p></div>
+    <div class="stage" id="stage"><img class="who" alt="" width="720" height="1080">${['outfits', 'sets'].includes(part) ? '<button class="turn" data-step="-1" aria-label="Previous outfit">‹</button><button class="turn" data-step="1" aria-label="Next outfit">›</button>' : ''}</div>
+    <div class="panel" id="panel">${part === 'outfits' ? `<div class="label" id="label" aria-live="polite"></div>
+    <div class="rail">${line.map((id) => `<button data-outfit="${id}" class="${town.owns(id) ? '' : 'locked'}" aria-label="${OUTFITS[id].name}"><i style="background-position-x:${(RACK.indexOf(picture(id)) / (RACK.length - 1)) * 100}%"></i>${town.owns(id) ? fresh(`outfit:${id}`) : ''}</button>`).join('')}</div>` : ''}</div>`;
   for (const b of $('room').querySelectorAll('[data-outfit]')) b.addEventListener('click', () => tryOn(b.dataset.outfit));
   for (const b of $('room').querySelectorAll('[data-step]')) b.addEventListener('click', () => step(Number(b.dataset.step)));
   let from = null;
@@ -70,22 +79,27 @@ function wardrobe() {
   stage.addEventListener('pointerdown', (e) => { from = e.clientX; });
   stage.addEventListener('pointerup', (e) => { if (from !== null && Math.abs(e.clientX - from) > 40) step(e.clientX < from ? 1 : -1); from = null; });
   stage.addEventListener('pointercancel', () => { from = null; });
+  if (part !== 'outfits') { mirror.open(part, $('panel')); return; }
   tryOn(shown, false);
   box.look(line.filter(town.owns).map((id) => `outfit:${id}`));
 }
-function step(by) { tryOn(line[(line.indexOf(shown) + by + line.length) % line.length]); }
+/** Bring a new picture on to the stage. */
+function hang(pic, way = 0, near = false) {
+  const old = $('stage')?.querySelector('.who'); if (!old) return;
+  pic.classList.add('who'); pic.classList.toggle('near', near); old.replaceWith(pic);
+  if (way && !feel.calm) pic.animate([{ transform: `translateX(${way * 34}%) rotate(${way * 3}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' });
+}
+function step(by) { if (part !== 'outfits') { mirror.step(by); return; } tryOn(line[(line.indexOf(shown) + by + line.length) % line.length]); }
 async function tryOn(id, noisy = true) {
   const way = Math.sign(line.indexOf(id) - line.indexOf(shown)) || 1;
   shown = id;
   if (noisy) { sound.unlock(); sound.play('pop', -6); }
   tag();
-  const img = $('stage').querySelector('img'), next = new Image();
-  next.src = portrait(id);
-  await next.decode().catch(() => {});
-  if (shown !== id || !img.isConnected) return; // moved on while it loaded
-  img.src = next.src;
-  img.alt = `The pharmacist wearing ${OUTFITS[id].name}`;
-  if (noisy && !feel.calm) img.animate([{ transform: `translateX(${way * 34}%) rotate(${way * 3}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' });
+  const mine = ++drawing;
+  let next = await mirror.wearing(picture(id)).catch(() => null);
+  if (next) { next = inStyle(next); next.setAttribute('role', 'img'); next.setAttribute('aria-label', `The pharmacist wearing ${OUTFITS[id].name}`); } else { next = new Image(720, 1080); next.src = portrait(id); next.alt = `The pharmacist wearing ${OUTFITS[id].name}`; await next.decode().catch(() => {}); }
+  if (mine !== drawing || part !== 'outfits' || !$('stage')) return; // moved on while it loaded
+  hang(next, noisy ? way : 0);
   for (const n of [1, line.length - 1]) new Image().src = portrait(line[(line.indexOf(id) + n) % line.length]); // so the next swipe is instant
 }
 /** The name, and what to do about it. */
@@ -104,7 +118,7 @@ function tag() {
 }
 function dressed() {
   sound.unlock(); sound.play('buy');
-  till(); earned(settle(storage)); tag();
+  till(); earned(settle(storage)); if (part === 'outfits') tag();
   $('stage').classList.remove('lit'); void $('stage').offsetWidth; $('stage').classList.add('lit');
 }
 
@@ -158,6 +172,14 @@ const ROOMS = { today: ['Today', today], wardrobe: ['Wardrobe', wardrobe], pets:
 const NEWS_IN = { outfit: 'wardrobe', pet: 'pets', trophy: 'trophies' };
 function till() { $('cash').textContent = dollars(business.cash); }
 let timer = 0;
+/** A short word at the foot of the screen, with a way to take it back. */
+function say(text, action, run) {
+  $('news').innerHTML = `<span>${text}</span>${action ? `<button>${action}</button>` : ''}`;
+  $('news').className = 'on';
+  $('news').querySelector('button')?.addEventListener('click', () => { $('news').className = ''; run(); });
+  clearTimeout(timer);
+  timer = setTimeout(() => { $('news').className = ''; }, 6000);
+}
 /** Say what has just been earned, and put a dot on the door it is behind. */
 function earned(list) {
   if (!list.length) return;
@@ -169,12 +191,13 @@ function earned(list) {
   clearTimeout(timer);
   timer = setTimeout(() => { $('news').className = ''; }, 6000);
 }
-function enter(name, focus = true) {
-  const at = Object.hasOwn(ROOMS, name) ? name : 'today';
+function enter(hash, focus = true) {
+  const [name, to] = hash.split('/'), was = document.body.dataset.room, at = Object.hasOwn(ROOMS, name) ? name : 'today';
   box = openCollection(storage);
   document.body.dataset.room = at;
   for (const b of document.querySelectorAll('[data-room]')) if (b !== document.body) { b.setAttribute('aria-current', b.dataset.room === at ? 'page' : 'false'); if (b.dataset.room === at) b.classList.remove('fresh'); }
-  ROOMS[at][1]();
+  ROOMS[at][1](to);
+  if (was === at && to) { $('room').querySelector(`.parts [href$="/${to}"]`)?.focus({ preventScroll: true }); return; }
   scrollTo(0, 0);
   if (focus) $('room').focus({ preventScroll: true });
 }
@@ -182,7 +205,7 @@ $('doors').innerHTML = Object.entries(ROOMS).map(([id, [name]]) => `<a href="#${
 addEventListener('hashchange', () => enter(location.hash.slice(1)));
 addEventListener('pointerdown', () => { sound.unlock(); sound.music('town-indoors'); }, { once: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) sound.hush(); else sound.unlock(); });
-addEventListener('keydown', (e) => { if (document.body.dataset.room === 'wardrobe' && !document.querySelector('dialog') && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); } });
+addEventListener('keydown', (e) => { if (document.body.dataset.room === 'wardrobe' && ['outfits', 'sets'].includes(part) && !document.querySelector('dialog') && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); } });
 // The Back button can bring back this page as it was left, before the last game.
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 

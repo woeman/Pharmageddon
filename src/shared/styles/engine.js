@@ -5,7 +5,7 @@ const VERT = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0,1); }`;
 const HEAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D uFrame, uSmooth, uFlow, uMask; uniform vec2 uRes, uSize; uniform float uTime, uPx, uPic;
+uniform sampler2D uFrame, uSmooth, uFlow, uMask; uniform vec2 uRes, uSize; uniform float uTime, uPx, uPic; uniform vec2 uScroll;
 #define TAU 6.2831853
 float luma(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -53,8 +53,8 @@ export function createStyler(out, style, { clear = false, still = false } = {}) 
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const stack = document.createElement('canvas');
   const load = (t, from) => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from); };
-  /** sources: canvases or pictures, stacked bottom to top. px: screen pixels to a CSS pixel. */
-  function draw(sources, W, H, px, time) {
+  /** camera: how far the game has scrolled, in CSS pixels. Sources: canvases or pictures, stacked bottom to top. px: screen pixels to a CSS pixel. */
+  function draw(sources, W, H, px, time, camera) {
     if (out.width !== W || out.height !== H) { out.width = W; out.height = H; }
     let src = sources[0];
     if (sources.length > 1 || clear) {
@@ -72,7 +72,7 @@ export function createStyler(out, style, { clear = false, still = false } = {}) 
       gl.bindFramebuffer(gl.FRAMEBUFFER, p.last ? null : p.f); gl.viewport(0, 0, w, h); gl.useProgram(p.pr);
       let unit = 0; const bind = (n, t) => { const l = gl.getUniformLocation(p.pr, n); if (!l) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(l, unit++); };
       bind('uFrame', frame); if (mask) bind('uMask', mask); for (const q of passes) { if (q === p) break; bind(q.name === 'smooth' ? 'uSmooth' : q.name === 'flow' ? 'uFlow' : q.name, q.t); bind(`${q.name}_`, q.t); } for (const n in stills) bind(n, stills[n]);
-      const u = (n) => gl.getUniformLocation(p.pr, n); gl.uniform2f(u('uRes'), W, H); gl.uniform2f(u('uSize'), w, h); gl.uniform1f(u('uTime'), time); gl.uniform1f(u('uPx'), px); gl.uniform1f(u('uPic'), still ? 1 : 0);
+      const u = (n) => gl.getUniformLocation(p.pr, n); gl.uniform2f(u('uRes'), W, H); gl.uniform2f(u('uSize'), w, h); gl.uniform1f(u('uTime'), time); gl.uniform1f(u('uPx'), px); gl.uniform1f(u('uPic'), still ? 1 : 0); gl.uniform2f(u('uScroll'), camera?.x ?? 0, camera?.y ?? 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
     }
   }

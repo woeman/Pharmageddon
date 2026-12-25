@@ -3,7 +3,7 @@
 // so a style needs no pictures of its own to download.
 import { createStyler } from './engine.js';
 
-const OURS = /\/assets\/(?!town\/looks\/[^/]+\.webp|icons\/)[^"')]+\.webp$/; // not the pictures you pick a style from
+const OURS = /\/assets\/(?!town\/looks\/[^/]+\.webp|icons\/|looks\/)[^"')]+\.webp$/; // not the pictures you pick a style or clothes from
 const URLS = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
 const LARGEST = 4096;
 
@@ -11,15 +11,19 @@ export function createPictures(style) {
   const kept = new Map(); // address -> its painted copy
   const undo = new Map(); // element or rule -> how to put it back
   const sheets = new Map(); // stylesheet -> its rules that show pictures
-  const queue = [];
+  const queue = [], copies = new WeakMap();
   let alive = true, working = false, tool = null, resting = 0;
 
   // ---- Painting ------------------------------------------------------------
-  function paint(img) {
+  function brush(from, w, h) {
     if (!tool) { const canvas = document.createElement('canvas'); tool = { canvas, draw: createStyler(canvas, style, { clear: true, still: true }) }; }
-    const fit = Math.min(1, LARGEST / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * fit), h = Math.round(img.naturalHeight * fit);
     // Pictures are drawn at about twice the size they show, and small ones at less.
-    tool.draw([img], w, h, Math.max(0.8, Math.min(2.2, Math.min(w, h) / 420)), 0);
+    tool.draw([from], w, h, Math.max(0.8, Math.min(2.2, Math.min(w, h) / 420)), 0);
+    return tool.canvas;
+  }
+  function paint(img) {
+    const fit = Math.min(1, LARGEST / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * fit), h = Math.round(img.naturalHeight * fit);
+    brush(img, w, h);
     return new Promise((done, fail) => tool.canvas.toBlob((blob) => (blob ? done(URL.createObjectURL(blob)) : fail(new Error('No picture'))), 'image/webp', 0.9));
   }
   /** The painted copy of a picture, or the picture itself if it can't be painted.
@@ -53,6 +57,18 @@ export function createPictures(style) {
     if (alive) resting = setTimeout(rest, 5000); else rest();
   }
   const next = () => queue.splice(Math.max(0, queue.findIndex((one) => one.now)), 1)[0];
+  /** A canvas the game keeps, such as the player's own hero, painted at once. */
+  function canvas(from) {
+    let to = copies.get(from);
+    if (to) return to;
+    clearTimeout(resting);
+    to = document.createElement('canvas');
+    to.width = from.width; to.height = from.height;
+    to.getContext('2d').drawImage(brush(from, from.width, from.height), 0, 0);
+    copies.set(from, to);
+    if (!working) resting = setTimeout(rest, 5000);
+    return to;
+  }
   /** Nothing to paint for a while: give the memory back. */
   function rest() { tool?.draw.free(); tool = null; }
 
@@ -96,7 +112,7 @@ export function createPictures(style) {
   }
   function look(el) {
     if (el instanceof HTMLImageElement) {
-      if (!OURS.test(el.src)) return null;
+      if (!OURS.test(el.src) || el.closest('.styles')) return null;
       const from = el.src, one = painted(from);
       const set = (url) => { if (el.src !== from) return; undo.set(el, () => { if (el.src === url) el.src = from; }); el.src = url; };
       if (one.url) { if (one.url !== from) set(one.url); return null; }
@@ -104,7 +120,7 @@ export function createPictures(style) {
       return one.wait.then((url) => { if (alive && url !== from) set(url); el.style.opacity = ''; });
     }
     const css = el.style?.backgroundImage;
-    if (!css || !css.includes('/assets/') || !css.includes('.webp')) return null;
+    if (!css || !css.includes('assets/') || !css.includes('.webp')) return null;
     let mine = null; // stop if the game has changed it since
     return swap(css, document.baseURI, (next) => {
       if (mine !== null && el.style.backgroundImage !== mine) return;
@@ -129,6 +145,7 @@ export function createPictures(style) {
   return {
     /** Everything on show now has been painted. */
     ready,
+    canvas,
     /** Paint some pictures before they are needed. */
     ahead: (addresses) => Promise.all(addresses.map((a) => new URL(a, document.baseURI).href).filter((a) => OURS.test(a)).map((a) => painted(a, true).wait)),
     stop() {

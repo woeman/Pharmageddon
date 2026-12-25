@@ -2,6 +2,7 @@
 // the queue outside, the timing ring, cut-ins and the stitching when things land.
 import { feel, impact } from '../../shared/epic.js';
 import { paintAhead } from '../../shared/style.js';
+import { voice } from '../../shared/voice.js';
 import { PETS } from './config.js';
 
 export const ART = new URL('../../../assets/battle/', import.meta.url);
@@ -416,7 +417,7 @@ export function createView() {
 
   // ---- Cut-ins ---------------------------------------------------------------
   /** A band of satin with someone on it, saying something. Tap to move on. */
-  function cutin({ side, art, frame, frames, ratio, name, text, colours, hold = 2600, flip = false }) {
+  function cutin({ side, voice: who, art, frame, frames, ratio, name, text, colours, hold = 2600, flip = false }) {
     const el = $('cutin');
     el.hidden = false; el.className = side;
     el.innerHTML = '<div class="band"></div><div class="who"></div><blockquote><cite></cite><span></span></blockquote>';
@@ -424,6 +425,7 @@ export function createView() {
     band.style.setProperty('--a', colours[0]); band.style.setProperty('--b', colours[1]);
     Object.assign(person.style, { aspectRatio: ratio, backgroundImage: url(art), backgroundSize: `${frames * 100}% 100%`, backgroundPosition: `${(frame / (frames - 1)) * 100}% 0`, scale: flip ? '-1 1' : '1 1' });
     quote.firstChild.textContent = name; quote.lastChild.textContent = text;
+    voice.say(who, text);
     const from = side === 'left' ? -1 : 1, quick = { duration: feel.calm ? 1 : 300, easing: 'cubic-bezier(.2,.9,.3,1.15)', fill: 'backwards' };
     band.animate([{ transform: `translateX(${-from * 110}%)` }, { transform: 'none' }], quick);
     person.animate([{ transform: `translateX(${from * 100}cqw)` }, { transform: 'none' }], { ...quick, delay: feel.calm ? 0 : 90 });
@@ -433,16 +435,16 @@ export function createView() {
       const end = () => {
         if (performance.now() - born < 280) return; // the tap that opened it
         clearTimeout(timer); el.removeEventListener('pointerdown', end); removeEventListener('keydown', end);
-        el.hidden = true; done();
+        el.hidden = true; voice.stop(); done();
       };
       const timer = setTimeout(end, Math.max(hold, 1100 + text.length * 48));
       el.addEventListener('pointerdown', end); addEventListener('keydown', end);
     });
   }
   const talk = {
-    rival: (r, frame, text) => cutin({ side: 'right', art: `rival-${r.id}`, frame, frames: 3, ratio: '580 / 660', name: r.name, text, colours: COLOURS[r.id] }),
-    hero: (text) => cutin({ side: 'left', art: `hero-${look}`, frame: 1, frames: 2, ratio: '680 / 660', name: 'The pharmacist', text, colours: ['#6b2c86', '#c0307a'] }),
-    pet: (id, name, pose_, text, left = true, colours = ['#ffb02e', '#e02c78']) => cutin({ side: left ? 'left' : 'right', art: `pet-${id}`, frame: POSES.indexOf(pose_), frames: 6, ratio: '560 / 500', name, text, colours, flip: (PETS[id].faces === 1) !== left }),
+    rival: (r, frame, text) => cutin({ side: 'right', voice: r.id, art: `rival-${r.id}`, frame, frames: 3, ratio: '580 / 660', name: r.name, text, colours: COLOURS[r.id] }),
+    hero: (text) => cutin({ side: 'left', voice: 'hero', art: `hero-${look}`, frame: 1, frames: 2, ratio: '680 / 660', name: 'The pharmacist', text, colours: ['#6b2c86', '#c0307a'] }),
+    pet: (id, name, pose_, text, left = true, colours = ['#ffb02e', '#e02c78']) => cutin({ side: left ? 'left' : 'right', voice: id, art: `pet-${id}`, frame: POSES.indexOf(pose_), frames: 6, ratio: '560 / 500', name, text, colours, flip: (PETS[id].faces === 1) !== left }),
   };
 
   return {

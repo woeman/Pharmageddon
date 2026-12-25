@@ -1,4 +1,5 @@
 // Hanji Ink: mineral pigment and brush line on warm mulberry paper.
+import { sharedCss } from './shared-css.js';
 const S = 1024;
 function rnd(seed) { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** Mulberry paper. Red: the sheet with its long fibres. Green: soft cloudiness. Blue: grain that catches a dry brush. */
@@ -303,6 +304,7 @@ const WIDEPAGE = `@media (min-width: 700px) {
   ${H}[data-game="stealth"] #legend .slab { clip-path: polygon(44% 0, 100% 0, 100% 100%, 30% 100%) !important; }
 }
 @media (max-height: 480px) and (orientation: landscape) { ${H}:is([data-game="stealth"], [data-game="platform"]) .title { background: linear-gradient(90deg, #f3e8d0 44%, #f3e8d000 66%), #efe3cb var(--poster) 100% 0 / 52% auto no-repeat !important; } }`;
+const PAINTS = { paper: '#fbf3e1', ink: '#231e1f', line: '#231e1f', soft: '#f0dfbd', glow: '#e3b066', onGlow: '#231e1f', red: '#9c2a1a', teal: '#0b7a70', font: '"Potta One", Bangers, sans-serif', weight: 400, round: '9px 12px 8px 13px / 12px 8px 13px 9px', shade: '0 2px 6px #4a3a2230', wall: '#efe0c2' };
 export default {
   id: 'hanji', name: 'Hanji Ink', calm: true, base: 'paper',
   blurb: 'Soft mineral paint and a loose black brush line on warm mulberry paper.',
@@ -315,5 +317,5 @@ export default {
     { name: 'pig', scale: .5, frag: PIG }, { name: 'soft0', scale: .25, frag: WIDE('pig', 'vec2(1,0)', 1.6) }, { name: 'soft1', scale: .25, frag: WIDE('soft0', 'vec2(0,1)', 1.6) },
     { name: 'across', scale: .75, frag: ACROSS }, { name: 'along', scale: .75, frag: ALONG }, { name: 'final', frag: FINAL },
   ],
-  css: CSS + WIDEPAGE,
+  css: CSS + WIDEPAGE + sharedCss('hanji', PAINTS),
 };

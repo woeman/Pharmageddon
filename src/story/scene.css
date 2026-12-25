@@ -1,0 +1,77 @@
+/* Story scenes: bold manga panels over the backdrop of whichever game it is. */
+#scene { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #12081f; color: #1d1026; cursor: pointer; font: 700 20px/1.35 Barlow, system-ui, sans-serif; touch-action: manipulation; animation: scene-in .25s both; --gold: #ffd23c; --teal: #5effe2; --ink: #1d1026; --paper: #fff6e6; }
+#scene.out { opacity: 0; transition: opacity .25s; pointer-events: none; }
+#scene [hidden] { display: none; }
+#scene .back { position: absolute; inset: -3%; background: center 40% / cover no-repeat; animation: scene-in .5s both, scene-drift 24s ease-out both; }
+#scene .at-club { background-position: 82% 50%; } #scene .at-marsh { background-position: 50% 40%; } #scene .at-ibis { background-position: 50% 12%; }
+/* Pictures with writing on have to fit across a phone. */
+@media (max-aspect-ratio: 4/5) {
+  #scene :is(.at-label, .at-sign, .at-sign-after) { background-size: 112vw auto; background-position: 50% 0; background-color: var(--below); }
+  #scene :is(.at-label, .at-sign, .at-sign-after)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 84vw, var(--below) 111vw); }
+}
+#scene .at-label { --below: #2c4a1c; } #scene .at-sign, #scene .at-sign-after { --below: #6b3038; }
+#scene .backs::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#12081f55, #12081f00 30%, #12081f22 55%, #12081fd0); }
+#scene .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+#scene .who { position: absolute; bottom: 142px; height: min(58vh, calc((100vw + 36px) / var(--room, 1)), 640px); transition: filter .2s, opacity .2s, translate .2s; }
+#scene .who i { display: block; height: 100%; transform-origin: 50% 100%; background-repeat: no-repeat; filter: drop-shadow(0 0 1px #1d1026) drop-shadow(0 10px 14px #0009); }
+/* The player's own hero is drawn head to toe. He shows from the hips up, like everyone else. */
+#scene .who i.own { position: relative; clip-path: inset(-40% -40% 0); } #scene .who i.own canvas { position: absolute; left: 50%; top: -7%; height: 200%; translate: -50%; }
+#scene .who.hero { left: max(-60px, calc(50vw - 660px)); animation: scene-left .32s cubic-bezier(.15,.9,.25,1.05) both; }
+#scene .who.other { right: max(-60px, calc(50vw - 640px)); animation: scene-right .32s cubic-bezier(.15,.9,.25,1.05) both; }
+#scene .who.quiet { filter: brightness(.45) saturate(.7); }
+#scene .who.loud { height: min(66vh, calc((100vw + 60px) / var(--room, 1)), 720px); }
+#scene .who.small { height: min(34vh, 62vw, 360px); right: max(4vw, calc(50vw - 480px)); }
+#scene .who.phone { height: auto; bottom: 214px; right: max(6vw, calc(50vw - 420px)); }
+#scene .who.phone i { width: 108px; height: 190px; border-radius: 18px; border: 6px solid var(--ink); background: radial-gradient(circle at 50% 36%, #fff6e6 0 22px, #0000 23px), linear-gradient(#ff8ac0, #8a4fd0); filter: none; animation: scene-ring .5s infinite alternate; }
+
+#scene .who.phone::after { content: "Mum"; position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; color: #fff6e6; font: 400 34px/1 Bangers, sans-serif; }
+
+#scene .say { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); width: min(760px, calc(100% - 24px)); min-height: 132px; translate: -50%; padding: 20px 22px 24px; background: var(--paper); border: 5px solid var(--ink); box-shadow: 0 0 0 3px var(--gold), 0 8px 0 3px #0007; clip-path: none; }
+#scene .say b { position: absolute; left: 14px; top: -20px; padding: 3px 14px 2px; background: var(--ink); color: var(--gold); font: 400 23px/1.2 Bangers, Impact, sans-serif; letter-spacing: .03em; rotate: -1.5deg; }
+#scene .say.mine b { color: var(--teal); }
+#scene .say p { margin: 0; font-size: 21px; text-wrap: pretty; }
+#scene .say.loud p { font-size: 25px; line-height: 1.2; }
+#scene .say.told { background: #1d1026ee; color: var(--paper); box-shadow: 0 0 0 3px #ffd23c88; }
+#scene .say.told p { font-weight: 500; }
+#scene .say .rest { visibility: hidden; }
+#scene .more { position: absolute; right: 16px; bottom: 10px; width: 16px; height: 9px; background: #c2502f; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: scene-nod .5s infinite alternate; }
+#scene .answers { display: grid; gap: 10px; } #scene .answers:not(:empty) { margin-top: 14px; }
+#scene .answers button { min-height: 50px; padding: 9px 16px; border: 3px solid var(--ink); background: var(--gold); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+#scene .answers button.before::after { content: " (last time)"; font-weight: 500; }
+#scene button:focus-visible { outline: 4px solid var(--teal); outline-offset: 3px; }
+#scene .skip { position: absolute; right: calc(12px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); min-width: 72px; min-height: 46px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); font: 700 18px/1 Barlow, sans-serif; cursor: pointer; }
+#scene .far { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #0006; } #scene .far i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .3s; }
+
+#scene .big { position: absolute; left: 0; right: 0; top: 50%; padding: 26px 14px 30px; text-align: center; background: var(--ink); border-block: 6px solid var(--gold); color: var(--paper); transform: translateY(-50%) rotate(-4deg) scale(1.06); animation: scene-stamp .3s cubic-bezier(.2,.8,.3,1.15) both; }
+#scene .big small { display: block; margin-bottom: 6px; color: var(--teal); font: 700 clamp(17px, 4.6vw, 26px)/1.2 Barlow, sans-serif; }
+#scene .big strong { display: block; color: var(--gold); font: 400 clamp(52px, 15vw, 132px)/.95 Bangers, Impact, sans-serif; text-wrap: balance; text-shadow: 0 5px 0 #c2305c; }
+
+#scene .big q { display: inline-block; margin-top: 20px; padding: 8px 16px; max-width: 620px; background: #efe6d2; color: #1d1026; font: 700 clamp(15px, 4vw, 20px)/1.25 Barlow, sans-serif; quotes: none; }
+
+/* With room beside the box, people stand right on the bottom of the screen. */
+@media (min-width: 1000px) { #scene .who:not(.small, .phone) { bottom: -4px; height: min(80vh, 760px); } #scene .who.loud:not(.small) { height: min(88vh, 840px); } }
+@media (max-height: 520px) {
+  #scene .who:not(.small, .phone) { height: 92vh; bottom: -4px; } #scene .who.other:not(.small) { right: 70px; } #scene .who.small { height: 48vh; bottom: 110px; } #scene .who.phone { bottom: 130px; }
+  #scene .say { min-height: 92px; padding: 14px 18px 16px; } #scene .say p, #scene .say.loud p { font-size: 18px; } #scene .answers { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { #scene .who.hero:not(.quiet) { z-index: 1; } #scene .say { z-index: 2; } #scene .who.quiet { opacity: 0; } #scene .who.hero { left: -30px; } #scene .who.other { right: -30px; } #scene .who.small, #scene .who.phone { right: 7vw; } }
+@keyframes scene-in { from { opacity: 0; } }
+@keyframes scene-drift { from { scale: 1.07; } }
+@keyframes scene-left { from { transform: translateX(-60%); opacity: 0; } }
+@keyframes scene-right { from { transform: translateX(60%); opacity: 0; } }
+@keyframes scene-stamp { from { opacity: 0; transform: translateY(-50%) rotate(-9deg) scale(1.9); } }
+@keyframes scene-nod { to { transform: translateY(4px); } }
+@keyframes scene-ring { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes scene-shake { 20% { transform: translate(-9px, 5px); } 40% { transform: translate(8px, -6px); } 60% { transform: translate(-5px, -3px); } 80% { transform: translate(3px, 4px); } }
+#scene.shake { animation: scene-shake .42s; }
+.calm #scene *, .calm #scene { animation: none !important; transition: none !important; }
+.calm #scene .big { transform: translateY(-50%); }
+
+/* The manga mark by someone's head. */
+#scene .mark { position: absolute; top: 2%; width: clamp(46px, 13%, 84px); pointer-events: none; }
+#scene .mark svg { display: block; width: 100%; overflow: visible; animation: scene-mark .34s cubic-bezier(.2,.9,.3,1.4) both; }
+#scene .who.hero .mark { left: 56%; } #scene .who.other .mark { left: 16%; }
+#scene .who.small .mark { left: 0; top: -6%; } #scene .who.slim .mark { left: -20%; width: 26%; }
+#scene .who.quiet .mark { display: none; }
+@keyframes scene-mark { from { transform: scale(0) rotate(-40deg); } }

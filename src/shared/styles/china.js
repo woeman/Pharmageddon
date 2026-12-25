@@ -1,4 +1,5 @@
 // Blue Willow China: cobalt brushwork under a white glaze. Teal enamel is the one other colour, and it means medicine.
+import { sharedCss } from './shared-css.js';
 const AVG = `void main(){ vec2 t=1./uRes; vec4 s=vec4(0); for(int y=0;y<4;y++) for(int x=0;x<4;x++){ vec2 q=uv+(vec2(x,y)-1.5)*t*uPx; s+=vec4(texture(uSmooth,q).rgb, min(1.,texture(uFlow,q).a*2.5)); } o=s/16.; }`;
 const WIDE = (src, d) => `void main(){ vec2 t=${d}/uRes*uPx*7.; vec4 s=vec4(0); float w=0.; for(int i=-9;i<=9;i++){ float g=exp(-float(i*i)/32.); s+=g*texture(${src}, uv+t*float(i)); w+=g; } o=s/w; }`;
 // What stands where, very small: r a white coat, g black hair or trousers, b medicine's teal, a anything near it in colour
@@ -272,6 +273,7 @@ const CSS = `
 @[data-game="collection"] h3 { color: #2450a4 !important; }
 @media (max-height: 480px) and (min-width: 560px) { @[data-game="collection"] body > header { background: #fbf9f2; border-bottom: 2px solid #2450a4; } @[data-game="collection"] #doors { background: none; border: 0; box-shadow: none; } }
 `;
+const PAINTS = { paper: '#fbf9f2', ink: '#16306e', line: '#2450a4', soft: '#dbe6f3', glow: '#bcd2ee', onGlow: '#16306e', red: '#2450a4', teal: '#12766c', font: '"Londrina Solid", Barlow, sans-serif', weight: 400, round: '10px', shade: '0 0 0 3px #fbf9f2, 0 0 0 5px #9dbbe2', wall: '#e3ebf5' };
 export default {
   id: 'china', name: 'Blue Willow China', blurb: 'The whole game painted in cobalt on an old porcelain plate.', ground: '#8ea6cf',
   textures: { crackle },
@@ -280,5 +282,5 @@ export default {
     { name: 'mean', scale: .02, frag: MEAN }, { name: 'sense', scale: .125, frag: SENSE }, { name: 'near1', scale: .125, frag: SPREAD('sense', 'vec2(1,0)') }, { name: 'near2', scale: .125, frag: SPREAD('near1', 'vec2(0,1)') },
     { name: 'paint', scale: .5, frag: PAINT }, { name: 'along', scale: .5, frag: ALONG }, { name: 'load', scale: .02, frag: LOAD }, { name: 'final', frag: FINAL },
   ],
-  css: CSS.replace(/@(?!media|keyframes)/g, 'html[data-restyle="china"]'),
+  css: CSS.replace(/@(?!media|keyframes)/g, 'html[data-restyle="china"]') + sharedCss('china', PAINTS),
 };

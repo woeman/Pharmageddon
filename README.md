@@ -10,7 +10,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 **The town** is the front page.
 
-- Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD.
+- Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD, and hold Shift to sprint.
 - The big button (or space) does whatever it says: cure, talk, read, go in or play.
 - Games (or G) starts any open game from wherever you are. Map (or M) walks you to a place.
 - Style (or L) repaints the whole town. Golden Hour and Neon After Dark are the epic ones. Watercolour Morning, Moonlit Woodblock and Paper Cut-Outs are calmer.
@@ -22,6 +22,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 - Three small jobs a day, called scripts. Each pays, and filling all three earns a stamp. Missing a day loses nothing.
 - Twenty outfits, twelve pet interns and twenty-seven trophies in bronze, silver and gold. Eight outfits come with the job or are sold in town. The rest, and five of the pets, are earned by playing. Nothing costs real money.
+- The wardrobe has a mirror. Hair and face covers 22 hairstyles, skin, eyes, beards, make-up, glasses, hats, jewellery and his voice, all free. Make your own puts clothes together piece by piece, in 36 prints and any colour. There are also forty ready-made outfits to buy or alter, and twelve hangers to keep whole looks on. The town and the staff room show him that way. The games keep their own paintings of him.
 - Everything is counted from the saves the games already keep, so old progress is credited the first time you look.
 
 **Every game has a How to play card.** It opens by itself the first time, and again from the title screen, the pause screen, the Games list and any door in town. It shows the controls for the device you're on. A game that isn't nice on that device says so before it opens.
@@ -155,6 +156,12 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Fourteen cures ready Fold: he becomes a paper dart, flies level and cures everyone underneath.
 - On a keyboard, hold space or the down arrow to tuck, and F folds.
 
+## The story
+
+Fourteen chapters lead from the town through every game to a last boss and an ending. The goal button under the cash says what's next, and every game stays open from the Games button whatever chapter it is. Each chapter opens with a scene, then its game is played once, then a second scene plays back in town. Scenes can be skipped, and played again from the Case file, which also keeps the rivals' favours, the staff chat, Mum's missed calls and the torn label. The last boss, The Last Dose, is at <http://localhost:8000/finale.html>; it joins the Games list when the story reaches it. The calm setting stills the scenes and the rain.
+
+Who did it, how it ends and why the shop is called Dose & Sons are all in `data/story.json`, which is one long spoiler. To change the words, edit that file and run `npm test`, which checks that every person, place and sound in it exists and that nothing is given away early.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet, once it has had a few minutes online to save itself (about 70 MB). Computers save the whole game from a browser tab too. A phone in a browser tab saves only the town and the games it opens, to spare its data.
@@ -183,10 +190,17 @@ To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to
 | `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
 | `src/shared/epic.js`, `epic.css` | Big hits for every mode: pauses, camera kicks, streaks, the super move and the calm setting. Draw flashes through `impact`, which allows two a second at most |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
+| `src/shared/voice.js` | The made-up talking voices: who sounds like what, the language, and the voices he can choose from |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
+| `src/shared/story.js`, `data/story.json` | Where the player is in the story, and every word of it |
+| `src/story`, `assets/story` | The scene player, who's in it and their pictures |
+| `src/shared/gesture.js`, `assets/story/poses` | How everyone moves when they talk, and the picture for each pose. A line without a gesture gets one that suits its words |
+| `src/town/story.js` | The story in town: the goal, favours, scraps and the Case file |
+| `src/modes/finale`, `assets/finale` | The last boss |
 | `src/shared/pages.js`, `modes.js` | The page each mode lives on, the way back to town, and what a job pays |
 | `src/shared/prizes.js` | Every outfit, prize pet and trophy, and what earns it. Change prizes here |
 | `src/shared/collection.js`, `diary.js`, `gifts.js` | Today's scripts, handing out prizes, and what was done today |
+| `src/shared/look`, `src/collection/mirror.js` | His hair, face and clothes: what there is, how it is drawn, and the screen for choosing. Notes in `assets/looks/README.md` |
 | `src/collection`, `src/town/collection.js` | The staff room, and its button and news in town |
 | `src/shared/howto-text.js`, `assets/howto` | How each game is played, and how nice it is on each device. Change this when a game's controls change |
 | `src/shared/howto.js`, `howto.css` | The How to play card and its moving pictures of the controls |
@@ -248,4 +262,4 @@ To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to
 | `assets/glide` | The hero's four looks as layered paper. Everything else is made in code |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:platform` climbs every sheet of A Bridge Too Pharm; add a number of climbs and a sheet's id (`s1` to `s10`, or `v1` and up for a variation) to check just one, and `node tools/platform.js tapes` records the climbs the tests replay, which need doing again after changing a sheet. `npm run balance:glide` flies every round of Coat Tails; add a number of games and a round's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:platform` climbs every sheet of A Bridge Too Pharm; add a number of climbs and a sheet's id (`s1` to `s10`, or `v1` and up for a variation) to check just one, and `node tools/platform.js tapes` records the climbs the tests replay, which need doing again after changing a sheet. `npm run balance:glide` flies every round of Coat Tails; add a number of games and a round's id to check just one. `npm run balance:finale` fights the last boss with four kinds of player. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

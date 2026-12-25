@@ -1,4 +1,5 @@
 // Old Apothecary: a hand-tinted copper-plate engraving from a medicine catalogue.
+import { sharedCss } from './shared-css.js';
 const S = 512;
 function rnd(seed) { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** Aged stock. Red: mottling and foxing. Green: fine laid texture. */
@@ -61,7 +62,6 @@ const TINT = `void main(){ vec3 c=mix(texture(uSmooth,uv).rgb,texture(dabs,uv).r
 const FINAL = `
 // One set of engraved lines. ph counts lines; cover is how much of the gap the ink fills. Widths are true on screen, so nothing turns to mush.
 float lines(float ph, float cover, float wob){ float px=min(length(vec2(dFdx(ph),dFdy(ph))),.34); float d=abs(fract(ph)-.5)*2.; float half_=clamp(cover,0.,1.); return smoothstep(-1.,1.,(half_-(1.-d))/(px*1.3+1e-4))*smoothstep(.02,.09,cover+wob); }
-uniform vec2 uScroll; // how far the game has scrolled, in CSS pixels, so the lines travel with the picture. 0 until the engine sends it
 void main(){ vec2 px=gl_FragCoord.xy/uPx; vec4 st=texture(stock,px/256.); px+=vec2(uScroll.x,-uScroll.y); vec4 t=texture(tone,uv); float D=t.r; float B=texture(relief,uv).r;
   float sway=noise(px/70.)*1.6;
   const float GAP=3.4;
@@ -312,6 +312,7 @@ const WIDE_CSS = `@media (min-width: 700px) {\n${scope('engraving', `
 @league .title{ background-image: linear-gradient(90deg, #ead9b600 24%, #ead9b6 47%), var(--poster) !important; }
 @glide .title{ background-image: linear-gradient(90deg, #ead9b600 40%, #ead9b6f5 72%) !important; }
 `)}\n}`;
+const PAINTS = { paper: '#f5ead0', ink: '#24180f', line: '#24180f', soft: '#ead4a2', glow: '#ecca85', onGlow: '#24180f', red: '#7a2219', teal: '#0d6f66', font: 'Alegreya, Georgia, serif', weight: 800, round: '0', shade: 'inset 0 0 0 3px #f5ead0, inset 0 0 0 4px #24180f', wall: 'repeating-linear-gradient(0deg, #24180f24 0 1px, #0000 1px 4px), #ead9b6' };
 export default {
   id: 'engraving', name: 'Old Apothecary', calm: false, base: 'paper', ground: '#b9ae98',
   blurb: 'A copper-plate engraving from an old medicine catalogue, tinted by hand.',
@@ -322,5 +323,5 @@ export default {
     { name: 'relief0', scale: .25, half: true, frag: RELIEF('art', 'vec2(1,0)') }, { name: 'relief', scale: .25, half: true, frag: RELIEF('relief0', 'vec2(0,1)') },
     { name: 'tone', scale: .5, frag: TONE }, { name: 'tint', scale: .5, frag: TINT }, { name: 'across', scale: 1, frag: ACROSS }, { name: 'along', scale: 1, frag: ALONG }, { name: 'final', frag: FINAL },
   ],
-  css: CSS + TITLE + WIDE_CSS,
+  css: CSS + TITLE + WIDE_CSS + sharedCss('engraving', PAINTS),
 };

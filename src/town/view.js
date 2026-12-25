@@ -2,6 +2,7 @@
 // The pixel look draws one canvas pixel to each, which the page then scales up in
 // whole steps so every pixel stays square. The other looks draw up to three.
 import { feel } from '../shared/epic.js';
+import { MARKS } from '../shared/gesture.js';
 import { WORLD, BUILDINGS, PROPS, BRIDGES, PLACES, RIVER, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS } from './layout.js';
 import { CHUNK } from './ground.js';
 import { quickSampler, GRASS } from './terrain.js';
@@ -84,6 +85,8 @@ export function createView(canvas, { atlas, trees }) {
   const leafy = still.filter((o) => ['jaca', 'jaca2', 'fig'].includes(o.img));
   for (const o of leafy) o.behind = leafy.some((q) => q.y > o.y && q.y - q.h * 0.95 < o.y - o.h * 0.4 && Math.abs(q.x - o.x) < (q.w + o.w) * 0.42);
 
+  const spans = BRIDGES.filter((b) => b.across).map((b) => ({ ...b, fade: 1 }));
+
   function resize() {
     const dpr = window.devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
     // Whole steps only. Phones see about 215 art pixels across, desktops more.
@@ -123,6 +126,42 @@ export function createView(canvas, { atlas, trees }) {
     ctx.drawImage(sheet, frame * CELL_W * k, (top + row * CELL_H) * k, CELL_W * k, CELL_H * k, 0, 0, CELL_W, CELL_H);
     ctx.restore();
   };
+  const inks = Object.fromEntries(Object.entries(MARKS).map(([name, [path, colour]]) => [name, [new Path2D(path), colour]]));
+  /** Draw someone mid-gesture: `a` is what manners.js says they are doing, `way` is
+   *  1 if they face right, and `high` is how tall they stand. */
+  function posed(a, x, y, way, high, run) {
+    if (!a) { run(); return; }
+    const px = snap(x - view.x), py = snap(y - view.y);
+    ctx.save();
+    ctx.translate(px + snap(a.x * way * high * 0.01), py - snap(a.y * high * 0.01));
+    ctx.rotate((a.tilt * way * Math.PI) / 180); ctx.scale(a.wide, a.tall); ctx.translate(-px, -py);
+    run();
+    ctx.restore();
+    if (!a.mark) return;
+    const [path, colour] = inks[a.mark], pop = Math.min(1, a.age / 0.16), k = 0.5 * pop * (a.age < 0.3 ? 1 + Math.sin(a.age * 10) * 0.3 : 1);
+    ctx.save();
+    ctx.translate(px + way * high * 0.1, py - high * 1.12); ctx.scale(k, k); ctx.translate(-12, -12);
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1d1026'; ctx.stroke(path); ctx.fillStyle = colour; ctx.fill(path);
+    ctx.restore();
+  }
+  /** Someone from the story, who is drawn from their portrait. */
+  const person = (img, pose, x, y, h) => { const w = (h * 580) / 660; if (seenAt(x, y, w, h) && img.naturalWidth) ctx.drawImage(img, pose * 580, 0, 580, 660, snap(x - w / 2 - view.x), snap(y - h - view.y), w, h); };
+  const seenAt = (x, y, w, h) => x + w > view.x && x - w < view.x + view.w && y + 20 > view.y && y - h < view.y + view.h;
+  /** Foam where he stands in the river. */
+  function wash(x, y) {
+    ctx.fillStyle = '#e6fff6';
+    for (let i = 0; i < 17; i++) { const bob = feel.calm ? 0 : Math.sin(time * 2 + i) * 2; ctx.beginPath(); ctx.ellipse(snap(x - 104 + i * 13 - view.x), snap(y + ((i * 5) % 4) + bob - view.y), 11, 5 + (i % 3), 0, 0, TAU); ctx.fill(); }
+  }
+  /** A torn bit of label, with a twinkle. */
+  function scrap({ x, y }) {
+    const px = snap(x - view.x), py = snap(y - view.y), k = 1 / zoom;
+    ctx.fillStyle = '#2a1434'; ctx.fillRect(px - 6, py - 8, 12, 9);
+    ctx.fillStyle = '#fff6e6'; ctx.fillRect(px - 5, py - 7, 10, 7);
+    ctx.fillStyle = '#18a999'; ctx.fillRect(px - 5, py - 7, 10, 2);
+    ctx.fillStyle = '#6a5570'; ctx.fillRect(px - 3, py - 4, 6, k); ctx.fillRect(px - 3, py - 2, 4, k);
+    const s = feel.calm ? 3 : Math.max(0, Math.sin(time * 3 + x)) * 6;
+    if (s > 1) { ctx.fillStyle = '#fff'; ctx.fillRect(px + 5 - s / 2, py - 11, s, 1); ctx.fillRect(px + 4.5, py - 10.5 - s / 2, 1, s); }
+  }
   const shade = (x, y, r) => paint.foot(ctx, snap(x - view.x), snap(y - view.y), r);
 
   // The ferry potters up and down the river.
@@ -133,9 +172,10 @@ export function createView(canvas, { atlas, trees }) {
     const drift = feel.calm ? 0 : time;
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
     const { hero, folk, heroSheet, pet, near } = s;
-    const wantX = Math.max(0, Math.min(WORLD.w - view.w, hero.x - view.w / 2)), wantY = Math.max(0, Math.min(WORLD.h - view.h, hero.y - 26 - view.h / 2));
+    const wantX = Math.max(0, Math.min(WORLD.w - view.w, hero.x - (view.w >> 1))), wantY = Math.max(0, Math.min(WORLD.h - view.h, hero.y - 26 - (view.h >> 1))); // whole halves, or he shivers against the street
     view.x = view.w >= WORLD.w ? (WORLD.w - view.w) / 2 : snap(wantX);
     view.y = view.h >= WORLD.h ? (WORLD.h - view.h) / 2 : snap(wantY);
+    canvas.camera = { x: view.x * view.css, y: view.y * view.css }; // for an art style, so its marks travel with the picture
 
     paint.water(ctx, view, drift);
     for (let cy = Math.floor(view.y / CHUNK); cy * CHUNK < view.y + view.h; cy++) for (let cx = Math.floor(view.x / CHUNK); cx * CHUNK < view.x + view.w; cx++) {
@@ -166,7 +206,13 @@ export function createView(canvas, { atlas, trees }) {
       o.fade += ((hidden ? 0.42 : 1) - o.fade) * Math.min(1, dt * 9);
       list.push([o.y, () => { ctx.globalAlpha = o.fade > 0.98 ? 1 : o.fade; sprite(o.img, o.x, o.y, false, 0, dressed(o)); ctx.globalAlpha = 1; }]);
     }
-    for (const b of BRIDGES) if (b.across) { list.push([b.y0 + 2, () => sprite('truss', (b.x0 + b.x1) / 2, b.y0 + 3)]); list.push([b.y1 + 8, () => sprite('truss', (b.x0 + b.x1) / 2, b.y1 + 40)]); }
+    // A girder stands on each edge of the deck. The near one goes faint while he's behind it.
+    for (const b of spans) {
+      const x = (b.x0 + b.x1) / 2, behind = hero.x > b.x0 - 12 && hero.x < b.x1 + 12 && hero.y > b.y0 - 8 && hero.y < b.y1;
+      b.fade += ((behind ? 0.42 : 1) - b.fade) * Math.min(1, dt * 9);
+      list.push([b.y0 + 2, () => sprite('truss', x, b.y0 + 3)]);
+      list.push([b.y1, () => { ctx.globalAlpha = b.fade > 0.98 ? 1 : b.fade; sprite('truss', x, b.y1 + 3); ctx.globalAlpha = 1; }]);
+    }
     const fx = 330 + Math.sin(time * 0.045) * 210;
     list.push([riverAt(fx) + 22, () => sprite('ferry', fx, riverAt(fx) + 26, Math.cos(time * 0.045) < 0, Math.sin(time * 1.6) * 1.4)]);
 
@@ -176,7 +222,7 @@ export function createView(canvas, { atlas, trees }) {
       list.push([p.y, () => {
         shade(p.x, p.y - 1, 11);
         const top = atlas.folk.indexOf(`${p.kind === 'zombie' ? 'z' : 'c'}-${p.look}`) * CELL_H * 5;
-        walker(look.folk, top, { ...p, x: p.x + (p.hit ? Math.sin(time * 60) * 2 : 0) }, frame(p, p.kind === 'zombie' ? 6 : 10));
+        posed(s.acting(p), p.x, p.y, Math.cos(p.face) < 0 ? -1 : 1, 56, () => walker(look.folk, top, { ...p, x: p.x + (p.hit ? Math.sin(time * 60) * 2 : 0) }, frame(p, p.kind === 'zombie' ? 6 : 10)));
         if (p.kind === 'zombie' && p.maxDoses > 1 && p.doses < p.maxDoses) for (let i = 0; i < p.maxDoses; i++) { ctx.fillStyle = paint.doses[i < p.maxDoses - p.doses ? 0 : 1]; ctx.fillRect(snap(p.x - view.x) - p.maxDoses * 2 + i * 4, snap(p.y - view.y) - 58, 3, 3); }
       }]);
     }
@@ -185,16 +231,22 @@ export function createView(canvas, { atlas, trees }) {
       const pose = b.state === 'fly' ? 4 + (Math.floor(time * 9 + b.id) % 2) : b.state === 'walk' ? 1 + (Math.floor(time * 5) % 2) : b.state === 'peck' ? (Math.floor(time * 4 + b.id) % 2 ? 3 : 0) : 0;
       list.push([b.y, () => { shade(b.x, b.y - 1, 7); sprite(`ibis${pose}`, b.x, b.y - b.lift, b.face > 0); }]);
     }
-    for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) list.push([y, () => { shade(x, y - 1, 10); sprite(name.toLowerCase(), x, y, false, s.rescued(name) ? 0 : Math.round(Math.abs(Math.sin(time * 9)) * -2)); }]);
-    for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (s.rivalOut(id)) list.push([y, () => { shade(x, y - 1, 11); sprite(`r-${id}`, x, y, false, Math.sin(time * 2 + x) > 0.4 ? 1 : 0); }]);
+    for (const g of s.things) {
+      if (!seen(g.x, g.y, 14, 60)) continue;
+      if (g.kind === 'scrap') list.push([g.y, () => scrap(g)]);
+      else if (g.kind === 'founder') { if (s.founder?.complete) list.push([g.y, () => { shade(g.x, g.y - 1, 11); posed(s.acting('founder'), g.x, g.y, -1, 58, () => person(s.founder, 2, g.x, g.y, 58)); }]); } else list.push([g.y + 1, () => paint.pin(ctx, snap(g.x - view.x), snap(g.y - 22 - view.y + Math.sin(time * 4) * 2), true)]);
+    }
+    if (s.giant?.complete) list.push([1040, () => { person(s.giant, 1, 1010, 1040 + (feel.calm ? 0 : Math.sin(time * 0.8) * 3), 250); wash(1010, 1036); }]);
+    for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) list.push([y, () => { const a = s.acting(name.toLowerCase()); shade(x, y - 1, 10); posed(a, x, y, hero.x < x ? -1 : 1, 56, () => sprite(name.toLowerCase(), x, y, false, a || s.rescued(name) ? 0 : Math.round(Math.abs(Math.sin(time * 9)) * -2))); }]);
+    for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (s.rivalOut(id)) list.push([y, () => { const a = s.acting(`r-${id}`); shade(x, y - 1, 11); posed(a, x, y, hero.x < x ? -1 : 1, 58, () => sprite(`r-${id}`, x, y, false, !a && Math.sin(time * 2 + x) > 0.4 ? 1 : 0)); }]);
     SIGN_SPOTS.forEach(([x, y]) => list.push([y, () => paint.post(ctx, snap(x - view.x), snap(y - view.y))]));
     list.push([pet.y, () => {
       shade(pet.x, pet.y - 1, 6);
       const lift = pet.flies ? 25 + Math.sin(time * 4) * 3 : Math.abs(Math.sin(time * 8)) * (pet.going ? 4 : 0);
       const name = pet.id === 'repeat' ? (pet.shout > 0 ? 'repeat5' : `repeat${[0, 1, 2, 1][Math.floor(time * 11) % 4]}`) : `p-${pet.id}`;
-      sprite(name, pet.x, pet.y - lift, pet.left, 0, PETS.includes(pet.id) ? petArt(pet.id) : art(name));
+      posed(s.acting(pet), pet.x, pet.y - lift, pet.left ? -1 : 1, 26, () => sprite(name, pet.x, pet.y - lift, pet.left, 0, PETS.includes(pet.id) ? petArt(pet.id) : art(name)));
     }]);
-    list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor((time * (hero.running ? 13 : 9)) % FRAMES) : 0); }]);
+    list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); posed(s.acting(hero), hero.x, hero.y, Math.cos(hero.face) < -0.01 ? -1 : 1, 60, () => walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor(hero.stride % FRAMES) : 0)); }]);
     list.sort((a, b) => a[0] - b[0]);
     for (const [, run] of list) run();
 

@@ -46,6 +46,9 @@ export async function setStyle(id) {
 /** Paint some pictures before they are needed, so they don't arrive late. */
 export const paintAhead = (addresses) => on?.ahead(addresses) ?? wearing?.then(() => on?.ahead(addresses));
 
+/** A canvas in the style that is on, or just as it is. For the player's own hero. */
+export const inStyle = (canvas) => on?.canvas(canvas) ?? canvas;
+
 export const styleLabel = () => `Art style: ${styleFor(chosen)?.name ?? 'Original'}`;
 /** Opens the picker. For title and pause screens. */
 export const styleButton = (kind = 'go quiet') => `<button type="button" class="${kind}" data-style-open>${styleLabel()}</button>`;

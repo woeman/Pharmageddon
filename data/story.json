@@ -1,0 +1,3024 @@
+{
+ "note": "The story, in order. A line is [who, text] or [who, gesture, text], with the gestures listed in src/shared/gesture.js; anything in {} is a stage direction. The notes behind it: who did what, and how it ends, are in the README under The story.",
+ "parts": [
+  "Closing Time",
+  "Read the Label",
+  "Mild Undeath",
+  "Finish the Course"
+ ],
+ "cast": {
+  "hero": "The pharmacist",
+  "bulk": "Dazza Brogan",
+  "wellness": "Sage Moonwater",
+  "heritage": "Beryl Quill",
+  "app": "Zara Vex",
+  "night": "Nigel Thrupp",
+  "franchise": "Sterling Pestle-Smythe",
+  "founder": "The Founder",
+  "repeat": "Repeat",
+  "mum": "Mum, on speaker",
+  "ibis": "Ibis",
+  "shuffler": "Someone hungry",
+  "jogger": "Someone hungry",
+  "tradie": "Someone cured",
+  "priya": "Priya, intern",
+  "mack": "Mack, intern",
+  "bao": "Bao, intern",
+  "tilly": "Tilly, intern",
+  "sione": "Sione, intern",
+  "fergus": "Fergus, intern",
+  "gus": "Gus, bus driver",
+  "juno": "Juno, intern",
+  "noor": "Noor, intern"
+ },
+ "chapters": [
+  {
+   "id": "siege",
+   "act": 1,
+   "place": "city",
+   "title": "Last Orders",
+   "goal": "Hold the counter in the City",
+   "headline": "BRUNCH QUEUES REACH FOURTH DAY",
+   "open": [
+    {
+     "bg": "vista",
+     "music": "town"
+    },
+    [
+     "",
+     "Brisbane, twenty to six. It is thirty-one degrees and the jacarandas have lost track of the month."
+    ],
+    [
+     "",
+     "In four days a new wellness tonic has sold ninety thousand bottles. It is called VivaGlug. Nobody knows what is in it. That was considered part of the appeal."
+    ],
+    {
+     "bg": "street",
+     "sfx": "groan-1"
+    },
+    [
+     "shuffler",
+     "lean",
+     "Bruuuunch."
+    ],
+    [
+     "jogger",
+     "gasp",
+     "Is there a waaaait."
+    ],
+    {
+     "fx": "speed",
+     "sfx": "slam"
+    },
+    [
+     "hero",
+     "shout",
+     "We close at six."
+    ],
+    [
+     "",
+     "He owns three pharmacies. He has never taken a sick day. He was early for work once, and waited round the corner in case it looked like panic."
+    ],
+    [
+     "repeat",
+     "shout",
+     "NEXT PLEASE."
+    ],
+    [
+     "hero",
+     "show",
+     "The new intern is a parrot. He came with a reference. The reference was also from a parrot."
+    ],
+    [
+     "",
+     "He looks at the queue. The queue looks at his neck."
+    ],
+    [
+     "hero",
+     "shout",
+     "Take a number."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "street",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "Six o'clock. The counter holds. The street is full of people blinking, apologising and buying sunscreen."
+    ],
+    [
+     "tradie",
+     "gasp",
+     "Did I bite anyone? Be honest. I've got a reference check on Monday."
+    ],
+    [
+     "hero",
+     "nod",
+     "You bit a parking meter. You were very thorough."
+    ],
+    {
+     "bg": "label",
+     "sfx": "epic-heavy"
+    },
+    [
+     "",
+     "One of them has left a bottle behind. He does what nobody else in Brisbane has done all week."
+    ],
+    [
+     "hero",
+     "show",
+     "I read the label."
+    ],
+    [
+     "",
+     "\"VivaGlug. Feel alive again! May cause mild undeath. Approved by a pharmacist. IMPORTANT. THIS PRODUCT IS\""
+    ],
+    [
+     "",
+     "And there the label stops. The bottom half has been cut off, in a dead straight line."
+    ],
+    [
+     "hero",
+     "think",
+     "This one stops as well."
+    ],
+    [
+     "repeat",
+     "show",
+     "THIS ONE STOPS AS WELL."
+    ],
+    [
+     "hero",
+     "shout",
+     "Somebody has cut this with very good scissors."
+    ]
+   ]
+  },
+  {
+   "id": "swipe",
+   "act": 1,
+   "place": "south-bank",
+   "title": "Everything Must Go",
+   "goal": "Find out who is selling it, at South Bank",
+   "headline": "TWO FOR ONE ON \"FEELING ALIVE\", SAYS MAN WITH FOAM HAND",
+   "open": [
+    {
+     "bg": "bulk",
+     "music": "boss"
+    },
+    [
+     "bulk",
+     "shout",
+     "WELCOME TO PILL BARN. TROLLEYS ARE TWO DOLLARS. FEELINGS ARE FREE."
+    ],
+    [
+     "hero",
+     "point",
+     "Dazza. You are selling this."
+    ],
+    [
+     "bulk",
+     "laugh",
+     "TWO FOR ONE. BUY THREE AND I'LL HELP YOU CARRY IT."
+    ],
+    [
+     "hero",
+     "think",
+     "What is in it?"
+    ],
+    [
+     "bulk",
+     "shrug",
+     "...VALUE?"
+    ],
+    {
+     "sfx": "groan-hungry",
+     "fx": "shake"
+    },
+    [
+     "",
+     "Behind him, somewhere past the garden hoses, a clearance cannon has been left running. It is firing blister packs over the river at eleven a second."
+    ],
+    [
+     "bulk",
+     "sorry",
+     "It's only meant to do confetti."
+    ],
+    {
+     "bg": "southbank"
+    },
+    [
+     "",
+     "All along South Bank people are looking up with their mouths open. This is how most of them got into trouble in the first place."
+    ],
+    [
+     "hero",
+     "shout",
+     "Then we will dispense from the air."
+    ],
+    [
+     "priya",
+     "gasp",
+     "Sir, are those cane toads?"
+    ],
+    [
+     "hero",
+     "point",
+     "Do not swipe the toads. They have done nothing. So far."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "southbank",
+     "music": "town"
+    },
+    [
+     "",
+     "The cannon runs dry. South Bank is cured, and slightly minty."
+    ],
+    {
+     "bg": "bulk"
+    },
+    [
+     "bulk",
+     "sorry",
+     "I didn't ask what it was. A bloke rang up with a truck. It was cheap. I love cheap. Cheap has never let me down."
+    ],
+    [
+     "hero",
+     "point",
+     "You sold forty thousand bottles."
+    ],
+    [
+     "bulk",
+     "shrug",
+     "Twenty thousand. Twice."
+    ],
+    {
+     "ask": "dazza",
+     "text": "He has turned his microphone off. You didn't know it had an off.",
+     "options": [
+      [
+       "\"You should have asked.\"",
+       "stern",
+       [
+        [
+         "bulk",
+         "sorry",
+         "Yeah. I should've asked. Nobody ever asks me things either. Bit of a pattern."
+        ]
+       ]
+      ],
+      [
+       "\"When did you last eat?\"",
+       "kind",
+       [
+        [
+         "bulk",
+         "think",
+         "What, like... with someone?"
+        ],
+        [
+         "",
+         "He thinks about it for quite a long time."
+        ]
+       ]
+      ]
+     ]
+    },
+    [
+     "bulk",
+     "lean",
+     "The truck didn't come by road, mate. It came off the river. Barges. Every night, past the cliffs."
+    ],
+    [
+     "hero",
+     "shout",
+     "Then I will need something heavy, and somewhere high."
+    ]
+   ]
+  },
+  {
+   "id": "fling",
+   "act": 1,
+   "place": "kangaroo-point",
+   "title": "The Night Boats",
+   "goal": "Stop the barges from the Kangaroo Point cliffs",
+   "headline": "FERRY PASSENGERS ASKED TO BRING OWN FERRY",
+   "open": [
+    {
+     "bg": "river",
+     "music": "fling"
+    },
+    [
+     "",
+     "Kangaroo Point. The cliffs are eighteen metres high and he has not looked down, because there is no paperwork down there."
+    ],
+    [
+     "mack",
+     "gasp",
+     "Six barges, boss! They're all bitey, and they're all full of crates. I counted twice. The second time I counted you, by accident."
+    ],
+    [
+     "hero",
+     "think",
+     "What do we have?"
+    ],
+    [
+     "mack",
+     "show",
+     "Fizzy tablets. For cleaning the big tanks. They're the size of a table."
+    ],
+    [
+     "",
+     "The wind picks up. There is no wind. His coat does this."
+    ],
+    {
+     "fx": "speed",
+     "sfx": "slam"
+    },
+    [
+     "hero",
+     "shout",
+     "Take two. And fling."
+    ],
+    [
+     "mack",
+     "warm",
+     "Oh no. Oh, that was really good."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "river",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "The river fizzes politely until morning. Mack fishes out a clipboard."
+    ],
+    [
+     "mack",
+     "show",
+     "It's the delivery list. Every pharmacy in town got a crate. Except one."
+    ],
+    [
+     "hero",
+     "Mine."
+    ],
+    [
+     "mack",
+     "shrug",
+     "Yours got a thank-you card."
+    ],
+    {
+     "bg": "label",
+     "sfx": "groan-hungry"
+    },
+    [
+     "",
+     "\"To our approving pharmacist. We could not have done it without your signature. Warmly, B.\""
+    ],
+    [
+     "hero",
+     "shake",
+     "I have signed nothing."
+    ],
+    [
+     "hero",
+     "show",
+     "I sign for parcels. I read the parcels first."
+    ],
+    [
+     "repeat",
+     "shout",
+     "SIGN HERE. AND HERE. AND HERE."
+    ],
+    [
+     "",
+     "It starts to rain. By breakfast every rival chemist in Brisbane has seen the card. Mack may have put it in the group chat."
+    ]
+   ]
+  },
+  {
+   "id": "battle",
+   "act": 1,
+   "place": "west-end",
+   "title": "The Accused",
+   "goal": "Win any battle against a rival pharmacy owner",
+   "rival": true,
+   "headline": "LOCAL PHARMACIST \"APPROVED\" OUTBREAK. NEIGHBOURS SAY HE IRONS HIS SOCKS",
+   "open": [
+    {
+     "bg": "rain",
+     "music": "battle-calm"
+    },
+    [
+     "",
+     "An emergency meeting of the Brisbane Independent Chemists. It is in a car park, because of the birds."
+    ],
+    [
+     "franchise",
+     "shout",
+     "His name is on the bottle! Well. His job is."
+    ],
+    [
+     "wellness",
+     "proud",
+     "I don't want to say I sensed it. But I've printed shirts."
+    ],
+    [
+     "app",
+     "laugh",
+     "He's down to one star. I made a zero-star button. That's how new this is."
+    ],
+    [
+     "night",
+     "point",
+     "He also has my stapler."
+    ],
+    [
+     "heritage",
+     "Let the boy speak."
+    ],
+    [
+     "hero",
+     "shake",
+     "I did not sign it."
+    ],
+    [
+     "",
+     "Rain. A distant ibis. Nobody believes a man who won't say more than five words about it."
+    ],
+    [
+     "franchise",
+     "point",
+     "Then we settle it the way this profession has always settled things."
+    ],
+    {
+     "fx": "shake",
+     "sfx": "squawk"
+    },
+    [
+     "franchise",
+     "shout",
+     "BIRDS!"
+    ],
+    [
+     "bulk",
+     "shrug",
+     "Mine's a possum."
+    ],
+    [
+     "franchise",
+     "laugh",
+     "BIRDS AND ASSOCIATED!"
+    ],
+    [
+     "repeat",
+     "shout",
+     "HAVE A NICE DAY."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "rain",
+     "music": "town"
+    },
+    [
+     "",
+     "It is settled. A small animal is having a lie-down. Nobody can remember what it proved."
+    ],
+    [
+     "heritage",
+     "proud",
+     "He couldn't have signed it. I taught him to sign. He does a full stop."
+    ],
+    [
+     "",
+     "She holds the thank-you card up to the light. Something goes across her face, and she puts it away again before anyone else can see it."
+    ],
+    [
+     "hero",
+     "think",
+     "You recognise the handwriting."
+    ],
+    [
+     "heritage",
+     "shake",
+     "I recognise handwriting in general, dear. Tuck your shirt in."
+    ],
+    [
+     "franchise",
+     "point",
+     "This changes nothing. I'll be buying all of you by Christmas."
+    ],
+    [
+     "app",
+     "show",
+     "It is Christmas."
+    ],
+    [
+     "franchise",
+     "gasp",
+     "THEN I'M LATE!"
+    ],
+    [
+     "",
+     "On the way out, everybody asks what the rest of the label said. Sterling doesn't. The pharmacist writes that down. He uses the good pen."
+    ],
+    {
+     "splash": "End of Part One",
+     "sub": "Closing Time",
+     "sfx": "epic-heavy"
+    }
+   ]
+  },
+  {
+   "id": "garden",
+   "act": 2,
+   "place": "wynnum-garden",
+   "title": "Good Clean Dirt",
+   "goal": "Grow the cure in the herb garden at Wynnum",
+   "headline": "PELICAN CONFIRMED AS STAFF",
+   "open": [
+    {
+     "bg": "marsh",
+     "music": "garden-calm"
+    },
+    [
+     "",
+     "Wynnum, eleven at night. The tide is out. So are they."
+    ],
+    [
+     "sione",
+     "show",
+     "Every dose we've got is a patch job, boss. They come back for seconds. If we want one that sticks, it's got to be fresh."
+    ],
+    [
+     "hero",
+     "think",
+     "What does it need?"
+    ],
+    [
+     "sione",
+     "shrug",
+     "Mint. Loads. It's weird, right? I tested that tonic four ways, and it's mostly mint already."
+    ],
+    [
+     "wellness",
+     "shout",
+     "Mint is a RISING herb. You can't just PLANT it. You have to ask."
+    ],
+    [
+     "hero",
+     "point",
+     "Sage. You are standing on it."
+    ],
+    [
+     "wellness",
+     "warm",
+     "It asked me to."
+    ],
+    {
+     "sfx": "groan-2"
+    },
+    [
+     "",
+     "Out past the back fence, the mud starts to groan about poached eggs."
+    ],
+    [
+     "hero",
+     "shout",
+     "Plant everything. Water the ones that look angry."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "marsh",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "Dawn. The fence stands. The mint has been extremely brave."
+    ],
+    [
+     "wellness",
+     "sorry",
+     "I blessed it."
+    ],
+    [
+     "hero",
+     "think",
+     "The mint?"
+    ],
+    [
+     "wellness",
+     "cry",
+     "The tonic. A man came in with lovely energy and a very good haircut. I waved a crystal at it, and he took a photo. It's on the poster. I've still got forty crates."
+    ],
+    {
+     "ask": "sage",
+     "text": "She has taken off her sun hat. She looks a lot younger, and quite frightened.",
+     "options": [
+      [
+       "\"What did you feel, when you blessed it?\"",
+       "asked",
+       [
+        [
+         "wellness",
+         "sorry",
+         "Honestly? Peckish."
+        ]
+       ]
+      ],
+      [
+       "\"Did you drink any?\"",
+       "worried",
+       [
+        [
+         "wellness",
+         "sorry",
+         "No. I said I was fasting. I was having a pie."
+        ]
+       ]
+      ]
+     ]
+    },
+    [
+     "wellness",
+     "show",
+     "He left this behind. I thought it was a poem."
+    ],
+    {
+     "bg": "oldshop",
+     "sfx": "epic-heavy"
+    },
+    [
+     "",
+     "It is half a recipe, in blue ink, very neat. Mint. Clove. Salt. Something crossed out twice. The corner says \"Quill's, 1998\"."
+    ],
+    [
+     "hero",
+     "think",
+     "I know that seven."
+    ],
+    [
+     "",
+     "He folds it into his top pocket, and doesn't say whose it is. He should have. He has always been bad at that."
+    ]
+   ]
+  },
+  {
+   "id": "stealth",
+   "act": 2,
+   "place": "carpark",
+   "title": "A Legitimate Break-in",
+   "goal": "Get into the records office at Mount Carpark Plaza",
+   "headline": "INTRUDER LEAVES CORRECT CHANGE, POLICE BAFFLED",
+   "open": [
+    {
+     "bg": "rain",
+     "music": "stealth-calm"
+    },
+    [
+     "",
+     "Mount Carpark Plaza. Ninety-four per cent car park. The other six per cent is a food court, and an office with a very expensive door."
+    ],
+    [
+     "bao",
+     "lean",
+     "VivaGlug rents suite twelve. The lease will say who really owns it. It's locked, there are guards, and they've all been bitten."
+    ],
+    [
+     "hero",
+     "think",
+     "I will need gloves, a torch and the right money."
+    ],
+    [
+     "bao",
+     "gasp",
+     "The right money? We're breaking in."
+    ],
+    [
+     "hero",
+     "shake",
+     "I am breaking in. I am not a thief."
+    ],
+    [
+     "",
+     "He turns up his collar. It was already up. It goes up further."
+    ],
+    [
+     "bao",
+     "think",
+     "Sir, is there a plan for if you get caught?"
+    ],
+    [
+     "hero",
+     "shout",
+     "I ask for a receipt."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "rain",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "He is out before the sprinklers come on. He has the file. He has left four dollars twenty for the folder."
+    ],
+    [
+     "bao",
+     "think",
+     "So who's the owner?"
+    ],
+    [
+     "hero",
+     "show",
+     "It says \"The Founder\". He has signed it with a drawing of a leaf."
+    ],
+    {
+     "bg": "label"
+    },
+    [
+     "bao",
+     "show",
+     "And there's your approval form! \"Approved by: nearest pharmacist.\" And it's signed \"Pharmacist\". Oh. Oh, sir. There's a little smiley in the P."
+    ],
+    [
+     "hero",
+     "shake",
+     "I do not do smileys."
+    ],
+    [
+     "bao",
+     "nod",
+     "No, sir. We know, sir."
+    ],
+    [
+     "",
+     "Under the lease is a photograph. A big lad in a white coat, with his hair in a knot, laughing outside a tiny shop. Whoever was standing next to him has been torn off."
+    ],
+    [
+     "",
+     "On the back, in blue ink: \"My first intern. Bright as a button. Doesn't read things.\""
+    ],
+    [
+     "hero",
+     "think",
+     "There was somebody before me."
+    ]
+   ]
+  },
+  {
+   "id": "chase",
+   "act": 2,
+   "place": "gardens",
+   "title": "The Evidence",
+   "goal": "Get the sample through the Botanic Gardens",
+   "headline": "IBIS \"NOT LARGER THAN USUAL\", SAYS COUNCIL, FROM INSIDE BUILDING",
+   "open": [
+    {
+     "bg": "ibis",
+     "music": "chase-calm"
+    },
+    [
+     "",
+     "He has the only bottle of VivaGlug in Brisbane with the right paperwork. He has hidden it where nobody would ever look."
+    ],
+    [
+     "hero",
+     "It is in the sandwich."
+    ],
+    [
+     "tilly",
+     "gasp",
+     "You put the evidence in the sandwich?"
+    ],
+    [
+     "hero",
+     "shrug",
+     "It is a very plain sandwich. Nobody wants it."
+    ],
+    {
+     "sfx": "chase-honk",
+     "fx": "shake"
+    },
+    [
+     "",
+     "Something blocks out the sun. It has a long black beak and twenty-two years of experience."
+    ],
+    [
+     "ibis",
+     "shout",
+     "HONK."
+    ],
+    [
+     "tilly",
+     "point",
+     "It was in the bins, sir. Behind the tonic factory. It's been in there for WEEKS."
+    ],
+    [
+     "hero",
+     "shout",
+     "Then it will be hungry. Hold my calls."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "ibis",
+     "music": "town"
+    },
+    [
+     "",
+     "Somewhere near the duck pond, it gets the sandwich."
+    ],
+    [
+     "tilly",
+     "gasp",
+     "No! The sample!"
+    ],
+    [
+     "",
+     "The ibis tips its head back. It considers. Something green comes back out. Then it walks off, entirely well, to look at some real estate."
+    ],
+    [
+     "hero",
+     "nod",
+     "It drank a factory's worth of that tonic. It is not undead. It is not even cross."
+    ],
+    [
+     "tilly",
+     "shrug",
+     "So why doesn't it work on birds?"
+    ],
+    [
+     "hero",
+     "think",
+     "They tip their heads back. They hold it. And then..."
+    ],
+    {
+     "sfx": "epic-heavy"
+    },
+    [
+     "",
+     "He looks at the puddle on the path. It is very green, and it smells of mint, and it came back out."
+    ],
+    [
+     "hero",
+     "lean",
+     "Interesting."
+    ],
+    [
+     "",
+     "He writes that down as well. He doesn't tell Tilly why. Tilly notices that he doesn't."
+    ]
+   ]
+  },
+  {
+   "id": "tower",
+   "act": 2,
+   "place": "paddington",
+   "title": "Five Stars",
+   "goal": "Defend the hill at Paddington",
+   "headline": "PADDINGTON STREET NAMED CITY'S BEST BRUNCH. IT IS A PHARMACY",
+   "open": [
+    {
+     "bg": "hill",
+     "music": "tower-calm"
+    },
+    [
+     "",
+     "Paddington. A street so steep that the postman is roped on. At nine o'clock on a Saturday morning, four hundred zombies turn into it at once."
+    ],
+    [
+     "fergus",
+     "gasp",
+     "They're all holding their phones up, sir. They're following something."
+    ],
+    [
+     "",
+     "He takes one gently out of a cold green hand. On the screen is a map, a flag and five gold stars."
+    ],
+    [
+     "",
+     "\"BEST BRUNCH NEAR YOU: Dose & Sons, Paddington. Recommended by Pingacillin.\""
+    ],
+    [
+     "app",
+     "cheer",
+     "Hi! Congratulations! You're trending!"
+    ],
+    [
+     "hero",
+     "point",
+     "Zara. Turn it off."
+    ],
+    [
+     "app",
+     "shrug",
+     "I can't turn it off, it's learning. It learned they were hungry and that you were open."
+    ],
+    {
+     "sfx": "tower-tumble",
+     "fx": "shake"
+    },
+    [
+     "hero",
+     "point",
+     "Fergus. The sprinklers."
+    ],
+    [
+     "fergus",
+     "think",
+     "Which ones, sir?"
+    ],
+    [
+     "hero",
+     "shout",
+     "All of the sprinklers."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "app",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "The hill holds. Zara Vex walks up it. It is the first time she has gone anywhere without a tracking number."
+    ],
+    [
+     "app",
+     "sorry",
+     "There was a lady. She'd ordered cough drops from me every week for a year. I'd never seen her before. She had a face. It was green."
+    ],
+    [
+     "hero",
+     "nod",
+     "She is fine now. She has a cat called Kevin."
+    ],
+    [
+     "app",
+     "sorry",
+     "It was the app that approved the tonic. The form was missing a pharmacist, so it filled in the closest one. It's a feature. I put the smiley in."
+    ],
+    {
+     "ask": "zara",
+     "text": "Both of her phones are ringing. For once, she isn't looking at either.",
+     "options": [
+      [
+       "\"Can you find who uploaded it?\"",
+       "work",
+       [
+        [
+         "app",
+         "shrug",
+         "I can find anyone. It's the talking to them I can't do."
+        ]
+       ]
+      ],
+      [
+       "\"You came up the hill.\"",
+       "kind",
+       [
+        [
+         "app",
+         "sorry",
+         "Yeah. It was really far. Do people do this every day?"
+        ]
+       ]
+      ]
+     ]
+    },
+    [
+     "app",
+     "point",
+     "It was uploaded from two places. One's a yoga shed on Mt Coot-tha. The other is on top of The Big Bridge. Who has an office on top of a bridge?"
+    ],
+    [
+     "hero",
+     "think",
+     "Somebody who has run out of land."
+    ],
+    {
+     "splash": "End of Part Two",
+     "sub": "Read the Label",
+     "sfx": "epic-heavy"
+    }
+   ]
+  },
+  {
+   "id": "match",
+   "act": 3,
+   "place": "paddington",
+   "title": "The First Intern",
+   "goal": "Sort the stock at Paddington, before he gets in",
+   "headline": "WELLNESS FOUNDER \"NEVER FELT BETTER\", SAYS WELLNESS FOUNDER, GREENLY",
+   "open": [
+    {
+     "bg": "hill",
+     "music": "match-calm"
+    },
+    [
+     "",
+     "That night the house on stilts leans over and tips every pill in Paddington onto the floor. Somebody is walking up the front steps, whistling."
+    ],
+    [
+     "founder",
+     "wave",
+     "Knock knock! Gorgeous place. Terrible energy. Is that a GRID?"
+    ],
+    [
+     "hero",
+     "point",
+     "You are The Founder."
+    ],
+    [
+     "founder",
+     "point",
+     "I'm a lot of things. I'm a journey. Have you tried the product?"
+    ],
+    [
+     "",
+     "His skin is the green of a new tennis ball. He takes a swig, and it goes down like bathwater."
+    ],
+    [
+     "hero",
+     "point",
+     "You are drinking it yourself."
+    ],
+    [
+     "founder",
+     "laugh",
+     "Four litres a day! I haven't slept since the launch. I can hear AVOCADOS."
+    ],
+    {
+     "sfx": "match-bottle",
+     "fx": "shake"
+    },
+    [
+     "founder",
+     "shout",
+     "Have a bottle! Have ALL of them!"
+    ],
+    [
+     "hero",
+     "shout",
+     "Fergus. Mind the door. I am going to put this shop in order."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "hill",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "The last pill is back in the last jar. On the steps the big green man stops, and sways, and for a moment his eyes are brown."
+    ],
+    [
+     "founder",
+     "sorry",
+     "Is she still open? The little shop? I used to do the window."
+    ],
+    [
+     "",
+     "Then he sees the bottle in his own hand, and he drinks, and he is gone down the hill, whistling."
+    ],
+    {
+     "bg": "oldshop"
+    },
+    [
+     "heritage",
+     "sorry",
+     "His name is Barnaby Glugg."
+    ],
+    [
+     "",
+     "She has been standing in the doorway for some time, in her slippers."
+    ],
+    [
+     "heritage",
+     "sorry",
+     "He was my first. Before you, dear. He could make friends with a brick. But he would not read. I had a recipe half done, and one day I found him bottling it."
+    ],
+    [
+     "heritage",
+     "cry",
+     "I told him to get out. I said it in front of customers. He took the recipe, and I never wrote it down again. When I saw that green stuff in the shops I knew it. I knew it by the smell."
+    ],
+    [
+     "hero",
+     "You could have told me."
+    ],
+    [
+     "heritage",
+     "point",
+     "And you could have told me you'd seen a label with no bottom half. The day BEFORE all this. You wrote yourself a letter about it. I've seen it, dear. You laminated it."
+    ],
+    [
+     "",
+     "Nobody says anything. It is the longest conversation they have ever had."
+    ],
+    [
+     "hero",
+     "think",
+     "What was the recipe for?"
+    ],
+    [
+     "heritage",
+     "shrug",
+     "I don't remember, pet. It was twenty-eight years ago. It'll be on the label."
+    ]
+   ]
+  },
+  {
+   "id": "runner",
+   "act": 3,
+   "place": "busway",
+   "title": "No Service",
+   "goal": "Get everybody across town from the Busway",
+   "headline": "ALL BUSES SOLD TO MAN WHO HAS NEVER BEEN ON ONE",
+   "open": [
+    {
+     "bg": "busway",
+     "music": "runner-calm"
+    },
+    [
+     "",
+     "The Busway, rush hour. There is no rush. There is no hour. All the signs say NOT TODAY."
+    ],
+    [
+     "gus",
+     "shrug",
+     "Thirty years I've driven the 101. This morning there's a bloke in a white suit who says he's bought the lot, and he's parked them on his bridge. As a \"feature\"."
+    ],
+    [
+     "hero",
+     "point",
+     "There are nine hundred people out there who need to get to a pharmacy."
+    ],
+    [
+     "gus",
+     "shake",
+     "Well, you can't. Not without a bus."
+    ],
+    [
+     "",
+     "The pharmacist does up his top button. He does up the one above that. There isn't one above that."
+    ],
+    {
+     "fx": "speed",
+     "sfx": "runner-horn"
+    },
+    [
+     "hero",
+     "shout",
+     "I am the bus."
+    ],
+    [
+     "gus",
+     "gasp",
+     "Mate, you can't just... He's gone. He's indicating."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "busway",
+     "music": "town"
+    },
+    [
+     "",
+     "He arrives on time. It is the first time a 101 has done this, and several people have to sit down."
+    ],
+    [
+     "gus",
+     "show",
+     "I've got something for you. Found it on the back seat of the last bus. It was him in the white suit. He dropped it."
+    ],
+    [
+     "",
+     "It is a very small pair of gold scissors. On the blades is a thin line of yellow paper. It smells of mint."
+    ],
+    [
+     "hero",
+     "show",
+     "He cut the label."
+    ],
+    [
+     "gus",
+     "shrug",
+     "Why would anybody do that?"
+    ],
+    [
+     "hero",
+     "think",
+     "I don't know. I will have to go up and ask him."
+    ],
+    [
+     "gus",
+     "gasp",
+     "By yourself? There's four hundred of them up on that bridge. You'd need an army."
+    ],
+    [
+     "",
+     "He opens his mouth. You can see him nearly say it. He closes it again."
+    ],
+    [
+     "hero",
+     "bow",
+     "I will hire some locums."
+    ]
+   ]
+  },
+  {
+   "id": "autochess",
+   "act": 3,
+   "place": "valley",
+   "title": "Temporary Staff",
+   "goal": "Build a team at the club in the Valley",
+   "headline": "NIGHTCLUB FULL OF CHEMISTS \"WORST NIGHT OUT OF MY LIFE\"",
+   "open": [
+    {
+     "bg": "club",
+     "music": "league-calm"
+    },
+    [
+     "",
+     "Fortitude Valley, 3 am. Behind a shut nightclub, relief pharmacists meet in secret to stand on a dance floor and be extremely competent at each other."
+    ],
+    [
+     "night",
+     "proud",
+     "Well, well. The stapler thief. In my club."
+    ],
+    [
+     "hero",
+     "shake",
+     "It is not your club, Nigel."
+    ],
+    [
+     "night",
+     "proud",
+     "I'm the only one awake when it's open. In property law I believe that's how it works."
+    ],
+    [
+     "hero",
+     "I need a team."
+    ],
+    [
+     "night",
+     "point",
+     "You? You don't do teams. In four years at university you did every group assignment alone, and put my name on the back."
+    ],
+    [
+     "hero",
+     "nod",
+     "You got a distinction."
+    ],
+    [
+     "night",
+     "shout",
+     "I WANTED TO DO THE GRAPHS!"
+    ],
+    [
+     "",
+     "It echoes around the empty dance floor. Graham the frogmouth looks away, out of tact."
+    ],
+    [
+     "hero",
+     "shout",
+     "Then come and do the graphs."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "club",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "The lights come up. Eighteen locums are sitting on the edge of the stage, sharing two serves of chips."
+    ],
+    [
+     "night",
+     "sorry",
+     "I saw the first one, you know. Ten past three, on a Tuesday. A man walked past my shop, eating a menu."
+    ],
+    [
+     "hero",
+     "think",
+     "What did you do?"
+    ],
+    [
+     "night",
+     "cry",
+     "I put it in the newsletter. Page four. With a graph. I've got one subscriber. Nobody rang."
+    ],
+    [
+     "hero",
+     "nod",
+     "I am the subscriber."
+    ],
+    [
+     "night",
+     "sorry",
+     "You're the subscriber."
+    ],
+    [
+     "hero",
+     "sorry",
+     "I read it on Wednesday. I meant to call."
+    ],
+    {
+     "ask": "nigel",
+     "text": "Neither of them is any good at this. Somebody turns the smoke machine off.",
+     "options": [
+      [
+       "\"The graph was excellent.\"",
+       "graph",
+       [
+        [
+         "night",
+         "warm",
+         "It had two axes."
+        ],
+        [
+         "hero",
+         "nod",
+         "I saw."
+        ]
+       ]
+      ],
+      [
+       "\"I should have called.\"",
+       "sorry",
+       [
+        [
+         "night",
+         "shrug",
+         "Yes. Well. You'd have woken me. If I slept."
+        ]
+       ]
+      ]
+     ]
+    },
+    [
+     "night",
+     "lean",
+     "Pestle-Smythe doesn't sleep either. The light's been on up on that bridge every night this month. I know, because so was mine."
+    ]
+   ]
+  },
+  {
+   "id": "platform",
+   "act": 3,
+   "place": "bridge",
+   "title": "Head Office",
+   "goal": "Climb The Big Bridge",
+   "headline": "BRIDGE \"MORE OF AN IDEA NOW\", SAYS MAN DRAWING IT",
+   "open": [
+    {
+     "bg": "bridge",
+     "music": "platform-calm"
+    },
+    [
+     "",
+     "The Big Bridge. At the very top, where the maintenance shed used to be, is a glass office with a chandelier and a bus in it."
+    ],
+    [
+     "priya",
+     "sorry",
+     "I went up to serve him the papers, sir, and then all the bridge people fell asleep. I think he gave them free samples."
+    ],
+    [
+     "hero",
+     "think",
+     "Is there a lift?"
+    ],
+    [
+     "priya",
+     "shrug",
+     "He sold it."
+    ],
+    [
+     "",
+     "Somewhere high above, a man asleep in a hard hat is rubbing out the middle of the bridge, and drawing it again a bit to the left."
+    ],
+    [
+     "priya",
+     "gasp",
+     "It's seventy metres straight up. In the dark. And the bridge keeps changing."
+    ],
+    {
+     "fx": "speed",
+     "sfx": "platform-clang"
+    },
+    [
+     "hero",
+     "shout",
+     "Then I shall take the stairs before he finishes them."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "franchise",
+     "music": "boss"
+    },
+    [
+     "franchise",
+     "point",
+     "You've got chalk on your knees. In MY office."
+    ],
+    [
+     "",
+     "The pharmacist puts the little gold scissors on the desk. It is a very large desk. He has to lean."
+    ],
+    [
+     "franchise",
+     "gasp",
+     "Ah."
+    ],
+    [
+     "hero",
+     "point",
+     "What did the label say?"
+    ],
+    [
+     "franchise",
+     "shout",
+     "I never READ it! Nobody reads it! It was too tall for the bottle! Half a label, times ninety thousand bottles. Do you know what I saved?"
+    ],
+    [
+     "hero",
+     "think",
+     "How much?"
+    ],
+    [
+     "",
+     "There is a pause."
+    ],
+    [
+     "franchise",
+     "sorry",
+     "Eleven dollars."
+    ],
+    {
+     "sfx": "groan-hungry"
+    },
+    [
+     "franchise",
+     "cry",
+     "I bought the company. I thought it was a soft drink. I own four hundred pharmacies and I've never been in one. There's a man in Toowoomba who thinks I'm dead."
+    ],
+    [
+     "hero",
+     "point",
+     "Where is Glugg now?"
+    ],
+    [
+     "franchise",
+     "sorry",
+     "At the yoga shed, on the mountain. He's made one big batch and he's putting it in the water tower. At sunrise, everybody in Brisbane turns on the tap, and..."
+    ],
+    {
+     "fx": "shake",
+     "sfx": "epic-heavy"
+    },
+    [
+     "hero",
+     "shout",
+     "And puts the kettle on."
+    ],
+    {
+     "splash": "End of Part Three",
+     "sub": "Mild Undeath",
+     "sfx": "epic-heavy"
+    }
+   ]
+  },
+  {
+   "id": "glide",
+   "act": 4,
+   "place": "coot-tha",
+   "title": "Before the Kettle",
+   "goal": "Beat the storm from Mt Coot-tha",
+   "headline": "RESIDENTS TOLD NOT TO DRINK WATER, TEA, OR ANYTHING OFFERED BY A GREEN MAN",
+   "open": [
+    {
+     "bg": "summit",
+     "music": "glide-calm"
+    },
+    [
+     "",
+     "Mt Coot-tha, a quarter to four in the morning. A green storm is coming up behind the mountain. The tower is already humming."
+    ],
+    [
+     "juno",
+     "gasp",
+     "The valve's shut, boss! He can't get it into the pipes. But all three shops are out of stock, and the whole city's about to wake up thirsty."
+    ],
+    [
+     "hero",
+     "point",
+     "Every door in Brisbane needs a clean bottle of water on it. Before sunrise."
+    ],
+    [
+     "juno",
+     "gasp",
+     "There's no road open. There's no buses. There's forty hills."
+    ],
+    [
+     "",
+     "He walks to the edge. He takes hold of his coat by the corners."
+    ],
+    [
+     "juno",
+     "shake",
+     "That isn't... You can't. People can't."
+    ],
+    [
+     "hero",
+     "proud",
+     "It is a very well-made coat."
+    ],
+    [
+     "",
+     "Then, quietly, with his back to her:"
+    ],
+    [
+     "hero",
+     "If I am not back by six, open without me. The float is in the biscuit tin."
+    ],
+    {
+     "fx": "speed",
+     "sfx": "glide-swoop"
+    },
+    [
+     "juno",
+     "cheer",
+     "He's FLYING! Somebody look! Oh, there's nobody. Oh, that's so annoying."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "vista",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "Sunrise. On every doorstep in Brisbane there is a clean bottle of water with a handwritten label. He wrote all of them. They are all complete."
+    ],
+    [
+     "juno",
+     "cheer",
+     "You did it! It's over! Nobody's drinking the tonic!"
+    ],
+    [
+     "hero",
+     "point",
+     "Somebody is."
+    ],
+    {
+     "bg": "summit"
+    },
+    [
+     "",
+     "Up at the water tower, a big green man is sitting on the rail with his legs swinging. Nobody has come to his launch."
+    ],
+    [
+     "founder",
+     "calm",
+     "Forty thousand litres. All that work. And nobody's even thirsty."
+    ],
+    [
+     "founder",
+     "point",
+     "Well. Waste not."
+    ],
+    [
+     "",
+     "He puts his mouth to the pipe."
+    ],
+    {
+     "bg": "storm",
+     "fx": "shake",
+     "sfx": "epic-boss",
+     "music": "boss"
+    },
+    [
+     "",
+     "It takes four minutes. The mountain gets shorter, or he gets taller. He puts one sandal in the river, and the river gets out of the way."
+    ],
+    [
+     "founder",
+     "shout",
+     "I! FEEL! SO! WELL!"
+    ],
+    [
+     "repeat",
+     "shout",
+     "CLOSING TIME."
+    ],
+    [
+     "hero",
+     "shout",
+     "No. We are open."
+    ]
+   ]
+  },
+  {
+   "id": "finale",
+   "act": 4,
+   "place": "city",
+   "title": "The Last Dose",
+   "goal": "Cure The Founder, from the roof of the City pharmacy",
+   "headline": "LARGE MAN IN RIVER. BRING A TOWEL",
+   "open": [
+    {
+     "bg": "storm",
+     "music": "boss"
+    },
+    [
+     "",
+     "The roof of Dose & Sons, City. Below, everyone he has ever cured is standing in the street in the rain. They have taken numbers."
+    ],
+    [
+     "founder",
+     "laugh",
+     "LITTLE MAN! HAVE YOU TRIED BREATHING?"
+    ],
+    [
+     "hero",
+     "lean",
+     "Priya. How many doses are left?"
+    ],
+    [
+     "priya",
+     "show",
+     "One box, sir. Sir, there are nine of us, and the others are only down the road. You could ask..."
+    ],
+    [
+     "hero",
+     "point",
+     "Take everyone inside."
+    ],
+    [
+     "priya",
+     "plead",
+     "You always do that."
+    ],
+    [
+     "",
+     "The door closes. It is just him, and a parrot, and a man as tall as the weather."
+    ],
+    [
+     "hero",
+     "warm",
+     "You should go in too."
+    ],
+    [
+     "repeat",
+     "shake",
+     "NO."
+    ],
+    [
+     "hero",
+     "bow",
+     "...Thank you."
+    ],
+    {
+     "fx": "speed",
+     "sfx": "epic-heavy",
+     "splash": "The Last Dose"
+    },
+    [
+     "hero",
+     "shout",
+     "BARNABY GLUGG. YOUR PRESCRIPTION IS READY."
+    ]
+   ],
+   "close": [
+    {
+     "bg": "flood",
+     "music": "town"
+    },
+    [
+     "",
+     "Forty thousand litres of mouthwash go down the river and out into the bay. For the rest of the week the whole of Brisbane smells like a dentist who likes you."
+    ],
+    [
+     "heritage",
+     "gasp",
+     "A GARGLE! It was a gargle! I remember now! I had a sore throat!"
+    ],
+    [
+     "hero",
+     "show",
+     "For gargling only. Do not swallow."
+    ],
+    [
+     "heritage",
+     "laugh",
+     "Well, of course you don't SWALLOW it."
+    ],
+    [
+     "founder",
+     "sorry",
+     "Ninety thousand bottles. And I never got to the end of the label."
+    ],
+    [
+     "",
+     "He is a normal size. He is wet through, he is fifty, and he can't look at anyone."
+    ],
+    {
+     "when": "posted",
+     "beats": [
+      [
+       "founder",
+       "cry",
+       "I got a card. On Thursday. A birthday card. It was for my fiftieth, and my forty-ninth, and all of them, right back to the first one I missed. Somebody had posted it."
+      ],
+      [
+       "",
+       "Beryl looks at the pharmacist. The pharmacist looks at the river."
+      ]
+     ]
+    },
+    {
+     "when": "!posted",
+     "beats": [
+      [
+       "",
+       "Beryl opens her handbag. Under the peppermints there is a birthday card, gone soft at the corners. She puts it in his hand without a word."
+      ]
+     ]
+    },
+    [
+     "founder",
+     "cry",
+     "\"Dear Barnaby. The window hasn't looked right since. Love, Mrs Quill.\""
+    ],
+    [
+     "heritage",
+     "warm",
+     "You can start Monday. You'll read me every label in that shop, out loud, and THEN you may touch something."
+    ],
+    {
+     "bg": "rain",
+     "music": "town-indoors"
+    },
+    [
+     "",
+     "Later. The street is empty, and all the lights are on. He is sweeping. They are all still there, in the doorway, not leaving."
+    ],
+    [
+     "bulk",
+     "warm",
+     "You called us. On the roof. You said you needed a hand."
+    ],
+    [
+     "hero",
+     "nod",
+     "I did."
+    ],
+    [
+     "app",
+     "show",
+     "It's the first thing you've ever asked anyone for. I framed it."
+    ],
+    [
+     "night",
+     "show",
+     "I drew it. It has two axes."
+    ],
+    [
+     "wellness",
+     "shrug",
+     "We wanted to put your name on the card. Beryl only knows \"dear\". Nigel says you left it off the assignments."
+    ],
+    [
+     "priya",
+     "warm",
+     "We've worked here for months, sir. Your badge just says PHARMACIST."
+    ],
+    [
+     "",
+     "He puts down the broom. He looks at the sign over the door for a while."
+    ],
+    {
+     "bg": "sign"
+    },
+    [
+     "hero",
+     "think",
+     "I rang the sign-writer on the first day. Eleven years ago. The line was bad. I told him what it should say."
+    ],
+    [
+     "hero",
+     "shrug",
+     "He came back with \"Dose and Sons\". He had done it in gold leaf. He was so pleased. I didn't like to make a fuss."
+    ],
+    [
+     "franchise",
+     "think",
+     "So there are no sons."
+    ],
+    [
+     "hero",
+     "bow",
+     "There are no sons. What I said was: Do Se-on's."
+    ],
+    {
+     "fx": "speed",
+     "splash": "Do Se-on",
+     "sub": "Pharmacist",
+     "sfx": "signature"
+    },
+    [
+     "repeat",
+     "shout",
+     "DO SE-ON."
+    ],
+    [
+     "",
+     "A bus goes past. It is on time. It doesn't drown out a thing."
+    ],
+    [
+     "mum",
+     "cheer",
+     "Se-on-ah! You told them! Your father's crying. He says it's the onions. We're at the beach."
+    ],
+    {
+     "bg": "sign-after",
+     "sfx": "sting-cured"
+    },
+    [
+     "",
+     "Nobody owns up to it. But in the morning there is wet paint on the sign, and on Tilly, and on a pelican."
+    ],
+    [
+     "hero",
+     "nod",
+     "...It is not centred."
+    ],
+    [
+     "",
+     "He never has it fixed."
+    ],
+    {
+     "bg": "team",
+     "splash": "Finish the course",
+     "sub": "The End, take with food",
+     "sfx": "sting-wave-clear",
+     "music": "town"
+    },
+    [
+     "",
+     "Brisbane is cured. Mostly. The shops open at nine, and there will always be a queue."
+    ]
+   ]
+  }
+ ],
+ "secret": [
+  {
+   "bg": "franchise",
+   "music": "boss"
+  },
+  [
+   "",
+   "One week later. The glass office on top of The Big Bridge. Somebody is sitting in the big chair, with their back to us."
+  ],
+  [
+   "franchise",
+   "sorry",
+   "I've signed it all over, as you asked. The four hundred shops. The buses. The bridge."
+  ],
+  [
+   "",
+   "The chair turns around, slowly. It takes a while. The legs are quite long."
+  ],
+  {
+   "sfx": "chase-honk",
+   "fx": "shake"
+  },
+  [
+   "ibis",
+   "HONK."
+  ],
+  [
+   "franchise",
+   "bow",
+   "Yes, Chair. Thank you, Chair."
+  ],
+  [
+   "",
+   "On the desk is a bin. It is a very, very nice bin."
+  ],
+  {
+   "splash": "Ibis Holdings",
+   "sub": "We know what you threw out",
+   "sfx": "epic-heavy"
+  }
+ ],
+ "scraps": [
+  {
+   "at": [
+    700,
+    1210
+   ],
+   "part": "FOR",
+   "text": "\"...by opening this bottle you agree to be opened by this bottle...\"",
+   "after": "battle"
+  },
+  {
+   "at": [
+    330,
+    640
+   ],
+   "part": "GAR",
+   "text": "\"...side effects include humming, glowing, and an interest in sourdough...\"",
+   "after": "platform"
+  },
+  {
+   "at": [
+    1130,
+    520
+   ],
+   "part": "GLING",
+   "text": "\"...in a study of one founder, one founder agreed...\"",
+   "after": "platform"
+  },
+  {
+   "at": [
+    560,
+    470
+   ],
+   "part": "ONLY.",
+   "text": "\"...store below thirty degrees. In Queensland, store in your dreams...\"",
+   "after": "siege"
+  },
+  {
+   "at": [
+    1480,
+    1210
+   ],
+   "part": "DO",
+   "text": "\"...if undeath persists, see somebody with a brain. Do not take the brain...\"",
+   "after": "siege"
+  },
+  {
+   "at": [
+    1040,
+    1420
+   ],
+   "part": "NOT",
+   "text": "\"...recipe based on a traditional family secret (not our family)...\"",
+   "after": "siege"
+  },
+  {
+   "at": [
+    1700,
+    560
+   ],
+   "part": "SWAL",
+   "text": "\"...keep out of reach of children, and of anyone who asks questions...\"",
+   "after": "battle"
+  },
+  {
+   "at": [
+    640,
+    1520
+   ],
+   "part": "LOW.",
+   "text": "\"...contains mint. Contains a LOT of mint. Why is there so much mint...\"",
+   "after": "battle"
+  },
+  {
+   "at": [
+    940,
+    1090
+   ],
+   "part": "RINSE,",
+   "text": "\"...printed on paper that was meant to be twice as long...\"",
+   "after": "tower"
+  },
+  {
+   "at": [
+    250,
+    1330
+   ],
+   "part": "AND",
+   "text": "\"...the Founder is not a doctor, a chemist, or, technically, a founder...\"",
+   "after": "siege"
+  },
+  {
+   "at": [
+    1560,
+    960
+   ],
+   "part": "SPIT.",
+   "text": "\"...may be used to clean drains, barbecues and consciences...\"",
+   "after": "platform"
+  },
+  {
+   "at": [
+    1290,
+    1580
+   ],
+   "part": "— B. QUILL, 1998",
+   "text": "\"...for a sore throat. Get well soon, dear.\"",
+   "after": "platform"
+  }
+ ],
+ "voicemails": [
+  {
+   "after": "siege",
+   "title": "Have you eaten",
+   "text": [
+    "It's Mum. I saw the news. There's a zombie on your street. Your father says it's your cousin. Have you eaten?",
+    "Call me back, [BUS HORN]."
+   ]
+  },
+  {
+   "after": "fling",
+   "title": "The cliff",
+   "text": [
+    "It's Mum. Someone sent me a video of a man throwing a table-sized tablet off a cliff. Nice posture. Was that you?",
+    "Your grandfather had that arm. He threw a toilet once. He was a plumber, it was for work. Bend your knees next time, [LEAF BLOWER]."
+   ]
+  },
+  {
+   "after": "battle",
+   "title": "One star",
+   "text": [
+    "It's Mum. I read the reviews. I've replied to all of them.",
+    "I didn't use your name. I said \"my son\". Then I said it nine more times. Your father has gone to sit in the car.",
+    "Chin up, [IBIS]."
+   ]
+  },
+  {
+   "after": "stealth",
+   "title": "Receipts",
+   "text": [
+    "It's Mum. Someone broke into a shopping centre and left the right change. The police are baffled. I'm not.",
+    "I'm not cross. I'm glad you got out of the house. Was the parking all right, [CAR ALARM]?"
+   ]
+  },
+  {
+   "after": "tower",
+   "title": "Dad's pestle",
+   "text": [
+    "It's Mum. Your father wants to know if you're using the pestle. The gold one. He used it for thirty years. He never swung it at anything. He's a bit jealous.",
+    "He says you don't have to carry it everywhere. He says you can put it down, and people will still know who you are.",
+    "He didn't say it like that. He said \"it's heavy\". But I know him, [LAWNMOWER]."
+   ]
+  },
+  {
+   "after": "runner",
+   "title": "You were a quiet boy",
+   "text": [
+    "It's Mum. I was thinking about when you broke your wrist, in grade five. You did the whole day at school. You did PE. I found out from the X-ray bill.",
+    "I said why didn't you tell someone. You said, \"They looked busy.\"",
+    "People aren't that busy, [THUNDER]."
+   ]
+  },
+  {
+   "after": "platform",
+   "title": "Not a voicemail",
+   "text": [
+    "It's Mum. I know it's late. I can see that bridge on the television and there's a little white dot climbing it.",
+    "I'm just going to stay on the line. You don't have to say anything. I've got my knitting.",
+    "(The message goes on for forty-one minutes. You can hear the needles. Near the end she says \"good boy\", to the television.)"
+   ]
+  },
+  {
+   "after": "finale",
+   "title": "Five new messages",
+   "text": [
+    "It's Mum! It's Mum again! Your father wants to say something. Here he is.",
+    "...",
+    "\"Good label.\"",
+    "He means he's proud. Do Se-on! I can say it now, nobody's mowing!"
+   ]
+  }
+ ],
+ "chat": [
+  {
+   "after": "siege",
+   "lines": [
+    [
+     "priya",
+     "made a chat. it's just us. he is not in it"
+    ],
+    [
+     "priya",
+     "he said \"with food\" to a customer today and I had to go and stand in the fridge"
+    ],
+    [
+     "fergus",
+     "Hello All, Fergus Here. Is This The Chat"
+    ]
+   ]
+  },
+  {
+   "after": "swipe",
+   "lines": [
+    [
+     "priya",
+     "he caught a blister pack behind his back WITHOUT LOOKING"
+    ],
+    [
+     "bao",
+     "he was looking. there was a mirror"
+    ],
+    [
+     "priya",
+     "don't ruin this for me bao"
+    ]
+   ]
+  },
+  {
+   "after": "fling",
+   "lines": [
+    [
+     "mack",
+     "his coat was flapping and there was NO WIND"
+    ],
+    [
+     "mack",
+     "update. there's a fan. it's in the van. he brings a fan"
+    ],
+    [
+     "tilly",
+     "why would you tell us that"
+    ],
+    [
+     "mack",
+     "i carried it, tilly. i carried the fan"
+    ]
+   ]
+  },
+  {
+   "after": "battle",
+   "lines": [
+    [
+     "bao",
+     "everyone thinks he did it"
+    ],
+    [
+     "sione",
+     "He irons his socks. He didn't do it."
+    ],
+    [
+     "fergus",
+     "He Paid Me For A Shift I Forgot To Tell Him About. He Didn't Do It."
+    ],
+    [
+     "tilly",
+     "did he say he was upset"
+    ],
+    [
+     "priya",
+     "he said \"it is raining\""
+    ],
+    [
+     "tilly",
+     "oh no"
+    ]
+   ]
+  },
+  {
+   "after": "garden",
+   "lines": [
+    [
+     "sione",
+     "He talked to the mint for an hour."
+    ],
+    [
+     "sione",
+     "About posture."
+    ],
+    [
+     "priya",
+     "and?"
+    ],
+    [
+     "sione",
+     "It's standing up straighter."
+    ]
+   ]
+  },
+  {
+   "after": "stealth",
+   "lines": [
+    [
+     "bao",
+     "broke into an office with him. most romantic night of my life"
+    ],
+    [
+     "bao",
+     "he explained parking validation. for one hour"
+    ],
+    [
+     "bao",
+     "I am cured"
+    ],
+    [
+     "priya",
+     "congratulations bao"
+    ]
+   ]
+  },
+  {
+   "after": "chase",
+   "lines": [
+    [
+     "tilly",
+     "he worked something out today and didn't tell me what"
+    ],
+    [
+     "fergus",
+     "He Does That"
+    ],
+    [
+     "tilly",
+     "I know he does that. I asked if he was ok and he said \"the bird is fine\""
+    ]
+   ]
+  },
+  {
+   "after": "tower",
+   "lines": [
+    [
+     "noor",
+     "hi. new. I was under the street"
+    ],
+    [
+     "priya",
+     "welcome noor!! has he looked at you and said electrolytes yet"
+    ],
+    [
+     "noor",
+     "yes. is that good?"
+    ],
+    [
+     "priya",
+     "it's the best it gets"
+    ]
+   ]
+  },
+  {
+   "after": "match",
+   "lines": [
+    [
+     "fergus",
+     "There Was An Intern Before Him"
+    ],
+    [
+     "sione",
+     "Before HIM? He was an intern?"
+    ],
+    [
+     "bao",
+     "I thought he just started"
+    ],
+    [
+     "tilly",
+     "do you think HE ever had to go and stand in the fridge"
+    ],
+    [
+     "fergus",
+     "Tilly."
+    ]
+   ]
+  },
+  {
+   "after": "runner",
+   "lines": [
+    [
+     "gus",
+     "G'DAY. HOW DO I TURN OFF THE CAPITALS"
+    ],
+    [
+     "mack",
+     "was he really the bus"
+    ],
+    [
+     "gus",
+     "HE INDICATED. HE LET A BLOKE MERGE. I HAD TO PULL OVER AND HAVE A MOMENT"
+    ],
+    [
+     "priya",
+     "you weren't driving"
+    ],
+    [
+     "gus",
+     "I KNOW"
+    ]
+   ]
+  },
+  {
+   "after": "autochess",
+   "lines": [
+    [
+     "tilly",
+     "he hired eighteen locums rather than ask us"
+    ],
+    [
+     "priya",
+     "I don't think he knows he can"
+    ],
+    [
+     "noor",
+     "should we tell him?"
+    ],
+    [
+     "priya",
+     "I put it on the roster. in pen"
+    ],
+    [
+     "bao",
+     "did he see it?"
+    ],
+    [
+     "priya",
+     "he laminated it"
+    ]
+   ]
+  },
+  {
+   "after": "platform",
+   "lines": [
+    [
+     "priya",
+     "he climbed seventy metres in the dark and then asked if I'D had my break"
+    ],
+    [
+     "priya",
+     "I'm not smitten any more. I think I just want him to have a nice day?"
+    ],
+    [
+     "sione",
+     "That's the last stage."
+    ],
+    [
+     "fergus",
+     "Mild Professional Respect"
+    ]
+   ]
+  },
+  {
+   "after": "glide",
+   "lines": [
+    [
+     "juno",
+     "HE CAN FLY"
+    ],
+    [
+     "juno",
+     "sorry. first message. hi. HE CAN FLY"
+    ],
+    [
+     "priya",
+     "he told you what's in the biscuit tin"
+    ],
+    [
+     "juno",
+     "yes??"
+    ],
+    [
+     "priya",
+     "he's never told anyone what's in the biscuit tin"
+    ],
+    [
+     "sione",
+     "Get your shoes on. All of us."
+    ]
+   ]
+  },
+  {
+   "after": "finale",
+   "lines": [
+    [
+     "priya",
+     "ok. vote. do we add him"
+    ],
+    [
+     "fergus",
+     "Aye"
+    ],
+    [
+     "bao",
+     "aye. delete the fan bit first"
+    ],
+    [
+     "",
+     "Priya added Do Se-on"
+    ],
+    [
+     "hero",
+     "Hello."
+    ],
+    [
+     "hero",
+     "I have read back to the start."
+    ],
+    [
+     "",
+     "nobody is typing"
+    ],
+    [
+     "hero",
+     "The fan is for the queue. It gets warm. The coat is a coincidence."
+    ],
+    [
+     "hero",
+     "Thank you for my nice day."
+    ],
+    [
+     "",
+     "Do Se-on laminated the chat"
+    ]
+   ]
+  }
+ ],
+ "letters": [
+  {
+   "after": "siege",
+   "from": "Ibis Holdings",
+   "text": "Dear Resident. Your bin has a new owner. No action is needed."
+  },
+  {
+   "after": "garden",
+   "from": "Ibis Holdings",
+   "text": "Dear Resident. We have completed the purchase of the unit above yours. You may hear walking. It is thoughtful walking."
+  },
+  {
+   "after": "chase",
+   "from": "Ibis Holdings",
+   "text": "Re: sandwich. Received with thanks. A little plain."
+  },
+  {
+   "after": "autochess",
+   "from": "Ibis Holdings",
+   "text": "We note that a certain bridge is overpriced. We are patient. We have eaten things you would not believe."
+  },
+  {
+   "after": "finale",
+   "from": "Ibis Holdings",
+   "text": "Congratulations on your recent flood. Our lawyers are a pelican. Our office is open to anyone who picks up their litter. All of it."
+  }
+ ],
+ "errands": {
+  "bulk": {
+   "after": "swipe",
+   "title": "One Sausage, Full Price",
+   "start": "Can I tell you something? Nobody's ever bought me anything that wasn't marked down. Not once.",
+   "gesture": "think",
+   "accept": "Leave it with me.",
+   "steps": [
+    {
+     "goal": "Buy a sausage at the West End market stall",
+     "kind": "spot",
+     "at": [
+      420,
+      1300
+     ],
+     "label": "Buy",
+     "beats": [
+      [
+       "",
+       "One sausage, in bread, with onions. Two dollars fifty. He asks if there is a discount, so that he can refuse it."
+      ]
+     ]
+    },
+    {
+     "goal": "Take the sausage back to Dazza",
+     "kind": "back"
+    }
+   ],
+   "end": [
+    [
+     "bulk",
+     "think",
+     "What's it down from?"
+    ],
+    [
+     "hero",
+     "shake",
+     "It is two dollars fifty. It has always been two dollars fifty."
+    ],
+    [
+     "bulk",
+     "cry",
+     "You paid... You paid FULL... I've got something in my eye. It's onion. It's both."
+    ],
+    [
+     "bulk",
+     "warm",
+     "Right. If you ever need a hand, mate. No terms. No conditions. Not even while stocks last."
+    ]
+   ]
+  },
+  "wellness": {
+   "after": "garden",
+   "title": "Forty Crates",
+   "start": "I've still got forty crates of it. I hid them round town, and I can't look at them. They hum.",
+   "gesture": "sorry",
+   "accept": "I will bring labels.",
+   "steps": [
+    {
+     "goal": "Label the crates outside Secondhand Scrubs",
+     "kind": "spot",
+     "at": [
+      420,
+      1184
+     ],
+     "label": "Label",
+     "beats": [
+      [
+       "",
+       "\"DO NOT DRINK.\" He writes it out by hand, forty times. The last one is as neat as the first."
+      ]
+     ]
+    },
+    {
+     "goal": "Label the crates by the Busway road",
+     "kind": "spot",
+     "at": [
+      780,
+      1348
+     ],
+     "label": "Label",
+     "beats": [
+      [
+       "",
+       "These ones are humming a tune. It's quite good. He labels them anyway."
+      ]
+     ]
+    },
+    {
+     "goal": "Label the crates at the Plaza",
+     "kind": "spot",
+     "at": [
+      980,
+      1690
+     ],
+     "label": "Label",
+     "beats": [
+      [
+       "",
+       "Someone has already written \"FREE TO A GOOD HOME\" on these. In beak."
+      ]
+     ]
+    },
+    {
+     "goal": "Tell Sage it's done",
+     "kind": "back"
+    }
+   ],
+   "end": [
+    [
+     "wellness",
+     "gasp",
+     "You did all of them? You didn't even charge me a healing fee."
+    ],
+    [
+     "hero",
+     "shrug",
+     "It was stationery."
+    ],
+    [
+     "wellness",
+     "sorry",
+     "I gave a refund today. My first. I thought I'd feel lighter. I feel forty dollars lighter."
+    ],
+    [
+     "wellness",
+     "nod",
+     "When you need me, I'll know. But do also ring."
+    ]
+   ]
+  },
+  "heritage": {
+   "after": "match",
+   "title": "The Card",
+   "start": "I write him a card every birthday, dear. It's the same card. I add to it. I've never been able to get it as far as the postbox.",
+   "gesture": "warm",
+   "accept": "I pass a postbox.",
+   "steps": [
+    {
+     "goal": "Post Beryl's card at the Wynnum postbox",
+     "kind": "spot",
+     "at": [
+      1772,
+      1116
+     ],
+     "label": "Post",
+     "beats": [
+      [
+       "",
+       "It is addressed to \"Barnaby Glugg, wherever he's got to\". There are twenty-eight stamps on it, from twenty-eight different years."
+      ],
+      [
+       "hero",
+       "nod",
+       "It will get there."
+      ],
+      [
+       "",
+       "He doesn't know that. He stands by the postbox a while, in case it needs anything."
+      ]
+     ]
+    },
+    {
+     "goal": "Go back and tell Beryl",
+     "kind": "back"
+    }
+   ],
+   "end": [
+    [
+     "heritage",
+     "plead",
+     "Gone? You actually put it in?"
+    ],
+    [
+     "hero",
+     "show",
+     "First class."
+    ],
+    [
+     "heritage",
+     "sorry",
+     "Well. That's that, then. That's done."
+    ],
+    [
+     "heritage",
+     "warm",
+     "You were always the one who read things, pet. I should have said it was a good thing to be. Now eat a biscuit."
+    ]
+   ]
+  },
+  "app": {
+   "after": "tower",
+   "title": "Meet a Customer",
+   "start": "I want to talk to a customer. A live one. I've got an opening line, but I don't know what you do with your hands.",
+   "gesture": "plead",
+   "accept": "Watch how I do it.",
+   "steps": [
+    {
+     "goal": "Chat to three cured customers while Zara listens in",
+     "kind": "chat",
+     "count": 3,
+     "beats": [
+      [
+       "app",
+       "think",
+       "I got all of that. So you ask how they are. And then you WAIT? And they TELL you?"
+      ]
+     ]
+    },
+    {
+     "goal": "Go back to Zara",
+     "kind": "back"
+    }
+   ],
+   "end": [
+    [
+     "app",
+     "cheer",
+     "I did one! While you were gone! I said \"hello\" and she said \"hello, love\", and I didn't log it anywhere. I just HAVE it."
+    ],
+    [
+     "hero",
+     "think",
+     "What was her name?"
+    ],
+    [
+     "app",
+     "cheer",
+     "Maureen!"
+    ],
+    [
+     "app",
+     "warm",
+     "You're in my contacts. You're the only one with a photo."
+    ]
+   ]
+  },
+  "night": {
+   "after": "autochess",
+   "title": "The Stapler",
+   "start": "It was a good stapler. My grandmother gave it to me. You borrowed it for one page.",
+   "gesture": "show",
+   "accept": "It is in my drawer.",
+   "steps": [
+    {
+     "goal": "Fetch the stapler from the City pharmacy",
+     "kind": "spot",
+     "at": [
+      890,
+      684
+     ],
+     "label": "Fetch",
+     "beats": [
+      [
+       "",
+       "Bottom drawer, in a cloth, oiled. There is a note on it, fifteen years old. \"Return to Nigel. Apologise.\""
+      ],
+      [
+       "",
+       "The second part is underlined. It is underlined quite a lot."
+      ]
+     ]
+    },
+    {
+     "goal": "Take the stapler to Nigel",
+     "kind": "back"
+    }
+   ],
+   "end": [
+    [
+     "night",
+     "cry",
+     "You oiled it."
+    ],
+    [
+     "hero",
+     "warm",
+     "Every year. On your birthday. I kept meaning to call."
+    ],
+    [
+     "night",
+     "think",
+     "Do you know, I think I might actually be tired."
+    ],
+    [
+     "",
+     "He sits down on the step. Graham moves over. Nigel Thrupp sleeps for four minutes, the longest he has managed since 2009."
+    ],
+    [
+     "night",
+     "nod",
+     "Mm. Whatever it is you need. Whatever hour. I'll be up."
+    ]
+   ]
+  },
+  "franchise": {
+   "after": "platform",
+   "title": "Find One",
+   "start": "I own four hundred pharmacies, and I couldn't take you to a single one. Is that strange? I've started to think it's strange.",
+   "gesture": "shrug",
+   "accept": "Then we will look.",
+   "steps": [
+    {
+     "goal": "Look for one of his shops by the Valley",
+     "kind": "spot",
+     "at": [
+      1040,
+      400
+     ],
+     "label": "Look",
+     "beats": [
+      [
+       "",
+       "It is a storage unit. He owns that too. He waves at it."
+      ]
+     ]
+    },
+    {
+     "goal": "Try the street at Paddington",
+     "kind": "spot",
+     "at": [
+      810,
+      384
+     ],
+     "label": "Look",
+     "beats": [
+      [
+       "franchise",
+       "show",
+       "This one's lovely! It has a verandah! And a bath! And, ah. A family."
+      ],
+      [
+       "",
+       "It is a house. They are very nice about it."
+      ]
+     ]
+    },
+    {
+     "goal": "Show him what a pharmacy looks like, at Wynnum",
+     "kind": "spot",
+     "at": [
+      1690,
+      1124
+     ],
+     "label": "Show",
+     "beats": [
+      [
+       "",
+       "He stands in the doorway of the smallest shop in Brisbane for an hour. The pharmacist asks an old man about his knee, his boat and his sister, in that order."
+      ],
+      [
+       "franchise",
+       "sorry",
+       "You didn't look any of that up."
+      ]
+     ]
+    },
+    {
+     "goal": "Talk to Sterling",
+     "kind": "back"
+    }
+   ],
+   "end": [
+    [
+     "franchise",
+     "plead",
+     "I'd like a job."
+    ],
+    [
+     "hero",
+     "point",
+     "You own four hundred pharmacies."
+    ],
+    [
+     "franchise",
+     "plead",
+     "I'd like a job in one."
+    ],
+    [
+     "hero",
+     "nod",
+     "Saturdays. You will start on sunscreen."
+    ],
+    [
+     "franchise",
+     "cheer",
+     "Sunscreen! Good heavens. Will there be a BADGE?"
+    ]
+   ]
+  }
+ },
+ "rivals": {
+  "bulk": [
+   [
+    "swipe",
+    "I've taken it off the shelves. I've put up a sign. It just says SORRY. No price.",
+    "warm"
+   ],
+   [
+    "finale",
+    "Sausage? I'm buying. FULL PRICE.",
+    "point"
+   ]
+  ],
+  "wellness": [
+   [
+    "garden",
+    "I'm doing a cleanse. Of my stockroom.",
+    "proud"
+   ],
+   [
+    "finale",
+    "I sense a great calm. Also my knee's stopped.",
+    "calm"
+   ]
+  ],
+  "heritage": [
+   [
+    "match",
+    "I do a crossword on nights I can't sleep, dear. I've run out of crosswords.",
+    "think"
+   ],
+   [
+    "finale",
+    "He read me the whole back of a cough syrup this morning. He did the voices.",
+    "laugh"
+   ]
+  ],
+  "app": [
+   [
+    "tower",
+    "I've added a feature. It's a phone number. A person answers. It's me. I'm so scared.",
+    "gasp"
+   ],
+   [
+    "finale",
+    "A customer came back! On PURPOSE! She brought SCONES!",
+    "cheer"
+   ]
+  ],
+  "night": [
+   [
+    "autochess",
+    "I've put you on the front page. There's only one page now. It seemed simpler.",
+    "show"
+   ],
+   [
+    "finale",
+    "I nearly nodded off on Tuesday. I've done a graph of it.",
+    "lean"
+   ],
+   [
+    "finale",
+    "Six hours. SIX. I had a dream. It was about a graph.",
+    "proud",
+    "ally.night"
+   ]
+  ],
+  "franchise": [
+   [
+    "platform",
+    "I've sold the gold scissors. I got eleven dollars.",
+    "shrug"
+   ],
+   [
+    "finale",
+    "I went into one of my own shops! I was asked to queue! It was marvellous!",
+    "gasp"
+   ],
+   [
+    "finale",
+    "I sold a sunscreen! To a person! She said \"ta\"!",
+    "cheer",
+    "ally.franchise"
+   ]
+  ]
+ },
+ "gossip": [
+  [
+   "It's only a tonic. How bad can it be? Bruuunch. Sorry. Still wearing off.",
+   "Somebody approved it. That's what it says. Somebody must have.",
+   "Four days in that queue. The hollandaise had better be good.",
+   "That pharmacist reads the bottles. All of them. For fun, they reckon."
+  ],
+  [
+   "They say HE signed it. I said, him? He won't even sign for a parcel in pencil.",
+   "My label's got no bottom half either. I thought it was the style.",
+   "Everything smells of mint. Is it me? It's me, isn't it.",
+   "The Plaza's got guards on the office now. For a car park. What's in there?"
+  ],
+  [
+   "The buses are on the bridge. All of them. Don't ask me.",
+   "I saw a big green bloke on the hill, whistling. He said I had nice elbows.",
+   "There's a club in the Valley that's full of chemists. Worst dancing I've ever seen.",
+   "Does he ever ask anyone for anything? I'd help. I've got a ladder."
+  ],
+  [
+   "Don't drink the tap water. Don't make tea with it either. I've had to have a cordial.",
+   "Is the mountain humming?",
+   "That sky's a funny colour. Like a smoothie with a grudge.",
+   "I've taken a number. Whatever it's for."
+  ],
+  [
+   "Do Se-on! Morning, Do Se-on! I just like saying it.",
+   "My drains have never been so clean.",
+   "I was there on the night. I was behind a tall bloke. He was very tall.",
+   "They've painted the sign. It's crooked. Don't you dare fix it.",
+   "I read a label today. Whole thing. Riveting."
+  ]
+ ],
+ "signs": [
+  [
+   "VivaGlug: feel alive again! TWO FOR ONE."
+  ],
+  [
+   "WANTED: whoever approved this. Reward: a stern look."
+  ],
+  [
+   "VivaGlug is good for you. (This sign was approved by the nearest sign.)"
+  ],
+  [
+   "Do not drink the water. Do not drink the tonic. Try a cordial."
+  ],
+  [
+   "Dose & Sons & Everyone. Back in five minutes. All of us."
+  ]
+ ],
+ "after": {
+  "founder": [
+   [
+    "founder",
+    "show",
+    "\"Keep out of reach of children.\" \"Store below thirty degrees.\" I'm up to the sunscreens. She's testing me on Friday."
+   ],
+   [
+    "hero",
+    "think",
+    "And the instructions?"
+   ],
+   [
+    "founder",
+    "warm",
+    "\"Read the instructions.\" They're all the same instruction. I never knew."
+   ]
+  ]
+ }
+}

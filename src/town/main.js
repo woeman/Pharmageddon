@@ -4,6 +4,7 @@ import { heroStage, readSave, reputation, staff, STAGES } from '../shared/progre
 import { loadWorld } from '../shared/world.js';
 import { feel } from '../shared/epic.js';
 import { sound } from '../shared/sound.js';
+import { voice, HERO_VOICES } from '../shared/voice.js';
 import { PAGES, pageFor } from '../shared/modes.js';
 import { caution, howToButton, openHowTo, sticker } from '../shared/howto.js';
 import { offerInstall, saveAfter } from '../shared/install.js';
@@ -13,7 +14,12 @@ import { createFolk } from './folk.js';
 import { createGround } from './ground.js';
 import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
+import { guess } from '../shared/gesture.js';
+import { createManners, RIVAL_MANNERS } from './manners.js';
+import { heroFace, heroWalks } from '../shared/look/hero.js';
+import { ownHero } from '../story/own.js';
 import { openTown, OUTFITS } from './save.js';
+import { createTownStory } from './story.js';
 import { createCollection, STAFF_ROOM } from './collection.js';
 import { canStyle, setStyle, STYLES, styleCard, styleFor, styleNow } from '../shared/style.js';
 import { BASE, LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
@@ -26,7 +32,8 @@ try { storage = window.localStorage; visit = window.sessionStorage; } catch { /*
 // ---- Loading ------------------------------------------------------------
 const business = openBusiness(storage);
 const town = openTown(storage);
-const [world, atlas] = await Promise.all([loadWorld(), fetch(new URL('../../assets/town/atlas.json', import.meta.url)).then((r) => r.json())]);
+const fetched = (path) => fetch(new URL(`../../${path}`, import.meta.url)).then((r) => r.json());
+const [world, atlas, script] = await Promise.all([loadWorld(), fetched('assets/town/atlas.json'), fetched('data/story.json')]);
 
 const size = (name) => atlas.things[name].slice(2);
 const trees = scatterTrees(size), grid = buildGrid(size, trees);
@@ -35,7 +42,7 @@ const rescued = (name) => staff(storage).includes(name);
 const folk = createFolk(grid, { rescued });
 
 const from = nearestFree(grid, town.data.x ?? START.x, town.data.y ?? START.y) ?? START;
-const hero = { x: from.x, y: from.y, face: Math.PI / 2, going: false, running: false, sheet: null, pace: 0 };
+const hero = { x: from.x, y: from.y, face: Math.PI / 2, going: false, running: false, sheet: null, pace: 0, stride: 0 };
 
 const battle = () => readSave(storage, 'pharmageddon.battle.v1');
 const beaten = (id) => battle().beaten?.[id] ?? 0;
@@ -46,7 +53,16 @@ const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town']; // the indoor tune comes the first time he goes in
 const collection = createCollection({ storage, button: $('today-open'), news: $('news'), sound });
 const petFace = petInfo.id === 'repeat' ? 'repeat-shout' : null; // only Repeat has a portrait
-const talk = createTalk($('talk'), { spots: atlas.faces, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
+const manners = createManners();
+let speaker = null;
+const talk = createTalk($('talk'), {
+  spots: atlas.faces, stage: () => heroStage(storage),
+  speaking(line, gesture) {
+    manners.stop(speaker);
+    speaker = !line ? null : line.voice === petInfo.id || line.face === 'repeat-shout' ? pet : line.face === 'hero' ? hero : line.face ?? null;
+    manners.start(speaker, gesture, 60);
+  },
+});
 
 // ---- Art styles ---------------------------------------------------------
 /** A style over the whole game is drawn from the plainest town. */
@@ -55,7 +71,12 @@ const lookName = () => (styleFor(styleNow()) ?? lookFor(look.id)).name;
 let look = { id: underneath() }, ground = null, mapPicture = null, turn = 0;
 const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
 /** The hero's clothes. His work clothes change by themselves as he gets more epic. */
-async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
+async function dress() { talk.own = null; ownHero(storage).then((own) => { talk.own = own; }); hero.sheet = await outfit(town.data.wearing); talk.hero = await heroFace(storage, look.id === 'pixel' ? 72 : 216).catch(() => null); }
+/** A walking sheet: the painted one, or one drawn from what he chose in the staff room's mirror. */
+async function outfit(id) {
+  const own = await heroWalks(storage, look.id, id, `${clothes(id).replace('assets/', '')}.webp`)?.catch(() => null);
+  return own ?? picture(clothes(id === 'made' ? 'town' : id)); // no mirror clothes when offline and never worn
+}
 /** Letters, colours and the title picture. */
 function theme(id) {
   document.documentElement.dataset.look = id;
@@ -77,7 +98,7 @@ async function wearLook(id) {
 
 const isOpen = (place) => place.kind !== 'mode' || place.modes.some(pageFor);
 const franchiseOut = () => Object.keys(RIVAL_SPOTS).every((id) => id === 'franchise' || beaten(id));
-const rivalOut = (id) => id !== 'franchise' || franchiseOut();
+const rivalOut = (id) => id !== 'franchise' || franchiseOut() || tale.sterling();
 
 // ---- Leaving and coming back --------------------------------------------
 function remember() { town.data.x = Math.round(hero.x); town.data.y = Math.round(hero.y); town.save(); }
@@ -129,15 +150,7 @@ function start() {
   hide();
   $('hud').hidden = false;
   if (!town.data.met) {
-    town.data.met = true; town.save();
-    const touch = matchMedia('(pointer: coarse)').matches;
-    talk.say([
-      { text: 'A tonic called VivaGlug has hit the shelves. It may cause mild undeath.' },
-      { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
-      { who: petInfo.name, face: petFace, text: petInfo.enter_line },
-      { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
-      { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town. Today has three little jobs, and prizes.' },
-    ]);
+    tale.tell();
     collection.check();
   } else welcome();
 }
@@ -147,7 +160,7 @@ function welcome() {
   const asked = new URLSearchParams(location.search), lines = [];
   const rival = world.battler.rivals.find((r) => r.id === asked.get('rival'));
   if (asked.get('from') === 'battle' && rival && ['won', 'lost'].includes(asked.get('result'))) {
-    lines.push({ who: rival.name, face: `r-${rival.id}`, text: asked.get('result') === 'won' ? rival.lines.lose : rival.lines.win });
+    lines.push({ who: rival.name, face: `r-${rival.id}`, ...rivalSays(rival, asked.get('result') === 'won' ? 'lose' : 'win') });
     if (asked.get('result') === 'won' && franchiseOut() && !beaten('franchise')) lines.push({ text: `Someone very well dressed is waiting on ${world.placeName('bridge')}.` });
   }
   if (location.search) history.replaceState(null, '', location.pathname);
@@ -156,9 +169,10 @@ function welcome() {
     town.data.stage = stage; town.save();
     sound.play('sting-wave-clear');
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
-    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, text: 'TALLER.' });
+    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: 'TALLER.', gesture: 'cheer' });
   }
-  if (lines.length) talk.say(lines);
+  const then = () => { if (tale.waiting) tale.tell(); else tale.secret(); };
+  if (lines.length) talk.say(lines, then); else then();
   collection.check();
 }
 const STAGE_NAMES = ['a Pharmacist', 'a Pharmacist of Note', 'a Local Hero', 'a Legend of the Counter'];
@@ -211,10 +225,11 @@ async function shopScreen() {
     const own = town.owns(id), on = town.data.wearing === id;
     return `<button class="rack ${on ? 'on' : ''}" data-outfit="${id}" ${!own && business.cash < o.cost ? 'disabled' : ''}><canvas width="48" height="64"></canvas><b>${o.name}</b><span>${o.blurb}</span><em>${on ? 'Wearing' : own ? 'Put on' : dollars(o.cost)}</em></button>`;
   }).join('');
-  show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div><button class="button" id="dressing">Dressing room</button><p>The outfits you earn are kept in there.</p>`), { close: hide, dressing: () => go(`${STAFF_ROOM}#wardrobe`) });
+  show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div><button class="button" id="mirror">Change his hair, face and clothes</button><button class="button quiet" id="dressing">Outfits he has earned</button>`), { close: hide, dressing: () => go(`${STAFF_ROOM}#wardrobe`), mirror: () => go(`${STAFF_ROOM}#wardrobe/face`) });
+  let queue = Promise.resolve(); // one at a time: a changed face is painted on to each
   for (const b of panel.querySelectorAll('[data-outfit]')) {
     const id = b.dataset.outfit;
-    picture(clothes(id)).then((img) => drawHero(b.querySelector('canvas'), img), () => { b.disabled = true; }); // offline, and not worn before
+    queue = queue.then(() => (b.isConnected ? outfit(id) : null)).then((img) => { if (img) drawHero(b.querySelector('canvas'), img); }, () => { b.disabled = true; }); // offline, and not worn before
     b.addEventListener('click', async () => {
       if (town.owns(id)) town.wear(id); else if (town.buy(id, business)) sound.play('buy'); else return;
       await dress().catch(() => {}); // offline, and not worn before: keep the old clothes on for now
@@ -237,7 +252,7 @@ function mapScreen() {
   mapPicture ??= view.map();
   const pins = [...PLACES].map((p) => {
     const name = p.kind === 'shop' ? 'Clothes' : p.kind === 'bench' ? 'Bench' : p.id === 'wynnum-garden' ? 'Garden' : world.placeName(p.id).replace('Kangaroo Point cliffs', 'Cliffs').replace('Fortitude ', '').replace('Mount Carpark Plaza', 'Plaza').replace('Botanic ', '').replace('The Big ', '');
-    return `<button class="pin ${isOpen(p) ? 'open' : ''} ${p.kind === 'shop' ? 'under' : ''}" data-place="${p.id}" style="left:${(p.x / WORLD.w) * 100}%;top:${((p.y - 10) / WORLD.h) * 100}%">${name}</button>`;
+    return `<button class="pin ${isOpen(p) ? 'open' : ''} ${p.id === tale.goalPlace() ? 'goal' : ''} ${p.kind === 'shop' ? 'under' : ''}" data-place="${p.id}" style="left:${(p.x / WORLD.w) * 100}%;top:${((p.y - 10) / WORLD.h) * 100}%">${name}</button>`;
   }).join('');
   show('map', card('Brisbane, more or less', `<p>Tap a place and he'll walk there. Gold places are open.</p><div class="map">${pins}<i class="me" style="left:${(hero.x / WORLD.w) * 100}%;top:${(hero.y / WORLD.h) * 100}%"></i></div>`, 'wide'), { close: hide });
   mapPicture.id = 'map';
@@ -252,7 +267,7 @@ function jobsScreen() {
     const mode = world.mode(id), rate = jobRate(business.best(id), id);
     return `<div class="job-row"><button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>${howToButton(id, 'how')}${sticker(id)}</div>`;
   };
-  show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${PAGES.map(row).join('')}</div>`), { close: hide }, 'jobs-open');
+  show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${[...PAGES, ...(tale.lastBoss() ? [{ id: 'finale', page: 'finale.html' }] : [])].map(row).join('')}</div>`), { close: hide }, 'jobs-open');
   openDoors();
 }
 
@@ -287,51 +302,82 @@ function looksScreen(back = hide) {
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.only('button quiet')}<button class="button quiet" id="looks">Art style: ${lookName()}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, staff: () => go(STAFF_ROOM), looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="case">Case file</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button><button class="button quiet" id="voice">${voiceLabel()}</button>${feel.only('button quiet')}<button class="button quiet" id="looks">Art style: ${lookName()}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, case: tale.caseFile, staff: () => go(STAFF_ROOM), looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, voice: nextVoice, quit: () => { remember(); titleScreen(); },
   });
 }
+/** One button goes through every voice he can have, then no talking at all. */
+const voiceLabel = () => (voice.off ? 'Talking is off' : `His voice: ${HERO_VOICES.find((v) => v.id === voice.mine).name}`);
+function nextVoice() {
+  const at = voice.off ? -1 : HERO_VOICES.findIndex((v) => v.id === voice.mine), next = HERO_VOICES[at + 1];
+  voice.off = !next;
+  if (next) { voice.mine = next.id; voice.preview(next.id); }
+  $('voice').textContent = voiceLabel();
+}
 
-function visitPlace(p) {
-  if (p.kind === 'pharmacy') pharmacyScreen(p);
+function visitPlace(p, told = false) {
+  if (!told && tale.wants(p)) tale.tell();
+  else if (p.kind === 'pharmacy') pharmacyScreen(p);
   else if (p.kind === 'shop') shopScreen();
   else if (p.kind === 'bench') benchScreen();
   else modeScreen(p);
 }
 
+// ---- The story ----------------------------------------------------------
+const tips = [
+  { text: matchMedia('(pointer: coarse)').matches ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Hold Shift to sprint. Space does whatever the button says.' },
+  { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town. Today has three little jobs, and prizes.' },
+];
+const tale = createTownStory({
+  storage, data: script, world, business, talk, grid, hero, tips,
+  go, show, hide, card, busy: () => busy(), walkTo, visitPlace, heroStage: () => heroStage(storage),
+  nextRival: () => (world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0]).id,
+  met: () => town.data.met, welcomed: () => { town.data.met = true; town.save(); }, changed: () => { tale.weather(); wake(); collection.check(); },
+});
+// Two people the town has no sprite for: a very large man in the river, and the same man with a broom.
+const still = (path) => { const i = new Image(); i.src = new URL(`../../assets/story/${path}.webp`, import.meta.url).href; return i; };
+let giant = null, founder = null;
+function wake() { if (tale.giant()) giant ??= still('founder'); if (tale.story.finished) founder ??= still('founder'); }
+wake();
+
 // ---- People -------------------------------------------------------------
+const BOSS = { Priya: 'show', Mack: 'proud', Bao: 'wave', Tilly: 'cheer', Sione: 'warm', Fergus: 'bow' }; // six ways to say good morning
 function meetIntern(name) {
   const i = world.interns.find((n) => n.name === name), face = name.toLowerCase();
-  if (folk.guarded(name)) { talk.say([{ who: 'Someone in scrubs', face, text: 'Little help? They keep asking me if the kitchen is open.' }]); return; }
+  if (folk.guarded(name)) { talk.say([{ who: 'Someone in scrubs', face, text: 'Little help? They keep asking me if the kitchen is open.', gesture: 'plead' }]); return; }
   if (!rescued(name)) {
     town.rescue(name);
     sound.play('sting-cured');
     view.burst(...INTERN_SPOTS[name], ['#ff8ac0', '#ffd23c', '#fff6e6'], 40);
     talk.say([
-      { who: `${name}, ${i.age}`, face, text: 'You saved me! I mean. Thank you. I mean. Hello.' },
+      { who: `${name}, ${i.age}`, face, text: 'You saved me! I mean. Thank you. I mean. Hello.', gesture: 'wave' },
       { text: `${name} is smitten. Cause: ${i.smitten_by[0].toLowerCase()}${i.smitten_by.slice(1)}.` },
-      { who: 'The pharmacist', face: 'hero', text: world.lines.hero_to_smitten_intern[0] },
+      { who: 'The pharmacist', face: 'hero', text: world.lines.hero_to_smitten_intern[0], gesture: 'show' },
       { text: `${name} joins Dose & Sons. The pharmacies earn ${dollars(15)} more an hour.` },
     ]);
     return;
   }
   if (!town.rescued(name)) town.rescue(name); // a game got there first
   const chats = town.chat(name);
-  talk.say(chats < 2 ? [{ who: name, face, text: 'Is it warm? It feels warm. Is that your real jaw?' }, { who: 'The pharmacist', face: 'hero', text: 'Take five minutes in the cool room. Label the insulin while you are there.' }]
-    : [{ text: `${name} has recovered. Cure: ${i.cured_by[0].toLowerCase()}${i.cured_by.slice(1)}.` }, { who: name, face, text: 'Morning, boss.' }, { text: 'Condition: Mild Professional Respect.' }]);
+  talk.say(chats < 2 ? [{ who: name, face, text: 'Is it warm? It feels warm. Is that your real jaw?', gesture: 'warm' }, { who: 'The pharmacist', face: 'hero', text: 'Take five minutes in the cool room. Label the insulin while you are there.', gesture: 'point' }]
+    : [{ text: `${name} has recovered. Cure: ${i.cured_by[0].toLowerCase()}${i.cured_by.slice(1)}.` }, { who: name, face, text: 'Morning, boss.', gesture: BOSS[name] ?? 'nod' }, { text: 'Condition: Mild Professional Respect.' }]);
 }
 
+const rivalSays = (r, when) => ({ text: r.lines[when], gesture: RIVAL_MANNERS[r.id][when] });
 function meetRival(id) {
   const r = world.battler.rivals.find((q) => q.id === id), face = `r-${id}`, wins = beaten(id), page = pageFor('battle');
   const animal = world.battler.pets.find((p) => p.id === r.pet);
-  const lines = [{ who: `${r.name}, ${r.shop}`, face, text: wins ? r.lines.after : r.lines.greeting }];
-  if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ['Not today', null]] });
-  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: petFace, text: petInfo.enter_line });
+  if (id === 'bulk' && tale.wants({ id: 'west-end' })) { tale.tell(); return; }
+  const favour = tale.rivalChoices(id);
+  if (!favour) return; // they had something to say
+  const lines = [{ who: `${r.name}, ${r.shop}`, face, ...(tale.rivalLine(id) ?? rivalSays(r, wins ? 'after' : 'greeting')) }];
+  if (page) lines.push({ who: r.name, face, ...rivalSays(r, wins ? 'rematch' : 'challenge'), choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ...favour, ['Not today', null]] });
+  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: petInfo.enter_line });
   talk.say(lines);
 }
 
-function readSign(i) { const text = world.town.signs[i % world.town.signs.length]; talk.say([{ who: 'Sign', text }]); }
-function chatTo(p) { say(p, world.town.gossip[(p.id * 7) % world.town.gossip.length]); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
+function readSign(i) { const text = tale.sign(i) ?? world.town.signs[i % world.town.signs.length]; talk.say([{ who: 'Sign', text }]); }
+function chatTo(p) { const gossip = tale.gossip(p.id) ?? world.town.gossip[(p.id * 7) % world.town.gossip.length]; say(p, gossip); voice.say(`local-${p.id}`, gossip); if (p.kind === 'customer') tale.chatted(); if (p.kind === 'customer') manners.start(hero, p.id % 3 ? 'nod' : 'bow', 1.4); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
 
 let reload = 0;
 function cure(z) {
@@ -360,6 +406,7 @@ function nearby() {
   for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) if (!folk.guarded(name)) offer(far(x, y), 34, { type: 'talk', label: 'Talk', mark: { x, y, r: 14 }, run: () => meetIntern(name) });
   for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (rivalOut(id)) offer(far(x, y), 34, { type: 'talk', label: 'Talk', mark: { x, y, r: 15 }, run: () => meetRival(id) });
   for (const p of PLACES) offer(far(p.x, p.y), 30, { type: 'place', label: p.kind === 'pharmacy' || p.kind === 'shop' ? 'Go in' : p.kind === 'bench' ? 'Brood' : isOpen(p) ? 'Play' : 'Look', mark: { x: p.x, y: p.y, r: 14 }, run: () => visitPlace(p) });
+  tale.nearby(offer, far);
   if (best) return best;
   SIGN_SPOTS.forEach(([x, y], i) => offer(far(x, y), 24, { type: 'sign', label: 'Read', mark: { x, y, r: 12 }, run: () => readSign(i) }));
   if (best) return best;
@@ -379,6 +426,7 @@ function say(who, text, kind = '', time = 2.8) {
   el.className = `bubble ${kind}`;
   el.textContent = text;
   $('bubbles').append(el);
+  if (!who.still) manners.start(who, guess(text), Math.min(time, 2.4));
   bubbles.push({ who, el, left: time, age: 0, w: el.offsetWidth, h: el.offsetHeight });
 }
 function placeBubbles(dt) {
@@ -396,9 +444,10 @@ function placeBubbles(dt) {
 
 // ---- Input --------------------------------------------------------------
 const keys = new Set();
+let sprint = false;
 const MOVES = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 let stick = null, trip = null, near = null;
-const busy = () => talk.open || screen !== null;
+const busy = () => talk.open || screen !== null || tale.busy;
 
 function walkTo(spot, then = null) {
   const steps = route(grid, hero, spot);
@@ -458,6 +507,7 @@ for (const id of ['today-open', 'news']) $(id).addEventListener('click', () => {
 $('looks-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); looksScreen(); } });
 $('menu-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); menuScreen(); } });
 addEventListener('keydown', (e) => {
+  sprint = e.shiftKey;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const press = e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE';
   if (screen) { if (e.key === 'Escape') panel.querySelector('#close')?.click(); return; }
@@ -466,14 +516,14 @@ addEventListener('keydown', (e) => {
   if (talk.open) { if (press && !e.repeat) { e.preventDefault(); talk.tap(); } return; }
   if (MOVES[e.code]) { e.preventDefault(); keys.add(e.code); trip = null; sound.unlock(); } else if (press && !e.repeat) { e.preventDefault(); act(); } else if (e.code === 'KeyM') mapScreen(); else if (e.code === 'KeyG') jobsScreen(); else if (e.code === 'KeyL') looksScreen(); else if (e.key === 'Escape' || e.code === 'KeyP') menuScreen();
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
+addEventListener('keyup', (e) => { sprint = e.shiftKey; keys.delete(e.code); });
+addEventListener('blur', () => { sprint = false; keys.clear(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sprint = false; keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', () => { if (ground) view.resize(); });
 
 // ---- Each frame ---------------------------------------------------------
-const WALK = 58, RUN = 118;
+const WALK = 58, RUN = 118, SPRINT = 205; // sprinting is for as long as Shift is held
 function stepHero(dt) {
   let dx = 0, dy = 0, push = 1;
   if (stick?.drag) { dx = stick.dx; dy = stick.dy; push = Math.hypot(dx, dy); }
@@ -488,8 +538,9 @@ function stepHero(dt) {
   const d = Math.hypot(dx, dy);
   if (!d) { hero.going = hero.running = false; hero.pace = 0; return; }
   // He sets off at a stride and breaks into a run.
-  hero.pace = last || push < 0.7 ? WALK : Math.min(RUN, Math.max(WALK, hero.pace) + 130 * dt);
+  hero.pace = last || push < 0.7 ? WALK : Math.min(sprint ? SPRINT : RUN, Math.max(WALK, hero.pace) + (sprint ? 320 : 130) * dt);
   hero.running = hero.pace > 88;
+  hero.stride += dt * (hero.pace > RUN ? 19 : hero.running ? 13 : 9);
   hero.face = Math.atan2(dy, dx);
   const go = Math.min(hero.pace * dt, trip ? d : 1e9);
   hero.going = move(grid, hero, (dx / d) * go, (dy / d) * go);
@@ -499,7 +550,7 @@ function stepPet(dt) {
   const behind = Math.cos(hero.face) >= 0 ? -1 : 1;
   const tx = hero.x + behind * 24, ty = hero.y - 3, dx = tx - pet.x, dy = ty - pet.y, d = Math.hypot(dx, dy);
   pet.going = d > 5;
-  if (pet.going) { const k = Math.min(1, dt * 3.4); pet.x += dx * k; pet.y += dy * k; }
+  if (pet.going) { const k = Math.min(1, dt * (hero.pace > RUN ? 6 : 3.4)); pet.x += dx * k; pet.y += dy * k; }
   pet.left = d > 9 ? dx < 0 : behind > 0;
   pet.shout = Math.max(0, pet.shout - dt);
 }
@@ -550,12 +601,13 @@ function frame(now) {
       if ((lookIn -= dt) <= 0) { lookIn = 0.08; near = nearby(); }
     }
     stepPet(dt);
-    view.draw({ hero, folk, heroSheet: hero.sheet, pet, near: busy() ? null : near, rescued, rivalOut, open: isOpen }, dt);
+    view.draw({ hero, folk, heroSheet: hero.sheet, pet, near: busy() ? null : near, things: tale.things(), giant: tale.giant() && giant, founder, acting: manners.of, rescued, rivalOut, open: isOpen }, dt);
     ground.prepare(hero.x, hero.y);
     placeBubbles(dt);
+    tale.draw(view, busy());
     set('cash', dollars(business.cash), (v) => { $('cash').textContent = v; });
     set('act', busy() ? '' : near ? `${near.type}|${near.label}` : '', (v) => { $('act').hidden = !v; const [type, label] = v.split('|'); $('act').className = type === 'cure' ? 'cure' : ''; $('act').textContent = label ?? ''; });
-    sound.music(screen === 'pharmacy' || screen === 'shop' ? 'town-indoors' : 'town');
+    sound.music(tale.tune ? tale.tune : screen === 'pharmacy' || screen === 'shop' ? 'town-indoors' : 'town');
   }
   requestAnimationFrame(frame);
 }

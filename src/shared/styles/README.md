@@ -10,7 +10,7 @@ A style here redraws the town and every game at once. Nothing in a game changes:
 It exports `{ id, name, ground, css, textures, passes, fps? }`.
 
 - `passes`: fragment shaders, `{ name, scale, frag }`. The last one goes to the screen. A pass can read any earlier one by its name.
-- Supplied to each: `uFrame` (the game's own picture), `uSmooth` (the same with grain and leaves flattened), `uFlow` (xy: direction along edges, z: how sure of it, w: how strong the edge is), `uRes`, `uSize`, `uPx` (screen pixels in a CSS pixel; size every mark with it), `uTime` (0 when the player wants calm), `uPic` (1 for a still picture, 0 for the game: use it to leave out page borders and vignettes), and `luma hsv rgb hash noise fbm teal`.
+- Supplied to each: `uFrame` (the game's own picture), `uSmooth` (the same with grain and leaves flattened), `uFlow` (xy: direction along edges, z: how sure of it, w: how strong the edge is), `uRes`, `uSize`, `uPx` (screen pixels in a CSS pixel; size every mark with it), `uTime` (0 when the player wants calm), `uScroll` (how far the game has scrolled in CSS pixels, so that marks can travel with the picture; a game sets it as `canvas.camera`), `uPic` (1 for a still picture, 0 for the game: use it to leave out page borders and vignettes), and `luma hsv rgb hash noise fbm teal`.
 - `textures`: functions that return a tiling canvas, painted once.
 - `ground`: the colour laid behind see-through pictures while they are painted. It sets how pale things stand out.
 - `css`: scoped to `html[data-restyle="<id>"]`. `data-game` on `<html>` is the page's name (`index` for the town).

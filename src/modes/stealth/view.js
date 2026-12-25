@@ -183,6 +183,7 @@ export function createView(canvas, { look = 1, curedLine = () => '', groan = () 
     x = full <= W ? (full - W) / 2 : Math.max(0, Math.min(full - W, x));
     y = Math.max(-over * 0.55 - view.insets.top, Math.min(Math.max(-over * 0.55 - view.insets.top, deep - H + view.insets.bottom + T * 0.2), y));
     cam.x += (x - cam.x) * ease; cam.y += (y - cam.y) * ease;
+    canvas.camera = cam; // for an art style, so its marks travel with the picture
   }
   function put(sheet, name, x, y, z = 0, { flip = false, size = 1, img = null } = {}) {
     const s = sheets[sheet], p = s?.at[name];
