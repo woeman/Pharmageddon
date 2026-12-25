@@ -74,20 +74,20 @@ export const BUILDINGS = [
 
 // Smaller things: [sprite, x, y]. Trees are scattered by scatterTrees below.
 export const PROPS = [
-  ['lamp', 780, 668], ['lamp', 994, 668], ['lamp', 1080, 724], ['lamp', 1096, 1024], ['lamp', 506, 428], ['lamp', 726, 430], ['lamp', 1240, 374], ['lamp', 1400, 372],
-  ['lamp', 510, 1160], ['lamp', 700, 1160], ['lamp', 860, 1050], ['lamp', 430, 1162], ['lamp', 1426, 900], ['lamp', 1590, 1100], ['lamp', 1780, 1100], ['lamp', 1230, 1608], ['lamp', 1060, 1344], ['lamp', 220, 1162],
+  ['lamp', 780, 668], ['lamp', 994, 668], ['lamp', 1080, 724], ['lamp', 1084, 1132], ['lamp', 506, 428], ['lamp', 726, 430], ['lamp', 1240, 374], ['lamp', 1400, 372],
+  ['lamp', 510, 1160], ['lamp', 700, 1160], ['lamp', 866, 1078], ['lamp', 430, 1162], ['lamp', 1426, 900], ['lamp', 1590, 1100], ['lamp', 1780, 1100], ['lamp', 1230, 1608], ['lamp', 1060, 1344], ['lamp', 220, 1162],
   ['fountain', 620, 780], ['bench', 560, 790], ['bench', 684, 790],
   ['stall', 420, 1282], ['stall', 552, 1286], ['table', 1370, 372], ['table', 60, 1168], ['table', 720, 1424], ['table', 1246, 374],
   ['van', 1024, 726], ['bins', 1220, 374], ['bins', 1180, 1610], ['bins', 1000, 1344], ['bins', 750, 372], ['bins', 1586, 1160], ['postbox', 770, 664], ['postbox', 540, 374], ['postbox', 1772, 1100],
-  ['crates', 420, 1164], ['crates', 1230, 432], ['crates', 1660, 1162], ['crates', 980, 1672], ['crates', 780, 1330],
+  ['crates', 420, 1164], ['crates', 1230, 432], ['crates', 1660, 1162], ['crates', 980, 1672], ['crates', 762, 1330],
   ['bus', 1180, 1390], ['cone', 1300, 1346], ['cone', 1316, 1352], ['barrier', 1276, 1340], ['cone', 520, 430], ['barrier', 1370, 1100],
-  ['picnic', 900, 860], ['picnic', 1060, 868], ['picnic', 1530, 480], ['picnic', 300, 700], ['bench', 820, 1068], ['bench', 1120, 1096], ['bench', 1700, 470],
+  ['picnic', 900, 860], ['picnic', 1060, 868], ['picnic', 1530, 480], ['picnic', 300, 700], ['bench', 820, 1068], ['bench', 1132, 1112], ['bench', 1700, 470],
   ['pot', 806, 660], ['pot', 974, 660], ['pot', 516, 372], ['pot', 690, 372], ['pot', 1612, 1100], ['pot', 250, 1160], ['pot', 410, 1160],
-  ['rock', 120, 640], ['rock', 356, 640], ['rock', 1650, 860], ['rock', 1420, 860], ['rock', 1740, 1330], ['rock', 1470, 690],
+  ['rock', 120, 640], ['rock', 356, 640], ['rock', 1650, 860], ['rock', 1448, 862], ['rock', 1740, 1330], ['rock', 1470, 690],
   ['reeds', 1780, 900], ['reeds', 1790, 990], ['reeds', 1776, 1240], ['reeds', 1786, 1400], ['reeds', 1770, 1520], ['reeds', 330, 930], ['reeds', 90, 956], ['reeds', 470, 936],
   ['jaca', 1660, 452], ['jaca', 1800, 470], ['jaca2', 1580, 470], ['jaca', 850, 850], ['fig', 1110, 850], ['jaca2', 906, 806], ['bougain', 1068, 902], ['bougain', 894, 902],
   ['jaca2', 470, 1100], ['palm', 780, 1130], ['palm', 900, 1160], ['palm', 1010, 1166], ['jaca2', 1120, 1160], ['palm', 1650, 1210], ['palm', 1740, 1230], ['palm', 1500, 1200],
-  ['jaca', 690, 850], ['jaca2', 560, 850], ['fig', 330, 780], ['banana', 420, 700],
+  ['jaca', 686, 838], ['jaca2', 486, 790], ['fig', 330, 780], ['banana', 420, 700],
 ];
 
 // Doors and points of interest. Walk to (x, y) and act.
@@ -121,7 +121,7 @@ export const RIVAL_SPOTS = { bulk: [500, 1206], wellness: [246, 1176], heritage:
 export const INTERN_SPOTS = { Priya: [1420, 796], Mack: [1630, 940], Bao: [1240, 1650], Tilly: [1016, 432], Sione: [1770, 1160], Fergus: [700, 430] };
 
 // Joke signs, matched in order with town.signs in data/world.json.
-export const SIGN_SPOTS = [[846, 730], [486, 1240], [760, 1030], [1040, 910], [1010, 1610], [440, 440], [900, 790], [640, 436], [1610, 480], [890, 1346], [1170, 1664], [780, 1300]];
+export const SIGN_SPOTS = [[846, 730], [486, 1240], [760, 1030], [1040, 910], [1010, 1610], [440, 440], [900, 790], [640, 436], [1610, 480], [890, 1346], [1170, 1664], [766, 1300]];
 
 /** A repeatable random number source, so the trees are always the same. */
 export function seeded(seed) {
