@@ -78,9 +78,11 @@ test('he picks coins that leave enough for the rest of the list', () => {
 test('light on him gets him chased, and a wall in between does not', () => {
   const g = room([{ type: 'guard', path: 'A', look: [90, 90] }]);
   put(g.hero, 4.5, 6.4); wait(g, 0.75);
+  assert.equal(g.seen, false, 'nobody spots him in the first second of a night');
+  g.hero.safe = 0; wait(g, 0.75);
   assert.ok(g.seen && g.folk[0].state === 'chase');
   const hid = createNight({ ...g.plan, map: ROOM.map((r, i) => (i === 5 ? '#..###..#' : r)) }, { rng: seeded(3) });
-  put(hid.hero, 4.5, 6.4); assert.equal(sees(hid, hid.folk[0], hid.hero), false);
+  put(hid.hero, 4.5, 6.4); hid.hero.safe = 0; assert.equal(sees(hid, hid.folk[0], hid.hero), false);
   wait(hid, 1.2); assert.equal(hid.seen, false);
 });
 
