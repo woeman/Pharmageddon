@@ -2,14 +2,14 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
 let muted = false;
 let list = null;
 const buffers = {};
-let playing = null; // { name, source, gain, startedAt }
+let playing = null; // { name, source, gain, level, startedAt }
 let wanted = null;
 
 async function load(name) {
@@ -78,7 +78,7 @@ function shot(name, pitch) {
 
 function stopMusic(at, fade) {
   if (!playing) return;
-  playing.gain.gain.setValueAtTime(MUSIC_GAIN, at);
+  playing.gain.gain.setValueAtTime(playing.level, at);
   playing.gain.gain.linearRampToValueAtTime(0, at + fade);
   playing.source.stop(at + fade);
   playing = null;
@@ -101,10 +101,11 @@ function startMusic(name) {
   source.loop = true;
   source.loopStart = track.loopStart;
   source.loopEnd = track.loopEnd;
-  gain.gain.value = MUSIC_GAIN;
+  const level = MUSIC_GAIN * (track.gain ?? 1); // a track can ask to be quieter
+  gain.gain.value = level;
   source.connect(gain).connect(out);
   source.start(at, track.loopStart + offset);
-  playing = { name, source, gain, startedAt: at - offset };
+  playing = { name, source, gain, level, startedAt: at - offset };
 }
 
 function note(type, from, to, at, length, volume) {
