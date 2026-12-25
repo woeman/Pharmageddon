@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -57,7 +58,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The Paddington pharmacy stands on a street so steep that everything rolls. Swipe the stock into threes. It cures whoever is coming up the steps.</p>
     <button class="go" id="start">${begun ? 'Back to the shop' : 'Open the shop'}</button>
-    ${modeLinks()}
+    ${modeLinks('match')}
   </div></div>`, { start: begun ? shiftsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -182,6 +183,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('match')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this shift again</button>
     <button class="go quiet" id="quit">Leave the shop</button>
@@ -377,6 +379,7 @@ backdropGame();
 titleScreen();
 layout();
 requestAnimationFrame(frame);
+firstTime('match');
 
 // For the browser test and for poking at in the console.
 window.matchGame = { get beats() { return beats.length; }, get game() { return game; }, get ready() { return ready(); }, view, tick, go, whack, startShift, endScreen, moves: () => moves(game) };

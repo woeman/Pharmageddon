@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -54,7 +55,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The night crew fell asleep on The Big Bridge, and it is still only a drawing. He will climb it anyway. One slam of the pestle rings the steel, and the steel does the rounds.</p>
     <button class="go" id="start">${begun ? 'Back up the bridge' : 'Start climbing'}</button>
-    ${modeLinks()}
+    ${modeLinks('platform')}
   </div></div>`, { start: begun ? sheetsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -184,6 +185,7 @@ function pause() {
     <h2>Smoko</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Carry on</button>
+    ${howToButton('platform')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this sheet again</button>
     <button class="go quiet" id="quit">Climb down</button>
@@ -319,6 +321,7 @@ titleScreen();
 layout();
 document.fonts?.load('20px "Saira Stencil One"').then(() => { if (live) layout(); }).catch(() => {});
 requestAnimationFrame(frame);
+firstTime('platform');
 
 /** For tests and screenshots. */
 if (new URLSearchParams(location.search).has('debug')) window.bridge = { get game() { return game; }, view, start: startSheet, progress, business };

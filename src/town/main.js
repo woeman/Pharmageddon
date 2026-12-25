@@ -4,6 +4,7 @@ import { heroStage, readSave, reputation, staff, STAGES } from '../shared/progre
 import { loadWorld } from '../shared/world.js';
 import { sound } from '../shared/sound.js';
 import { PAGES, pageFor } from '../shared/modes.js';
+import { caution, howToButton, openHowTo, sticker } from '../shared/howto.js';
 import { offerInstall } from '../shared/install.js';
 import { START, PLACES, AREAS, BUILDINGS, PROPS, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, WORLD } from './layout.js';
 import { buildGrid, scatterTrees, route, move, nearestFree } from './walk.js';
@@ -146,7 +147,7 @@ const PERKS = {
 };
 const door = (id) => {
   const mode = world.mode(id), page = pageFor(id);
-  return page ? `<button class="button" data-page="${page}">Play ${mode.name}</button><p>${mode.setup}.</p>` : `<button class="button quiet" disabled>${mode.name}: opening soon</button>`;
+  return page ? `<button class="button" data-page="${page}">Play ${mode.name}</button>${sticker(id)}<p>${mode.setup}. ${howToButton(id, 'how')}</p>` : `<button class="button quiet" disabled>${mode.name}: opening soon</button>`;
 };
 function openDoors() { for (const b of panel.querySelectorAll('[data-page]')) b.addEventListener('click', () => go(b.dataset.page)); }
 
@@ -172,7 +173,7 @@ function pharmacyScreen(place) {
 function modeScreen(place) {
   const mode = world.mode(place.modes[0]), page = pageFor(mode.id), name = world.placeName(place.id === 'wynnum-garden' ? 'wynnum' : place.id);
   talk.say([page
-    ? { who: name, text: `${mode.setup}.`, choices: [[`Play ${mode.name}`, () => go(page)], ['Not now', null]] }
+    ? { who: name, text: `${mode.setup}.${caution(mode.id) ? ` Caution: ${caution(mode.id)}` : ''}`, choices: [[`Play ${mode.name}`, () => go(page)], ['How to play', () => openHowTo(mode.id)], ['Not now', null]] }
     : { who: name, text: `${mode.setup}. ${mode.name} opens soon. The paint is still wet.` }]);
 }
 
@@ -225,7 +226,7 @@ function jobsScreen() {
   const rival = world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0];
   const row = ({ id, page }) => {
     const mode = world.mode(id), rate = jobRate(business.best(id));
-    return `<button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>`;
+    return `<div class="job-row"><button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>${howToButton(id, 'how')}${sticker(id)}</div>`;
   };
   show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${PAGES.map(row).join('')}</div>`), { close: hide }, 'jobs-open');
   openDoors();

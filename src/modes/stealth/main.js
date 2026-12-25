@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -55,7 +56,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The plaza is shut, the staff are zombies, and the pharmacies are out of cotton balls. He will be in and out before anyone sees him. He will also be leaving the right money.</p>
     <button class="go" id="start">${begun ? 'Go back in' : 'Slip inside'}</button>
-    ${modeLinks()}
+    ${modeLinks('stealth')}
   </div></div>`, { start: begun ? nightsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -176,6 +177,7 @@ function pause() {
     <h2>Behind a pot plant</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Carry on</button>
+    ${howToButton('stealth')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the plaza</button>
@@ -359,6 +361,7 @@ titleScreen();
 layout();
 document.fonts?.load('400 20px Limelight').then(() => { if (view.ready && live) view.reset(game); }).catch(() => {});
 requestAnimationFrame(frame);
+firstTime('stealth');
 
 /** For tests and screenshots. */
 if (new URLSearchParams(location.search).has('debug')) window.exact = { get game() { return game; }, view, start: startNight, progress, business, FOLK };

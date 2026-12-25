@@ -4,6 +4,7 @@ import { ZOMBIES } from '../../shared/zombies.js';
 import { heroReveal, loadArt } from '../../shared/sprites.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { createSwipe, startSession, step, swipe, strokeSpent, takeSample } from './sim.js';
@@ -64,7 +65,7 @@ function titleScreen() {
     <p>Swipe along the flying packs to pop the tablets out. They rain on the zombies below, who feel much better and buy something. Leave the cane toads alone.</p>
     ${best ? `<p>Your best takings here: $${best}</p>` : ''}
     <button class="go" id="start">Start popping</button>
-    ${modeLinks(world, 'swipe')}
+    ${modeLinks('swipe')}
   </div></div>`, { start: newGame }, false);
   offerInstall($('start').parentElement);
 }
@@ -153,6 +154,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('swipe')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="quit">Close up and bank the till</button>
   </div>`, { resume, sound: toggleSound, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
@@ -310,6 +312,7 @@ function frame(now) {
 view.resize();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('swipe');
 
 // For the browser test and for poking at in the console.
 window.swipeGame = { get game() { return game; }, view };
