@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: The Ibis Has Landed</title>
+<meta name="claude:search" content="The Ibis Has Landed, a mode of Pharmageddon, a cheeky zombie arcade game. A chase through Brisbane's botanic gardens: a pharmacist runs from a building-sized bin chicken that wants his sandwich. The sandwich is his health, his ammunition and the bait. Drawn as a 1970s monster movie poster.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/chase/chase.css">
+</head>
+<body>
+<canvas id="street" tabindex="0" aria-label="The gardens. Drag to steer, swipe up to jump, swipe down to slide, tap to throw a bite of the sandwich."></canvas>
+<div id="print" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="money"><span id="till">$0</span><small id="combo"></small></div>
+    <div class="shift"><span id="shift">Scene 1</span><div class="bar" id="track"><i id="progress"></i></div></div>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="banner" role="status"></p>
+  <p id="sub"></p>
+  <button id="slam" disabled aria-label="Throw the decoy lunchbox"><i id="charge"></i><span>Decoy</span></button>
+</div>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/chase/main.js"></script>
+</body>
+</html>

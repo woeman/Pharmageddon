@@ -1,0 +1,46 @@
+/* Only what differs from siege.css, which the page loads first. */
+:root { --ink: #1b0d12; --plum: #7a1420; --pink: #e9327f; --gold: #f7b733; --teal: #2fd8c8; --paper: #f6e3bd; --shout: Shrikhand, "Bangers", serif; }
+#street { cursor: grab; outline: none; }
+/* A well-loved print: worn cream edges and a little dust over everything. */
+#print { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px #e8cf9f, inset 0 0 7px 4px #e8cf9fcc, inset 0 0 90px 10px #3a061699; background-size: 220px; opacity: .8; }
+h1 { font-size: clamp(38px, 11.6vw, 58px); transform: rotate(-3deg); margin: 0 0 2px; color: var(--paper); letter-spacing: -.01em; }
+h1 + h2 { font-size: clamp(42px, 13.4vw, 68px); line-height: .92; color: var(--gold); transform: rotate(-3deg); margin-bottom: 16px; text-wrap: balance; }
+h2 { font-size: 36px; text-wrap: balance; }
+.go { border-radius: 8px; border-width: 3px; font-size: 25px; }
+.go.quiet { font-size: 19px; }
+.money { font-size: 27px; } .money small { font-size: 15px; color: var(--paper); margin-top: 5px; }
+.shift { font-size: 18px; }
+.bar { background: #4a1018; } .bar i { background: var(--gold); }
+#banner { font-size: clamp(30px, 4.8vh, 46px); top: 15%; }
+#banner.high { top: max(64px, 7.5%); font-size: clamp(26px, 3.6vh, 36px); } /* clear of her face */
+#sub { position: absolute; left: 0; right: 0; bottom: calc(6px + env(safe-area-inset-bottom)); margin: 0 auto; padding: 0 104px 0 16px; max-width: 620px; text-align: center; font: italic 700 17px/1.25 Barlow, sans-serif; color: #fff3b8; text-shadow: 0 1px 2px #000, 0 0 5px #000, 1px 0 0 #000, -1px 0 0 #000; opacity: 0; transition: opacity .15s; }
+#sub.on { opacity: 1; }
+#slam { background: #6a1822; width: 82px; height: 82px; } #slam i { background: var(--teal); } #slam span { font-size: 18px; }
+@keyframes throb { to { transform: scale(1.1); box-shadow: 0 0 0 7px #2fd8c877; } }
+#panel.dim { background: #3a0616d9; }
+.title { --poster: url(../../../assets/chase/poster.webp); background: linear-gradient(#3a061600 44%, #3a0616f0 78%), var(--plum) var(--poster) 50% 0 / cover no-repeat; }
+.title .card p { margin: 6px 0 4px; }
+@media (min-width: 700px) {
+  .title { background: var(--plum); }
+  .title::before { content: ""; position: absolute; inset: 0 48% 0 0; background: var(--poster) 50% 12% / cover; -webkit-mask: linear-gradient(90deg, #000 80%, #0000); mask: linear-gradient(90deg, #000 80%, #0000); }
+  .title .card { position: relative; margin: auto 5vw auto auto; background: #3a0616d9; border: 3px solid #e8cf9f88; border-radius: 12px; padding: 24px; width: min(46%, 470px); }
+  h1 { font-size: clamp(30px, 3.9vw, 50px); } h1 + h2 { font-size: clamp(42px, 5.2vw, 68px); }
+}
+.reels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 4px; }
+.reel { position: relative; min-height: 74px; border: 3px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); padding: 9px 12px; text-align: left; font: 19px/1.05 var(--shout); }
+.reel small { display: block; font: 700 14px/1.2 Barlow, sans-serif; margin-top: 5px; }
+.reel.done { background: linear-gradient(165deg, #ffd873, #f2901d); }
+.reel.clean { box-shadow: 0 0 0 4px var(--teal); }
+.reel:disabled { background: #57202a; color: #c98d8d; cursor: default; }
+.reel.long { grid-column: 1 / -1; }
+.him { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; margin: 12px 0; padding: 10px 14px 10px 6px; border: 3px solid var(--ink); border-radius: 8px; background: linear-gradient(165deg, #ffd873, #f2701d); color: var(--ink); }
+.him canvas { width: 112px; height: 150px; }
+.him b { font: 24px/1.05 var(--shout); } .him p { margin: 4px 0 0; }
+.keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+.keys div { border: 3px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); padding: 8px 10px; font-size: 15px; line-height: 1.25; }
+.keys b { display: block; font: 19px/1.1 var(--shout); color: #b3202a; }
+.ware { border-width: 3px; border-radius: 8px; } .ware b { font-size: 19px; } .ware em { font-size: 18px; font-style: normal; color: #b3202a; }
+.ware:disabled { background: #c9a08c; }
+dd { font-size: 21px; }
+@media (max-height: 640px) { h2 { font-size: 28px; } .go { min-height: 46px; font-size: 21px; } #slam { width: 68px; height: 68px; } #slam span { font-size: 15px; } }
+@media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: 26px; padding-right: 26px; } #slam { right: 26px; } #sub { padding: 0 110px; } .bar { max-width: 420px; margin-inline: auto; } }
