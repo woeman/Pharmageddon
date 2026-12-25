@@ -170,7 +170,7 @@ export const NIGHTS = [
       '#......$.$......#',
       '#..P....@....P..#',
       '#######>>>#######'],
-    folk: [G('AB', { wait: 1.4 }), G('CD', { wait: 1.4 }), Z('browser', 'G', 45), Z('browser', 'H', 135), Z('guard', 'F', 90)],
+    folk: [G('AB', { wait: 2.2 }), G('CD', { wait: 2.2 }), Z('browser', 'G', 45), Z('browser', 'H', 135), Z('browser', 'F', 90)],
   },
   {
     id: 'n5', title: 'Level 3, or possibly 4', place: 'The car park', doses: 4, spare: 5, coins: [20, 50, 100, 200], needs: ['Jumper leads', 'A windscreen shade', 'Someone\'s umbrella'],
