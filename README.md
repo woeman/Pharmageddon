@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Six are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler) and Bitter Pill (match three).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Seven are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three) and The Ibis Has Landed (a chase).
 
 ## Play it
 
@@ -67,6 +67,17 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - When the pestle is ready, press it, then tap a pill to clear every one like it. That doesn't use up a move.
 - On a keyboard, the arrow keys move, Enter picks up a pill, an arrow then swipes it, and G readies the pestle.
 
+**The Ibis Has Landed** is at <http://localhost:8000/chase.html>.
+
+- Drag left and right to steer. Swipe up to jump and down to slide.
+- Fillings make the sandwich taller, and a taller sandwich makes every sale bigger. It also makes her hungrier.
+- Tap to throw a medicated bite at the nearest zombie. It costs a filling. Bumps and beaks cost more, and with nothing but bread left it's over.
+- Her shadow follows you, then stops. Be somewhere else when the beak comes down.
+- Stone gates have one timber panel. Stand in front of it and let her smash it for you.
+- In a close-up she attacks from the front: jump a low wing, slide under a high one, jump the ripple, and tap to feed her when her beak is open.
+- Fifteen cures ready the decoy lunch, which sends her away and cures everyone close by.
+- On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -118,6 +129,10 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/match/sim.js` | Match rules, with no drawing. A move returns the beats for the view to act out |
 | `src/modes/match/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
 | `assets/match` | Its stained glass paintings |
+| `src/modes/chase/config.js` | Scenes, fillings, the deli and every number worth tuning |
+| `src/modes/chase/sim.js`, `player.js` | Chase rules, with no drawing, and the pretend player that tests them |
+| `src/modes/chase/art.js`, `view.js`, `main.js`, `progress.js` | Puppets and props, the camera, screens and input, and which scenes are done |
+| `assets/chase` | Pieces cut from its painted poster |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
