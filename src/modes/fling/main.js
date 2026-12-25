@@ -235,7 +235,7 @@ function release(e) {
   drag = null;
   if (e.type !== 'pointerup' || !live()) return;
   if (was.ready) fling(was);
-  else if (was.forward && canLaunch(game)) banner('Drag the other way, like a slingshot', 1800);
+  else if (was.forward && canLaunch(game)) banner('Pull back, away from the boats', 1800);
 }
 river.addEventListener('pointerup', release);
 river.addEventListener('pointercancel', release);

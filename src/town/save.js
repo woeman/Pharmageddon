@@ -18,10 +18,17 @@ export const OUTFITS = {
 export function openTown(storage) {
   const saved = readSave(storage, KEY);
   const data = { x: null, y: null, interns: {}, outfits: ['town'], wearing: 'town', stage: 1, met: false, ...saved };
+  // A damaged save must not lock him out of his own town.
+  if (!data.interns || typeof data.interns !== 'object') data.interns = {};
+  for (const [name, chats] of Object.entries(data.interns)) data.interns[name] = Number.isFinite(chats) ? chats : 0;
+  data.outfits = ['town', ...(Array.isArray(data.outfits) ? data.outfits : []).filter((id) => id !== 'town' && Object.hasOwn(OUTFITS, id))];
+  if (!data.outfits.includes(data.wearing)) data.wearing = 'town';
+  if (!Number.isFinite(data.x) || !Number.isFinite(data.y)) data.x = data.y = null;
+  if (!Number.isFinite(data.stage)) data.stage = 1;
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(data)); } catch { /* play on unsaved */ } };
   return {
     data, save,
-    rescued: (name) => name in data.interns,
+    rescued: (name) => Object.hasOwn(data.interns, name),
     rescue(name) { data.interns[name] = 0; save(); },
     /** Talking to an intern again wears the crush off. Returns how many chats so far. */
     chat(name) { data.interns[name] += 1; save(); return data.interns[name]; },

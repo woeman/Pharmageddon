@@ -14,7 +14,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - The big button (or space) does whatever it says: cure, talk, read, go in or play.
 - Games (or G) starts any open game from wherever you are. Map (or M) walks you to a place.
 - Cure the zombies around an intern to rescue them. Six rival pharmacy owners are about town.
-- Every game is a job. Finishing one adds to what the three pharmacies earn, and an hour's trade to the till they share. Empty it at any of them.
+- Every game is a job. Finishing one adds to what the three pharmacies earn, and a good game adds an hour's trade to the till they share. Empty it at any of them.
 - Spend it on doing up the pharmacies, or on clothes. The more of the game you play, the more epic he looks.
 
 **Last Counter Standing** is at <http://localhost:8000/siege.html>.

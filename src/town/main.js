@@ -63,6 +63,9 @@ const rivalOut = (id) => id !== 'franchise' || franchiseOut();
 function remember() { town.data.x = Math.round(hero.x); town.data.y = Math.round(hero.y); town.save(); }
 function go(page) { remember(); sound.hush(); location.href = page; }
 addEventListener('pagehide', remember);
+// The Back button can bring back this page as it was left. Start it again, so it
+// shows what the game in between earned.
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
 // ---- Screens ------------------------------------------------------------
 let screen = null;
@@ -143,7 +146,7 @@ function pharmacyScreen(place) {
     <p>${shop.character}.</p>
     <img class="room" src="assets/town/room-${id}.webp" alt="Inside the ${world.placeName(id)} pharmacy">
     ${place.modes.map(door).join('')}
-    <div class="upgrade"><div><h3>The till, all three shops</h3><p>${dollars(business.income(crew))} an hour from the shops, your jobs and your interns. Every game you finish adds an hour's trade. It holds ${HOURS_KEPT} hours.</p></div><button class="button" id="till" ${till ? '' : 'disabled'}>${till ? `Take ${dollars(till)}` : 'Empty'}</button></div>
+    <div class="upgrade"><div><h3>The till, all three shops</h3><p>${dollars(business.income(crew))} an hour from the shops, your jobs and your interns. A good game adds an hour's trade. It holds ${HOURS_KEPT} hours.</p></div><button class="button" id="till" ${till ? '' : 'disabled'}>${till ? `Take ${dollars(till)}` : 'Empty'}</button></div>
     <div class="upgrade"><div><h3>${perk.name} <span class="pips" aria-label="Level ${level} of 3">${[1, 2, 3].map((n) => `<i class="${n <= level ? 'on' : ''}"></i>`).join('')}</span></h3>
     <p>${cost ? `Next: ${perk.does(level + 1)}` : perk.does(level)}</p></div>${buy}</div>
     <p>You have ${dollars(business.cash)}. ${shop.regular_problem}.</p>`), {

@@ -1,7 +1,10 @@
 // The pet interns, and which rival owners have been beaten. The battle mode
 // writes this; the town only reads it, to pick who follows the player and what
 // a beaten rival says.
+import { PETS } from '../modes/battle/config.js';
+
 const KEY = 'pharmageddon.battle.v1';
+const ATTITUDES = ['brash', 'sly', 'cute'];
 const FIRST = 'ponyo';
 const count = (n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 
@@ -14,8 +17,13 @@ export function openRoster(storage) {
   for (const part of ['beaten', 'pets', 'notes']) if (!data[part] || typeof data[part] !== 'object') data[part] = {};
   data.pets[FIRST] ??= {};
   for (const [id, p] of Object.entries(data.pets)) data.pets[id] = { xp: count(p?.xp), training: Array.isArray(p?.training) ? p.training : [] };
-  if (!data.pets[data.active]) data.active = FIRST;
-  if (!data.pets[data.onCall] || data.onCall === data.active) data.onCall = null;
+  // Drop anything a damaged save made up, or a battle can't start.
+  for (const id of Object.keys(data.pets)) if (!Object.hasOwn(PETS, id)) delete data.pets[id];
+  for (const [id, page] of Object.entries(data.notes)) {
+    data.notes[id] = Object.fromEntries(Object.entries(page ?? {}).filter(([, seen]) => Array.isArray(seen)).map(([tell, seen]) => [tell, seen.filter((a) => ATTITUDES.includes(a))]));
+  }
+  if (!Object.hasOwn(data.pets, data.active)) data.active = FIRST;
+  if (!Object.hasOwn(data.pets, data.onCall) || data.onCall === data.active) data.onCall = null;
 
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(data)); } catch { /* play on unsaved */ } };
 
