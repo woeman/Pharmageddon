@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FOLDERS = ['assets', 'data', 'src'];
 // Icons are saved by the phone itself when it installs the game.
-const SKIP = /\.(md|txt)$|(^|\/)\.|^assets\/icons\/(?!favicon)/;
+// The town's other art styles are big, so each is saved the first time it is worn.
+const SKIP = /\.(md|txt)$|(^|\/)\.|^assets\/icons\/(?!favicon)|^assets\/town\/looks\/[^/]+\//;
 
 export function build() {
   const files = readdirSync(ROOT).filter((f) => /\.(html|webmanifest)$/.test(f));

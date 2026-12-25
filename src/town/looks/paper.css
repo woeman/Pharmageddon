@@ -1,0 +1,78 @@
+@font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url(../../../assets/fonts/nunito-latin-700-normal.woff2) format("woff2"); }
+
+html[data-look="paper"] {
+  color-scheme: light;
+  --ink: #45414f; --plum: #6f6285; --night: #a9ba8d; --gold: #efcb84; --teal: #a9d8cf; --paper: #fbf7ee; --rust: #8a4b35; --card: #f3ebdb; --render: auto;
+  --pixel: Nunito, "Trebuchet MS", sans-serif; --logo: "Titan One", Nunito, sans-serif;
+  --sky: linear-gradient(#cfe0e2, #e6e6d6); --room: #a9c0c4;
+  --cut: inset 0 1px 0 #fffc, 0 1px 1px #423c5838, 0 3px 6px #423c5833;
+  --lift: inset 0 1px 0 #fffc, 0 2px 3px #423c5830, 0 10px 24px #423c5840;
+}
+html[data-look="paper"] body { font: 700 17px/1.42 var(--pixel); }
+html[data-look="paper"] b { font-weight: 700; }
+html[data-look="paper"] :is(button, .button) { font: 700 17px/1.2 var(--pixel); }
+html[data-look="paper"] :is(button, a):focus-visible { outline-color: #2f7f7c; }
+
+/* Cards and buttons are cut by hand, so no two corners quite match. */
+html[data-look="paper"] :is(.chip, #act, .button, .choices button, .bubble, .job, .rack, .look, .pin) { border-radius: 15px 12px 16px 13px; box-shadow: var(--cut); }
+html[data-look="paper"] :is(#talk, .card) { border-radius: 22px 18px 24px 19px; box-shadow: var(--lift); }
+html[data-look="paper"] :is(#act, .button:not(:disabled), .go) { background-image: none; }
+html[data-look="paper"] :is(#act, .button, .choices button, .chip, .go):active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fffc, 0 1px 2px #423c5844; filter: none; }
+
+html[data-look="paper"] .chip { padding: 9px 15px; }
+html[data-look="paper"] #buttons { gap: 9px; }
+html[data-look="paper"] #cash { font-size: 19px; }
+html[data-look="paper"] #area { font: 400 34px/1 var(--logo); color: var(--paper); text-shadow: 0 1px 0 #6f6285, 1px 0 0 #6f6285, -1px 0 0 #6f6285, 0 -1px 0 #6f6285, 0 3px 1px #6f6285, 0 6px 10px #423c5888; }
+html[data-look="paper"] #act { border-radius: 26px 22px 28px 23px; font-size: 21px; box-shadow: var(--lift); }
+html[data-look="paper"] #stick { border-color: #fbf7eecc; background: #fbf7ee55; }
+html[data-look="paper"] #stick i { border: 0; background: var(--paper); box-shadow: var(--cut); }
+
+html[data-look="paper"] .bubble { padding: 6px 12px; font-size: 14px; line-height: 1.25; }
+html[data-look="paper"] .bubble.zombie { background: #cfe3b0; }
+html[data-look="paper"] .bubble.pet { background: #f2d3cf; }
+html[data-look="paper"] .bubble.money { box-shadow: none; font: 400 25px/1 var(--logo); color: #f3d594; text-shadow: 0 1px 0 #5d4a3a, 1px 0 0 #5d4a3a, -1px 0 0 #5d4a3a, 0 -1px 0 #5d4a3a, 0 3px 3px #423c5888; }
+
+html[data-look="paper"] #talk > canvas { border: 0; border-radius: 16px 13px 17px 14px; box-shadow: inset 0 2px 5px #423c5855, 0 1px 0 #fff; }
+html[data-look="paper"] #talk b { font: 400 19px/1.2 var(--logo); }
+html[data-look="paper"] #talk p { font-size: 18px; line-height: 1.4; }
+html[data-look="paper"] #talk > i { animation-timing-function: ease-in-out; }
+html[data-look="paper"] .choices { gap: 10px; }
+html[data-look="paper"] :is(.choices button:last-child:not(:first-child), .button.quiet) { background: #e9dec8; }
+
+html[data-look="paper"] #panel:not(.title, .bench) { background: #8fa0a0c9; }
+html[data-look="paper"] .card { padding: 20px; }
+html[data-look="paper"] :is(h2, h3) { font-family: var(--logo); }
+html[data-look="paper"] h2 { font-size: 28px; }
+html[data-look="paper"] h3 { font-size: 20px; }
+html[data-look="paper"] :is(.room, #map) { border: 0; border-radius: 16px 13px 17px 14px; box-shadow: inset 0 2px 6px #423c5855; }
+html[data-look="paper"] #map { box-shadow: var(--cut); }
+html[data-look="paper"] .button:disabled { background: #e4ddd0; color: #5f5866; box-shadow: none; }
+html[data-look="paper"] .upgrade { border-top: 2px dashed #d3c6ae; }
+html[data-look="paper"] .upgrade p { font-size: 15px; }
+html[data-look="paper"] .pips i { border: 0; border-radius: 50%; background: #dccfb6; box-shadow: inset 0 1px 2px #423c5855; }
+html[data-look="paper"] .pips i.on { background: #3f9d97; box-shadow: 0 1px 2px #423c5855; }
+html[data-look="paper"] .bar { border: 0; border-radius: 9px; background: #dccfb6; box-shadow: inset 0 1px 3px #423c5855; overflow: hidden; }
+html[data-look="paper"] .bar i { border-radius: 9px; background: #3f9d97; }
+html[data-look="paper"] .pin { border: 0; border-radius: 9px 7px 9px 8px; padding: 3px 8px; font-size: 12.5px; }
+html[data-look="paper"] .me { border-radius: 50%; background: #c0566a; box-shadow: 0 2px 4px #423c5888; animation-timing-function: ease-in-out; }
+
+html[data-look="paper"] :is(.rack, .job) { background: var(--card); }
+html[data-look="paper"] .rack { font-size: 14px; }
+html[data-look="paper"] :is(.rack b, .rack em) { font-size: 16px; }
+html[data-look="paper"] .rack.on { background: #cde7df; }
+html[data-look="paper"] .job:hover { background: #f4dca9; }
+html[data-look="paper"] .job b { font-size: 18px; }
+html[data-look="paper"] .job span { font-size: 15px; }
+html[data-look="paper"] .look { overflow: hidden; }
+html[data-look="paper"] .look b { font-size: 17px; }
+html[data-look="paper"] :is(.look em, .look span) { font-size: 14px; }
+html[data-look="paper"] .look.on { box-shadow: 0 0 0 4px #3f9d97, var(--cut); }
+
+html[data-look="paper"] :is(.title, .bench) { background-image: url(../../../assets/town/looks/paper/vista.webp) !important; }
+html[data-look="paper"] .title .front { background: linear-gradient(#fbf7ee00 60%, #6f7f6370); }
+html[data-look="paper"] .title h1 { font-weight: 400; font-size: min(10.8vw, 92px); color: var(--paper); text-shadow: 0 1px 0 #d9cfe6, 0 2px 0 #c5b7da, 0 4px 0 #6f6285, 2px 2px 0 #6f6285, -2px 2px 0 #6f6285, 2px -1px 0 #6f6285, -2px -1px 0 #6f6285, 0 9px 12px #423c5899; }
+html[data-look="paper"] .title p { width: fit-content; margin-inline: auto; padding: 5px 14px; border-radius: 12px 10px 13px 11px; background: #fbf7eeeb; color: var(--ink); text-shadow: none; box-shadow: var(--cut); }
+html[data-look="paper"] .title .go { font: 700 22px/1.1 var(--pixel); border: 0; border-radius: 20px 17px 22px 18px; box-shadow: var(--lift); }
+html[data-look="paper"] .title .go.quiet { font-size: 17px; }
+html[data-look="paper"] .bench .card { background: #fbf7eef5; }
+@media (max-width: 420px) { html[data-look="paper"] #talk p { font-size: 17px; } html[data-look="paper"] .chip { padding: 9px 13px; } }

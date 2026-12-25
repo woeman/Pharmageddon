@@ -8,10 +8,11 @@ import { offerInstall } from '../shared/install.js';
 import { START, PLACES, AREAS, BUILDINGS, PROPS, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, WORLD } from './layout.js';
 import { buildGrid, scatterTrees, route, move, nearestFree } from './walk.js';
 import { createFolk } from './folk.js';
-import { createGround, readSwatches } from './ground.js';
+import { createGround } from './ground.js';
 import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
 import { openTown, OUTFITS } from './save.js';
+import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -20,31 +21,18 @@ let storage = null, visit = null;
 try { storage = window.localStorage; visit = window.sessionStorage; } catch { /* blocked: play unsaved */ }
 
 // ---- Loading ------------------------------------------------------------
-const picture = (name) => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => fail(new Error(`Could not load ${name}`)); i.src = new URL(`../../assets/town/${name}.webp`, import.meta.url); });
 const business = openBusiness(storage);
 const town = openTown(storage);
-const [world, atlas, things, folkSheet, groundSheet, faces] = await Promise.all([
-  loadWorld(), fetch(new URL('../../assets/town/atlas.json', import.meta.url)).then((r) => r.json()), picture('things'), picture('folk'), picture('ground'), picture('faces'),
-]);
-// The hero's clothes. His work clothes change by themselves as he gets more epic.
-const sheets = {};
-async function dress() {
-  const wearing = town.data.wearing, name = wearing === 'town' ? `hero-stage${heroStage(storage)}` : `hero-${wearing}`;
-  sheets[name] ??= await picture(name);
-  hero.sheet = sheets[name];
-}
+const [world, atlas] = await Promise.all([loadWorld(), fetch(new URL('../../assets/town/atlas.json', import.meta.url)).then((r) => r.json())]);
 
 const size = (name) => atlas.things[name].slice(2);
 const trees = scatterTrees(size), grid = buildGrid(size, trees);
-const swatches = readSwatches(groundSheet, atlas.ground);
-const ground = createGround(swatches, trees);
-const view = createView($('town'), { atlas, things, folkSheet, ground, trees, swatches, calm });
+const view = createView($('town'), { atlas, trees, calm });
 const rescued = (name) => staff(storage).includes(name);
 const folk = createFolk(grid, { rescued });
 
 const from = nearestFree(grid, town.data.x ?? START.x, town.data.y ?? START.y) ?? START;
 const hero = { x: from.x, y: from.y, face: Math.PI / 2, going: false, running: false, sheet: null, pace: 0 };
-await dress();
 
 const battle = () => readSave(storage, 'pharmageddon.battle.v1');
 const beaten = (id) => battle().beaten?.[id] ?? 0;
@@ -53,7 +41,26 @@ const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.
 const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town', 'town-indoors'];
-const talk = createTalk($('talk'), { faces, spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
+const talk = createTalk($('talk'), { spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
+
+// ---- Art styles ---------------------------------------------------------
+let look = null, ground = null, mapPicture = null;
+const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
+/** The hero's clothes. His work clothes change by themselves as he gets more epic. */
+async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
+/** Repaint the town. Nothing changes until every picture is here. */
+async function wearLook(id) {
+  const next = await loadLook(id, { atlas, trees, calm }), old = look;
+  look = next;
+  try { await dress(); } catch (e) { look = old; throw e; }
+  ground = createGround(look.paint);
+  view.wear(look, ground);
+  talk.faces = look.faces;
+  document.documentElement.dataset.look = id;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--plum').trim();
+  mapPicture = null;
+  ground.prepare(hero.x, hero.y);
+}
 
 const isOpen = (place) => place.kind !== 'mode' || place.modes.some(pageFor);
 const franchiseOut = () => Object.keys(RIVAL_SPOTS).every((id) => id === 'franchise' || beaten(id));
@@ -89,7 +96,8 @@ function titleScreen() {
   $('hud').hidden = true;
   const stats = business.cures ? `<p>${business.cures.toLocaleString('en-AU')} cured. ${dollars(business.cash)} in the bank.</p>` : '<p>Golden hour. Brisbane. Everyone is groaning about brunch.</p>';
   show('title', `<div class="front"><h1>Pharmageddon</h1><div class="doors">
-    <button class="go" id="start">${town.data.met ? 'Back to work' : 'Start the shift'}</button>${stats}</div></div>`, { start }, 'title');
+    <button class="go" id="start">${town.data.met ? 'Back to work' : 'Start the shift'}</button>
+    <button class="go quiet" id="looks">Art style: ${lookFor(look.id).name}</button>${stats}</div></div>`, { start, looks: () => looksScreen(titleScreen) }, 'title');
   offerInstall(panel.querySelector('.doors'));
 }
 
@@ -105,7 +113,7 @@ function start() {
       { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
       { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line },
       { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
-      { text: 'In a hurry? The Games button starts any open game from wherever you are.' },
+      { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town.' },
     ]);
   } else welcome();
 }
@@ -148,7 +156,7 @@ function pharmacyScreen(place) {
   const buy = cost ? `<button class="button" id="renovate" ${business.cash < cost ? 'disabled' : ''}>${dollars(cost)}</button>` : '<b>All done</b>';
   show('pharmacy', card(`Dose & Sons, ${world.placeName(id)}`, `
     <p>${shop.character}.</p>
-    <img class="room" src="assets/town/room-${id}.webp" alt="Inside the ${world.placeName(id)} pharmacy">
+    <img class="room" src="${folder(look.id)}/room-${id}.webp" alt="Inside the ${world.placeName(id)} pharmacy">
     ${place.modes.map(door).join('')}
     <div class="upgrade"><div><h3>The till, all three shops</h3><p>${dollars(business.income(crew))} an hour from the shops, your jobs and your interns. A good game adds an hour's trade. It holds ${HOURS_KEPT} hours.</p></div><button class="button" id="till" ${till ? '' : 'disabled'}>${till ? `Take ${dollars(till)}` : 'Empty'}</button></div>
     <div class="upgrade"><div><h3>${perk.name} <span class="pips" aria-label="Level ${level} of 3">${[1, 2, 3].map((n) => `<i class="${n <= level ? 'on' : ''}"></i>`).join('')}</span></h3>
@@ -170,8 +178,8 @@ function modeScreen(place) {
 
 function drawHero(canvas, sheet, angle = Math.PI / 2, frame = 0) {
   const c = canvas.getContext('2d'), { row } = facing(angle);
-  c.clearRect(0, 0, 48, 64);
-  c.drawImage(sheet, frame * 48, row * 64, 48, 64, 0, 0, 48, 64);
+  const w = canvas.width = sheet.width / 8, h = canvas.height = (w * 4) / 3;
+  c.drawImage(sheet, frame * w, row * h, w, h, 0, 0, w, h);
 }
 async function shopScreen() {
   const racks = Object.entries(OUTFITS).map(([id, o]) => {
@@ -180,11 +188,11 @@ async function shopScreen() {
   }).join('');
   show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div>`), { close: hide });
   for (const b of panel.querySelectorAll('[data-outfit]')) {
-    const id = b.dataset.outfit, name = id === 'town' ? `hero-stage${heroStage(storage)}` : `hero-${id}`;
-    picture(name).then((img) => drawHero(b.querySelector('canvas'), img));
+    const id = b.dataset.outfit;
+    picture(clothes(id)).then((img) => drawHero(b.querySelector('canvas'), img), () => { b.disabled = true; }); // offline, and not worn before
     b.addEventListener('click', async () => {
       if (town.owns(id)) town.wear(id); else if (town.buy(id, business)) sound.play('buy'); else return;
-      await dress();
+      await dress().catch(() => {}); // offline, and not worn before: keep the old clothes on for now
       shopScreen();
     });
   }
@@ -200,7 +208,6 @@ function benchScreen() {
     <dt>Rivals beaten</dt><dd>${Object.keys(RIVAL_SPOTS).filter(beaten).length} of 6</dd>${best ? `<dt><b>Best takings</b></dt><dd></dd>${best}` : ''}</dl>`), { close: hide }, 'bench');
 }
 
-let mapPicture = null;
 function mapScreen() {
   mapPicture ??= view.map();
   const pins = [...PLACES].map((p) => {
@@ -224,10 +231,34 @@ function jobsScreen() {
   openDoors();
 }
 
+/** Every art style, to swap at any time. `back` is the screen to return to. */
+function looksScreen(back = hide) {
+  const row = (l) => `<button class="look ${l.id === look.id ? 'on' : ''}" data-look="${l.id}" aria-pressed="${l.id === look.id}"><img src="assets/town/looks/${l.id}.webp" alt="" width="480" height="300"><b>${l.name}</b><em>${l.id === look.id ? 'On now' : l.calm ? 'Calm' : 'Epic'}</em><span>${l.blurb}</span></button>`;
+  show('looks', card('Art styles', `<p>Same town, painted five ways. Swap whenever you like.</p><p id="look-news" role="status"></p><div class="looks">${LOOKS.map(row).join('')}</div>`), { close: back });
+  for (const b of panel.querySelectorAll('[data-look]')) b.addEventListener('click', async () => {
+    const id = b.dataset.look;
+    if (panel.classList.contains('busy')) return;
+    if (id === look.id) { back(); return; }
+    sound.unlock();
+    panel.classList.add('busy');
+    b.querySelector('em').textContent = 'Painting…';
+    try {
+      await wearLook(id);
+      town.data.look = id; town.save();
+      sound.play('buy');
+      back();
+    } catch {
+      panel.classList.remove('busy');
+      b.querySelector('em').textContent = 'Not saved yet';
+      $('look-news').textContent = `${lookFor(id).name} has to download once before it can be used. Try again when you're online.`;
+    }
+  });
+}
+
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button><button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, looks: () => looksScreen(), sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
   });
 }
 
@@ -392,20 +423,21 @@ function tapAt({ x, y }) {
 $('act').addEventListener('click', () => { sound.unlock(); act(); });
 $('map-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); mapScreen(); } });
 $('jobs-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); jobsScreen(); } });
+$('looks-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); looksScreen(); } });
 $('menu-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); menuScreen(); } });
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const press = e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE';
-  if (screen) { if (e.key === 'Escape' && screen !== 'title') hide(); return; }
+  if (screen) { if (e.key === 'Escape') panel.querySelector('#close')?.click(); return; }
   if (e.target instanceof HTMLButtonElement && e.key !== 'Escape' && !MOVES[e.code]) return; // let buttons be buttons
   if (talk.open) { if (press && !e.repeat) { e.preventDefault(); talk.tap(); } return; }
-  if (MOVES[e.code]) { e.preventDefault(); keys.add(e.code); trip = null; sound.unlock(); } else if (press && !e.repeat) { e.preventDefault(); act(); } else if (e.code === 'KeyM') mapScreen(); else if (e.code === 'KeyG') jobsScreen(); else if (e.key === 'Escape' || e.code === 'KeyP') menuScreen();
+  if (MOVES[e.code]) { e.preventDefault(); keys.add(e.code); trip = null; sound.unlock(); } else if (press && !e.repeat) { e.preventDefault(); act(); } else if (e.code === 'KeyM') mapScreen(); else if (e.code === 'KeyG') jobsScreen(); else if (e.code === 'KeyL') looksScreen(); else if (e.key === 'Escape' || e.code === 'KeyP') menuScreen();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
-addEventListener('resize', view.resize);
+addEventListener('resize', () => view.resize());
 
 // ---- Each frame ---------------------------------------------------------
 const WALK = 58, RUN = 118;
@@ -494,8 +526,8 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-view.resize();
-ground.prepare(hero.x, hero.y);
+// If the chosen look can't be fetched, play in the first one, which is always here.
+try { await wearLook(town.data.look); } catch { await wearLook('pixel'); }
 // Coming back from a game skips the title.
 let back = false;
 try { back = visit?.getItem('pharmageddon.town.open') === '1'; } catch { /* fine */ }
