@@ -15,7 +15,8 @@ import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
 import { openTown, OUTFITS } from './save.js';
 import { createCollection, STAFF_ROOM } from './collection.js';
-import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
+import { canStyle, setStyle, STYLES, styleCard, styleFor, styleNow } from '../shared/style.js';
+import { BASE, LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -48,7 +49,10 @@ const petFace = petInfo.id === 'repeat' ? 'repeat-shout' : null; // only Repeat 
 const talk = createTalk($('talk'), { spots: atlas.faces, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 // ---- Art styles ---------------------------------------------------------
-let look = { id: town.data.look }, ground = null, mapPicture = null, turn = 0;
+/** A style over the whole game is drawn from the plainest town. */
+const underneath = () => (styleNow() ? BASE : town.data.look);
+const lookName = () => (styleFor(styleNow()) ?? lookFor(look.id)).name;
+let look = { id: underneath() }, ground = null, mapPicture = null, turn = 0;
 const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
 /** The hero's clothes. His work clothes change by themselves as he gets more epic. */
 async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
@@ -106,7 +110,7 @@ function titleScreen() {
   const stats = business.cures ? `<p>${business.cures.toLocaleString('en-AU')} cured. ${dollars(business.cash)} in the bank.</p>` : '<p>Golden hour. Brisbane. Everyone is groaning about brunch.</p>';
   show('title', `<div class="front"><h1>Pharmageddon</h1><div class="doors">
     <button class="go" id="start">${town.data.met ? 'Back to work' : 'Start the shift'}</button>
-    <button class="go quiet" id="looks">Art style: ${lookFor(look.id).name}</button>${stats}</div></div>`, { start: open, looks: () => looksScreen(titleScreen) }, 'title');
+    <button class="go quiet" id="looks">Art style: ${lookName()}</button>${stats}</div></div>`, { start: open, looks: () => looksScreen(titleScreen) }, 'title');
   offerInstall(panel.querySelector('.doors'));
 }
 
@@ -254,31 +258,36 @@ function jobsScreen() {
 
 /** Every art style, to swap at any time. `back` is the screen to return to. */
 function looksScreen(back = hide) {
-  const row = (l) => `<button class="look ${l.id === look.id ? 'on' : ''}" data-look="${l.id}" aria-pressed="${l.id === look.id}"><img src="assets/town/looks/${l.id}.webp" alt="" width="480" height="300"><b>${l.name}</b><em>${l.id === look.id ? 'On now' : l.calm ? 'Calm' : 'Epic'}</em><span>${l.blurb}</span></button>`;
-  show('looks', card('Art styles', `<p>Same town, painted five ways. Swap whenever you like.</p><p id="look-news" role="status"></p><div class="looks">${LOOKS.map(row).join('')}</div>`), { close: back });
+  const on = styleNow() ?? look.id;
+  const row = (l) => `<button class="look ${l.id === on ? 'on' : ''}" data-look="${l.id}" aria-pressed="${l.id === on}">${styleCard(l, l.id === on)}</button>`;
+  const whole = canStyle() ? `<h3>The whole game</h3><p>The town and every game, all in one style.</p><div class="looks">${STYLES.map(row).join('')}</div>` : '';
+  show('looks', card('Art styles', `<p id="look-news" role="status">Swap whenever you like.</p>${whole}<h3>Just the town</h3><p>Every game keeps the look it was drawn in.</p><div class="looks">${LOOKS.map(row).join('')}</div>`), { close: back });
   for (const b of panel.querySelectorAll('[data-look]')) b.addEventListener('click', async () => {
-    const id = b.dataset.look;
+    const id = b.dataset.look, style = styleFor(id);
     if (panel.classList.contains('busy')) return;
-    if (id === look.id) { back(); return; }
+    if (id === on) { back(); return; }
     sound.unlock();
     panel.classList.add('busy');
     b.querySelector('em').textContent = 'Painting…';
     try {
-      await wearLook(id);
-      town.data.look = id; town.save();
+      const under = style ? BASE : id;
+      if (under !== look.id) await wearLook(under);
+      await setStyle(style?.id ?? null);
+      if (!style) { town.data.look = id; town.save(); }
       sound.play('buy');
       back();
     } catch {
       panel.classList.remove('busy');
       b.querySelector('em').textContent = 'Not saved yet';
-      $('look-news').textContent = `${lookFor(id).name} has to download once before it can be used. Try again when you're online.`;
+      $('look-news').textContent = `${(style ?? lookFor(id)).name} has to download once before it can be used. Try again when you're online.`;
+      if (look.id !== underneath()) wearLook(underneath()).catch(() => {});
     }
   });
 }
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.only('button quiet')}<button class="button quiet" id="looks">Art style: ${lookName()}</button><button class="button quiet" id="quit">Title screen</button>`), {
     close: hide, resume: hide, staff: () => go(STAFF_ROOM), looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
   });
 }
@@ -552,12 +561,12 @@ function frame(now) {
 }
 /** If the chosen look can't be fetched, play in the first one, which is always here. */
 async function arrive() {
-  try { await wearLook(town.data.look); } catch { await wearLook('pixel'); }
-  if (screen === 'title') $('looks').textContent = `Art style: ${lookFor(look.id).name}`;
+  try { await wearLook(underneath()); } catch { await wearLook('pixel'); }
+  if (screen === 'title') $('looks').textContent = `Art style: ${lookName()}`;
   last = performance.now();
   requestAnimationFrame(frame);
 }
-theme(town.data.look);
+theme(underneath());
 let ready = arrive();
 ready.catch(() => {}); // open() deals with it
 saveAfter(ready);
