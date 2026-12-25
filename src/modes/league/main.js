@@ -56,6 +56,7 @@ function show(html, actions = {}, dim = true) {
   // A tap meant for the floor shouldn't press whatever just appeared under it.
   clearTimeout(settling); settling = setTimeout(() => panel.classList.remove('settling'), 300);
   for (const [id, go] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); go(); });
+  if (keys) panel.querySelector('.go:not(:disabled), .choice:not(:disabled)')?.focus();
   panel.scrollTop = 0;
   info.hidden = true;
 }
@@ -66,8 +67,8 @@ function menus() { screen = 'menu'; game = null; $('hud').hidden = $('tray').hid
 
 function titleScreen() {
   menus(); screen = 'title'; run = null;
-  const saved = progress.season;
   payIn();
+  const saved = progress.season;
   show(`<div class="title look-${heroStage(storage)}"><div class="card">
     <h1>Locum League</h1>
     <h2>Pharmageddon</h2>
@@ -142,8 +143,8 @@ function prizeScreen() {
 function nightOver() {
   const night = run.night, n = nightOf(run), r = rival(), res = game.result, stars_ = [...game.units].filter((u) => u.side === 0).sort((a, b) => b.gave - a.gave)[0];
   if (res.joined) progress.hireTilly();
-  const earned = settle(run, res), over = run.over, won = run.won && night === LAST_NIGHT;
   run.tokens += bird; bird = 0;
+  const earned = settle(run, res), over = run.over, won = run.won && night === LAST_NIGHT;
   if (run.offer || !over) progress.keep(run);
   menus();
   if (!over) progress.score(run.grade, won ? LAST_NIGHT : run.night - 1, won);
@@ -158,7 +159,6 @@ function nightOver() {
   { next: () => (won ? seasonOver(true, res) : run.offer ? prizeScreen() : nightIntro()) });
 }
 
-function bankSeason(s) {
 /** Leaving mid-season: the business gets what's been taken so far. */
 function payIn() {
   const s = progress.season, due = s && cashUp(s);
@@ -166,10 +166,10 @@ function payIn() {
   progress.keep(s);
   business.bank('autochess', { ...due, takings: due.cash });
 }
-  progress.keep(null);
+function bankSeason(s) {
   const due = cashUp(s);
-  if (!s.cures) return false;
-  return business.bank('autochess', { cash: s.till, cures: s.cures, takings: s.till });
+  progress.keep(null);
+  return due !== null && business.bank('autochess', { ...due, takings: s.till });
 }
 function seasonOver(won) {
   menus();
@@ -264,6 +264,7 @@ function card() {
     const l = LOCUMS[run.queue[picked]], price = RULES.prices[picked], room = locumsOn(run) < bands(run) || couchOf(run).length < run.seats;
     fill({ face: pic(`locum-${run.queue[picked]}`), l, medicine: l.medicine, habs: habitLine(l.habit, counts, 1), hue: hueOf(l.medicine) },
       `<button class="go" id="do-hire" ${price > run.tokens || !room ? 'disabled' : ''}>${price > run.tokens ? 'Too dear' : room ? 'Hire' : 'No room'}<span class="tok">${price}</span></button>`, { 'do-hire': () => doHire(picked) });
+    if (keys) $('do-hire').focus();
   } else if (selected) {
     const l = who(selected), giver = giving === selected;
     fill({ face: pic(strip(selected)), l, level: selected.level, medicine: selected.medicine, habs: selected.habits.map((h) => habitLine(h, counts, selected.seat !== undefined ? 1 : 0)).join(''), hue: hueOf(selected.medicine) },
@@ -285,6 +286,7 @@ function askHandOver(from, to, index = null) {
     <p><b>${a} hands over to ${b}.</b> ${a} goes home. ${b} goes up to level ${next.level}${gains.length ? ` and becomes ${gains.map((h) => `${HABITS[h].icon} ${HABITS[h].name}`).join(' and ')}` : ''}, and keeps ${medName(to.medicine)}.</p>
     <div class="btns"><button class="go" id="do-over" ${price > run.tokens ? 'disabled' : ''}>Hand over${price ? `<span class="tok">${price}</span>` : ''}</button>${index === null ? '<button class="go quiet" id="do-swap">Swap places</button>' : ''}<button class="go quiet" id="do-no">Cancel</button></div>`;
   info.hidden = false;
+  if (keys) $('do-over').focus();
   const done = () => { clearPicks(); changed(); };
   $('do-over').addEventListener('click', () => { if (index === null ? handOver(run, from, to) : hireInto(run, index, to)) { sound.play('league-handover'); if (to.seat === undefined) view.pop(to.x, to.y - 0.4, `Level ${to.level}`, '#ffe14a', 20); } done(); });
   $('do-swap')?.addEventListener('click', () => { move(run, from, to.seat === undefined ? { x: to.x, y: to.y } : { seat: to.seat }); done(); });
@@ -376,13 +378,13 @@ function tap(t) {
 $('tray').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || paused || screen !== 'plan') return;
   if (b.dataset.habit) { const counts = countHabits(floorOf(run)), h = b.dataset.habit; say(habitLine(h, counts).replace(/<\/?div>/g, ''), 4500); return; }
-  if (e.detail === 0) { if (b.dataset.queue !== undefined) tap({ queue: Number(b.dataset.queue) }); else if (b.dataset.seat !== undefined) { const i = Number(b.dataset.seat); tap({ seat: i, unit: couchOf(run).find((u) => u.seat === i) }); } }
+  if (e.detail === 0) { keys = true; if (b.dataset.queue !== undefined) tap({ queue: Number(b.dataset.queue) }); else if (b.dataset.seat !== undefined) { const i = Number(b.dataset.seat); tap({ seat: i, unit: couchOf(run).find((u) => u.seat === i) }); } }
 });
 $('wave').addEventListener('click', () => { if (screen !== 'plan') return; sound.unlock(); const gone = run.queue[0]; if (waveOn(run)) { clearPicks(); sound.play('shoo', -4); say(`${LOCUMS[gone].name} is off to get a kebab. Everyone moves up.`, 2400); changed(); } });
 $('open').addEventListener('click', () => { if (screen !== 'plan') return; sound.unlock(); openNight(); });
 $('pause').addEventListener('click', pause);
 $('slam').addEventListener('click', () => { if (screen === 'night' && !paused) slam(game); });
-$('speed').addEventListener('click', () => { fast = !fast; $('speed').setAttribute('aria-pressed', fast); });
+$('speed').addEventListener('click', (e) => { if (e.detail) $('speed').blur(); /* so space is still the pestle */ fast = !fast; $('speed').setAttribute('aria-pressed', fast); });
 
 // ---- The night --------------------------------------------------------------------
 function openNight() {
@@ -426,6 +428,8 @@ let bannerTimer = 0;
 function banner(text, ms = 1500) { $('banner').textContent = text; $('banner').classList.toggle('long', text.length > 24); $('banner').classList.add('on'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').classList.remove('on'), ms); }
 
 addEventListener('keydown', (e) => {
+  keys = true;
+  if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; } // a held key shouldn't run through the screens
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
   if (key === 'escape' && screen === 'plan' && !info.hidden) { clearPicks(); refresh(); return; }
@@ -437,16 +441,29 @@ addEventListener('keydown', (e) => {
   if (n >= 1 && n <= run.queue.length) tap({ queue: n - 1 });
   else if (key === 'h' && picked !== null) doHire(picked);
   else if (key === 'w') $('wave').click();
+  else if (key === 'g') $('do-give')?.click();
+  else if (key === 'enter' && giving && selected && !e.target.closest?.('button')) { e.preventDefault(); tap({ unit: selected }); }
   else if (key === 'o') openNight();
   else if (key.startsWith('arrow')) {
     e.preventDefault();
     const team = floorOf(run), [dx, dy] = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key];
+    if (giving) { // step through whoever could learn
+      const others = run.units.filter((u) => canHandOver(giving, u)), i = others.indexOf(selected);
+      if (!others.length) return;
+      selected = others[(i + (dx + dy > 0 ? 1 : others.length - (i < 0 ? 0 : 1))) % others.length]; refresh(); say(`<b>${who(giving).name} to ${who(selected).name}?</b> Enter to see what they'd learn.`); return;
+    }
+    if (selected?.seat !== undefined) { // off the couch, to the best spot going
+      const spot = bestSpot(run, selected);
+      if (spot && move(run, selected, spot)) { sound.play('pop', -6); changed(); card(); } else say('<b>No wristbands left.</b> Send someone home, or hand over their notes.', 2600);
+      return;
+    }
     if (!selected || selected.seat !== undefined || selected.side === 1) { picked = null; selected = team[0]; refresh(); card(); return; }
     if (e.shiftKey) { const i = team.indexOf(selected); selected = team[(i + (dx + dy > 0 ? 1 : team.length - 1)) % team.length]; card(); return; }
     const spot = { x: selected.x + dx, y: selected.y + dy };
     if (isHome(spot.x, spot.y) && move(run, selected, spot)) { changed(); card(); }
   }
 });
+addEventListener('pagehide', payIn);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -463,7 +480,6 @@ document.fonts?.ready.then(layout);
 /** Keep our beats on the music's, whatever the phone does with its timers. */
 function keepTime(dt) {
   const speed = fast ? 2 : 1; clock += (dt * BPM * speed) / 60;
-addEventListener('pagehide', payIn);
   const m = sound.beat(); if (m === null) return;
   const off = m * speed - clock, err = off - Math.round(off);
   clock += err * Math.min(1, dt * 4);
