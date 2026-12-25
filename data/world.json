@@ -351,6 +351,12 @@
    "name": "The Founder",
    "behaviour": "Creator of VivaGlug. Heals by drinking it, so dose the bottle first",
    "cured_line": "In hindsight, the font was small."
+  },
+  {
+   "id": "piano",
+   "name": "The Removalists",
+   "behaviour": "Four of them, one piano, and the wrong address. Cure them and the piano goes back down the hill by itself",
+   "cured_line": "So it's not Level One, then."
   }
  ],
  "ibis": "Not a zombie. Steals loose change in every mode and can't be cured.",

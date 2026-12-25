@@ -11,6 +11,7 @@
     "balance:garden": "node tools/garden.js",
     "balance:battle": "node tools/balance-battle.js",
     "balance:match": "node tools/match.js",
+    "balance:tower": "node tools/tower.js",
     "offline": "node tools/offline-files.js"
   }
 }

@@ -67,6 +67,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - When the pestle is ready, press it, then tap a pill to clear every one like it. That doesn't use up a move.
 - On a keyboard, the arrow keys move, Enter picks up a pill, an arrow then swipes it, and G readies the pestle.
 
+**Steep Dose** is at <http://localhost:8000/tower.html>.
+
+- Tap a yard, then a piece of gear, and tap the gear again to put it there. Gear costs favours, and every cure earns some.
+- Low yards have better pressure, so gear works faster. High yards reach further.
+- Spilt medicine runs down the road and works on whoever is below. People, bins and pianos roll down too.
+- Tap the road to send the pharmacist there. He throws medicine at whoever is close.
+- Tap the big button to bring the next lot up. Going early earns favours.
+- Cure zombies to charge the pestle, which knocks everyone near him down the hill.
+- On a keyboard, the arrow keys pick a yard, the number keys pick gear, N brings up the next lot, C clears a cone or a bin chicken, and space is the pestle.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -118,6 +128,11 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/match/sim.js` | Match rules, with no drawing. A move returns the beats for the view to act out |
 | `src/modes/match/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
 | `assets/match` | Its stained glass paintings |
+| `src/modes/tower/config.js` | Streets, gear, shifts, the shed and every number worth tuning |
+| `src/modes/tower/street.js` | Turns each street's corners into a road to walk up |
+| `src/modes/tower/sim.js` | Tower defence rules, with no drawing |
+| `src/modes/tower/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
+| `assets/tower` | Its clay models, photographed in Blender |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
