@@ -32,12 +32,16 @@ let game = null, index = 0, paused = false, live = false, tense = 0, over = 0;
 const planFor = (i) => NIGHTS[i] ?? lateNight(i - NIGHTS.length);
 
 // ---- Screens ----------------------------------------------------------------
+let shownAt = 0;
 function show(html, actions = {}, dim = true) {
+  shownAt = performance.now();
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
+// A double tap shouldn't press whatever turns up where the last button was.
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
@@ -123,13 +127,26 @@ async function startNight(i) {
   if (i === 1) hint('Tap a coin below, then tap the floor to throw it.', 6);
 }
 
+/** Put the night on the books, once, however it ended. */
+let settled = null;
+function settle() {
+  if (!game || settled === game) return false;
+  settled = game;
+  const won = game.phase === 'won', total = pay(game);
+  if (won && index < NIGHTS.length) progress.clear(planFor(index).id, marks(game));
+  if (won && index >= NIGHTS.length) progress.late = index - NIGHTS.length + 1;
+  if (game.hired && !progress.bao) progress.hireBao();
+  // Walking straight in and out isn't a day's work.
+  return (game.cures || total) ? business.bank('stealth', { cash: total, cures: game.cures, takings: total }) : false;
+}
+addEventListener('pagehide', () => { if (live) settle(); });
+// The Back button can bring back a night that is already on the books.
+addEventListener('pageshow', (e) => { if (e.persisted && live && settled === game) location.reload(); });
+
 function endScreen(won) {
   const plan = planFor(index), done = game, m = marks(game), total = pay(game), late = index >= NIGHTS.length, last = index === NIGHTS.length - 1;
   const first = won && !late && !progress.night(plan.id), hired = game.hired && !progress.bao;
-  if (won && !late) progress.clear(plan.id, m);
-  if (won && late) progress.late = index - NIGHTS.length + 1;
-  if (hired) progress.hireBao();
-  const before = heroStage(storage), record = business.bank('stealth', { cash: total, cures: done.cures, takings: total }), look = heroStage(storage);
+  const before = heroStage(storage), record = settle(), look = heroStage(storage);
   const bao = world.interns.find((p) => p.name === 'Bao'), notes = done.supplies.filter((s) => s.iou).length;
   indoors();
   show(`<div class="card">
@@ -162,7 +179,7 @@ function pause() {
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the plaza</button>
-  </div>`, { resume, sound: toggleSound, again: () => { paused = false; startNight(index); }, quit: () => { paused = false; nightsScreen(); } });
+  </div>`, { resume, sound: toggleSound, again: () => { settle(); paused = false; startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
