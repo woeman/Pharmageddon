@@ -397,6 +397,18 @@
    "cured_line": "In hindsight, the font was small."
   },
   {
+   "id": "evader",
+   "name": "Fare evader",
+   "behaviour": "Climbs up the line from the back without paying. Swerve twice to shake one off",
+   "cured_line": "I was going to tap on. I was looking for my card."
+  },
+  {
+   "id": "busdriver",
+   "name": "Bus driver",
+   "behaviour": "Still at the wheel, 47 minutes late, with no idea which route this is",
+   "cured_line": "Sorry about the wait. All fifty years of it."
+  },
+  {
    "id": "piano",
    "name": "The Removalists",
    "behaviour": "Four of them, one piano, and the wrong address. Cure them and the piano goes back down the hill by itself",

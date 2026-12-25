@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Ten are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth) and Locum League (auto chess).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Eleven are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth), Locum League (auto chess) and Replacement Bus Service (a lane runner).
 
 ## Play it
 
@@ -108,6 +108,17 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Some nights a rival owner brings a team. Whoever gives the last dose gets the customer. The last of the twelve nights is the Headliner, who keeps changing the track.
 - On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), O opens the doors, F is double speed and space is the pestle.
 
+**Replacement Bus Service** is at <http://localhost:8000/runner.html>.
+
+- No bus is coming, so he is the bus. Run into zombies to cure them, and they line up behind him.
+- Swipe left and right to change lanes, up to jump and down to kneel.
+- Pull into the left lane at a stop and everyone gets off and pays. The longer the line, the more each of them pays. Kneel there for a tip.
+- The clock is the timetable. Every stop gives more time, and crashes cost time and some of the line.
+- A broken-down bus with its back door open can be run through. Everyone on board joins him.
+- The big fella needs five aboard to help him up. Fare evaders climb up the line until you change lanes twice, quickly.
+- Fourteen cures ready Express: a cardboard bus that smashes through everything and stops the clock.
+- On a keyboard, the arrow keys change lanes, jump and kneel, and space goes express.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -176,6 +187,12 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/league/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and what is saved |
 | `assets/league` | Its people, crowd and club, modelled and lit in code |
 | `assets/stealth` | Its people and props, modelled and inked in code, with their places in `sheets.json` |
+| `src/modes/runner/config.js` | Routes, the depot, stop names and every number worth tuning |
+| `src/modes/runner/sim.js`, `player.js` | Runner rules, with no drawing, and the pretend player that tests them |
+| `src/modes/runner/gl.js` | A small WebGL renderer in the manner of a 1990s console |
+| `src/modes/runner/models.js` | Everybody and everything on the road, built from flat faces in code |
+| `src/modes/runner/view.js`, `main.js`, `progress.js` | The camera, places and effects, screens and input, and which routes are running |
+| `assets/runner` | The hero's four faces. Everything else is made in code |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
