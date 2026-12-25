@@ -1,12 +1,14 @@
 // Which routes run, what the depot has sold, whether Gus is on staff, and the
 // longest night on the last bus. Money is in the shared business.
+/** A saved list of numbers, without anything that isn't one. */
+const numbers = (list, most = Infinity) => Object.fromEntries(Object.entries(list ?? {}).filter(([, n]) => n > 0 && Number.isFinite(n)).map(([id, n]) => [id, Math.min(most, Math.floor(n))]));
 const KEY = 'pharmageddon.runner.v1';
 
 export function openProgress(storage) {
   let data = { routes: {}, depot: {}, best: 0, gus: false };
   try {
     const saved = JSON.parse(storage?.getItem(KEY) ?? 'null');
-    if (saved?.routes) data = { ...data, ...saved, routes: { ...saved.routes }, depot: { ...saved.depot } };
+    if (saved?.routes) data = { ...data, ...saved, routes: numbers(saved.routes, 2), depot: numbers(saved.depot, 3), best: Number.isFinite(saved.best) ? saved.best : 0 };
   } catch { /* unreadable save: start fresh */ }
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(data)); } catch { /* play on unsaved */ } };
   return {

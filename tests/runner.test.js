@@ -44,6 +44,14 @@ test('low things are jumped, high things are knelt under, and neither the other 
   }
 });
 
+test('a jump pressed just before he lands happens as he lands, and an old one is forgotten', () => {
+  const jumps = (when) => { const s = empty(); jump(s); let asked = false; return run(s, 1.3, () => { if (!asked && s.vy < 0 && s.y < when) { asked = true; jump(s); } }).filter((e) => e.type === 'jump').length; };
+  assert.equal(jumps(0.4), 2); assert.equal(jumps(1.29), 1);
+  const s = empty(); jump(s); let asked = false;
+  run(s, 1, () => { if (!asked && s.vy < 0 && s.y < 0.4) { asked = true; jump(s); kneel(s); } });
+  assert.equal(s.y, 0, 'kneeling instead calls it off');
+});
+
 test('a crash costs time, speed and some of the line, and never touches him twice at once', () => {
   const s = empty(); load(s, 12); s.gear = 3;
   put(s, 'cones', [0]); put(s, 'cones', [0], { z: s.z + 10 });
@@ -136,6 +144,12 @@ test('a sharp player finishes every route and a new one is not shut out', () => 
 test('the last bus does end', () => {
   const s = play(ENDLESS, SKILLS.fair, 5, {}, 1500);
   assert.equal(s.phase, 'lost'); assert.ok(s.passed >= 4);
+});
+
+test('a damaged save is tidied, not believed', () => {
+  const p = openProgress({ getItem: () => '{"routes":{"r1":"x","r2":-3,"r3":9},"depot":{"shoes":"x","rope":77},"best":"lots"}', setItem() {} });
+  assert.deepEqual([p.route('r1'), p.route('r2'), p.route('r3'), p.depot.shoes, p.depot.rope, p.best], [0, 0, 2, undefined, 3, 0]);
+  assert.ok(Number.isFinite(createRun(ROUTES[0], { depot: p.depot }).clock));
 });
 
 test('progress is kept and Gus joins the staff', () => {

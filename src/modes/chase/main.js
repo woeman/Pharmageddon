@@ -49,9 +49,25 @@ function show(html, actions = {}, dim = true) {
   panel.innerHTML = html;
   shownAt = performance.now();
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  if (keyed) panel.querySelector('.go')?.focus({ preventScroll: true });
   panel.scrollTop = 0;
 }
+// With the keyboard, each screen starts on its main button. The first key press
+// finds it if nothing has been picked yet, and a key held down presses nothing.
+let keyed = false;
+addEventListener('pointerdown', () => { keyed = false; }, true);
+addEventListener('keydown', (e) => {
+  keyed = true;
+  if (panel.matches(':empty')) return;
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
+  if (panel.contains(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || !['Enter', ' ', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  panel.querySelector('.go')?.focus();
+}, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
+// Swipes are key presses on a computer.
+const keys = matchMedia('(hover: hover)').matches;
+const worded = (text) => (keys ? text?.replace(/([Ss])wip/g, (_, s) => (s === 'S' ? 'Press' : 'press')).replace(/([Pp]ress)e /g, '$1 ') : text);
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 function offstage() { $('hud').hidden = true; $('banner').classList.remove('on'); $('sub').classList.remove('on'); if (!demo) rehearsal(); }
@@ -97,18 +113,18 @@ function deliScreen() {
     <button class="go" id="back">Back on set</button>
   </div>`, {
     back: scenesScreen,
-    ...Object.fromEntries(Object.entries(DELI).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.deli[key] ?? 0])) { progress.buy(key); sound.play('buy'); deliScreen(); } }])),
+    ...Object.fromEntries(Object.entries(DELI).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.deli[key] ?? 0])) { progress.buy(key); sound.play('buy'); deliScreen(); if (keyed) $(`buy-${key}`).focus({ preventScroll: true }); } }])),
   });
 }
 
 function introScreen(i) {
   offstage();
   index = i;
-  const scene = sceneFor(i), keys = matchMedia('(hover: hover)').matches;
+  const scene = sceneFor(i);
   const lesson = i === 0 ? `<div class="keys">
-      <div><b>Drag</b>to steer${keys ? ', or use the left and right keys' : ''}</div><div><b>Tap</b>to throw a medicated bite${keys ? ', or press space' : ''}</div>
-      <div><b>Swipe up</b>to jump${keys ? ', or press up' : ''}</div><div><b>Swipe down</b>to slide${keys ? ', or press down' : ''}</div>
-    </div><p>Fillings make the sandwich taller, and a taller sandwich makes every sale bigger. Lose the lot and she gets the bread.</p>` : `<p>${scene.tip ?? 'Same gardens, same sandwich, no ending. The kitchen runs low as you go.'}</p>`;
+      <div><b>${keys ? 'Left and right' : 'Drag'}</b>to steer${keys ? ', or point the mouse' : ''}</div><div><b>${keys ? 'Space' : 'Tap'}</b>to throw a medicated bite${keys ? ', or click' : ''}</div>
+      <div><b>${keys ? 'Up' : 'Swipe up'}</b>to jump</div><div><b>${keys ? 'Down' : 'Swipe down'}</b>to slide</div>
+    </div><p>Fillings make the sandwich taller, and a taller sandwich makes every sale bigger. Lose the lot and she gets the bread.</p>` : `<p>${worded(scene.tip) ?? 'Same gardens, same sandwich, no ending. The kitchen runs low as you go.'}</p>`;
   show(`<div class="card">
     <h2>${endless() ? '' : `Scene ${i + 1}: `}${scene.title}</h2>
     ${lesson}
@@ -171,8 +187,8 @@ function endScreen() {
 }
 
 function pause() {
-  if (paused || demo || !panel.matches(':empty')) return;
-  paused = true;
+  if (paused || demo || game.phase !== 'run' || !panel.matches(':empty')) return;
+  paused = true; fingers.clear();
   sound.hush();
   show(`<div class="card">
     <h2>Lunch break</h2>
@@ -203,7 +219,9 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ }
 });
 canvas.addEventListener('pointermove', (e) => {
-  const f = fingers.get(e.pointerId);
+  const f = fingers.get(e.pointerId), mouse = e.pointerType === 'mouse';
+  // He runs to wherever the mouse points, no button needed, unless the keys are steering.
+  if (mouse && live() && !hold && performance.now() - steeredAt > 1500) steer(game, view.under(e.clientX));
   if (!f) return;
   if (!live()) { f.x = f.ax = e.clientX; f.y = f.ay = e.clientY; return; }
   // A phone can bundle several moves into one event, so look at each.
@@ -213,31 +231,35 @@ canvas.addEventListener('pointermove', (e) => {
     if (p.timeStamp - f.at > 170) { f.at = p.timeStamp; f.ax = p.clientX; f.ay = p.clientY; }
     const up = f.ay - p.clientY, across = Math.abs(p.clientX - f.ax);
     if (Math.abs(up) > 26 && Math.abs(up) > across * 1.15) {
-      if (up > 0) jump(game); else slide(game);
-      f.at = p.timeStamp; f.ax = p.clientX; f.ay = p.clientY; f.flicked = true;
-    } else if (f.lead && Math.abs(dx) > 0) steer(game, game.to + dx * view.reach * 1.35);
+      const way = up > 0 ? jump : slide;
+      // One long swipe is one jump or one slide
+      if (way !== f.flicked || p.timeStamp - f.flickedAt > 240) way(game);
+      f.at = f.flickedAt = p.timeStamp; f.ax = p.clientX; f.ay = p.clientY; f.flicked = way;
+    } else if (!mouse && f.lead && Math.abs(dx) > 0) steer(game, game.to + dx * view.reach * 1.35);
   }
 });
-canvas.addEventListener('pointerup', (e) => { const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f && live() && !f.flicked && f.moved < 12 && e.timeStamp - f.from < 280) bite(); });
+canvas.addEventListener('pointerup', (e) => { const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f && live() && !f.flicked && f.moved < (e.pointerType === 'mouse' ? 60 : 12) && e.timeStamp - f.from < 280) bite(); });
 // A finger put down during the hero's big scene steers as soon as it is over.
 addEventListener('pointerdown', (e) => {
   if (legend.busy && e.button <= 0) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, at: e.timeStamp, from: 0, moved: 99, lead: ![...fingers.values()].some((f) => f.lead) });
 }, true);
 for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => fingers.delete(e.pointerId));
 canvas.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId));
-const throwDecoy = () => { sound.unlock(); if (live()) decoy(game); };
+const throwDecoy = () => { sound.unlock(); $('slam').blur(); // or space would press it again
+  if (live()) decoy(game); };
 $('slam').addEventListener('click', throwDecoy);
 $('pause').addEventListener('click', pause);
 
-let hold = 0;
+let hold = 0, steeredAt = -9999;
 const WAY = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
 const held = new Set();
 addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (legend.busy) { if (WAY[k]) { held.add(k); hold = WAY[k]; } return; }
-  if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // the browser's own shortcuts
+  if (legend.busy) { if (WAY[k]) { held.add(k); hold = WAY[k]; steeredAt = performance.now(); } return; }
+  if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
   if (!live() || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
-  if (WAY[k]) { held.add(k); hold = WAY[k]; } else if (e.repeat) return;
+  if (WAY[k]) { held.add(k); hold = WAY[k]; steeredAt = performance.now(); } else if (e.repeat) return;
   else if (k === 'ArrowUp' || k === 'w') jump(game);
   else if (k === 'ArrowDown' || k === 's') slide(game);
   else if (k === ' ' || k === 'Enter') bite();
@@ -245,12 +267,18 @@ addEventListener('keydown', (e) => {
   else return;
   e.preventDefault(); sound.unlock();
 });
-addEventListener('keyup', (e) => { held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); hold = held.size ? WAY[[...held].at(-1)] : 0; });
+addEventListener('keyup', (e) => {
+  // A Mac doesn't say when a letter is let go while Command is down
+  if (e.key === 'Meta') held.clear(); else held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  const was = hold; hold = held.size ? WAY[[...held].at(-1)] : 0;
+  if (was && !hold && live()) steer(game, game.x + was * 0.25); // he stops when the key does
+});
 addEventListener('blur', () => { held.clear(); hold = 0; fingers.clear(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 // Leaving the page ends the scene like the pause screen's button does, so the till isn't lost.
 addEventListener('pagehide', () => { if (!demo && (game.cures || game.till)) { paused = false; endScreen(); } });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('wheel', (e) => { if (panel.matches(':empty')) e.preventDefault(); }, { passive: false }); // on a trackpad this would zoom the page or go back a page
 addEventListener('resize', () => view.resize());
 
 // ---- HUD ------------------------------------------------------------------------------
@@ -307,13 +335,13 @@ function hear(e) {
     case 'hurt': sound.play('raid', 3); sub(NAMED[e.how] ?? 'tripped'); break;
     case 'wrapped': sound.play('buy'); break;
     case 'empty': banner('Nothing left but bread', 1100); break;
-    case 'ready': once('decoy', 'The decoy is ready'); sound.play('buy', 4); break;
+    case 'ready': once('decoy', keys ? 'Press G for the decoy' : 'The decoy is ready'); sound.play('buy', 4); break;
     case 'decoy': sound.play('sting-cured'); banner('Second lunch!', 1200); sub('decoy', 2600); break;
     case 'fed': sound.play('sting-cured', 3); sub('fed'); break;
     case 'turn': $('banner').classList.toggle('high', e.view === 'front'); if (e.view === 'front') sub('turn', 2400); break;
     case 'move':
       if (e.move === 'roar') { sound.play('chase-honk'); sub('roar'); }
-      if (e.move === 'gulp') { sound.play('chase-honk', 5); once('gulp', 'Tap to feed her'); }
+      if (e.move === 'gulp') { sound.play('chase-honk', 5); once('gulp', keys ? 'Press space to feed her' : 'Tap to feed her'); }
       if (e.move === 'wingLow') once('low', 'Jump the wing');
       if (e.move === 'wingHigh') once('high', 'Slide under it');
       if (e.move === 'stomp') once('stomp', 'Jump the ripple');

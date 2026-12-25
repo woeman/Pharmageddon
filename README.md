@@ -83,7 +83,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Stone gates have one timber panel. Stand in front of it and let her smash it for you.
 - In a close-up she attacks from the front: jump a low wing, slide under a high one, jump the ripple, and tap to feed her when her beak is open.
 - Fifteen cures ready the decoy lunch, which sends her away and cures everyone close by.
-- On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy.
+- On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy. With a mouse, he runs to where you point and a click throws.
 
 **Steep Dose** is at <http://localhost:8000/tower.html>.
 
@@ -124,7 +124,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - A broken-down bus with its back door open can be run through. Everyone on board joins him.
 - The big fella needs five aboard to help him up. Fare evaders climb up the line until you change lanes twice, quickly.
 - Fourteen cures ready Express: a cardboard bus that smashes through everything and stops the clock.
-- On a keyboard, the arrow keys change lanes, jump and kneel, and space goes express.
+- On a keyboard, the arrow keys change lanes, jump and kneel, and space goes express. With a mouse, click beside, above or below him.
 
 **A Bridge Too Pharm** is at <http://localhost:8000/platform.html>.
 

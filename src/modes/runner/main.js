@@ -22,7 +22,7 @@ const business = openBusiness(storage), progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 const TRACK = ['runner-calm', 'runner-frantic'];
 sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'shoo', 'runner-bell', 'runner-kneel', 'runner-horn', 'runner-glass', 'runner-crash', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK, ...EPIC_SOUNDS];
-const [world, view] = await Promise.all([loadWorld(), createView(canvas, $('over'), { look: heroStage(storage) })]);
+const [world, view] = await Promise.all([loadWorld(), createView(canvas, $('over'), { look: heroStage(storage) }).catch(() => null)]);
 const mode = world.mode('runner');
 
 let game = null, index = 0, demo = false, paused = false, ending = 0, autopilot = null;
@@ -44,9 +44,25 @@ function show(html, actions = {}, dim = true) {
   panel.innerHTML = html;
   shownAt = performance.now();
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  if (keyed) panel.querySelector('.go')?.focus({ preventScroll: true });
   panel.scrollTop = 0;
 }
+// With the keyboard, each screen starts on its main button. The first key press
+// finds it if nothing has been picked yet, and a key held down presses nothing.
+let keyed = false;
+addEventListener('pointerdown', () => { keyed = false; }, true);
+addEventListener('keydown', (e) => {
+  keyed = true;
+  if (panel.matches(':empty')) return;
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
+  if (panel.contains(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || !['Enter', ' ', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  panel.querySelector('.go')?.focus();
+}, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
+// Swipes are key presses on a computer.
+const keys = matchMedia('(hover: hover)').matches;
+const worded = (text) => (keys ? text?.replace('Swipe', 'Press') : text);
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 function offRoad() { $('hud').hidden = true; $('banner').classList.remove('on'); $('sub').classList.remove('on'); if (!demo) outForARun(); }
@@ -92,19 +108,19 @@ function depotScreen() {
     <button class="go" id="back">Back to the routes</button>
   </div>`, {
     back: routesScreen,
-    ...Object.fromEntries(Object.entries(DEPOT).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.depot[key] ?? 0])) { progress.buy(key); sound.play('buy'); depotScreen(); } }])),
+    ...Object.fromEntries(Object.entries(DEPOT).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.depot[key] ?? 0])) { progress.buy(key); sound.play('buy'); depotScreen(); if (keyed) $(`buy-${key}`).focus({ preventScroll: true }); } }])),
   });
 }
 
 function introScreen(i) {
   offRoad();
   index = i;
-  const route = routeFor(i), keys = matchMedia('(hover: hover)').matches;
+  const route = routeFor(i);
   const lesson = i === 0 ? `<p>Run into zombies to cure them. They line up behind you, and the longer the line, the more everyone pays when you pull in at a stop on the left.</p>
     <div class="keys">
-      <div><b>Swipe across</b>to change lanes${keys ? ', or press left and right' : ''}</div><div><b>Swipe up</b>to jump${keys ? ', or press up' : ''}</div>
-      <div><b>Swipe down</b>to kneel, as good buses do${keys ? ', or press down' : ''}</div><div><b>Express</b>fills up as you cure people${keys ? '. Space uses it' : ''}</div>
-    </div><p>Don't let the clock run out. A crash costs time, and some of the line lets go.</p>` : `<p>${route.tip ?? 'No terminus, no timetable to speak of, and less time at every stop.'}</p>`;
+      <div><b>${keys ? 'Left and right' : 'Swipe across'}</b>to change lanes</div><div><b>${keys ? 'Up' : 'Swipe up'}</b>to jump</div>
+      <div><b>${keys ? 'Down' : 'Swipe down'}</b>to kneel, as good buses do</div><div><b>${keys ? 'Space' : 'Express'}</b>${keys ? 'to go express. It ' : ''}fills up as you cure people</div>
+    </div>${keys ? '<p>Mouse only? Click beside him to change lanes, above him to jump and below him to kneel.</p>' : ''}<p>Don't let the clock run out. A crash costs time, and some of the line lets go.</p>` : `<p>${worded(route.tip) ?? 'No terminus, no timetable to speak of, and less time at every stop.'}</p>`;
   show(`<div class="card">
     <h2>${endless() ? '' : `Route ${route.no}: `}${route.title}</h2>
     ${lesson}
@@ -171,8 +187,8 @@ function endScreen() {
 }
 
 function pause() {
-  if (paused || demo || !panel.matches(':empty')) return;
-  paused = true;
+  if (paused || demo || game?.phase !== 'run' || !panel.matches(':empty')) return;
+  paused = true; fingers.clear();
   sound.hush();
   show(`<div class="card">
     <h2>Layover</h2>
@@ -209,17 +225,23 @@ canvas.addEventListener('pointermove', (e) => {
     const dx = p.clientX - f.x, dy = p.clientY - f.y, far = Math.max(Math.abs(dx), Math.abs(dy));
     if (p.timeStamp - f.at > 260 && far < 22) { f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; f.way = ''; continue; }
     const way = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-    // The same way again without lifting needs a longer push, so one swipe is one lane
-    if (far < (way === f.way ? 78 : 24)) continue;
-    move(way);
+    // However long it is, one swipe is one lane. Turning back, or resting, starts the next.
+    if (way === f.way) { if (far >= 8) { f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; } continue; }
+    if (far < (f.way ? 34 : 24)) continue;
+    move(way); f.moved = true;
     f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; f.way = way;
   }
 });
-for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, (e) => fingers.delete(e.pointerId));
+for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, (e) => {
+  const f = fingers.get(e.pointerId);
+  fingers.delete(e.pointerId);
+  // Dragging a trackpad is hard work, so a click beside, above or below him does the same as a swipe
+  if (f && end === 'pointerup' && e.pointerType === 'mouse' && !f.moved && live()) move(view.side(game, e.clientX, e.clientY));
+});
 function move(way) {
   if (way === 'left') change(game, -1); else if (way === 'right') change(game, 1); else if (way === 'up') jump(game); else kneel(game);
 }
-const express = () => { sound.unlock(); if (playing()) goExpress(game); };
+const express = () => { sound.unlock(); $('slam').blur(); if (playing()) goExpress(game); };
 // On the way down, because a tap straight after a swipe may never become a click
 for (const kind of ['pointerdown', 'click']) $('slam').addEventListener(kind, express);
 $('pause').addEventListener('click', pause);
@@ -227,6 +249,7 @@ $('pause').addEventListener('click', pause);
 const WAY = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // the browser's own shortcuts
   if (k === 'Escape' || k === 'p') { if (!e.repeat && !legend.busy) paused ? resume() : pause(); return; }
   if (!playing() || e.repeat || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
   if (WAY[k]) move(WAY[k]); else if (k === ' ' || k === 'g') express(); else return;
@@ -235,8 +258,9 @@ addEventListener('keydown', (e) => {
 addEventListener('blur', () => fingers.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 // Leaving the page ends the service like the pause screen's button does, so the till isn't lost.
-addEventListener('pagehide', () => { if (!demo && (game.cures || game.till)) { paused = false; endScreen(); } });
+addEventListener('pagehide', () => { if (!demo && (game?.cures || game?.till)) { paused = false; endScreen(); } });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('wheel', (e) => { if (panel.matches(':empty')) e.preventDefault(); }, { passive: false }); // on a trackpad this would zoom the page or go back a page
 addEventListener('resize', () => view?.resize());
 
 // ---- HUD ------------------------------------------------------------------------------
@@ -297,7 +321,7 @@ function hear(e) {
     case 'three': sound.play('runner-horn', -3); banner('Three at once!', 1300); break;
     case 'evader': sound.play('squawk', -8); once('evader', 'Swerve! Swerve!'); sub('evader', 3000); break;
     case 'shaken': sound.play('sale', 3); sub('shaken'); break;
-    case 'stop': sound.play('runner-bell'); if (e.off.length) { for (let i = 0; i < Math.min(7, e.off.length); i++) setTimeout(() => sound.play('sale', i * 1.5), 90 + i * 85); } if (!e.stop.final) { if (!once('kneel', 'Swipe down to kneel for tips') && e.off.length >= 15) banner('Full bus!', 1100); } break;
+    case 'stop': sound.play('runner-bell'); if (e.off.length) { for (let i = 0; i < Math.min(7, e.off.length); i++) setTimeout(() => sound.play('sale', i * 1.5), 90 + i * 85); } if (!e.stop.final) { if (!once('kneel', worded('Swipe down to kneel for tips')) && e.off.length >= 15) banner('Full bus!', 1100); } break;
     case 'knelt': sound.play('sting-cured'); sub('kneel'); break;
     case 'skipped': sub('skip'); break;
     case 'time': view.say(`+${Math.round(e.amount)} seconds`, game.x, 2.4, game.z + 5, { colour: '#7affea', size: 22, life: 1.5 }); break;
@@ -336,6 +360,7 @@ function frame(now) {
   if (typical > 27) { view.lighten(); typical = 16; }
   last = now;
   legend.update();
+  if (view.lost) pause(); // the graphics are gone for a moment, so don't let him run blind
   if (!paused && !legend.busy && !window.busGame.held) tick(dt);
   requestAnimationFrame(frame);
 }
