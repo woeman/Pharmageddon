@@ -50,8 +50,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 #ring.brace b { border-color: #7df5e6; }
 
 /* ---- Puff and grit ---- */
-#hud { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: 1fr 38px 1fr; gap: 6px; padding: calc(8px + env(safe-area-inset-top)) 8px 0; }
-#pause { width: 38px; height: 38px; margin-top: 2px; border-radius: 50%; border: 2px dashed var(--gold); background: var(--ink); color: var(--gold); font: 17px/1 var(--shout); }
+#hud { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: 1fr 44px 1fr; gap: 4px; padding: calc(8px + env(safe-area-inset-top)) 8px 0; }
+#pause { width: 44px; height: 44px; margin-top: 2px; border-radius: 50%; border: 2px dashed var(--gold); background: var(--ink); color: var(--gold); font: 17px/1 var(--shout); }
+#pause.on { background: var(--gold); color: var(--ink); } /* a tea break is coming */
 .side { background: var(--sheen), #1c0a26e0; border: 2px solid var(--gold); outline: 1px dashed #f2c14e88; outline-offset: -5px; border-radius: 10px; padding: 7px 9px 8px; }
 .side header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font: 19px/1 var(--shout); letter-spacing: .02em; white-space: nowrap; }
 .side header span { overflow: hidden; text-overflow: ellipsis; }
@@ -144,7 +145,7 @@ h1 small { display: block; font-size: .38em; color: var(--cloth); margin-bottom:
 .mate .mug { width: 74px; height: 66px; background-size: 600% 100%; }
 .mate b { font: 21px/1 var(--shout); letter-spacing: .02em; } .mate span { display: block; font-size: 14px; }
 .mate div:last-child { display: grid; gap: 5px; }
-.chip { min-height: 32px; padding: 3px 11px; border-radius: 8px; border: 2px solid var(--ink); background: var(--cloth); color: var(--ink); font: 16px/1 var(--shout); }
+.chip { min-height: 44px; padding: 3px 11px; border-radius: 8px; border: 2px solid var(--ink); background: var(--cloth); color: var(--ink); font: 16px/1 var(--shout); }
 .chip.on { background: var(--gold); }
 .pick { display: grid; gap: 9px; margin-top: 12px; }
 .pick button { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; align-items: center; text-align: left; padding: 9px 13px; border: 3px solid var(--ink); border-radius: 12px; background: var(--sheen), var(--cloth); color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
@@ -178,7 +179,10 @@ dd { margin: 0; font: 23px/1 var(--shout); color: var(--gold); text-align: right
   .title { background-size: cover; background-position: 50% 37%; }
   .title .card { max-width: none; } .title .foot > * { max-width: 560px; margin-inline: auto; }
   h1 { font-size: 15cqh; }
-  .big { height: 42cqh; }
+  .pick { grid-template-columns: 1fr 1fr; }
+  .card:has(> .big) { max-width: none; padding-left: 38cqw; }
+  .big { position: fixed; left: 2cqw; top: 18cqh; height: auto; width: 32cqw; }
+  dl { margin: 8px 0; gap: 4px 14px; }
   .card:has(> .versus) { max-width: none; margin: 0; padding: 16px 16px 16px calc(42cqw + 16px); }
   .versus { position: fixed; left: 0; top: 0; bottom: 0; width: 42cqw; height: 100cqh; margin: 0; border-bottom: 0; border-right: 3px solid var(--gold); }
   .versus .who { height: 88cqh; }
