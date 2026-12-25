@@ -1,0 +1,77 @@
+/* Moonlit Woodblock: indigo panels, moon-cream lettering and one carved line round everything. */
+@font-face { font-family: Alegreya; font-weight: 800; font-display: swap; src: url(../../../assets/fonts/alegreya-latin-800-normal.woff2) format("woff2"); }
+html[data-look="woodblock"] {
+  /* Cream is the ink here and indigo is the paper. --key is for lettering on pale things. */
+  --ink: #e9e6d0; --paper: #17304a; --night: #0b1428; --plum: #132a42; --gold: #e6b767; --teal: #4fd3c2; --rust: #e6b767; --card: #1f3f58; --key: #0b1428; --line: #7fa3aa;
+  --pixel: Barlow, system-ui, sans-serif; --logo: Alegreya, Georgia, serif;
+  --render: auto; --sky: linear-gradient(#16304c, #4d7988); --room: linear-gradient(#10233c, #35607a);
+  --grain: repeating-linear-gradient(178.6deg, #0000 0 5px, #0b142822 5px 6px, #0000 6px 13px, #e9e6d008 13px 14px);
+}
+html[data-look="woodblock"] body { color: var(--ink); font: 500 18px/1.45 var(--pixel); }
+html[data-look="woodblock"] :is(b, #cash) { font-weight: 700; }
+html[data-look="woodblock"] :is(button, .button) { font: 700 18px/1.15 var(--pixel); color: var(--ink); }
+html[data-look="woodblock"] :is(h1, h2, h3, #area) { font-family: var(--logo); font-weight: 800; letter-spacing: .005em; }
+html[data-look="woodblock"] h2 { font-size: 32px; }
+html[data-look="woodblock"] h3 { font-size: 22px; }
+
+/* A dark cut edge, then a thin pale line set just inside it. */
+html[data-look="woodblock"] :is(.chip, .button, .choices button, .bubble, .job, .rack) { border-radius: 3px; box-shadow: 0 0 0 2px var(--key), inset 0 0 0 1px #7fa3aa88; }
+html[data-look="woodblock"] .card, html[data-look="woodblock"] #talk { border-radius: 3px; background: var(--grain), linear-gradient(#1f4059, #142a44); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 5px #17304a, inset 0 0 0 6px var(--line), 0 10px 30px #060d1c99; }
+html[data-look="woodblock"] .card { padding: 20px; }
+html[data-look="woodblock"] #act, html[data-look="woodblock"] :is(.button:not(:disabled), .go) { background-image: none; }
+
+html[data-look="woodblock"] .chip { background: #17304a; padding: 9px 14px; font-size: 17px; }
+html[data-look="woodblock"] #cash { font-size: 20px; }
+html[data-look="woodblock"] #act, html[data-look="woodblock"] :is(.chip.gold, .button, .choices button, .go) { background: var(--gold); color: var(--key); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 3px var(--gold), inset 0 0 0 4px #0b142855; }
+html[data-look="woodblock"] #act { border-radius: 3px; font-size: 22px; }
+html[data-look="woodblock"] #act.cure { background: var(--teal); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 3px var(--teal), inset 0 0 0 4px #0b142855; }
+html[data-look="woodblock"] :is(.button.quiet, .choices button:last-child:not(:first-child), .go.quiet) { background: #2b4d66; color: var(--ink); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 1px var(--line); }
+html[data-look="woodblock"] :is(.button, .button.quiet):disabled { background: #223c53; color: #a9bcc0; box-shadow: 0 0 0 2px var(--key); }
+html[data-look="woodblock"] #area { font-size: 40px; color: var(--ink); text-shadow: 0 0 3px var(--key), 0 1px 3px var(--key), 0 2px 8px var(--key), 0 0 18px var(--key); }
+html[data-look="woodblock"] #stick { border: 2px solid #e9e6d088; background: #0b142855; }
+html[data-look="woodblock"] #stick i { background: #e9e6d0cc; border: 2px solid var(--key); }
+
+html[data-look="woodblock"] .bubble { background: var(--ink); color: var(--key); font-size: 16px; line-height: 1.25; padding: 6px 10px; box-shadow: 0 0 0 1.5px var(--key); }
+html[data-look="woodblock"] .bubble.zombie { background: #b2cf94; }
+html[data-look="woodblock"] .bubble.pet { background: #c9c4dc; }
+html[data-look="woodblock"] .bubble.money { background: none; box-shadow: none; color: #f2d490; font-weight: 700; font-size: 26px; text-shadow: 0 0 3px var(--key), 0 1px 3px var(--key), 0 0 8px var(--key); }
+
+html[data-look="woodblock"] #talk { padding: 18px 20px 22px; }
+html[data-look="woodblock"] #talk > canvas { border: 2px solid var(--key); outline: 1px solid var(--line); }
+html[data-look="woodblock"] #talk b { font: 800 21px/1.2 var(--logo); }
+html[data-look="woodblock"] #talk p { font-size: 19px; line-height: 1.4; }
+html[data-look="woodblock"] #talk > i { animation: nod 1.4s infinite alternate ease-in-out; }
+
+html[data-look="woodblock"] #panel { background: #0b1428d9; }
+html[data-look="woodblock"] #panel.title { background-image: url(../../../assets/town/looks/woodblock/vista.webp) !important; }
+html[data-look="woodblock"] #panel.bench { background-image: url(../../../assets/town/looks/woodblock/vista.webp) !important; }
+html[data-look="woodblock"] .bench .card { background: var(--grain), #17304af2; }
+html[data-look="woodblock"] :is(.room, #map) { border: 2px solid var(--key); outline: 1px solid var(--line); }
+html[data-look="woodblock"] .upgrade { border-top: 1px solid #7fa3aa88; }
+html[data-look="woodblock"] .upgrade p { font-size: 16px; }
+html[data-look="woodblock"] .pips i { border: 1.5px solid var(--line); border-radius: 50%; background: #0b142866; }
+html[data-look="woodblock"] .pips i.on { background: var(--teal); }
+html[data-look="woodblock"] .bar { border: 2px solid var(--key); outline: 1px solid var(--line); background: #0b1428; }
+html[data-look="woodblock"] .bar i { background: var(--teal); }
+
+html[data-look="woodblock"] .pin { background: #17304a; border: 1.5px solid var(--key); border-radius: 3px; font-size: 13px; padding: 3px 6px; }
+html[data-look="woodblock"] .pin.open { background: var(--gold); color: var(--key); }
+html[data-look="woodblock"] .me { border-radius: 50%; background: var(--teal); border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--key); animation: pulse 1.2s infinite alternate ease-in-out; }
+
+html[data-look="woodblock"] :is(.rack, .job) { background: #1f3f58; color: var(--ink); font-size: 16px; font-weight: 500; }
+html[data-look="woodblock"] :is(.rack, .job, .look) b { font: 800 20px/1.15 var(--logo); }
+html[data-look="woodblock"] .rack em { font-size: 17px; font-weight: 700; }
+html[data-look="woodblock"] .rack.on { background: #1c5a62; box-shadow: 0 0 0 2px var(--key), inset 0 0 0 2px var(--teal); }
+html[data-look="woodblock"] .job span { font-size: 16px; font-weight: 500; }
+html[data-look="woodblock"] .job:hover { background: #2f5570; }
+html[data-look="woodblock"] .look { border-radius: 3px; overflow: hidden; color: var(--ink); box-shadow: 0 0 0 2px var(--key), 0 0 0 3px #7fa3aa88; }
+html[data-look="woodblock"] .look.on { box-shadow: 0 0 0 2px var(--key), 0 0 0 5px var(--teal); }
+html[data-look="woodblock"] .look span { font-size: 15px; font-weight: 500; line-height: 1.35; }
+html[data-look="woodblock"] .look em { font-size: 15px; }
+
+html[data-look="woodblock"] .title .front { background: linear-gradient(#0b142899, #0b142800 30%, #0b142800 60%, #0b1428e6); }
+html[data-look="woodblock"] .title h1 { font-weight: 800; font-size: clamp(38px, 13vw, 108px); letter-spacing: -.01em; color: var(--ink); text-shadow: 0 2px 0 var(--key), 0 0 4px var(--key), 0 3px 18px var(--key); }
+html[data-look="woodblock"] .title p { text-shadow: 0 1px 3px var(--key), 0 0 10px var(--key); }
+html[data-look="woodblock"] .title .go { border: 0; font: 700 22px/1.15 var(--pixel); }
+html[data-look="woodblock"] .title .go.quiet { font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { html[data-look="woodblock"] :is(#talk > i, .me) { animation: none; } }

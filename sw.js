@@ -17,10 +17,11 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // Forget files the game no longer has.
+    // Forget files the game no longer has. Art styles aren't on the list, because
+    // they are saved when first worn, so keep those.
     const cache = await caches.open(CACHE);
     const keep = new Set(self.OFFLINE_FILES.map((f) => new URL(f, self.registration.scope).href));
-    for (const saved of await cache.keys()) if (!keep.has(saved.url)) await cache.delete(saved);
+    for (const saved of await cache.keys()) if (!keep.has(saved.url) && !saved.url.includes('/assets/town/looks/')) await cache.delete(saved);
     await self.clients.claim();
   })());
 });

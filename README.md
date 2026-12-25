@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Thirteen are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth), Locum League (auto chess), A Bridge Too Pharm (a platform game), Replacement Bus Service (a lane runner) and Coat Tails (a hill glider).
+The front page is Brisbane to walk around, in any of five art styles, with doors into every game. Thirteen are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth), Locum League (auto chess), A Bridge Too Pharm (a platform game), Replacement Bus Service (a lane runner) and Coat Tails (a hill glider).
 
 ## Play it
 
@@ -13,6 +13,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD.
 - The big button (or space) does whatever it says: cure, talk, read, go in or play.
 - Games (or G) starts any open game from wherever you are. Map (or M) walks you to a place.
+- Style (or L) repaints the whole town. Golden Hour and Neon After Dark are the epic ones. Watercolour Morning, Moonlit Woodblock and Paper Cut-Outs are calmer.
 - Cure the zombies around an intern to rescue them. Six rival pharmacy owners are about town.
 - Every game is a job. Finishing one adds to what the three pharmacies earn, and a good game adds an hour's trade to the till they share. Empty it at any of them.
 - Spend it on doing up the pharmacies, or on clothes. The more of the game you play, the more epic he looks.
@@ -162,7 +163,8 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/town/layout.js` | The map: buildings, doors, people and signs |
 | `src/town/terrain.js`, `walk.js`, `folk.js`, `save.js` | Ground, routes, zombies about town and the town's save, with no drawing |
 | `src/town/ground.js`, `view.js`, `talk.js`, `main.js` | Drawing, conversations, screens and input |
-| `assets/town` | Its pixel art |
+| `src/town/looks.js`, `looks/`, `land.js` | The five art styles, and the smooth ground shapes four of them share. `looks/README.md` lists what a style is made of |
+| `assets/town`, `assets/town/looks/<style>` | The pixel art, then each other style's pictures. Installed copies save a style the first time it is used |
 | `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |
 | `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
 | `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |

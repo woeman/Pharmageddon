@@ -1,0 +1,76 @@
+/* Neon After Dark: smoked glass, bent tube, and nothing that blinks. */
+html[data-look="neon"] {
+  --ink: #f4ecff; --plum: #1a0b34; --night: #07050f; --gold: #ffce46; --teal: #1effd6; --paper: #0d0820; --rust: #ff8ad8; --card: #150c30;
+  --render: auto; --sky: radial-gradient(circle at 50% 30%, #3a1470, #0c0620 75%); --room: radial-gradient(circle at 50% 45%, #1c0d3e, #07050f 75%);
+  --pixel: "Barlow", system-ui, sans-serif; --logo: "Tilt Neon", "Barlow", sans-serif;
+  --tube: #ff2ec8; --halo: #ff2ec870;
+}
+html[data-look="neon"] body { font-weight: 500; font-size: 18px; line-height: 1.4; }
+html[data-look="neon"] b { font-weight: 700; }
+html[data-look="neon"] :is(h1, h2, h3) { font-family: var(--logo); font-weight: 400; letter-spacing: .01em; }
+html[data-look="neon"] h2 { font-size: 33px; color: #ffe3f8; text-shadow: 0 0 5px #ff2ec8, 0 0 18px #ff2ec8a0; }
+html[data-look="neon"] h3 { font-size: 23px; color: #e2d0ff; text-shadow: 0 0 10px #9e54ff; }
+
+/* Every frame is a tube: a white-hot line, its colour, and the light it throws on the glass. */
+html[data-look="neon"] :is(.chip, .button, .card, .bubble, .job, .rack, .look),
+html[data-look="neon"] #act, html[data-look="neon"] #talk, html[data-look="neon"] .choices button, html[data-look="neon"] .title .go {
+  border: 0; border-radius: 12px; color: var(--ink); background: #0d0820e8;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tube) 62%, #fff), 0 0 0 1.5px var(--tube), 0 0 14px var(--halo), inset 0 0 14px var(--halo);
+}
+html[data-look="neon"] :is(button, .button) { font-size: 18px; font-weight: 700; }
+html[data-look="neon"] #act, html[data-look="neon"] .button, html[data-look="neon"] .choices button, html[data-look="neon"] .title .go { --tube: #ff2ec8; --halo: #ff2ec870; background: #2a0a34ee; }
+html[data-look="neon"] .chip, html[data-look="neon"] .button.quiet, html[data-look="neon"] .choices button:last-child:not(:first-child), html[data-look="neon"] .title .go.quiet { --tube: #9e54ff; --halo: #9e54ff60; }
+html[data-look="neon"] .button.quiet, html[data-look="neon"] .choices button:last-child:not(:first-child), html[data-look="neon"] .title .go.quiet { background: #140b2eee; }
+html[data-look="neon"] .chip.gold, html[data-look="neon"] #cash { --tube: #ffb02e; --halo: #ffb02e55; color: #ffe9b0; }
+html[data-look="neon"] #cash { font-size: 21px; }
+html[data-look="neon"] #act { border-radius: 18px; font: 400 26px/1.1 var(--logo); color: #fff; text-shadow: 0 0 8px var(--tube); }
+html[data-look="neon"] #act.cure { --tube: #1effd6; --halo: #1effd670; background: #04302eee; color: #dcfff8; }
+html[data-look="neon"] .button:disabled { --tube: #4c3c72; --halo: #0000; background: #120c22; color: #a99cc6; }
+html[data-look="neon"] :is(.button, .job, .choices button, .chip):hover:not(:disabled) { background: #3b1150f2; }
+html[data-look="neon"] #area { font: 400 38px/1 var(--logo); color: #fff2fd; text-shadow: 0 0 5px #ff2ec8, 0 0 14px #ff2ec8, 0 0 30px #9e54ff, 0 2px 6px #000; }
+html[data-look="neon"] #stick { border: 2px solid #d9b8ff; background: #1a0b3466; box-shadow: 0 0 14px #9e54ffa0, inset 0 0 14px #9e54ff70; }
+html[data-look="neon"] #stick i { background: #ead8ff; border: 0; box-shadow: 0 0 14px #c58cff; }
+
+html[data-look="neon"] .bubble { --tube: #9e54ff; --halo: #9e54ff60; font-size: 15px; font-weight: 700; line-height: 1.2; padding: 6px 10px; border-radius: 14px; }
+html[data-look="neon"] .bubble.zombie { --tube: #8cff28; --halo: #8cff2850; color: #e4ffc6; background: #0a1c0cee; }
+html[data-look="neon"] .bubble.pet { --tube: #ff5ab0; --halo: #ff5ab055; color: #ffdcef; background: #260a20ee; }
+html[data-look="neon"] .bubble.money { background: none; box-shadow: none; font: 400 28px/1 var(--logo); color: #ffe9b0; text-shadow: 0 0 6px #ffb02e, 0 0 16px #ff7a1e, 0 1px 3px #000; }
+
+html[data-look="neon"] #talk { border-radius: 18px; background: #0d0820f4; }
+html[data-look="neon"] #talk > canvas { border: 0; border-radius: 12px; box-shadow: 0 0 0 1.5px #b98cff, 0 0 14px #9e54ff90; }
+html[data-look="neon"] #talk b { font: 400 21px/1.2 var(--logo); color: #ffb3e6; text-shadow: 0 0 10px #ff2ec8; }
+html[data-look="neon"] #talk p { font-size: 19px; line-height: 1.38; }
+html[data-look="neon"] #panel { background: #05030de0; }
+html[data-look="neon"] .card { --tube: #9e54ff; --halo: #9e54ff50; border-radius: 20px; background: #0d0820f7; padding: 18px; }
+html[data-look="neon"] .room { border: 0; border-radius: 14px; box-shadow: 0 0 0 1.5px #5b36a8; }
+html[data-look="neon"] .upgrade { border-top: 1.5px solid #4a2c86; }
+html[data-look="neon"] .upgrade p { font-size: 16px; }
+html[data-look="neon"] .pips i { border: 1.5px solid #6fe9d4; border-radius: 50%; background: #0a1c26; }
+html[data-look="neon"] .pips i.on { background: #1effd6; box-shadow: 0 0 9px #1effd6; }
+html[data-look="neon"] .bar { height: 14px; border: 1.5px solid #6fe9d4; border-radius: 9px; background: #0a1c26; overflow: hidden; }
+html[data-look="neon"] .bar i { background: #1effd6; box-shadow: 0 0 10px #1effd6; }
+
+html[data-look="neon"] #map { border: 0; border-radius: 12px; box-shadow: 0 0 0 1.5px #b98cff, 0 0 18px #9e54ff80; }
+html[data-look="neon"] .pin { border: 0; border-radius: 8px; padding: 3px 7px; font-size: 14px; color: #e9dcff; background: #0d0820e6; box-shadow: 0 0 0 1.5px #9e54ff, 0 0 8px #9e54ff80; }
+html[data-look="neon"] .pin.open { color: #ffe9b0; background: #2a1408ee; box-shadow: 0 0 0 1.5px #ffb02e, 0 0 9px #ffb02e90; }
+html[data-look="neon"] .me { border-radius: 50%; background: #fff; border: 3px solid #ff2ec8; box-shadow: 0 0 0 2px #07050f, 0 0 14px 4px #ff2ec8; animation-timing-function: ease-in-out; animation-duration: 1.4s; }
+
+html[data-look="neon"] :is(.rack, .job, .look) { --tube: #6a3fd0; --halo: #6a3fd040; background: #150c30; font-weight: 500; }
+html[data-look="neon"] .rack { font-size: 15px; }
+html[data-look="neon"] :is(.rack b, .job b, .look b) { font: 400 20px/1.15 var(--logo); color: #fff; }
+html[data-look="neon"] :is(.rack em, .job em, .look em) { font-size: 16px; font-weight: 700; color: #ffa6e1; }
+html[data-look="neon"] :is(.job span, .look span) { font-size: 16px; color: #dccff5; }
+html[data-look="neon"] :is(.rack.on, .look.on) { --tube: #1effd6; --halo: #1effd650; }
+html[data-look="neon"] .look { overflow: hidden; }
+
+html[data-look="neon"] .title { background-image: url(../../../assets/town/looks/neon/vista.webp) !important; }
+html[data-look="neon"] .bench { background-image: url(../../../assets/town/looks/neon/vista.webp) !important; }
+html[data-look="neon"] .title .front { background: linear-gradient(#07050fb0, #07050f00 32%, #07050f00 60%, #07050fe0); }
+html[data-look="neon"] .title h1 { font-weight: 400; color: #fff4fd; text-shadow: 0 0 4px #ff8ae4, 0 0 12px #ff2ec8, 0 0 30px #ff2ec8, 0 0 64px #9e54ff, 0 3px 10px #000; }
+html[data-look="neon"] .title p { text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+html[data-look="neon"] .title .go { font: 400 27px/1.1 var(--logo); text-shadow: 0 0 10px #ff2ec8; }
+html[data-look="neon"] .title .go.quiet { font: 700 18px/1.1 var(--pixel); text-shadow: none; }
+html[data-look="neon"] .bench .card { background: #0d0820e6; }
+@media (max-width: 420px) { html[data-look="neon"] #talk p { font-size: 18px; } }
+/* A wide window would crop him off the bottom of his own title. */
+@media (min-aspect-ratio: 1) { html[data-look="neon"] .title { background-position: 50% 57% !important; } }

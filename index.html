@@ -11,14 +11,19 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="src/shared/fonts.css">
 <link rel="stylesheet" href="src/town/town.css">
+<link rel="stylesheet" href="src/town/looks/watercolour.css">
+<link rel="stylesheet" href="src/town/looks/woodblock.css">
+<link rel="stylesheet" href="src/town/looks/paper.css">
+<link rel="stylesheet" href="src/town/looks/neon.css">
 </head>
 <body>
-<canvas id="town" tabindex="0" aria-label="The town. Arrow keys walk, space or enter does whatever the button says, M opens the map, G lists the games."></canvas>
+<canvas id="town" tabindex="0" aria-label="The town. Arrow keys walk, space or enter does whatever the button says, M opens the map, G lists the games, L changes the art style."></canvas>
 <div id="bubbles" aria-hidden="true"></div>
 
 <div id="hud" hidden>
   <div id="cash" class="chip gold"></div>
   <div id="buttons"><button id="jobs-open" class="chip gold">Games</button><button id="map-open" class="chip">Map</button><button id="menu-open" class="chip">Menu</button></div>
+  <button id="looks-open" class="chip">Style</button>
   <p id="area" role="status"></p>
   <div id="stick" hidden><i></i></div>
   <button id="act" hidden></button>

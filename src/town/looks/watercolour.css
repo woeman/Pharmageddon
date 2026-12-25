@@ -1,0 +1,70 @@
+/* Watercolour Morning: paper cards, a thin sepia line and a gentle hand. */
+@font-face { font-family: Delius; font-weight: 400; font-display: swap; src: url(../../../assets/fonts/delius-latin-400-normal.woff2) format("woff2"); }
+
+html[data-look="watercolour"] {
+  color-scheme: light;
+  --ink: #463a3c; --plum: #8d86a8; --night: #dfe5e4; --gold: #f3cfae; --teal: #1a9488; --paper: #fdfaf3; --rust: #9a4e34;
+  --card: #fffdf8; --render: auto; --sky: linear-gradient(#cfdfe8, #f8e9da); --room: radial-gradient(#fdfaf3 40%, #e4e9df);
+  --pixel: Delius, "Trebuchet MS", sans-serif; --logo: Delius, "Trebuchet MS", sans-serif;
+  --line: 1.5px solid #8a7064; --lift: 0 2px 8px #5a64852e; --wobble: 14px 10px 15px 9px / 10px 15px 9px 14px;
+}
+html[data-look="watercolour"] body, html[data-look="watercolour"] button, html[data-look="watercolour"] .button { font-size: 18px; }
+
+/* Cut paper with a pen line, no two corners quite alike. */
+html[data-look="watercolour"] :is(.chip, #act, .button, #talk, .card, .choices button, .bubble, .job, .rack, .look) { border: var(--line); border-radius: var(--wobble); box-shadow: var(--lift); }
+html[data-look="watercolour"] :is(.button, .go), html[data-look="watercolour"] #act { background-image: none; }
+html[data-look="watercolour"] :is(.chip.gold, .button:not(:disabled, .quiet), .choices button, .title .go), html[data-look="watercolour"] #act { background: radial-gradient(120% 160% at 30% 20%, #fbe6d1, #f3cfae 70%, #e9b990); }
+html[data-look="watercolour"] .chip { font-size: 17px; }
+html[data-look="watercolour"] #cash { font-size: 20px; }
+html[data-look="watercolour"] #act { font-size: 21px; border-radius: 26px 22px 28px 20px / 22px 28px 20px 26px; }
+html[data-look="watercolour"] #act.cure { background: radial-gradient(120% 160% at 30% 20%, #d3efe8, #a3d9cf 70%, #83c6bb); }
+html[data-look="watercolour"] :is(.button.quiet, .choices button:last-child:not(:first-child), .title .go.quiet) { background: #fdfaf3; }
+html[data-look="watercolour"] .button:disabled { background: #ece8e0; color: #6b6068; box-shadow: none; }
+html[data-look="watercolour"] #area { font-size: 32px; color: #463a3c; text-shadow: 0 0 5px #fdfaf3, 0 0 5px #fdfaf3, 0 0 9px #fdfaf3, 0 0 14px #fdfaf3, 0 0 14px #fdfaf3; }
+html[data-look="watercolour"] #stick { border: 2px solid #8a706488; background: #fdfaf380; }
+html[data-look="watercolour"] #stick i { background: #fdfaf3e6; border: var(--line); }
+
+html[data-look="watercolour"] .bubble { font-size: 15px; line-height: 1.25; padding: 6px 11px; }
+html[data-look="watercolour"] .bubble.zombie { background: #dbe6c0; }
+html[data-look="watercolour"] .bubble.pet { background: #f8dfdc; }
+html[data-look="watercolour"] .bubble.money { border: 0; box-shadow: none; color: #0f6f65; font-size: 24px; text-shadow: 0 0 4px #fdfaf3, 0 0 4px #fdfaf3, 0 0 8px #fdfaf3, 0 0 8px #fdfaf3; }
+
+html[data-look="watercolour"] #talk > canvas { border: var(--line); border-radius: 10px 12px 9px 13px; }
+html[data-look="watercolour"] #talk b { font-size: 17px; }
+html[data-look="watercolour"] #talk p { font-size: 19px; line-height: 1.42; min-height: 2.84em; }
+html[data-look="watercolour"] #talk > i { animation-duration: 1.4s; animation-timing-function: ease-in-out; }
+
+html[data-look="watercolour"] #panel { background: #e6e9e4d9; }
+html[data-look="watercolour"] h2 { font-size: 28px; } html[data-look="watercolour"] h3 { font-size: 20px; }
+html[data-look="watercolour"] :is(.room, #map) { border: var(--line); border-radius: 10px 12px 9px 13px; }
+html[data-look="watercolour"] .upgrade { border-top: 1.5px dashed #c8b6a4; }
+html[data-look="watercolour"] .upgrade p { font-size: 16px; }
+html[data-look="watercolour"] .pips i { border: var(--line); border-radius: 50%; background: #f1ebe0; } html[data-look="watercolour"] .pips i.on { background: #2ba395; }
+html[data-look="watercolour"] .bar { border: var(--line); border-radius: 9px; background: #f1ebe0; overflow: hidden; } html[data-look="watercolour"] .bar i { background: #2ba395; }
+
+html[data-look="watercolour"] .pin { border: 1.5px solid #8a7064; border-radius: 9px 7px 10px 8px; font-size: 13px; background: #fdfaf3; box-shadow: var(--lift); }
+html[data-look="watercolour"] .pin.open { background: #f6d9bd; }
+html[data-look="watercolour"] .me { border-width: 2px; border-radius: 50%; background: #c9533a; animation-timing-function: ease-in-out; animation-duration: 1.2s; }
+
+html[data-look="watercolour"] :is(.rack, .job) { background: #fffdf8; font-size: 15px; }
+html[data-look="watercolour"] .rack.on { background: #d9efe8; }
+html[data-look="watercolour"] :is(.rack b, .rack em) { font-size: 17px; }
+html[data-look="watercolour"] .job b { font-size: 19px; } html[data-look="watercolour"] .job em { font-size: 16px; } html[data-look="watercolour"] .job span { font-size: 15.5px; line-height: 1.35; }
+html[data-look="watercolour"] .job:hover { background: #fbe9d8; }
+html[data-look="watercolour"] .look { overflow: hidden; }
+html[data-look="watercolour"] .look b { font-size: 18px; } html[data-look="watercolour"] :is(.look em, .look span) { font-size: 15px; line-height: 1.35; }
+html[data-look="watercolour"] .look.on { box-shadow: 0 0 0 3px #fdfaf3, 0 0 0 6px var(--teal); }
+
+html[data-look="watercolour"] :is(.title, .bench) { background-color: #dfe5e4 !important; background-image: url(../../../assets/town/looks/watercolour/vista.webp) !important; }
+html[data-look="watercolour"] .title .front { background: linear-gradient(#fdfaf3e0, #fdfaf300 32%, #fdfaf300 64%, #fdfaf3e6 88%); }
+html[data-look="watercolour"] .title h1 { font-weight: 400; font-size: clamp(34px, 11.4vw, 88px); color: #4a3f63; text-shadow: 0 0 6px #fdfaf3, 0 0 6px #fdfaf3, 0 0 16px #fdfaf3; }
+html[data-look="watercolour"] .title p { color: #463a3c; text-shadow: 0 0 5px #fdfaf3, 0 0 5px #fdfaf3, 0 0 9px #fdfaf3; }
+html[data-look="watercolour"] .title .go { font-size: 22px; border: var(--line); border-radius: var(--wobble); box-shadow: var(--lift); }
+html[data-look="watercolour"] .title .go.quiet { font-size: 17px; }
+html[data-look="watercolour"] .bench .card { background: #fdfaf3f2; }
+@media (max-width: 420px) { html[data-look="watercolour"] #talk p { font-size: 18px; } }
+/* On a wide screen, keep him in the picture and out from under the wash. */
+@media (min-aspect-ratio: 1) {
+  html[data-look="watercolour"] .title { background-position: 50% 64% !important; }
+  html[data-look="watercolour"] .title .front { background: linear-gradient(#fdfaf3d0, #fdfaf300 34%), radial-gradient(60% 60% at 50% 100%, #fdfaf3cc, #fdfaf300); }
+}

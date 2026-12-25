@@ -5,6 +5,7 @@ import { START, PLACES, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, BUILDINGS, PROPS,
 import { buildGrid, scatterTrees, route, nearestFree } from '../src/town/walk.js';
 import { createFolk } from '../src/town/folk.js';
 import { openTown, OUTFITS } from '../src/town/save.js';
+import { LOOKS, folder } from '../src/town/looks.js';
 import { openBusiness, jobRate, RENOVATIONS, HOURS_KEPT } from '../src/shared/economy.js';
 import { heroStage, reputation, staff, STAGES } from '../src/shared/progress.js';
 import { PAGES, pageFor, payLine } from '../src/shared/modes.js';
@@ -49,6 +50,26 @@ test('the town uses only art, words and people that exist', () => {
   const looks = [...Object.keys(OUTFITS).filter((id) => id !== 'town'), 'stage1', 'stage2', 'stage3', 'stage4'];
   for (const id of looks) assert.ok(existsSync(file(`assets/town/hero-${id}.webp`)), id);
   assert.equal(pageFor('nothing'), undefined);
+});
+
+test('every art style can draw the whole town', () => {
+  const clothes = [...Object.keys(OUTFITS).filter((id) => id !== 'town'), 'stage1', 'stage2', 'stage3', 'stage4'].map((id) => `hero-${id}`);
+  for (const { id } of LOOKS) {
+    for (const name of ['things', 'folk', 'faces', 'vista', 'room-city', 'room-paddington', 'room-wynnum', ...clothes]) assert.ok(existsSync(file(`${folder(id)}/${name}.webp`)), `${id} ${name}`);
+    assert.ok(existsSync(file(`assets/town/looks/${id}.webp`)), `${id} has a preview`);
+    assert.match(readFileSync(file(`src/town/looks/${id}.js`), 'utf8'), /^export function create\(/m, id);
+    if (id === 'pixel') continue;
+    const sheet = json(`${folder(id)}/sheet.json`);
+    for (const name of [...PROPS, ...trees].map((p) => p[0]).concat(BUILDINGS.map((b) => b.id))) assert.ok(sheet.things[name], `${id} ${name}`);
+  }
+});
+
+test('the town remembers its art style, and shrugs off one it does not know', () => {
+  const box = storage(), town = openTown(box);
+  assert.equal(town.data.look, 'pixel');
+  town.data.look = 'paper'; town.save();
+  assert.equal(openTown(box).data.look, 'paper');
+  assert.equal(openTown(storage({ 'pharmageddon.town.v1': { look: 'crayon' } })).data.look, 'pixel');
 });
 
 test('zombies are cured, pay, and stop guarding the intern', () => {
