@@ -44,20 +44,25 @@ sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2
 const talk = createTalk($('talk'), { spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 // ---- Art styles ---------------------------------------------------------
-let look = null, ground = null, mapPicture = null;
+let look = { id: town.data.look }, ground = null, mapPicture = null, turn = 0;
 const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
 /** The hero's clothes. His work clothes change by themselves as he gets more epic. */
 async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
+/** Letters, colours and the title picture. */
+function theme(id) {
+  document.documentElement.dataset.look = id;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--plum').trim();
+}
 /** Repaint the town. Nothing changes until every picture is here. */
 async function wearLook(id) {
-  const next = await loadLook(id, { atlas, trees, calm }), old = look;
+  const mine = ++turn, next = await loadLook(id, { atlas, trees, calm }), old = look;
+  if (mine !== turn) return; // another was picked while this one was coming
   look = next;
   try { await dress(); } catch (e) { look = old; throw e; }
   ground = createGround(look.paint);
   view.wear(look, ground);
   talk.faces = look.faces;
-  document.documentElement.dataset.look = id;
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--plum').trim();
+  theme(id);
   mapPicture = null;
   ground.prepare(hero.x, hero.y);
 }
@@ -97,8 +102,18 @@ function titleScreen() {
   const stats = business.cures ? `<p>${business.cures.toLocaleString('en-AU')} cured. ${dollars(business.cash)} in the bank.</p>` : '<p>Golden hour. Brisbane. Everyone is groaning about brunch.</p>';
   show('title', `<div class="front"><h1>Pharmageddon</h1><div class="doors">
     <button class="go" id="start">${town.data.met ? 'Back to work' : 'Start the shift'}</button>
-    <button class="go quiet" id="looks">Art style: ${lookFor(look.id).name}</button>${stats}</div></div>`, { start, looks: () => looksScreen(titleScreen) }, 'title');
+    <button class="go quiet" id="looks">Art style: ${lookFor(look.id).name}</button>${stats}</div></div>`, { start: open, looks: () => looksScreen(titleScreen) }, 'title');
   offerInstall(panel.querySelector('.doors'));
+}
+
+/** The title is up before the town has arrived. Start pressed early opens it as soon as it can. */
+async function open() {
+  const b = $('start');
+  if (!ground) {
+    b.textContent = 'Painting the town…';
+    try { await ready; } catch { b.textContent = 'No internet. Try again'; ready = arrive(); return; }
+  }
+  if (screen === 'title') start();
 }
 
 function start() {
@@ -437,7 +452,7 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
-addEventListener('resize', () => view.resize());
+addEventListener('resize', () => { if (ground) view.resize(); });
 
 // ---- Each frame ---------------------------------------------------------
 const WALK = 58, RUN = 118;
@@ -526,13 +541,21 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-// If the chosen look can't be fetched, play in the first one, which is always here.
-try { await wearLook(town.data.look); } catch { await wearLook('pixel'); }
+/** If the chosen look can't be fetched, play in the first one, which is always here. */
+async function arrive() {
+  try { await wearLook(town.data.look); } catch { await wearLook('pixel'); }
+  if (screen === 'title') $('looks').textContent = `Art style: ${lookFor(look.id).name}`;
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+theme(town.data.look);
+let ready = arrive();
+ready.catch(() => {}); // open() deals with it
 // Coming back from a game skips the title.
 let back = false;
 try { back = visit?.getItem('pharmageddon.town.open') === '1'; } catch { /* fine */ }
+if (back && town.data.met) back = await ready.then(() => true, () => false);
 if (back && town.data.met) { hide(); $('hud').hidden = false; welcome(); } else titleScreen();
-requestAnimationFrame(frame);
 
 // For the browser test and for poking at in the console.
 window.town = { hero, folk, grid, view, business, town, walkTo, PROPS };
