@@ -13,6 +13,7 @@
     "balance:match": "node tools/match.js",
     "balance:chase": "node tools/chase.js",
     "balance:tower": "node tools/tower.js",
+    "balance:stealth": "node tools/stealth.js",
     "offline": "node tools/offline-files.js"
   }
 }

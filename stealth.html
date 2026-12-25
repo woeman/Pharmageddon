@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: Exact Change</title>
+<meta name="claude:search" content="Exact Change, a mode of Pharmageddon, a cheeky zombie arcade game. A stealth game in black and white: a hero pharmacist sneaks round a closed shopping plaza at night for supplies and leaves the exact money. Coins pay for things, jingle in his pocket and can be thrown to distract the zombie staff, who get their colour back when cured.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/stealth/stealth.css">
+</head>
+<body>
+<canvas id="street" tabindex="0" aria-label="The plaza. Drag anywhere to move: a little to sneak, further to walk."></canvas>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="money"><span id="till">$0</span><small id="chances" role="img"></small></div>
+    <ul id="list" aria-label="Shopping list"></ul>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="banner" role="status"></p>
+  <p id="hint" role="status"></p>
+</div>
+<div id="pocket" hidden>
+  <div class="coins" id="coins" role="group" aria-label="Coins to throw"></div>
+  <button id="do" disabled><span id="verb">Sneak</span><small id="doses"></small></button>
+</div>
+<section id="counter" hidden aria-live="polite"></section>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/stealth/main.js"></script>
+</body>
+</html>

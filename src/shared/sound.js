@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
@@ -164,6 +164,11 @@ const BEEPS = {
   'tower-tumble': (pitch) => [0, 0.14, 0.27, 0.42].forEach((t, i) => note('triangle', (230 - i * 30) * 2 ** (pitch / 12), 90, t, 0.1, 0.1)),
   'tower-bin': () => { hiss(180, 420, 0, 1, 0.2); [0, 0.2, 0.42, 0.7].forEach((t) => note('square', 95, 60, t, 0.07, 0.06)); },
   'tower-piano': () => { hiss(140, 320, 0, 2, 0.3); [0, 0.25, 0.5, 0.8, 1.15, 1.5, 2].forEach((t, i) => { for (const k of [1, 1.19, 1.41]) note('triangle', (330 - i * 28) * k, (320 - i * 28) * k, t, 0.5, 0.06); }); hiss(700, 120, 2, 0.6, 0.5); },
+  'stealth-coin': (pitch) => { const f = 2300 * 2 ** (pitch / 12); [0, 0.16, 0.28, 0.37, 0.43, 0.48].forEach((t, i) => { note('sine', f, f * 0.99, t, 0.22, 0.12 / (1 + i * 0.6)); note('sine', f * 1.52, f * 1.5, t, 0.12, 0.05 / (1 + i)); }); },
+  'stealth-pay': () => { [0, 0.09, 0.18].forEach((t, i) => note('sine', 1900 + i * 260, 1880 + i * 260, t, 0.12, 0.1)); note('sine', 3136, 3136, 0.3, 0.5, 0.09); },
+  'stealth-spotted': () => { note('sawtooth', 110, 74, 0, 0.7, 0.2); note('sawtooth', 165, 110, 0, 0.7, 0.12); note('square', 880, 830, 0, 0.18, 0.06); },
+  'stealth-step-wet': (pitch) => { const f = 900 * 2 ** (pitch / 12); note('sine', f, f * 1.9, 0, 0.09, 0.05); },
+  'stealth-alarm': () => [0, 0.25, 0.5, 0.75].forEach((t) => { note('square', 1250, 1250, t, 0.1, 0.05); note('square', 940, 940, t + 0.12, 0.1, 0.05); }),
   pop: (pitch) => { const f = 700 * 2 ** (pitch / 12); note('triangle', f * 1.6, f, 0, 0.05, 0.14); },
   toad: () => note('sawtooth', 150, 60, 0, 0.5, 0.2),
   whack: () => { hiss(300, 1400, 0, 0.14, 0.3); note('triangle', 330, 90, 0.06, 0.16, 0.35); note('sine', 1760, 1700, 0.06, 0.5, 0.05); },
