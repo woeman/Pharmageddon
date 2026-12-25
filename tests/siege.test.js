@@ -116,4 +116,7 @@ test('difficulty: careless players usually lose, good ones can win', () => {
   const wins = (p) => Array.from({ length: 40 }, (_, i) => play(p, i + 1)).filter((r) => r.won).length / 40;
   assert.ok(wins(PLAYERS.sleepy) < 0.25);
   assert.ok(wins(PLAYERS.sharp) > 0.75);
+  // The last shift is the hardest, but not a wall for someone who got that far.
+  const slow = wins(PLAYERS.newbie);
+  assert.ok(slow > 0.4 && slow < 0.85, `newbie ${slow}`);
 });
