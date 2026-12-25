@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Six are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler) and Bitter Pill (match three).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Seven are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three) and Exact Change (stealth).
 
 ## Play it
 
@@ -67,6 +67,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - When the pestle is ready, press it, then tap a pill to clear every one like it. That doesn't use up a move.
 - On a keyboard, the arrow keys move, Enter picks up a pill, an arrow then swipes it, and G readies the pestle.
 
+**Exact Change** is at <http://localhost:8000/stealth.html>.
+
+- Drag a little way to sneak, further to walk. If there is light on you, they can see you.
+- Find everything on the list, pay for each thing with the right coins, then get to the way out.
+- Coins are also for throwing. Tap one, then tap the floor, and people go to look. Bigger coins are louder, and every coin in his pocket makes his walking louder too.
+- Come up behind a zombie and press Dose. They get their colour back, walk out and leave a tip.
+- Stand on an empty plinth to pose as a mannequin. Shoo the bin chicken to get your coins back.
+- Each night has three marks: pay to the cent, never be seen, and cure everybody.
+- On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin and a click or Enter throws it.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -118,6 +128,10 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/match/sim.js` | Match rules, with no drawing. A move returns the beats for the view to act out |
 | `src/modes/match/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
 | `assets/match` | Its stained glass paintings |
+| `src/modes/stealth/config.js` | Nights and their maps, coins, the staff room and every number worth tuning |
+| `src/modes/stealth/sim.js` | Stealth rules, with no drawing: light, noise, coins and curing |
+| `src/modes/stealth/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which marks are earned |
+| `assets/stealth` | Its people and props, modelled and inked in code, with their places in `sheets.json` |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

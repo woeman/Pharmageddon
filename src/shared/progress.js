@@ -3,7 +3,7 @@
 // looks to draw. The score only ever adds up things already saved.
 import { openBusiness } from './economy.js';
 
-const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1', FLING = 'pharmageddon.fling.v1', GARDEN = 'pharmageddon.garden.v1';
+const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1', FLING = 'pharmageddon.fling.v1', GARDEN = 'pharmageddon.garden.v1', STEALTH = 'pharmageddon.stealth.v1';
 export const STAGES = [0, 8, 22, 42]; // reputation needed for each look
 
 export function readSave(storage, key) {
@@ -15,6 +15,7 @@ export function staff(storage) {
   const names = new Set(Object.keys(readSave(storage, TOWN).interns ?? {}));
   if (readSave(storage, FLING).mack === true) names.add('Mack');
   if (readSave(storage, GARDEN).sione === true) names.add('Sione');
+  if (readSave(storage, STEALTH).bao === true) names.add('Bao');
   return [...names];
 }
 

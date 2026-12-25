@@ -216,7 +216,7 @@
  "signature": {
   "file": "signature.mp3",
   "seconds": 1.62
-  },
+ },
  "town": {
   "file": "town.mp3",
   "seconds": 87.273,
@@ -234,5 +234,25 @@
   "bpm": 88,
   "beatsPerBar": 4,
   "swapBeats": 1
+ },
+ "stealth-coin": {
+  "file": "stealth-coin.mp3",
+  "seconds": 2.142
+ },
+ "stealth-pay": {
+  "file": "stealth-pay.mp3",
+  "seconds": 1.045
+ },
+ "stealth-spotted": {
+  "file": "stealth-spotted.mp3",
+  "seconds": 1.28
+ },
+ "stealth-step-wet": {
+  "file": "stealth-step-wet.mp3",
+  "seconds": 0.209
+ },
+ "stealth-alarm": {
+  "file": "stealth-alarm.mp3",
+  "seconds": 2.09
  }
 }

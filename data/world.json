@@ -337,6 +337,39 @@
    "best_medicine": "rigormortisnt",
    "behaviour": "Lowers his head and charges in a straight line",
    "cured_line": "Did we win?"
+  },
+  {
+   "id": "guard",
+   "name": "Night Guard",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 28,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Walks the plaza with a torch, looking for whoever left the lights off",
+   "cured_line": "I've got this shift till six. What year?"
+  },
+  {
+   "id": "browser",
+   "name": "Browser",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 22,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Has been just browsing since March",
+   "cured_line": "I'll have a think about it."
+  },
+  {
+   "id": "cleaner",
+   "name": "Floor Scrubber",
+   "speed": "fast",
+   "doses": 1,
+   "pays": 38,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Rides the machine that leaves the floor wet",
+   "cured_line": "You've walked on it, haven't you."
   }
  ],
  "bosses": [
@@ -351,6 +384,12 @@
    "name": "The Founder",
    "behaviour": "Creator of VivaGlug. Heals by drinking it, so dose the bottle first",
    "cured_line": "In hindsight, the font was small."
+  },
+  {
+   "id": "manager",
+   "name": "The Centre Manager",
+   "behaviour": "Runs Mount Carpark Plaza. Takes three doses from behind, and moves to another office after each",
+   "cured_line": "Your parking expired two hours ago."
   }
  ],
  "ibis": "Not a zombie. Steals loose change in every mode and can't be cured.",

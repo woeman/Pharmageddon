@@ -1,6 +1,6 @@
 # Music and sound credits
 
-The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). The zombie voices and game effects (`groan-*`, `horde-loop`, `dose`, `cure`, `sale`, `buy`, `raid`, `slam`, `squawk`, `clash-*`, `perfect`, `blister`, `smoko`, `signature`, `match-clear`, `match-roll` and `match-bottle`) are made from maths in `effects.py`, `effects_battle.py` and `effects_match.py` and use no recordings.
+The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). The zombie voices and game effects (`groan-*`, `horde-loop`, `dose`, `cure`, `sale`, `buy`, `raid`, `slam`, `squawk`, `clash-*`, `perfect`, `blister`, `smoko`, `signature`, `match-clear`, `match-roll`, `match-bottle` and `stealth-*`) are made from maths in `effects.py` and the `effects_*.py` files beside it and use no recordings.
 
 The music files are finished recordings that use these instrument libraries:
 
