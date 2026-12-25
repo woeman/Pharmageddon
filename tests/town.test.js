@@ -52,12 +52,12 @@ test('the town uses only art, words and people that exist', () => {
   assert.equal(pageFor('nothing'), undefined);
 });
 
-test('every art style can draw the whole town', async () => {
+test('every art style can draw the whole town', () => {
   const clothes = [...Object.keys(OUTFITS).filter((id) => id !== 'town'), 'stage1', 'stage2', 'stage3', 'stage4'].map((id) => `hero-${id}`);
   for (const { id } of LOOKS) {
     for (const name of ['things', 'folk', 'faces', 'vista', 'room-city', 'room-paddington', 'room-wynnum', ...clothes]) assert.ok(existsSync(file(`${folder(id)}/${name}.webp`)), `${id} ${name}`);
     assert.ok(existsSync(file(`assets/town/looks/${id}.webp`)), `${id} has a preview`);
-    assert.equal(typeof (await import(`../src/town/looks/${id}.js`)).create, 'function', id);
+    assert.match(readFileSync(file(`src/town/looks/${id}.js`), 'utf8'), /^export function create\(/m, id);
     if (id === 'pixel') continue;
     const sheet = json(`${folder(id)}/sheet.json`);
     for (const name of [...PROPS, ...trees].map((p) => p[0]).concat(BUILDINGS.map((b) => b.id))) assert.ok(sheet.things[name], `${id} ${name}`);

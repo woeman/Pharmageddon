@@ -1,5 +1,5 @@
 // Made by `npm run offline`. Do not edit by hand.
-// Fingerprint: a985fcba1d393240
+// Fingerprint: a52d4d84cc297505
 self.OFFLINE_FILES = [
   "./",
   "assets/audio/audio.json",
