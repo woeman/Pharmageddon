@@ -3,7 +3,7 @@
 // whole steps so every pixel stays square. The other looks draw up to three.
 import { WORLD, BUILDINGS, PROPS, BRIDGES, PLACES, RIVER, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS } from './layout.js';
 import { CHUNK } from './ground.js';
-import { sampler, GRASS } from './terrain.js';
+import { quickSampler, GRASS } from './terrain.js';
 
 const CELL_W = 48, CELL_H = 64, FRAMES = 8;
 const TAU = Math.PI * 2;
@@ -238,7 +238,7 @@ export function createView(canvas, { atlas, trees, calm }) {
     toScreen: (x, y) => ({ x: (x - view.x) * view.css, y: (y - view.y) * view.css }),
     /** The whole town at quarter size, for the map. */
     map() {
-      const c = document.createElement('canvas'), k = 4, w = c.width = WORLD.w / k, h = c.height = WORLD.h / k, x = c.getContext('2d'), image = x.createImageData(w, h), g = sampler();
+      const c = document.createElement('canvas'), k = 4, w = c.width = WORLD.w / k, h = c.height = WORLD.h / k, x = c.getContext('2d'), image = x.createImageData(w, h), g = quickSampler();
       const tone = (kind, tuft) => (kind === GRASS ? paint.tones[GRASS][tuft ? 1 : 0] : paint.tones[kind]);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const [r, gr, b] = tone(g.at(i * k + 2, j * k + 2), (i * 7 + j * 5) % 11 < 2); image.data.set([r, gr, b, 255], (j * w + i) * 4); }
       x.putImageData(image, 0, 0);
