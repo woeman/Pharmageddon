@@ -48,12 +48,12 @@ await dress();
 
 const battle = () => readSave(storage, 'pharmageddon.battle.v1');
 const beaten = (id) => battle().beaten?.[id] ?? 0;
-const petId = battle().active ?? 'ponyo';
+const petId = battle().active ?? 'repeat';
 const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.pets[0];
-const pet = { id: petInfo.id, flies: ['ponyo', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
+const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town', 'town-indoors'];
-const talk = createTalk($('talk'), { faces, spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('ponyo') ? 8 : 0); } });
+const talk = createTalk($('talk'), { faces, spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 const isOpen = (place) => place.kind !== 'mode' || place.modes.some(pageFor);
 const franchiseOut = () => Object.keys(RIVAL_SPOTS).every((id) => id === 'franchise' || beaten(id));
@@ -96,7 +96,7 @@ function start() {
     talk.say([
       { text: 'A tonic called VivaGlug has hit the shelves. It may cause mild undeath.' },
       { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
-      { who: petInfo.name, face: 'ponyo-shout', text: petInfo.enter_line },
+      { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line },
       { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
       { text: 'In a hurry? The Games button starts any open game from wherever you are.' },
     ]);
@@ -117,7 +117,7 @@ function welcome() {
     town.data.stage = stage; town.save();
     sound.play('sting-wave-clear');
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
-    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: 'ponyo-shout', text: 'TALLER.' });
+    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: 'repeat-shout', text: 'TALLER.' });
   }
   if (lines.length) talk.say(lines);
 }
@@ -258,7 +258,7 @@ function meetRival(id) {
   const animal = world.battler.pets.find((p) => p.id === r.pet);
   const lines = [{ who: `${r.name}, ${r.shop}`, face, text: wins ? r.lines.after : r.lines.greeting }];
   if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ['Not today', null]] });
-  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: 'ponyo-shout', text: petInfo.enter_line });
+  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line });
   talk.say(lines);
 }
 

@@ -82,9 +82,17 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     if (art.bed) { const k = Math.max(cell.w * COLS, 360); for (let x = (W - k) / 2 % k - k; x < W; x += k) for (let y = y0; y < H; y += k) b.drawImage(art.bed, x, y, k + 1, k + 1); }
     else { b.fillStyle = '#2a2740'; b.fillRect(0, y0, W, H); }
     b.fillStyle = 'rgba(8,24,40,.5)'; b.fillRect(0, y0, left - 5, H); b.fillRect(left + cell.w * COLS + 5, y0, W, H);
-    for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
-      b.fillStyle = (r + col) % 2 ? 'rgba(150,235,220,.2)' : 'rgba(150,200,235,.09)';
-      b.fillRect(left + col * cell.w, top + r * cell.h, cell.w, cell.h);
+    // Each row is a raised ridge with a mound of soil at every spot.
+    for (let col = 0; col < COLS; col++) {
+      const x = left + col * cell.w, ridge = b.createLinearGradient(x, 0, x + cell.w, 0);
+      for (const [at, light] of [[0, 0], [0.3, 0.17], [0.5, 0.21], [0.7, 0.17], [1, 0]]) ridge.addColorStop(at, `rgba(150,225,225,${light})`);
+      b.fillStyle = ridge; b.fillRect(x, top, cell.w, cell.h * ROWS);
+      for (let r = 0; r < ROWS; r++) {
+        const cx = x + cell.w / 2, cy = top + (r + 0.8) * cell.h;
+        b.fillStyle = 'rgba(16,14,34,.42)'; b.beginPath(); b.ellipse(cx, cy, cell.w * 0.4, cell.h * 0.16, 0, 0, Math.PI * 2); b.fill();
+        b.strokeStyle = 'rgba(170,235,225,.3)'; b.lineWidth = 1.5;
+        for (const k of [0, 1]) { b.beginPath(); b.ellipse(cx, cy + k * cell.h * 0.07, cell.w * (0.4 - k * 0.1), cell.h * 0.16, 0, Math.PI * 1.12, Math.PI * 1.88); b.stroke(); }
+      }
     }
     b.strokeStyle = 'rgba(8,18,34,.75)'; b.lineWidth = 2.5; b.lineCap = 'round';
     for (let col = 0; col <= COLS; col++) wobble(b, left + col * cell.w, top, left + col * cell.w, fenceY());

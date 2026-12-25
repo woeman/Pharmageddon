@@ -2,7 +2,7 @@
 // writes this; the town only reads it, to pick who follows the player and what
 // a beaten rival says.
 const KEY = 'pharmageddon.battle.v1';
-const FIRST = 'ponyo';
+const FIRST = 'repeat', OLD_FIRST = 'ponyo';
 const count = (n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 
 export function openRoster(storage) {
@@ -12,6 +12,9 @@ export function openRoster(storage) {
     if (saved && typeof saved === 'object') data = { ...data, ...saved };
   } catch { /* unreadable save: start fresh */ }
   for (const part of ['beaten', 'pets', 'notes']) if (!data[part] || typeof data[part] !== 'object') data[part] = {};
+  // Saves from before the parrot was renamed.
+  if (data.pets[OLD_FIRST]) { data.pets[FIRST] = data.pets[OLD_FIRST]; delete data.pets[OLD_FIRST]; }
+  for (const job of ['active', 'onCall']) if (data[job] === OLD_FIRST) data[job] = FIRST;
   data.pets[FIRST] ??= {};
   for (const [id, p] of Object.entries(data.pets)) data.pets[id] = { xp: count(p?.xp), training: Array.isArray(p?.training) ? p.training : [] };
   if (!data.pets[data.active]) data.active = FIRST;
