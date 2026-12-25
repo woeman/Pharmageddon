@@ -6,7 +6,11 @@ import { CHAPTERS, FINALE, noteStory, openStory, RIVALS, SCRAPS, STORY, storyPro
 import { openBusiness } from '../src/shared/economy.js';
 import { storyDoors } from '../src/shared/modes.js';
 import { settle, readLine } from '../src/story/scene.js';
-import { backdrop, known, PLACE_NAMES, portrait } from '../src/story/cast.js';
+import { GESTURES, guess, isGesture, sample } from '../src/shared/gesture.js';
+import { pictureFor } from '../src/story/figure.js';
+import { isMood } from '../src/story/own.js';
+import { createManners, RIVAL_MANNERS } from '../src/town/manners.js';
+import { backdrop, known, PLACE_NAMES, portrait, POSES } from '../src/story/cast.js';
 import { INTERN_SPOTS, PLACES, SIGN_SPOTS, START } from '../src/town/layout.js';
 import { buildGrid, nearestFree, route, scatterTrees } from '../src/town/walk.js';
 
@@ -80,9 +84,9 @@ test('every person, place and sound in the script exists', () => {
         for (const s of [b.music, b.sfx]) if (s) assert.ok(audio[s], `${name}: ${s}`);
         continue;
       }
-      const { who, pose, text } = readLine(b);
+      const { who, text } = readLine(b);
       assert.ok(known(who) && (!who || script.cast[who]), `${name}: ${who}`);
-      assert.ok([0, 1, 2].includes(pose) && typeof text === 'string' && text.length < 260, `${name}: ${text}`);
+      assert.ok((b.length === 2 || isGesture(b[1])) && typeof text === 'string' && text.length < 260, `${name}: ${text}`);
       for (const stage of [1, 2, 3, 4]) { const p = who && portrait(who, stage); if (p) assert.ok(onDisk(p.url), `${name}: ${who}`); }
     }
   }
@@ -127,4 +131,40 @@ test('every scrap and favour can be walked to', () => {
     assert.ok(route(grid, START, free), `${at} can be reached`);
   }
   for (const s of script.scraps) for (const [x, y] of [...SIGN_SPOTS, ...Object.values(INTERN_SPOTS)]) assert.ok(Math.hypot(x - s.at[0], y - s.at[1]) > 20, `${s.at} isn't on top of something else`);
+});
+
+test('everyone who talks has been drawn doing it', () => {
+  const there = (p) => existsSync(fileURLToPath(p.url));
+  for (const [who, [, looks]] of Object.entries(POSES)) for (const look of looks) assert.ok(existsSync(new URL(`../assets/story/poses/${who}-${look}.webp`, import.meta.url)), `${who} ${look}`);
+  for (const id of ['hero', 'founder', 'repeat', 'gus', 'juno', ...RIVALS, ...Object.keys(INTERN_SPOTS).map((n) => n.toLowerCase())]) {
+    const seen = new Set();
+    for (const gesture of Object.keys(GESTURES)) for (let stage = 1; stage <= 4; stage++) { const p = pictureFor(id, stage, gesture); assert.ok(there(p), `${id} ${gesture}`); if (stage === 1) seen.add(p.look); }
+    assert.ok(seen.size >= (id === 'repeat' ? 6 : 8), `${id} only has ${seen.size} poses`);
+  }
+});
+
+test('the founder stays green until he is cured', () => {
+  const tan = ['proud', 'think', 'shrug', 'warm', 'show', 'sorry'];
+  const scene = (id, half) => settle(script.chapters.find((c) => c.id === id)[half], () => true);
+  const said = [...scene('match', 'open'), ...scene('glide', 'close'), ...scene('finale', 'open')].filter((b) => Array.isArray(b) && b[0] === 'founder');
+  assert.ok(said.length >= 6);
+  for (const b of said) assert.ok(!tan.includes(pictureFor('founder', 1, readLine(b).gesture).look), b.at(-1));
+});
+
+test('gestures suit the words, start and end standing up, and wear off', () => {
+  assert.equal(guess('Hello there.'), 'wave');
+  assert.equal(guess('Sorry about the arm.'), 'sorry');
+  for (const line of [...world.town.gossip, ...Object.values(script.gossip).flat(), '', 'WHY']) { assert.ok(isGesture(guess(line)), line); assert.equal(guess(line), guess(line)); }
+  assert.ok(new Set(world.town.gossip.map(guess)).size >= 4, 'the street has some variety');
+  for (const name of Object.keys(GESTURES)) assert.ok(isMood(name), `the player's own hero can't ${name}`);
+  for (const name of Object.keys(GESTURES)) for (const t of [0, 0.1, 0.5, 9]) for (const v of Object.values(sample(name, t))) assert.ok(Number.isFinite(v), name);
+  for (const r of world.battler.rivals) for (const when of Object.keys(r.lines)) assert.ok(isGesture(RIVAL_MANNERS[r.id][when]), `${r.id} ${when}`);
+  let now = 0;
+  const manners = createManners(() => now);
+  manners.start('priya', 'wave', 2);
+  now = 0.2;
+  assert.ok(manners.of('priya').mark);
+  assert.equal(manners.of('mack'), null);
+  now = 2.1;
+  assert.equal(manners.of('priya'), null);
 });

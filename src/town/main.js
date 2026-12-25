@@ -14,7 +14,10 @@ import { createFolk } from './folk.js';
 import { createGround } from './ground.js';
 import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
+import { guess } from '../shared/gesture.js';
+import { createManners, RIVAL_MANNERS } from './manners.js';
 import { heroFace, heroWalks } from '../shared/look/hero.js';
+import { ownHero } from '../story/own.js';
 import { openTown, OUTFITS } from './save.js';
 import { createTownStory } from './story.js';
 import { createCollection, STAFF_ROOM } from './collection.js';
@@ -49,13 +52,22 @@ const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town']; // the indoor tune comes the first time he goes in
 const collection = createCollection({ storage, button: $('today-open'), news: $('news'), sound });
 const petFace = petInfo.id === 'repeat' ? 'repeat-shout' : null; // only Repeat has a portrait
-const talk = createTalk($('talk'), { spots: atlas.faces });
+const manners = createManners();
+let speaker = null;
+const talk = createTalk($('talk'), {
+  spots: atlas.faces, stage: () => heroStage(storage),
+  speaking(line, gesture) {
+    manners.stop(speaker);
+    speaker = !line ? null : line.voice === petInfo.id || line.face === 'repeat-shout' ? pet : line.face === 'hero' ? hero : line.face ?? null;
+    manners.start(speaker, gesture, 60);
+  },
+});
 
 // ---- Art styles ---------------------------------------------------------
 let look = { id: town.data.look }, ground = null, mapPicture = null, turn = 0;
 const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
 /** The hero's clothes. His work clothes change by themselves as he gets more epic. */
-async function dress() { hero.sheet = await outfit(town.data.wearing); talk.hero = await heroFace(storage, look.id === 'pixel' ? 72 : 216).catch(() => null); }
+async function dress() { talk.own = null; ownHero(storage).then((own) => { talk.own = own; }); hero.sheet = await outfit(town.data.wearing); talk.hero = await heroFace(storage, look.id === 'pixel' ? 72 : 216).catch(() => null); }
 /** A walking sheet: the painted one, or one drawn from what he chose in the staff room's mirror. */
 async function outfit(id) {
   const own = await heroWalks(storage, look.id, id, `${clothes(id).replace('assets/', '')}.webp`)?.catch(() => null);
@@ -144,7 +156,7 @@ function welcome() {
   const asked = new URLSearchParams(location.search), lines = [];
   const rival = world.battler.rivals.find((r) => r.id === asked.get('rival'));
   if (asked.get('from') === 'battle' && rival && ['won', 'lost'].includes(asked.get('result'))) {
-    lines.push({ who: rival.name, face: `r-${rival.id}`, text: asked.get('result') === 'won' ? rival.lines.lose : rival.lines.win });
+    lines.push({ who: rival.name, face: `r-${rival.id}`, ...rivalSays(rival, asked.get('result') === 'won' ? 'lose' : 'win') });
     if (asked.get('result') === 'won' && franchiseOut() && !beaten('franchise')) lines.push({ text: `Someone very well dressed is waiting on ${world.placeName('bridge')}.` });
   }
   if (location.search) history.replaceState(null, '', location.pathname);
@@ -153,7 +165,7 @@ function welcome() {
     town.data.stage = stage; town.save();
     sound.play('sting-wave-clear');
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
-    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: 'TALLER.' });
+    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: 'TALLER.', gesture: 'cheer' });
   }
   const then = () => { if (tale.waiting) tale.tell(); else tale.secret(); };
   if (lines.length) talk.say(lines, then); else then();
@@ -308,7 +320,7 @@ const tips = [
   { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town. Today has three little jobs, and prizes.' },
 ];
 const tale = createTownStory({
-  storage, data: script, world, business, talk, grid, hero, tips, spots: atlas.faces, faces: () => look.faces,
+  storage, data: script, world, business, talk, grid, hero, tips,
   go, show, hide, card, busy: () => busy(), walkTo, visitPlace, heroStage: () => heroStage(storage),
   nextRival: () => (world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0]).id,
   met: () => town.data.met, welcomed: () => { town.data.met = true; town.save(); }, changed: () => { tale.weather(); wake(); collection.check(); },
@@ -320,41 +332,43 @@ function wake() { if (tale.giant()) giant ??= still('founder'); if (tale.story.f
 wake();
 
 // ---- People -------------------------------------------------------------
+const BOSS = { Priya: 'show', Mack: 'proud', Bao: 'wave', Tilly: 'cheer', Sione: 'warm', Fergus: 'bow' }; // six ways to say good morning
 function meetIntern(name) {
   const i = world.interns.find((n) => n.name === name), face = name.toLowerCase();
-  if (folk.guarded(name)) { talk.say([{ who: 'Someone in scrubs', face, text: 'Little help? They keep asking me if the kitchen is open.' }]); return; }
+  if (folk.guarded(name)) { talk.say([{ who: 'Someone in scrubs', face, text: 'Little help? They keep asking me if the kitchen is open.', gesture: 'plead' }]); return; }
   if (!rescued(name)) {
     town.rescue(name);
     sound.play('sting-cured');
     view.burst(...INTERN_SPOTS[name], ['#ff8ac0', '#ffd23c', '#fff6e6'], 40);
     talk.say([
-      { who: `${name}, ${i.age}`, face, text: 'You saved me! I mean. Thank you. I mean. Hello.' },
+      { who: `${name}, ${i.age}`, face, text: 'You saved me! I mean. Thank you. I mean. Hello.', gesture: 'wave' },
       { text: `${name} is smitten. Cause: ${i.smitten_by[0].toLowerCase()}${i.smitten_by.slice(1)}.` },
-      { who: 'The pharmacist', face: 'hero', text: world.lines.hero_to_smitten_intern[0] },
+      { who: 'The pharmacist', face: 'hero', text: world.lines.hero_to_smitten_intern[0], gesture: 'show' },
       { text: `${name} joins Dose & Sons. The pharmacies earn ${dollars(15)} more an hour.` },
     ]);
     return;
   }
   if (!town.rescued(name)) town.rescue(name); // a game got there first
   const chats = town.chat(name);
-  talk.say(chats < 2 ? [{ who: name, face, text: 'Is it warm? It feels warm. Is that your real jaw?' }, { who: 'The pharmacist', face: 'hero', text: 'Take five minutes in the cool room. Label the insulin while you are there.' }]
-    : [{ text: `${name} has recovered. Cure: ${i.cured_by[0].toLowerCase()}${i.cured_by.slice(1)}.` }, { who: name, face, text: 'Morning, boss.' }, { text: 'Condition: Mild Professional Respect.' }]);
+  talk.say(chats < 2 ? [{ who: name, face, text: 'Is it warm? It feels warm. Is that your real jaw?', gesture: 'warm' }, { who: 'The pharmacist', face: 'hero', text: 'Take five minutes in the cool room. Label the insulin while you are there.', gesture: 'point' }]
+    : [{ text: `${name} has recovered. Cure: ${i.cured_by[0].toLowerCase()}${i.cured_by.slice(1)}.` }, { who: name, face, text: 'Morning, boss.', gesture: BOSS[name] ?? 'nod' }, { text: 'Condition: Mild Professional Respect.' }]);
 }
 
+const rivalSays = (r, when) => ({ text: r.lines[when], gesture: RIVAL_MANNERS[r.id][when] });
 function meetRival(id) {
   const r = world.battler.rivals.find((q) => q.id === id), face = `r-${id}`, wins = beaten(id), page = pageFor('battle');
   const animal = world.battler.pets.find((p) => p.id === r.pet);
   if (id === 'bulk' && tale.wants({ id: 'west-end' })) { tale.tell(); return; }
   const favour = tale.rivalChoices(id);
   if (!favour) return; // they had something to say
-  const lines = [{ who: `${r.name}, ${r.shop}`, face, text: tale.rivalLine(id) ?? (wins ? r.lines.after : r.lines.greeting) }];
-  if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ...favour, ['Not today', null]] });
+  const lines = [{ who: `${r.name}, ${r.shop}`, face, ...(tale.rivalLine(id) ?? rivalSays(r, wins ? 'after' : 'greeting')) }];
+  if (page) lines.push({ who: r.name, face, ...rivalSays(r, wins ? 'rematch' : 'challenge'), choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ...favour, ['Not today', null]] });
   else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: petFace, voice: petInfo.id, text: petInfo.enter_line });
   talk.say(lines);
 }
 
 function readSign(i) { const text = tale.sign(i) ?? world.town.signs[i % world.town.signs.length]; talk.say([{ who: 'Sign', text }]); }
-function chatTo(p) { const gossip = tale.gossip(p.id) ?? world.town.gossip[(p.id * 7) % world.town.gossip.length]; say(p, gossip); voice.say(`local-${p.id}`, gossip); if (p.kind === 'customer') tale.chatted(); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
+function chatTo(p) { const gossip = tale.gossip(p.id) ?? world.town.gossip[(p.id * 7) % world.town.gossip.length]; say(p, gossip); voice.say(`local-${p.id}`, gossip); if (p.kind === 'customer') tale.chatted(); if (p.kind === 'customer') manners.start(hero, p.id % 3 ? 'nod' : 'bow', 1.4); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
 
 let reload = 0;
 function cure(z) {
@@ -403,6 +417,7 @@ function say(who, text, kind = '', time = 2.8) {
   el.className = `bubble ${kind}`;
   el.textContent = text;
   $('bubbles').append(el);
+  if (!who.still) manners.start(who, guess(text), Math.min(time, 2.4));
   bubbles.push({ who, el, left: time, age: 0, w: el.offsetWidth, h: el.offsetHeight });
 }
 function placeBubbles(dt) {
@@ -577,7 +592,7 @@ function frame(now) {
       if ((lookIn -= dt) <= 0) { lookIn = 0.08; near = nearby(); }
     }
     stepPet(dt);
-    view.draw({ hero, folk, heroSheet: hero.sheet, pet, near: busy() ? null : near, things: tale.things(), giant: tale.giant() && giant, founder, rescued, rivalOut, open: isOpen }, dt);
+    view.draw({ hero, folk, heroSheet: hero.sheet, pet, near: busy() ? null : near, things: tale.things(), giant: tale.giant() && giant, founder, acting: manners.of, rescued, rivalOut, open: isOpen }, dt);
     ground.prepare(hero.x, hero.y);
     placeBubbles(dt);
     tale.draw(view, busy());

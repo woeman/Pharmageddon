@@ -1,5 +1,5 @@
 {
- "note": "The story, in order. A line is [who, text] or [who, pose, text]; anything in {} is a stage direction. The notes behind it: who did what, and how it ends, are in the README under The story.",
+ "note": "The story, in order. A line is [who, text] or [who, gesture, text], with the gestures listed in src/shared/gesture.js; anything in {} is a stage direction. The notes behind it: who did what, and how it ends, are in the README under The story.",
  "parts": [
   "Closing Time",
   "Read the Label",
@@ -58,10 +58,12 @@
     },
     [
      "shuffler",
+     "lean",
      "Bruuuunch."
     ],
     [
      "jogger",
+     "gasp",
      "Is there a waaaait."
     ],
     {
@@ -70,7 +72,7 @@
     },
     [
      "hero",
-     1,
+     "shout",
      "We close at six."
     ],
     [
@@ -79,11 +81,12 @@
     ],
     [
      "repeat",
-     1,
+     "shout",
      "NEXT PLEASE."
     ],
     [
      "hero",
+     "show",
      "The new intern is a parrot. He came with a reference. The reference was also from a parrot."
     ],
     [
@@ -92,7 +95,7 @@
     ],
     [
      "hero",
-     1,
+     "shout",
      "Take a number."
     ]
    ],
@@ -107,11 +110,12 @@
     ],
     [
      "tradie",
-     1,
+     "gasp",
      "Did I bite anyone? Be honest. I've got a reference check on Monday."
     ],
     [
      "hero",
+     "nod",
      "You bit a parking meter. You were very thorough."
     ],
     {
@@ -124,6 +128,7 @@
     ],
     [
      "hero",
+     "show",
      "I read the label."
     ],
     [
@@ -136,16 +141,17 @@
     ],
     [
      "hero",
+     "think",
      "This one stops as well."
     ],
     [
      "repeat",
-     1,
+     "show",
      "THIS ONE STOPS AS WELL."
     ],
     [
      "hero",
-     1,
+     "shout",
      "Somebody has cut this with very good scissors."
     ]
    ]
@@ -164,23 +170,27 @@
     },
     [
      "bulk",
-     1,
+     "shout",
      "WELCOME TO PILL BARN. TROLLEYS ARE TWO DOLLARS. FEELINGS ARE FREE."
     ],
     [
      "hero",
+     "point",
      "Dazza. You are selling this."
     ],
     [
      "bulk",
+     "laugh",
      "TWO FOR ONE. BUY THREE AND I'LL HELP YOU CARRY IT."
     ],
     [
      "hero",
+     "think",
      "What is in it?"
     ],
     [
      "bulk",
+     "shrug",
      "...VALUE?"
     ],
     {
@@ -193,7 +203,7 @@
     ],
     [
      "bulk",
-     2,
+     "sorry",
      "It's only meant to do confetti."
     ],
     {
@@ -205,15 +215,17 @@
     ],
     [
      "hero",
-     1,
+     "shout",
      "Then we will dispense from the air."
     ],
     [
      "priya",
+     "gasp",
      "Sir, are those cane toads?"
     ],
     [
      "hero",
+     "point",
      "Do not swipe the toads. They have done nothing. So far."
     ]
    ],
@@ -231,16 +243,17 @@
     },
     [
      "bulk",
-     2,
+     "sorry",
      "I didn't ask what it was. A bloke rang up with a truck. It was cheap. I love cheap. Cheap has never let me down."
     ],
     [
      "hero",
+     "point",
      "You sold forty thousand bottles."
     ],
     [
      "bulk",
-     2,
+     "shrug",
      "Twenty thousand. Twice."
     ],
     {
@@ -253,7 +266,7 @@
        [
         [
          "bulk",
-         2,
+         "sorry",
          "Yeah. I should've asked. Nobody ever asks me things either. Bit of a pattern."
         ]
        ]
@@ -264,7 +277,7 @@
        [
         [
          "bulk",
-         2,
+         "think",
          "What, like... with someone?"
         ],
         [
@@ -277,11 +290,12 @@
     },
     [
      "bulk",
+     "lean",
      "The truck didn't come by road, mate. It came off the river. Barges. Every night, past the cliffs."
     ],
     [
      "hero",
-     1,
+     "shout",
      "Then I will need something heavy, and somewhere high."
     ]
    ]
@@ -304,14 +318,17 @@
     ],
     [
      "mack",
+     "gasp",
      "Six barges, boss! They're all bitey, and they're all full of crates. I counted twice. The second time I counted you, by accident."
     ],
     [
      "hero",
+     "think",
      "What do we have?"
     ],
     [
      "mack",
+     "show",
      "Fizzy tablets. For cleaning the big tanks. They're the size of a table."
     ],
     [
@@ -324,11 +341,12 @@
     },
     [
      "hero",
-     1,
+     "shout",
      "Take two. And fling."
     ],
     [
      "mack",
+     "warm",
      "Oh no. Oh, that was really good."
     ]
    ],
@@ -343,6 +361,7 @@
     ],
     [
      "mack",
+     "show",
      "It's the delivery list. Every pharmacy in town got a crate. Except one."
     ],
     [
@@ -351,6 +370,7 @@
     ],
     [
      "mack",
+     "shrug",
      "Yours got a thank-you card."
     ],
     {
@@ -363,15 +383,17 @@
     ],
     [
      "hero",
+     "shake",
      "I have signed nothing."
     ],
     [
      "hero",
+     "show",
      "I sign for parcels. I read the parcels first."
     ],
     [
      "repeat",
-     1,
+     "shout",
      "SIGN HERE. AND HERE. AND HERE."
     ],
     [
@@ -399,19 +421,22 @@
     ],
     [
      "franchise",
-     1,
+     "shout",
      "His name is on the bottle! Well. His job is."
     ],
     [
      "wellness",
+     "proud",
      "I don't want to say I sensed it. But I've printed shirts."
     ],
     [
      "app",
+     "laugh",
      "He's down to one star. I made a zero-star button. That's how new this is."
     ],
     [
      "night",
+     "point",
      "He also has my stapler."
     ],
     [
@@ -420,6 +445,7 @@
     ],
     [
      "hero",
+     "shake",
      "I did not sign it."
     ],
     [
@@ -428,6 +454,7 @@
     ],
     [
      "franchise",
+     "point",
      "Then we settle it the way this profession has always settled things."
     ],
     {
@@ -436,20 +463,22 @@
     },
     [
      "franchise",
-     1,
+     "shout",
      "BIRDS!"
     ],
     [
      "bulk",
+     "shrug",
      "Mine's a possum."
     ],
     [
      "franchise",
+     "laugh",
      "BIRDS AND ASSOCIATED!"
     ],
     [
      "repeat",
-     1,
+     "shout",
      "HAVE A NICE DAY."
     ]
    ],
@@ -464,6 +493,7 @@
     ],
     [
      "heritage",
+     "proud",
      "He couldn't have signed it. I taught him to sign. He does a full stop."
     ],
     [
@@ -472,23 +502,27 @@
     ],
     [
      "hero",
+     "think",
      "You recognise the handwriting."
     ],
     [
      "heritage",
+     "shake",
      "I recognise handwriting in general, dear. Tuck your shirt in."
     ],
     [
      "franchise",
+     "point",
      "This changes nothing. I'll be buying all of you by Christmas."
     ],
     [
      "app",
+     "show",
      "It is Christmas."
     ],
     [
      "franchise",
-     1,
+     "gasp",
      "THEN I'M LATE!"
     ],
     [
@@ -520,27 +554,32 @@
     ],
     [
      "sione",
+     "show",
      "Every dose we've got is a patch job, boss. They come back for seconds. If we want one that sticks, it's got to be fresh."
     ],
     [
      "hero",
+     "think",
      "What does it need?"
     ],
     [
      "sione",
+     "shrug",
      "Mint. Loads. It's weird, right? I tested that tonic four ways, and it's mostly mint already."
     ],
     [
      "wellness",
-     1,
+     "shout",
      "Mint is a RISING herb. You can't just PLANT it. You have to ask."
     ],
     [
      "hero",
+     "point",
      "Sage. You are standing on it."
     ],
     [
      "wellness",
+     "warm",
      "It asked me to."
     ],
     {
@@ -552,7 +591,7 @@
     ],
     [
      "hero",
-     1,
+     "shout",
      "Plant everything. Water the ones that look angry."
     ]
    ],
@@ -567,16 +606,17 @@
     ],
     [
      "wellness",
-     2,
+     "sorry",
      "I blessed it."
     ],
     [
      "hero",
+     "think",
      "The mint?"
     ],
     [
      "wellness",
-     2,
+     "cry",
      "The tonic. A man came in with lovely energy and a very good haircut. I waved a crystal at it, and he took a photo. It's on the poster. I've still got forty crates."
     ],
     {
@@ -589,7 +629,7 @@
        [
         [
          "wellness",
-         2,
+         "sorry",
          "Honestly? Peckish."
         ]
        ]
@@ -600,7 +640,7 @@
        [
         [
          "wellness",
-         2,
+         "sorry",
          "No. I said I was fasting. I was having a pie."
         ]
        ]
@@ -609,6 +649,7 @@
     },
     [
      "wellness",
+     "show",
      "He left this behind. I thought it was a poem."
     ],
     {
@@ -621,6 +662,7 @@
     ],
     [
      "hero",
+     "think",
      "I know that seven."
     ],
     [
@@ -647,18 +689,22 @@
     ],
     [
      "bao",
+     "lean",
      "VivaGlug rents suite twelve. The lease will say who really owns it. It's locked, there are guards, and they've all been bitten."
     ],
     [
      "hero",
+     "think",
      "I will need gloves, a torch and the right money."
     ],
     [
      "bao",
+     "gasp",
      "The right money? We're breaking in."
     ],
     [
      "hero",
+     "shake",
      "I am breaking in. I am not a thief."
     ],
     [
@@ -667,11 +713,12 @@
     ],
     [
      "bao",
+     "think",
      "Sir, is there a plan for if you get caught?"
     ],
     [
      "hero",
-     1,
+     "shout",
      "I ask for a receipt."
     ]
    ],
@@ -686,10 +733,12 @@
     ],
     [
      "bao",
+     "think",
      "So who's the owner?"
     ],
     [
      "hero",
+     "show",
      "It says \"The Founder\". He has signed it with a drawing of a leaf."
     ],
     {
@@ -697,14 +746,17 @@
     },
     [
      "bao",
+     "show",
      "And there's your approval form! \"Approved by: nearest pharmacist.\" And it's signed \"Pharmacist\". Oh. Oh, sir. There's a little smiley in the P."
     ],
     [
      "hero",
+     "shake",
      "I do not do smileys."
     ],
     [
      "bao",
+     "nod",
      "No, sir. We know, sir."
     ],
     [
@@ -717,6 +769,7 @@
     ],
     [
      "hero",
+     "think",
      "There was somebody before me."
     ]
    ]
@@ -743,10 +796,12 @@
     ],
     [
      "tilly",
+     "gasp",
      "You put the evidence in the sandwich?"
     ],
     [
      "hero",
+     "shrug",
      "It is a very plain sandwich. Nobody wants it."
     ],
     {
@@ -759,15 +814,17 @@
     ],
     [
      "ibis",
+     "shout",
      "HONK."
     ],
     [
      "tilly",
+     "point",
      "It was in the bins, sir. Behind the tonic factory. It's been in there for WEEKS."
     ],
     [
      "hero",
-     1,
+     "shout",
      "Then it will be hungry. Hold my calls."
     ]
    ],
@@ -782,6 +839,7 @@
     ],
     [
      "tilly",
+     "gasp",
      "No! The sample!"
     ],
     [
@@ -790,14 +848,17 @@
     ],
     [
      "hero",
+     "nod",
      "It drank a factory's worth of that tonic. It is not undead. It is not even cross."
     ],
     [
      "tilly",
+     "shrug",
      "So why doesn't it work on birds?"
     ],
     [
      "hero",
+     "think",
      "They tip their heads back. They hold it. And then..."
     ],
     {
@@ -809,6 +870,7 @@
     ],
     [
      "hero",
+     "lean",
      "Interesting."
     ],
     [
@@ -835,6 +897,7 @@
     ],
     [
      "fergus",
+     "gasp",
      "They're all holding their phones up, sir. They're following something."
     ],
     [
@@ -847,14 +910,17 @@
     ],
     [
      "app",
+     "cheer",
      "Hi! Congratulations! You're trending!"
     ],
     [
      "hero",
+     "point",
      "Zara. Turn it off."
     ],
     [
      "app",
+     "shrug",
      "I can't turn it off, it's learning. It learned they were hungry and that you were open."
     ],
     {
@@ -863,16 +929,17 @@
     },
     [
      "hero",
-     1,
+     "point",
      "Fergus. The sprinklers."
     ],
     [
      "fergus",
+     "think",
      "Which ones, sir?"
     ],
     [
      "hero",
-     1,
+     "shout",
      "All of the sprinklers."
     ]
    ],
@@ -887,16 +954,17 @@
     ],
     [
      "app",
-     2,
+     "sorry",
      "There was a lady. She'd ordered cough drops from me every week for a year. I'd never seen her before. She had a face. It was green."
     ],
     [
      "hero",
+     "nod",
      "She is fine now. She has a cat called Kevin."
     ],
     [
      "app",
-     2,
+     "sorry",
      "It was the app that approved the tonic. The form was missing a pharmacist, so it filled in the closest one. It's a feature. I put the smiley in."
     ],
     {
@@ -909,6 +977,7 @@
        [
         [
          "app",
+         "shrug",
          "I can find anyone. It's the talking to them I can't do."
         ]
        ]
@@ -919,7 +988,7 @@
        [
         [
          "app",
-         2,
+         "sorry",
          "Yeah. It was really far. Do people do this every day?"
         ]
        ]
@@ -928,10 +997,12 @@
     },
     [
      "app",
+     "point",
      "It was uploaded from two places. One's a yoga shed on Mt Coot-tha. The other is on top of The Big Bridge. Who has an office on top of a bridge?"
     ],
     [
      "hero",
+     "think",
      "Somebody who has run out of land."
     ],
     {
@@ -959,14 +1030,17 @@
     ],
     [
      "founder",
+     "wave",
      "Knock knock! Gorgeous place. Terrible energy. Is that a GRID?"
     ],
     [
      "hero",
+     "point",
      "You are The Founder."
     ],
     [
      "founder",
+     "point",
      "I'm a lot of things. I'm a journey. Have you tried the product?"
     ],
     [
@@ -975,10 +1049,12 @@
     ],
     [
      "hero",
+     "point",
      "You are drinking it yourself."
     ],
     [
      "founder",
+     "laugh",
      "Four litres a day! I haven't slept since the launch. I can hear AVOCADOS."
     ],
     {
@@ -987,12 +1063,12 @@
     },
     [
      "founder",
-     1,
+     "shout",
      "Have a bottle! Have ALL of them!"
     ],
     [
      "hero",
-     1,
+     "shout",
      "Fergus. Mind the door. I am going to put this shop in order."
     ]
    ],
@@ -1007,7 +1083,7 @@
     ],
     [
      "founder",
-     2,
+     "sorry",
      "Is she still open? The little shop? I used to do the window."
     ],
     [
@@ -1019,7 +1095,7 @@
     },
     [
      "heritage",
-     2,
+     "sorry",
      "His name is Barnaby Glugg."
     ],
     [
@@ -1028,12 +1104,12 @@
     ],
     [
      "heritage",
-     2,
+     "sorry",
      "He was my first. Before you, dear. He could make friends with a brick. But he would not read. I had a recipe half done, and one day I found him bottling it."
     ],
     [
      "heritage",
-     2,
+     "cry",
      "I told him to get out. I said it in front of customers. He took the recipe, and I never wrote it down again. When I saw that green stuff in the shops I knew it. I knew it by the smell."
     ],
     [
@@ -1042,6 +1118,7 @@
     ],
     [
      "heritage",
+     "point",
      "And you could have told me you'd seen a label with no bottom half. The day BEFORE all this. You wrote yourself a letter about it. I've seen it, dear. You laminated it."
     ],
     [
@@ -1050,10 +1127,12 @@
     ],
     [
      "hero",
+     "think",
      "What was the recipe for?"
     ],
     [
      "heritage",
+     "shrug",
      "I don't remember, pet. It was twenty-eight years ago. It'll be on the label."
     ]
    ]
@@ -1076,14 +1155,17 @@
     ],
     [
      "gus",
+     "shrug",
      "Thirty years I've driven the 101. This morning there's a bloke in a white suit who says he's bought the lot, and he's parked them on his bridge. As a \"feature\"."
     ],
     [
      "hero",
+     "point",
      "There are nine hundred people out there who need to get to a pharmacy."
     ],
     [
      "gus",
+     "shake",
      "Well, you can't. Not without a bus."
     ],
     [
@@ -1096,11 +1178,12 @@
     },
     [
      "hero",
-     1,
+     "shout",
      "I am the bus."
     ],
     [
      "gus",
+     "gasp",
      "Mate, you can't just... He's gone. He's indicating."
     ]
    ],
@@ -1115,6 +1198,7 @@
     ],
     [
      "gus",
+     "show",
      "I've got something for you. Found it on the back seat of the last bus. It was him in the white suit. He dropped it."
     ],
     [
@@ -1123,18 +1207,22 @@
     ],
     [
      "hero",
+     "show",
      "He cut the label."
     ],
     [
      "gus",
+     "shrug",
      "Why would anybody do that?"
     ],
     [
      "hero",
+     "think",
      "I don't know. I will have to go up and ask him."
     ],
     [
      "gus",
+     "gasp",
      "By yourself? There's four hundred of them up on that bridge. You'd need an army."
     ],
     [
@@ -1143,6 +1231,7 @@
     ],
     [
      "hero",
+     "bow",
      "I will hire some locums."
     ]
    ]
@@ -1165,14 +1254,17 @@
     ],
     [
      "night",
+     "proud",
      "Well, well. The stapler thief. In my club."
     ],
     [
      "hero",
+     "shake",
      "It is not your club, Nigel."
     ],
     [
      "night",
+     "proud",
      "I'm the only one awake when it's open. In property law I believe that's how it works."
     ],
     [
@@ -1181,15 +1273,17 @@
     ],
     [
      "night",
+     "point",
      "You? You don't do teams. In four years at university you did every group assignment alone, and put my name on the back."
     ],
     [
      "hero",
+     "nod",
      "You got a distinction."
     ],
     [
      "night",
-     1,
+     "shout",
      "I WANTED TO DO THE GRAPHS!"
     ],
     [
@@ -1198,7 +1292,7 @@
     ],
     [
      "hero",
-     1,
+     "shout",
      "Then come and do the graphs."
     ]
    ],
@@ -1213,29 +1307,32 @@
     ],
     [
      "night",
-     2,
+     "sorry",
      "I saw the first one, you know. Ten past three, on a Tuesday. A man walked past my shop, eating a menu."
     ],
     [
      "hero",
+     "think",
      "What did you do?"
     ],
     [
      "night",
-     2,
+     "cry",
      "I put it in the newsletter. Page four. With a graph. I've got one subscriber. Nobody rang."
     ],
     [
      "hero",
+     "nod",
      "I am the subscriber."
     ],
     [
      "night",
-     2,
+     "sorry",
      "You're the subscriber."
     ],
     [
      "hero",
+     "sorry",
      "I read it on Wednesday. I meant to call."
     ],
     {
@@ -1248,11 +1345,12 @@
        [
         [
          "night",
-         2,
+         "warm",
          "It had two axes."
         ],
         [
          "hero",
+         "nod",
          "I saw."
         ]
        ]
@@ -1263,7 +1361,7 @@
        [
         [
          "night",
-         2,
+         "shrug",
          "Yes. Well. You'd have woken me. If I slept."
         ]
        ]
@@ -1272,6 +1370,7 @@
     },
     [
      "night",
+     "lean",
      "Pestle-Smythe doesn't sleep either. The light's been on up on that bridge every night this month. I know, because so was mine."
     ]
    ]
@@ -1294,14 +1393,17 @@
     ],
     [
      "priya",
+     "sorry",
      "I went up to serve him the papers, sir, and then all the bridge people fell asleep. I think he gave them free samples."
     ],
     [
      "hero",
+     "think",
      "Is there a lift?"
     ],
     [
      "priya",
+     "shrug",
      "He sold it."
     ],
     [
@@ -1310,6 +1412,7 @@
     ],
     [
      "priya",
+     "gasp",
      "It's seventy metres straight up. In the dark. And the bridge keeps changing."
     ],
     {
@@ -1318,7 +1421,7 @@
     },
     [
      "hero",
-     1,
+     "shout",
      "Then I shall take the stairs before he finishes them."
     ]
    ],
@@ -1329,6 +1432,7 @@
     },
     [
      "franchise",
+     "point",
      "You've got chalk on your knees. In MY office."
     ],
     [
@@ -1337,19 +1441,22 @@
     ],
     [
      "franchise",
+     "gasp",
      "Ah."
     ],
     [
      "hero",
+     "point",
      "What did the label say?"
     ],
     [
      "franchise",
-     1,
+     "shout",
      "I never READ it! Nobody reads it! It was too tall for the bottle! Half a label, times ninety thousand bottles. Do you know what I saved?"
     ],
     [
      "hero",
+     "think",
      "How much?"
     ],
     [
@@ -1358,7 +1465,7 @@
     ],
     [
      "franchise",
-     2,
+     "sorry",
      "Eleven dollars."
     ],
     {
@@ -1366,16 +1473,17 @@
     },
     [
      "franchise",
-     2,
+     "cry",
      "I bought the company. I thought it was a soft drink. I own four hundred pharmacies and I've never been in one. There's a man in Toowoomba who thinks I'm dead."
     ],
     [
      "hero",
+     "point",
      "Where is Glugg now?"
     ],
     [
      "franchise",
-     2,
+     "sorry",
      "At the yoga shed, on the mountain. He's made one big batch and he's putting it in the water tower. At sunrise, everybody in Brisbane turns on the tap, and..."
     ],
     {
@@ -1384,7 +1492,7 @@
     },
     [
      "hero",
-     1,
+     "shout",
      "And puts the kettle on."
     ],
     {
@@ -1412,14 +1520,17 @@
     ],
     [
      "juno",
+     "gasp",
      "The valve's shut, boss! He can't get it into the pipes. But all three shops are out of stock, and the whole city's about to wake up thirsty."
     ],
     [
      "hero",
+     "point",
      "Every door in Brisbane needs a clean bottle of water on it. Before sunrise."
     ],
     [
      "juno",
+     "gasp",
      "There's no road open. There's no buses. There's forty hills."
     ],
     [
@@ -1428,10 +1539,12 @@
     ],
     [
      "juno",
+     "shake",
      "That isn't... You can't. People can't."
     ],
     [
      "hero",
+     "proud",
      "It is a very well-made coat."
     ],
     [
@@ -1448,6 +1561,7 @@
     },
     [
      "juno",
+     "cheer",
      "He's FLYING! Somebody look! Oh, there's nobody. Oh, that's so annoying."
     ]
    ],
@@ -1462,10 +1576,12 @@
     ],
     [
      "juno",
+     "cheer",
      "You did it! It's over! Nobody's drinking the tonic!"
     ],
     [
      "hero",
+     "point",
      "Somebody is."
     ],
     {
@@ -1477,10 +1593,12 @@
     ],
     [
      "founder",
+     "calm",
      "Forty thousand litres. All that work. And nobody's even thirsty."
     ],
     [
      "founder",
+     "point",
      "Well. Waste not."
     ],
     [
@@ -1499,17 +1617,17 @@
     ],
     [
      "founder",
-     1,
+     "shout",
      "I! FEEL! SO! WELL!"
     ],
     [
      "repeat",
-     1,
+     "shout",
      "CLOSING TIME."
     ],
     [
      "hero",
-     1,
+     "shout",
      "No. We are open."
     ]
    ]
@@ -1532,22 +1650,27 @@
     ],
     [
      "founder",
+     "laugh",
      "LITTLE MAN! HAVE YOU TRIED BREATHING?"
     ],
     [
      "hero",
+     "lean",
      "Priya. How many doses are left?"
     ],
     [
      "priya",
+     "show",
      "One box, sir. Sir, there are nine of us, and the others are only down the road. You could ask..."
     ],
     [
      "hero",
+     "point",
      "Take everyone inside."
     ],
     [
      "priya",
+     "plead",
      "You always do that."
     ],
     [
@@ -1556,15 +1679,17 @@
     ],
     [
      "hero",
+     "warm",
      "You should go in too."
     ],
     [
      "repeat",
-     0,
+     "shake",
      "NO."
     ],
     [
      "hero",
+     "bow",
      "...Thank you."
     ],
     {
@@ -1574,7 +1699,7 @@
     },
     [
      "hero",
-     1,
+     "shout",
      "BARNABY GLUGG. YOUR PRESCRIPTION IS READY."
     ]
    ],
@@ -1589,19 +1714,22 @@
     ],
     [
      "heritage",
+     "gasp",
      "A GARGLE! It was a gargle! I remember now! I had a sore throat!"
     ],
     [
      "hero",
+     "show",
      "For gargling only. Do not swallow."
     ],
     [
      "heritage",
+     "laugh",
      "Well, of course you don't SWALLOW it."
     ],
     [
      "founder",
-     2,
+     "sorry",
      "Ninety thousand bottles. And I never got to the end of the label."
     ],
     [
@@ -1613,7 +1741,7 @@
      "beats": [
       [
        "founder",
-       2,
+       "cry",
        "I got a card. On Thursday. A birthday card. It was for my fiftieth, and my forty-ninth, and all of them, right back to the first one I missed. Somebody had posted it."
       ],
       [
@@ -1633,12 +1761,12 @@
     },
     [
      "founder",
-     2,
+     "cry",
      "\"Dear Barnaby. The window hasn't looked right since. Love, Mrs Quill.\""
     ],
     [
      "heritage",
-     2,
+     "warm",
      "You can start Monday. You'll read me every label in that shop, out loud, and THEN you may touch something."
     ],
     {
@@ -1651,26 +1779,32 @@
     ],
     [
      "bulk",
+     "warm",
      "You called us. On the roof. You said you needed a hand."
     ],
     [
      "hero",
+     "nod",
      "I did."
     ],
     [
      "app",
+     "show",
      "It's the first thing you've ever asked anyone for. I framed it."
     ],
     [
      "night",
+     "show",
      "I drew it. It has two axes."
     ],
     [
      "wellness",
+     "shrug",
      "We wanted to put your name on the card. Beryl only knows \"dear\". Nigel says you left it off the assignments."
     ],
     [
      "priya",
+     "warm",
      "We've worked here for months, sir. Your badge just says PHARMACIST."
     ],
     [
@@ -1682,18 +1816,22 @@
     },
     [
      "hero",
+     "think",
      "I rang the sign-writer on the first day. Eleven years ago. The line was bad. I told him what it should say."
     ],
     [
      "hero",
+     "shrug",
      "He came back with \"Dose and Sons\". He had done it in gold leaf. He was so pleased. I didn't like to make a fuss."
     ],
     [
      "franchise",
+     "think",
      "So there are no sons."
     ],
     [
      "hero",
+     "bow",
      "There are no sons. What I said was: Do Se-on's."
     ],
     {
@@ -1704,7 +1842,7 @@
     },
     [
      "repeat",
-     1,
+     "shout",
      "DO SE-ON."
     ],
     [
@@ -1713,6 +1851,7 @@
     ],
     [
      "mum",
+     "cheer",
      "Se-on-ah! You told them! Your father's crying. He says it's the onions. We're at the beach."
     ],
     {
@@ -1725,6 +1864,7 @@
     ],
     [
      "hero",
+     "nod",
      "...It is not centred."
     ],
     [
@@ -1756,7 +1896,7 @@
   ],
   [
    "franchise",
-   2,
+   "sorry",
    "I've signed it all over, as you asked. The four hundred shops. The buses. The bridge."
   ],
   [
@@ -1773,7 +1913,7 @@
   ],
   [
    "franchise",
-   2,
+   "bow",
    "Yes, Chair. Thank you, Chair."
   ],
   [
@@ -2340,6 +2480,7 @@
    "after": "swipe",
    "title": "One Sausage, Full Price",
    "start": "Can I tell you something? Nobody's ever bought me anything that wasn't marked down. Not once.",
+   "gesture": "think",
    "accept": "Leave it with me.",
    "steps": [
     {
@@ -2365,20 +2506,22 @@
    "end": [
     [
      "bulk",
-     2,
+     "think",
      "What's it down from?"
     ],
     [
      "hero",
+     "shake",
      "It is two dollars fifty. It has always been two dollars fifty."
     ],
     [
      "bulk",
-     2,
+     "cry",
      "You paid... You paid FULL... I've got something in my eye. It's onion. It's both."
     ],
     [
      "bulk",
+     "warm",
      "Right. If you ever need a hand, mate. No terms. No conditions. Not even while stocks last."
     ]
    ]
@@ -2387,6 +2530,7 @@
    "after": "garden",
    "title": "Forty Crates",
    "start": "I've still got forty crates of it. I hid them round town, and I can't look at them. They hum.",
+   "gesture": "sorry",
    "accept": "I will bring labels.",
    "steps": [
     {
@@ -2442,20 +2586,22 @@
    "end": [
     [
      "wellness",
-     2,
+     "gasp",
      "You did all of them? You didn't even charge me a healing fee."
     ],
     [
      "hero",
+     "shrug",
      "It was stationery."
     ],
     [
      "wellness",
-     2,
+     "sorry",
      "I gave a refund today. My first. I thought I'd feel lighter. I feel forty dollars lighter."
     ],
     [
      "wellness",
+     "nod",
      "When you need me, I'll know. But do also ring."
     ]
    ]
@@ -2464,6 +2610,7 @@
    "after": "match",
    "title": "The Card",
    "start": "I write him a card every birthday, dear. It's the same card. I add to it. I've never been able to get it as far as the postbox.",
+   "gesture": "warm",
    "accept": "I pass a postbox.",
    "steps": [
     {
@@ -2481,6 +2628,7 @@
       ],
       [
        "hero",
+       "nod",
        "It will get there."
       ],
       [
@@ -2497,20 +2645,22 @@
    "end": [
     [
      "heritage",
-     2,
+     "plead",
      "Gone? You actually put it in?"
     ],
     [
      "hero",
+     "show",
      "First class."
     ],
     [
      "heritage",
-     2,
+     "sorry",
      "Well. That's that, then. That's done."
     ],
     [
      "heritage",
+     "warm",
      "You were always the one who read things, pet. I should have said it was a good thing to be. Now eat a biscuit."
     ]
    ]
@@ -2519,6 +2669,7 @@
    "after": "tower",
    "title": "Meet a Customer",
    "start": "I want to talk to a customer. A live one. I've got an opening line, but I don't know what you do with your hands.",
+   "gesture": "plead",
    "accept": "Watch how I do it.",
    "steps": [
     {
@@ -2528,6 +2679,7 @@
      "beats": [
       [
        "app",
+       "think",
        "I got all of that. So you ask how they are. And then you WAIT? And they TELL you?"
       ]
      ]
@@ -2540,19 +2692,22 @@
    "end": [
     [
      "app",
-     2,
+     "cheer",
      "I did one! While you were gone! I said \"hello\" and she said \"hello, love\", and I didn't log it anywhere. I just HAVE it."
     ],
     [
      "hero",
+     "think",
      "What was her name?"
     ],
     [
      "app",
+     "cheer",
      "Maureen!"
     ],
     [
      "app",
+     "warm",
      "You're in my contacts. You're the only one with a photo."
     ]
    ]
@@ -2561,6 +2716,7 @@
    "after": "autochess",
    "title": "The Stapler",
    "start": "It was a good stapler. My grandmother gave it to me. You borrowed it for one page.",
+   "gesture": "show",
    "accept": "It is in my drawer.",
    "steps": [
     {
@@ -2590,16 +2746,17 @@
    "end": [
     [
      "night",
-     2,
+     "cry",
      "You oiled it."
     ],
     [
      "hero",
+     "warm",
      "Every year. On your birthday. I kept meaning to call."
     ],
     [
      "night",
-     2,
+     "think",
      "Do you know, I think I might actually be tired."
     ],
     [
@@ -2608,6 +2765,7 @@
     ],
     [
      "night",
+     "nod",
      "Mm. Whatever it is you need. Whatever hour. I'll be up."
     ]
    ]
@@ -2616,6 +2774,7 @@
    "after": "platform",
    "title": "Find One",
    "start": "I own four hundred pharmacies, and I couldn't take you to a single one. Is that strange? I've started to think it's strange.",
+   "gesture": "shrug",
    "accept": "Then we will look.",
    "steps": [
     {
@@ -2644,6 +2803,7 @@
      "beats": [
       [
        "franchise",
+       "show",
        "This one's lovely! It has a verandah! And a bath! And, ah. A family."
       ],
       [
@@ -2667,7 +2827,7 @@
       ],
       [
        "franchise",
-       2,
+       "sorry",
        "You didn't look any of that up."
       ]
      ]
@@ -2680,24 +2840,27 @@
    "end": [
     [
      "franchise",
-     2,
+     "plead",
      "I'd like a job."
     ],
     [
      "hero",
+     "point",
      "You own four hundred pharmacies."
     ],
     [
      "franchise",
-     2,
+     "plead",
      "I'd like a job in one."
     ],
     [
      "hero",
+     "nod",
      "Saturdays. You will start on sunscreen."
     ],
     [
      "franchise",
+     "cheer",
      "Sunscreen! Good heavens. Will there be a BADGE?"
     ]
    ]
@@ -2707,70 +2870,84 @@
   "bulk": [
    [
     "swipe",
-    "I've taken it off the shelves. I've put up a sign. It just says SORRY. No price."
+    "I've taken it off the shelves. I've put up a sign. It just says SORRY. No price.",
+    "warm"
    ],
    [
     "finale",
-    "Sausage? I'm buying. FULL PRICE."
+    "Sausage? I'm buying. FULL PRICE.",
+    "point"
    ]
   ],
   "wellness": [
    [
     "garden",
-    "I'm doing a cleanse. Of my stockroom."
+    "I'm doing a cleanse. Of my stockroom.",
+    "proud"
    ],
    [
     "finale",
-    "I sense a great calm. Also my knee's stopped."
+    "I sense a great calm. Also my knee's stopped.",
+    "calm"
    ]
   ],
   "heritage": [
    [
     "match",
-    "I do a crossword on nights I can't sleep, dear. I've run out of crosswords."
+    "I do a crossword on nights I can't sleep, dear. I've run out of crosswords.",
+    "think"
    ],
    [
     "finale",
-    "He read me the whole back of a cough syrup this morning. He did the voices."
+    "He read me the whole back of a cough syrup this morning. He did the voices.",
+    "laugh"
    ]
   ],
   "app": [
    [
     "tower",
-    "I've added a feature. It's a phone number. A person answers. It's me. I'm so scared."
+    "I've added a feature. It's a phone number. A person answers. It's me. I'm so scared.",
+    "gasp"
    ],
    [
     "finale",
-    "A customer came back! On PURPOSE! She brought SCONES!"
+    "A customer came back! On PURPOSE! She brought SCONES!",
+    "cheer"
    ]
   ],
   "night": [
    [
     "autochess",
-    "I've put you on the front page. There's only one page now. It seemed simpler."
+    "I've put you on the front page. There's only one page now. It seemed simpler.",
+    "show"
    ],
    [
     "finale",
-    "I nearly nodded off on Tuesday. I've done a graph of it."
+    "I nearly nodded off on Tuesday. I've done a graph of it.",
+    "lean"
    ],
    [
     "finale",
     "Six hours. SIX. I had a dream. It was about a graph.",
+    "proud",
     "ally.night"
    ]
   ],
   "franchise": [
    [
     "platform",
-    "I've sold the gold scissors. I got eleven dollars."
+    "I've sold the gold scissors. I got eleven dollars.",
+    "shrug"
    ],
    [
     "finale",
-    "I went into one of my own shops! I was asked to queue! It was marvellous!"
+    "I went into one of my own shops! I was asked to queue! It was marvellous!",
+    "gasp"
    ],
    [
     "finale",
     "I sold a sunscreen! To a person! She said \"ta\"!",
+    "cheer",
     "ally.franchise"
    ]
   ]
@@ -2829,15 +3006,17 @@
   "founder": [
    [
     "founder",
-    2,
+    "show",
     "\"Keep out of reach of children.\" \"Store below thirty degrees.\" I'm up to the sunscreens. She's testing me on Friday."
    ],
    [
     "hero",
+    "think",
     "And the instructions?"
    ],
    [
     "founder",
+    "warm",
     "\"Read the instructions.\" They're all the same instruction. I never knew."
    ]
   ]

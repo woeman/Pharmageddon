@@ -5,7 +5,8 @@ import { openStory, SCRAPS } from '../shared/story.js';
 import { storyDoors } from '../shared/modes.js';
 import { howToButton, sticker } from '../shared/howto.js';
 import { sound } from '../shared/sound.js';
-import { playScene, scenePlaying, readLine } from '../story/scene.js';
+import { playScene, scenePlaying, readLine, gesturesOf } from '../story/scene.js';
+import { ownHero } from '../story/own.js';
 import { PLACES, RIVAL_SPOTS } from './layout.js';
 import { nearestFree } from './walk.js';
 
@@ -23,19 +24,24 @@ export function createTownStory(t) {
   const spots = new Map();
   const spot = (at) => { const key = at.join(); if (!spots.has(key)) spots.set(key, nearestFree(t.grid, ...at) ?? { x: at[0], y: at[1] }); return spots.get(key); };
   const names = () => ({ ...data.cast, ...(story.finished ? { hero: 'Do Se-on', founder: 'Barnaby Glugg' } : {}) });
-  let tune = null, chats = 0;
+  let tune = null, chats = 0, drawing = false;
 
   // ---- Scenes ---------------------------------------------------------------
-  const scene = (beats, heading = null) => {
+  const scene = async (beats, heading = null) => {
     sound.also([...new Set(beats.flatMap((b) => (b.sfx ? [b.sfx] : [])))]);
+    // The scene doesn't wait long for him to be drawn.
+    drawing = true;
+    const own = await Promise.race([ownHero(t.storage, gesturesOf(beats, 'hero')), new Promise((r) => { setTimeout(r, 2500, null); })]);
+    drawing = false;
     return playScene(beats, {
-      cast: names(), stage: t.heroStage(), heading, answers: story.flags, faces: t.faces(), spots: t.spots,
+      own,
+      cast: names(), stage: t.heroStage(), heading, answers: story.flags,
       holds: (w) => story.holds(w), choose: (flag, value) => story.choose(flag, value), music: (name) => { tune = name; },
     });
   };
   const heading = (c) => ({ title: c.title, sub: `Chapter ${data.chapters.indexOf(c) + 1}`, paper: c.headline });
   /** Small scenes happen in the town's own talking box. */
-  const lines = (beats) => beats.map(readLine).map(({ who, text }) => ({ who: names()[who], text, face: who in RIVAL_SPOTS ? `r-${who}` : who === 'repeat' ? 'repeat-shout' : who }));
+  const lines = (beats) => beats.map(readLine).map(({ who, gesture, text }) => ({ who: names()[who], text, gesture, face: who in RIVAL_SPOTS ? `r-${who}` : who === 'repeat' ? 'repeat-shout' : who }));
 
   /** Tell whatever part of the chapter is waiting. */
   async function tell() {
@@ -100,11 +106,11 @@ export function createTownStory(t) {
   // ---- Rivals and their favours ---------------------------------------------
   const errand = (id) => data.errands[id];
   const step = (id) => { const n = story.errand(id); return n === undefined ? null : errand(id).steps[n] ?? null; };
-  /** What a rival says in the street now, or undefined for their usual line. */
-  const rivalLine = (id) => { const said = data.rivals[id]?.filter(([after, , when]) => story.done.includes(after) && (!when || story.holds(when))).at(-1); return said?.[1]; };
+  /** What a rival says in the street now, as { text, gesture }, or null for their usual line. */
+  const rivalLine = (id) => { const said = data.rivals[id]?.filter(([after, , , when]) => story.done.includes(after) && (!when || story.holds(when))).at(-1); return said ? { text: said[1], gesture: said[2] } : null; };
   function ask(id) {
     const e = errand(id);
-    t.talk.say([{ who: names()[id], face: `r-${id}`, text: e.start, choices: [
+    t.talk.say([{ who: names()[id], face: `r-${id}`, text: e.start, gesture: e.gesture, choices: [
       [`"${e.accept}"`, () => { story.startErrand(id); sound.play('buy'); t.talk.say([{ text: `New favour: ${e.title}. ${step(id).goal}.` }]); }], ['Another time', null]] }]);
   }
   async function thank(id) {
@@ -221,7 +227,7 @@ export function createTownStory(t) {
 
   return {
     story, tell, goalScreen, caseFile, arrive, rivalLine, rivalChoices, chatted, things, nearby, gossip, sign, draw, weather, secret,
-    get busy() { return scenePlaying(); },
+    get busy() { return drawing || scenePlaying(); },
     get tune() { return tune; },
     get waiting() { return story.beat === 'close' || (story.beat === 'open' && story.number === 1); },
     /** Is this place the chapter's, with a scene waiting there? */

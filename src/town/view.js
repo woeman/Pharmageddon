@@ -2,6 +2,7 @@
 // The pixel look draws one canvas pixel to each, which the page then scales up in
 // whole steps so every pixel stays square. The other looks draw up to three.
 import { feel } from '../shared/epic.js';
+import { MARKS } from '../shared/gesture.js';
 import { WORLD, BUILDINGS, PROPS, BRIDGES, PLACES, RIVER, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS } from './layout.js';
 import { CHUNK } from './ground.js';
 import { quickSampler, GRASS } from './terrain.js';
@@ -125,6 +126,24 @@ export function createView(canvas, { atlas, trees }) {
     ctx.drawImage(sheet, frame * CELL_W * k, (top + row * CELL_H) * k, CELL_W * k, CELL_H * k, 0, 0, CELL_W, CELL_H);
     ctx.restore();
   };
+  const inks = Object.fromEntries(Object.entries(MARKS).map(([name, [path, colour]]) => [name, [new Path2D(path), colour]]));
+  /** Draw someone mid-gesture: `a` is what manners.js says they are doing, `way` is
+   *  1 if they face right, and `high` is how tall they stand. */
+  function posed(a, x, y, way, high, run) {
+    if (!a) { run(); return; }
+    const px = snap(x - view.x), py = snap(y - view.y);
+    ctx.save();
+    ctx.translate(px + snap(a.x * way * high * 0.01), py - snap(a.y * high * 0.01));
+    ctx.rotate((a.tilt * way * Math.PI) / 180); ctx.scale(a.wide, a.tall); ctx.translate(-px, -py);
+    run();
+    ctx.restore();
+    if (!a.mark) return;
+    const [path, colour] = inks[a.mark], pop = Math.min(1, a.age / 0.16), k = 0.5 * pop * (a.age < 0.3 ? 1 + Math.sin(a.age * 10) * 0.3 : 1);
+    ctx.save();
+    ctx.translate(px + way * high * 0.1, py - high * 1.12); ctx.scale(k, k); ctx.translate(-12, -12);
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1d1026'; ctx.stroke(path); ctx.fillStyle = colour; ctx.fill(path);
+    ctx.restore();
+  }
   /** Someone from the story, who is drawn from their portrait. */
   const person = (img, pose, x, y, h) => { const w = (h * 580) / 660; if (seenAt(x, y, w, h) && img.naturalWidth) ctx.drawImage(img, pose * 580, 0, 580, 660, snap(x - w / 2 - view.x), snap(y - h - view.y), w, h); };
   const seenAt = (x, y, w, h) => x + w > view.x && x - w < view.x + view.w && y + 20 > view.y && y - h < view.y + view.h;
@@ -202,7 +221,7 @@ export function createView(canvas, { atlas, trees }) {
       list.push([p.y, () => {
         shade(p.x, p.y - 1, 11);
         const top = atlas.folk.indexOf(`${p.kind === 'zombie' ? 'z' : 'c'}-${p.look}`) * CELL_H * 5;
-        walker(look.folk, top, { ...p, x: p.x + (p.hit ? Math.sin(time * 60) * 2 : 0) }, frame(p, p.kind === 'zombie' ? 6 : 10));
+        posed(s.acting(p), p.x, p.y, Math.cos(p.face) < 0 ? -1 : 1, 56, () => walker(look.folk, top, { ...p, x: p.x + (p.hit ? Math.sin(time * 60) * 2 : 0) }, frame(p, p.kind === 'zombie' ? 6 : 10)));
         if (p.kind === 'zombie' && p.maxDoses > 1 && p.doses < p.maxDoses) for (let i = 0; i < p.maxDoses; i++) { ctx.fillStyle = paint.doses[i < p.maxDoses - p.doses ? 0 : 1]; ctx.fillRect(snap(p.x - view.x) - p.maxDoses * 2 + i * 4, snap(p.y - view.y) - 58, 3, 3); }
       }]);
     }
@@ -214,19 +233,19 @@ export function createView(canvas, { atlas, trees }) {
     for (const g of s.things) {
       if (!seen(g.x, g.y, 14, 60)) continue;
       if (g.kind === 'scrap') list.push([g.y, () => scrap(g)]);
-      else if (g.kind === 'founder') { if (s.founder?.complete) list.push([g.y, () => { shade(g.x, g.y - 1, 11); person(s.founder, 2, g.x, g.y, 58); }]); } else list.push([g.y + 1, () => paint.pin(ctx, snap(g.x - view.x), snap(g.y - 22 - view.y + Math.sin(time * 4) * 2), true)]);
+      else if (g.kind === 'founder') { if (s.founder?.complete) list.push([g.y, () => { shade(g.x, g.y - 1, 11); posed(s.acting('founder'), g.x, g.y, -1, 58, () => person(s.founder, 2, g.x, g.y, 58)); }]); } else list.push([g.y + 1, () => paint.pin(ctx, snap(g.x - view.x), snap(g.y - 22 - view.y + Math.sin(time * 4) * 2), true)]);
     }
     if (s.giant?.complete) list.push([1040, () => { person(s.giant, 1, 1010, 1040 + (feel.calm ? 0 : Math.sin(time * 0.8) * 3), 250); wash(1010, 1036); }]);
-    for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) list.push([y, () => { shade(x, y - 1, 10); sprite(name.toLowerCase(), x, y, false, s.rescued(name) ? 0 : Math.round(Math.abs(Math.sin(time * 9)) * -2)); }]);
-    for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (s.rivalOut(id)) list.push([y, () => { shade(x, y - 1, 11); sprite(`r-${id}`, x, y, false, Math.sin(time * 2 + x) > 0.4 ? 1 : 0); }]);
+    for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) list.push([y, () => { const a = s.acting(name.toLowerCase()); shade(x, y - 1, 10); posed(a, x, y, hero.x < x ? -1 : 1, 56, () => sprite(name.toLowerCase(), x, y, false, a || s.rescued(name) ? 0 : Math.round(Math.abs(Math.sin(time * 9)) * -2))); }]);
+    for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (s.rivalOut(id)) list.push([y, () => { const a = s.acting(`r-${id}`); shade(x, y - 1, 11); posed(a, x, y, hero.x < x ? -1 : 1, 58, () => sprite(`r-${id}`, x, y, false, !a && Math.sin(time * 2 + x) > 0.4 ? 1 : 0)); }]);
     SIGN_SPOTS.forEach(([x, y]) => list.push([y, () => paint.post(ctx, snap(x - view.x), snap(y - view.y))]));
     list.push([pet.y, () => {
       shade(pet.x, pet.y - 1, 6);
       const lift = pet.flies ? 25 + Math.sin(time * 4) * 3 : Math.abs(Math.sin(time * 8)) * (pet.going ? 4 : 0);
       const name = pet.id === 'repeat' ? (pet.shout > 0 ? 'repeat5' : `repeat${[0, 1, 2, 1][Math.floor(time * 11) % 4]}`) : `p-${pet.id}`;
-      sprite(name, pet.x, pet.y - lift, pet.left, 0, PETS.includes(pet.id) ? petArt(pet.id) : art(name));
+      posed(s.acting(pet), pet.x, pet.y - lift, pet.left ? -1 : 1, 26, () => sprite(name, pet.x, pet.y - lift, pet.left, 0, PETS.includes(pet.id) ? petArt(pet.id) : art(name)));
     }]);
-    list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor(hero.stride % FRAMES) : 0); }]);
+    list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); posed(s.acting(hero), hero.x, hero.y, Math.cos(hero.face) < -0.01 ? -1 : 1, 60, () => walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor(hero.stride % FRAMES) : 0)); }]);
     list.sort((a, b) => a[0] - b[0]);
     for (const [, run] of list) run();
 

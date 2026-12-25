@@ -194,6 +194,7 @@ To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/story.js`, `data/story.json` | Where the player is in the story, and every word of it |
 | `src/story`, `assets/story` | The scene player, who's in it and their pictures |
+| `src/shared/gesture.js`, `assets/story/poses` | How everyone moves when they talk, and the picture for each pose. A line without a gesture gets one that suits its words |
 | `src/town/story.js` | The story in town: the goal, favours, scraps and the Case file |
 | `src/modes/finale`, `assets/finale` | The last boss |
 | `src/shared/pages.js`, `modes.js` | The page each mode lives on, the way back to town, and what a job pays |
