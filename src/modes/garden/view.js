@@ -290,14 +290,29 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     }
   }
 
+  /** A wilted copy of a herb's painting. Made once each: filtering a painting
+   *  afresh every frame is far too slow for a full bed on a phone. */
+  function wilted(name, look, filter) {
+    const key = `${name} ${look}`;
+    if (!art[key] && art[name]) {
+      const copy = document.createElement('canvas');
+      copy.width = art[name].width; copy.height = art[name].height;
+      const k = copy.getContext('2d');
+      k.filter = filter; k.drawImage(art[name], 0, 0);
+      art[key] = copy;
+    }
+    return key;
+  }
+
   function drawHerb(s, h) {
     const kind = HERBS[h.kind], p = at(h.c, h.r + 0.86);
     const grown = Math.min(1, 0.45 + h.age * 1.4), swing = swings.get(h.id) ?? 0, off = !working(s, h);
     shadow(p, 0.34);
     c.save();
-    if (off || h.dry) c.filter = off ? 'grayscale(.8) brightness(.75)' : 'sepia(.7) brightness(.95)';
+    let name = `herb-${h.kind}`;
+    if (off) name = wilted(name, 'off', 'grayscale(.8) brightness(.75)'); else if (h.dry) name = wilted(name, 'dry', 'sepia(.7) brightness(.95)');
     const sway = calm ? 0 : Math.sin(clock * 1.7 + h.id) * 0.025;
-    sprite(`herb-${h.kind}`, p.x, p.y, cell.h * TALL[h.kind] * grown * (h.wild ? 0.88 : 1), {
+    sprite(name, p.x, p.y, cell.h * TALL[h.kind] * grown * (h.wild ? 0.88 : 1), {
       turn: sway + (h.kind === 'teatree' ? swing * 0.22 : 0) + (1 - h.health / kind.health) * 0.16,
       sx: 1 + swing * 0.05, sy: 1 - swing * 0.09 + (kind.fuse ? Math.sin(h.age * 30) * 0.05 : 0),
     });

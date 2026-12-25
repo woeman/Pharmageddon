@@ -223,6 +223,16 @@ test('progress survives a reload, and copes with a broken save', () => {
   assert.equal(openProgress(storage).night('n1'), 0);
 });
 
+test('a damaged save cannot hand out nonsense shed levels', () => {
+  const saved = { nights: { n1: 1, n2: 'x', n3: 9 }, shed: { compost: 'z', worms: 99, paling: 2, gnome: 1 }, overtime: 'q' };
+  const p = openProgress({ getItem: () => JSON.stringify(saved), setItem() {} });
+  assert.deepEqual([p.night('n1'), p.night('n2'), p.night('n3'), p.overtime, p.sione], [1, 0, 0, 0, false]);
+  assert.deepEqual(p.shed, { paling: 2 });
+  p.overtime = 3;
+  assert.equal(p.overtime, 3);
+  assert.equal(createGarden(NIGHTS[0], { shed: p.shed }).spite, RULES.spite);
+});
+
 test('every night can be won without the shed, and never by doing nothing', () => {
   NIGHTS.forEach((night, i) => {
     const options = { herbs: herbsFor(i), sione: i > 6 };
