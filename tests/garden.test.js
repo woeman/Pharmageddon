@@ -206,6 +206,7 @@ test('every herb, zombie and painting the nights need exists', () => {
   }
   assert.deepEqual(NIGHTS.map((n) => n.herb).filter(Boolean).sort(), Object.keys(HERBS).sort());
   for (const who of ['bowls', 'gym', 'tradie', 'tourist', 'council', 'sione', 'boss']) for (const state of ['zombie', 'cured']) assert.ok(existsSync(new URL(`../assets/garden/${state}-${who}.webp`, import.meta.url)), `${state}-${who}`);
+  for (const look of [1, 2, 3, 4]) for (const art of ['hero', 'poster']) assert.ok(existsSync(new URL(`../assets/garden/${art}-${look}.webp`, import.meta.url)), `${art}-${look}`);
   for (const u of Object.values(SHED)) assert.equal(u.cost.length, u.max);
 });
 
