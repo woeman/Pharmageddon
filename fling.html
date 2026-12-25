@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Take Two and Fling</title>
+<meta name="claude:search" content="Take Two and Fling, a cheeky physics launcher from the game Pharmageddon. A very serious pharmacist stands on a riverside cliff at sunset and bats giant fizzy tablets at zombie party boats. Drag back and let go to fling, and the foam cures whoever it touches. Twelve levels of floating, tipping, toppling boats in bold retro manga colours.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a1d7a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@500;700&display=swap">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/fling/fling.css">
+</head>
+<body>
+<canvas id="river" tabindex="0" aria-label="The river below the cliffs. Arrow keys aim, space flings."></canvas>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="money"><span id="till">$0</span></div>
+    <div class="shift"><span id="level"></span><small id="left"></small></div>
+    <button id="redo" class="round" aria-label="Start this boat again"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M5.5 8.5A8 8 0 1 1 4 13"/><path d="M5 3v6h6" stroke-linejoin="round"/></svg></button>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="banner" role="status"></p>
+  <p id="tip"></p>
+  <div id="tray"><div id="queue"></div><p><b id="med"></b><span id="label"></span></p></div>
+</div>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/fling/main.js"></script>
+</body>
+</html>

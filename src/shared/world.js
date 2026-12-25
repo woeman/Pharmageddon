@@ -15,6 +15,7 @@ export function readWorld(raw) {
     chain: data.chain,
     lines: data.lines,
     interns: data.interns,
+    medicines: data.medicines,
     mode: (id) => data.modes.find((m) => m.id === id),
     zombieName: (type) => folk[type]?.name ?? type,
     curedLine: (type) => folk[type]?.cured_line ?? '',

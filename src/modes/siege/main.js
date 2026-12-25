@@ -4,6 +4,7 @@ import { ZOMBIES } from '../../shared/zombies.js';
 import { loadArt } from '../../shared/sprites.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { modeLinks } from '../../shared/modes.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
@@ -48,6 +49,7 @@ function titleScreen() {
     <p>Tap zombies to dose them. Cured zombies become paying customers. Tap those too, and sell them some sunscreen.</p>
     ${saved}
     <button class="go" id="start">Open the pharmacy</button>
+    ${modeLinks(world, 'siege')}
   </div></div>`, { start: newGame }, false);
 }
 
