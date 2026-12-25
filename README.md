@@ -56,7 +56,8 @@ After adding or changing game files, run `npm run offline` to update the list th
 | --- | --- |
 | `src/shared/zombies.js` | The zombie roster and how dosing works, for every mode |
 | `src/shared/economy.js` | Sale prices, streaks and the saved business, for every mode |
-| `src/shared/sprites.js` | Character drawing: paintings from `assets/characters`, with drawn stand-ins |
+| `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
+| `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, and the links between them |

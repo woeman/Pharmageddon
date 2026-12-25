@@ -1,7 +1,8 @@
 // Runs siege defence in the page: input, screens and the frame loop.
 import { openBusiness, comboMultiplier } from '../../shared/economy.js';
 import { ZOMBIES } from '../../shared/zombies.js';
-import { loadArt } from '../../shared/sprites.js';
+import { heroReveal, loadArt } from '../../shared/sprites.js';
+import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { modeLinks } from '../../shared/modes.js';
@@ -17,7 +18,6 @@ let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
-loadArt();
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'siege-calm', 'siege-frantic', 'boss'];
 const world = await loadWorld();
@@ -42,9 +42,11 @@ const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 
 function titleScreen() {
+  const look = heroStage(storage);
+  loadArt('', look);
   $('hud').hidden = true;
   const saved = business.cures ? `<p>${business.cures} cured so far. $${business.cash} in the bank.</p>` : '';
-  show(`<div class="title"><div class="card">
+  show(`<div class="title look-${look}"><div class="card">
     <h1>Pharmageddon</h1>
     <h2>${mode.name}</h2>
     <p>Tap zombies to dose them. Cured zombies become paying customers. Tap those too, and sell them some sunscreen.</p>
@@ -56,6 +58,7 @@ function titleScreen() {
 }
 
 function newGame() {
+  loadArt('', heroStage(storage));
   game = createSiege();
   banked = false;
   view.clear();
@@ -95,6 +98,7 @@ function shopScreen(focus) {
 }
 
 function endScreen(won) {
+  const look = heroStage(storage);
   let record = false;
   if (!banked) {
     record = business.bank('siege', { cash: game.till, cures: game.cures, takings: game.takings });
@@ -109,6 +113,7 @@ function endScreen(won) {
       <dt>Longest streak</dt><dd>${game.bestCombo}</dd>
       <dt>Left over, banked for the business</dt><dd>$${game.till}</dd>
     </dl>
+    ${heroReveal('', look, heroStage(storage))}
     <button class="go" id="again">Open again</button>
     <button class="go quiet" id="home">Back to the title</button>
   </div>`, { again: newGame, home: titleScreen });

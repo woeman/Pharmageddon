@@ -4,6 +4,7 @@ import { INK, drawFolk, drawHero, drawVial } from '../../shared/sprites.js';
 import { RULES } from './config.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
+const streets = {};
 const FONT = '"Bangers", "Impact", sans-serif';
 
 export function createView(canvas, { calm = false, curedLine = () => '' } = {}) {
@@ -34,7 +35,13 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     backdrop.width = canvas.width; backdrop.height = canvas.height;
     const b = backdrop.getContext('2d');
     b.scale(dpr, dpr);
-    if (W && H) paintBackdrop(b, W, H, stage, skyline(), counter());
+    if (W && H) paintBackdrop(b, W, H);
+  }
+
+  for (const name of ['tall', 'wide']) {
+    const img = new Image();
+    img.onload = () => { streets[name] = img; resize(); };
+    img.src = new URL(`../../../assets/siege/street-${name}.webp`, import.meta.url);
   }
 
   /** The zombie or customer under a tap. Zombies win, then the closest hit. */
@@ -182,7 +189,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     s.interns.forEach((_, i) => {
       const at = internSpot(i);
       c.save(); c.translate(at.x, at.y + 62 * k); c.scale(k * 0.95, k * 0.95);
-      drawFolk(c, ZOMBIES.intern.look, { time: clock * 0.4, phase: i, cured: true, skin: i % 2 ? '#8c5a3a' : '#f0c39a' });
+      drawFolk(c, ZOMBIES.intern.look, { time: clock * 0.4, phase: i, cured: true, flip: true, skin: i % 2 ? '#8c5a3a' : '#f0c39a' });
       c.restore();
       const beat = (clock * 0.5 + i * 0.5) % 1; // smitten, constantly
       c.globalAlpha = 1 - beat; c.fillStyle = '#ff3d7f'; c.font = `${22 * k}px sans-serif`; c.textAlign = 'center';
@@ -251,62 +258,18 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
   return { resize, draw, react, pick, spot, clear: () => { pills.length = floats.length = bits.length = 0; hits.clear(); } };
 }
 
-// The street at sunset. Painted once per resize.
-function paintBackdrop(c, W, H, stage, sky, counter) {
-  const mid = W / 2, u = H / 800;
-  const g = c.createLinearGradient(0, 0, 0, sky);
-  [[0, '#4a1d7a'], [0.35, '#c4246f'], [0.7, '#ff6a2b'], [1, '#ffc23a']].forEach(([at, col]) => g.addColorStop(at, col));
-  c.fillStyle = g; c.fillRect(0, 0, W, sky + 2);
-  c.save(); c.translate(mid + stage * 0.12, sky - 78 * u); // rays, then sun
-  c.fillStyle = 'rgba(255,214,120,.16)';
-  for (let i = 0; i < 16; i++) { c.rotate(Math.PI / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(-W, -W * 0.11 - 30); c.lineTo(-W, W * 0.05); c.fill(); }
-  c.fillStyle = '#ffe45c'; c.beginPath(); c.arc(0, 0, 62 * u, 0, 7); c.fill(); c.restore();
-  c.lineCap = 'round';
-  for (let i = 0; i < 9; i++) { // ribbon clouds
-    c.strokeStyle = ['#8a2590', '#e23a68', '#ff8a3c'][i % 3]; c.lineWidth = (5 + (i % 4) * 3) * u;
-    const y = (0.12 + i * 0.075) * sky, x = ((i * 0.37) % 1) * W; c.beginPath(); c.moveTo(x - 90 * u, y); c.quadraticCurveTo(x, y - 12 * u, x + 110 * u, y); c.stroke();
-  }
-  // River, towers and a cantilever bridge
-  c.fillStyle = '#5b2a86';
-  for (let x = -10, i = 0; x < W; i++) { const w = (18 + ((i * 7) % 5) * 6) * u, h = (22 + ((i * 13) % 7) * 11) * u; c.fillRect(x, sky - 14 * u - h, w - 3, h); x += w; }
-  c.fillStyle = '#ff9a3c'; c.fillRect(0, sky - 16 * u, W, 20 * u);
-  c.strokeStyle = INK; c.lineWidth = 3 * u;
-  const span = Math.max(W, stage) * 0.56, deck = sky - 26 * u;
-  c.beginPath(); c.moveTo(mid - span, deck); c.lineTo(mid + span, deck);
-  const top = (x) => deck - 7 * u - 40 * u * Math.max(0, 1 - Math.abs(Math.abs(x / span) - 0.5) * 3.2) ** 1.4;
-  for (let i = 0; i <= 28; i++) {
-    const x = -span + (i * span) / 14, nx = x + span / 14;
-    if (i < 28) { c.moveTo(mid + x, top(x)); c.lineTo(mid + nx, top(nx)); c.moveTo(mid + x, i % 2 ? deck : top(x)); c.lineTo(mid + nx, i % 2 ? top(nx) : deck); }
-  }
-  c.stroke();
-  for (const x of [-0.5, 0.5]) { c.fillStyle = INK; c.fillRect(mid + x * span - 6 * u, deck, 12 * u, 24 * u); }
-
-  // Verges and road
-  c.fillStyle = '#6b2f7d'; c.fillRect(0, sky, W, H);
-  const far = 0.25 * stage, near = 0.53 * stage;
-  const quad = (a, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(mid - a, sky); c.lineTo(mid + a, sky); c.lineTo(mid + b, counter + 4); c.lineTo(mid - b, counter + 4); c.fill(); };
-  quad(far * 1.25, near * 1.18, INK); quad(far * 1.2, near * 1.14, '#ff9e6b'); quad(far, near, '#7a4590');
-  for (let i = 0; i < 9; i++) { // centre line
-    const a = (i / 9) ** 1.6, b = ((i + 0.5) / 9) ** 1.6, y1 = mix(sky, counter, a), y2 = mix(sky, counter, b);
-    c.fillStyle = '#ffd9a0'; c.beginPath(); c.moveTo(mid - 1 - a * 5, y1); c.lineTo(mid + 1 + a * 5, y1); c.lineTo(mid + 1 + b * 5, y2); c.lineTo(mid - 1 - b * 5, y2); c.fill();
-  }
-  // Shopfronts and jacarandas down each side, far to near
-  const cols = ['#e2553f', '#2a9d94', '#f0a530', '#c2417d'];
-  for (let i = 0; i < 6; i++) {
-    const t = (i / 5) ** 1.4, y = mix(sky + 6 * u, counter - 30 * u, t), k = mix(0.35, 1.5, t) * u, edge = mix(far * 1.25, near * 1.18, (y - sky) / (counter - sky));
-    for (const s of [-1, 1]) {
-      c.save(); c.translate(mid + s * (edge + 6 * k), y); c.scale(s * k, k);
-      c.lineWidth = 4; c.strokeStyle = INK;
-      if ((i + (s > 0)) % 2) {
-        c.fillStyle = cols[(i + (s > 0 ? 1 : 0)) % 4]; c.fillRect(0, -110, 420, 114); c.strokeRect(0, -110, 420, 114);
-        c.fillStyle = '#ffe9a8'; for (let w = 14; w < 420; w += 54) { c.fillRect(w, -94, 34, 24); c.strokeRect(w, -94, 34, 24); }
-        for (let w = 0; w < 14; w++) { c.fillStyle = w % 2 ? '#fff' : '#ff3d7f'; c.fillRect(-10 + w * 31, -58, 31, 20); } c.strokeRect(-10, -58, 434, 20);
-      } else {
-        c.lineWidth = 16; c.beginPath(); c.moveTo(70, 4); c.quadraticCurveTo(62, -50, 78, -100); c.moveTo(66, -44); c.lineTo(30, -84); c.stroke();
-        for (const [r, col] of [[4, INK], [0, '#7a3fd0'], [-12, '#a873f0']]) { c.fillStyle = col;
-          for (const [x, yy, q] of [[20, -98, 34], [70, -128, 44], [120, -102, 38], [165, -124, 34], [66, -92, 34]]) { c.beginPath(); c.arc(x + (r < 0 ? -5 : 0), yy + (r < 0 ? -7 : 0), q + r, 0, 7); c.fill(); } }
-      }
-      c.restore();
-    }
+// The street at sunset. There is a tall painting and a wide one, both with the
+// horizon and counter where skyline() and counter() put them. Drawn once per resize.
+function paintBackdrop(c, W, H) {
+  c.fillStyle = '#4a1d7a'; c.fillRect(0, 0, W, H);
+  const wide = W / H >= 0.72, img = streets[wide ? 'wide' : 'tall'];
+  if (!img) return;
+  c.imageSmoothingQuality = 'high';
+  // Phones vary, so the tall one stretches to fit and its road always does too.
+  if (!wide) { c.drawImage(img, 0, 0, W, H); return; }
+  const w = (H * img.width) / img.height, left = (W - w) / 2;
+  c.drawImage(img, left, 0, w, H);
+  if (left > 0) for (const x of [left, left + w]) { // very wide screens: more of the same street, mirrored
+    c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(img, x === left ? 0 : -w, 0, w, H); c.restore();
   }
 }
