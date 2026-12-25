@@ -1,5 +1,5 @@
 // Made by `npm run offline`. Do not edit by hand.
-// Fingerprint: 9309638fdc8c90c5
+// Fingerprint: 5322094004b526b3
 self.OFFLINE_FILES = [
   "./",
   "assets/audio/audio.json",
@@ -18,6 +18,12 @@ self.OFFLINE_FILES = [
   "assets/audio/croak.mp3",
   "assets/audio/cure.mp3",
   "assets/audio/dose.mp3",
+  "assets/audio/epic-boss.mp3",
+  "assets/audio/epic-combo.mp3",
+  "assets/audio/epic-heavy.mp3",
+  "assets/audio/epic-ready.mp3",
+  "assets/audio/epic-strike.mp3",
+  "assets/audio/epic-wind.mp3",
   "assets/audio/fling.mp3",
   "assets/audio/foil.mp3",
   "assets/audio/garden-calm.mp3",
@@ -646,6 +652,8 @@ self.OFFLINE_FILES = [
   "src/modes/tower/tower.css",
   "src/modes/tower/view.js",
   "src/shared/economy.js",
+  "src/shared/epic.css",
+  "src/shared/epic.js",
   "src/shared/fonts.css",
   "src/shared/install.js",
   "src/shared/modes.js",

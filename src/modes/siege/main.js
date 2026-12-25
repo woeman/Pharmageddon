@@ -5,28 +5,34 @@ import { heroReveal, loadArt } from '../../shared/sprites.js';
 import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
-import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
+import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, legend as strike, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
 import { offerInstall } from '../../shared/install.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'siege-calm', 'siege-frantic', 'boss'];
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'siege-calm', 'siege-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('siege');
-const view = createView($('street'), { calm, curedLine: world.curedLine });
+const view = createView($('street'), { curedLine: world.curedLine });
 let game = createSiege();
 let paused = false;
 let banked = false;
 let wait = 0; // a beat between the end of a shift and its results
+const legend = createLegend({
+  id: 'siege', worth: 1 / 280, line: 'This counter does not close.',
+  image: () => new URL(`../../../assets/characters/hero-${heroStage(storage)}-swing.webp`, import.meta.url),
+  live: () => game.phase === 'shift' && !paused && panel.matches(':empty'),
+  strike: () => strike(game),
+});
 
 // ---- Screens ------------------------------------------------------------
 function show(html, actions = {}, dim = true) {
@@ -68,6 +74,7 @@ function newGame() {
   game = createSiege({ perks: business.perks() });
   banked = false;
   view.clear();
+  legend.fresh();
   nextShift();
 }
 
@@ -106,6 +113,7 @@ function shopScreen(focus) {
 function endScreen(won) {
   const look = heroStage(storage);
   let record = false;
+  legend.save();
   if (!banked && (game.cures || game.takings)) { // walking straight out isn't a day's work
     record = business.bank('siege', { cash: game.till, cures: game.cures, takings: game.takings });
     banked = true;
@@ -146,8 +154,9 @@ function pause() {
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="quit">Close up and bank the till</button>
-  </div>`, { resume, sound: toggleSound, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
@@ -176,13 +185,17 @@ function drawHud() {
 
 // ---- Events from the rules ----------------------------------------------
 function handle(e) {
+  if (e.type === 'cure') { legend.cure(); e.tier = impact.streak(game.combo); }
   view.react(e, game);
   if (e.type === 'shift') banner(game.shift === SHIFTS.length ? world.lines.hero_last_wave[0] : e.title);
   if (e.type === 'boss') { banner(world.zombieName(e.z.type)); sound.play('groan-hungry', -7); }
   if (e.type === 'internJoins') { const i = world.interns[(game.interns.length - 1) % world.interns.length];
     banner(`${i.name}, ${i.age}, joins. Smitten by: ${i.smitten_by}`, 3600); sound.play('sting-cured'); }
   if (e.type === 'slam') banner('Pharmageddon!', 900);
-  if (e.type === 'cure') sound.play('cure', Math.min(game.combo, 24) / 3);
+  if (e.type === 'cure') {
+    sound.play('cure', Math.min(game.combo, 24) / 3);
+    if (ZOMBIES[e.z.type].boss) sound.play('epic-boss');
+  }
   if (['dose', 'sale', 'upsell', 'raid', 'slam', 'shoo'].includes(e.type)) sound.play(e.type);
   if (e.type === 'braced') { banner('The shelf braces held', 1100); sound.play('slam', 5); }
   if (e.type === 'stolen') sound.play('raid');
@@ -192,7 +205,7 @@ function handle(e) {
 
 // ---- Input --------------------------------------------------------------
 $('street').addEventListener('pointerdown', (e) => {
-  if (paused || game.phase !== 'shift' || e.button > 0) return;
+  if (paused || legend.busy || game.phase !== 'shift' || e.button > 0) return;
   e.preventDefault();
   sound.unlock();
   const target = view.pick(game, e.clientX, e.clientY);
@@ -239,18 +252,21 @@ function soundtrack(dt) {
 // ---- Loop ---------------------------------------------------------------
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  let dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) {
+  legend.update();
+  if (!paused && !legend.busy) {
+    const real = dt;
+    dt = impact.time(dt);
     step(game, dt);
     for (const e of game.events.splice(0)) handle(e);
-    if (wait > 0 && (wait -= dt) <= 0) {
+    if (wait > 0 && (wait -= real) <= 0) {
       if (game.phase === 'closed') endScreen(false);
       else if (game.phase === 'won') wonScreen();
       else shopScreen();
       settle();
     }
-    soundtrack(dt);
+    soundtrack(real);
     view.draw(game, dt);
     drawHud();
   }
@@ -261,4 +277,4 @@ titleScreen();
 requestAnimationFrame(frame);
 
 // For the browser test and for poking at in the console.
-window.siege = { get game() { return game; }, view };
+window.siege = { get game() { return game; }, view, legend };

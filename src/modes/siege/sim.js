@@ -213,3 +213,12 @@ export function buyUpgrade(s, key) {
   if (key === 'restock') s.shelves += 1;
   return true;
 }
+
+/** Maximum Daily Dose: cures everybody on the street, and takes 40% of a
+ *  boss's doses. */
+export function legend(s) {
+  if (s.phase !== 'shift') return false;
+  s.events.push({ type: 'legend' });
+  for (const z of zombies(s)) give(s, z, ZOMBIES[z.type].boss ? Math.ceil(z.maxDoses * 0.4) : z.doses);
+  return true;
+}

@@ -510,5 +510,29 @@
    0,
    6
   ]
+ },
+ "epic-ready": {
+  "file": "epic-ready.mp3",
+  "seconds": 0.95
+ },
+ "epic-wind": {
+  "file": "epic-wind.mp3",
+  "seconds": 1.1
+ },
+ "epic-strike": {
+  "file": "epic-strike.mp3",
+  "seconds": 1.8
+ },
+ "epic-heavy": {
+  "file": "epic-heavy.mp3",
+  "seconds": 0.36
+ },
+ "epic-combo": {
+  "file": "epic-combo.mp3",
+  "seconds": 0.5
+ },
+ "epic-boss": {
+  "file": "epic-boss.mp3",
+  "seconds": 2.1
  }
 }
