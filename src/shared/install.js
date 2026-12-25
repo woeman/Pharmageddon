@@ -14,6 +14,9 @@ const installed = () => navigator.standalone || matchMedia('(display-mode: stand
 const roomy = () => !matchMedia('(pointer: coarse)').matches && !navigator.connection?.saveData;
 let wants = installed() || roomy() ? 'all' : 'page', saved = null;
 
+const first = [];
+/** Hold off saving until this promise is settled too, for a page with a few very big files. */
+export const saveAfter = (promise) => { first.push(promise); };
 /** Resolves once nothing new has finished downloading for a few seconds. */
 async function settled() {
   for (let before = -1, now = 0; before !== now || document.readyState !== 'complete';) {
@@ -24,6 +27,7 @@ async function settled() {
 }
 async function keepSaving() {
   await settled();
+  await Promise.allSettled(first);
   await navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url));
   const ask = async () => {
     if (saved === wants || document.hidden) return;

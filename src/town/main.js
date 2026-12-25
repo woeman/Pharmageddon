@@ -4,7 +4,7 @@ import { heroStage, readSave, reputation, staff, STAGES } from '../shared/progre
 import { loadWorld } from '../shared/world.js';
 import { sound } from '../shared/sound.js';
 import { PAGES, pageFor } from '../shared/modes.js';
-import { offerInstall } from '../shared/install.js';
+import { offerInstall, saveAfter } from '../shared/install.js';
 import { START, PLACES, AREAS, BUILDINGS, PROPS, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, WORLD } from './layout.js';
 import { buildGrid, scatterTrees, route, move, nearestFree } from './walk.js';
 import { createFolk } from './folk.js';
@@ -552,6 +552,7 @@ async function arrive() {
 theme(town.data.look);
 let ready = arrive();
 ready.catch(() => {}); // open() deals with it
+saveAfter(ready);
 // Coming back from a game skips the title.
 let back = false;
 try { back = visit?.getItem('pharmageddon.town.open') === '1'; } catch { /* fine */ }
