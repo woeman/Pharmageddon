@@ -34,12 +34,16 @@ let beats = [], wait = 0, now = null;
 const planFor = (i) => SHIFTS[i] ?? lateNight(i - SHIFTS.length);
 
 // ---- Screens ----------------------------------------------------------------
+let shownAt = 0;
 function show(html, actions = {}, dim = true) {
+  shownAt = performance.now();
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
+// A double tap shouldn't press whatever turns up where the last button was.
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
@@ -68,12 +72,12 @@ function shiftsScreen() {
   show(`<div class="card">
     <h2>Pick a shift</h2>
     <p>Gold windows are done. A teal glow means nobody got through the door.</p>
-    <div class="shifts">${buttons}<button class="pane long" id="late" ${done ? '' : 'disabled'}>Late night trading<small>${progress.late ? `Best: night ${progress.late}` : 'after shift 12'}</small></button></div>
+    <div class="shifts">${buttons}<button class="pane long" id="late" ${done ? '' : 'disabled'}>Late night trading<small>${progress.late ? `Done: night ${progress.late}. Carry on from there` : 'after shift 12'}</small></button></div>
     <button class="go" id="stock">Stockroom, $${business.cash} to spend</button>
     <button class="go quiet" id="home">Back to the title</button>
   </div>`, {
     ...Object.fromEntries(SHIFTS.map((_, i) => [`shift-${i}`, () => introScreen(i)])),
-    late: () => introScreen(SHIFTS.length), stock: stockScreen, home: titleScreen,
+    late: () => introScreen(SHIFTS.length + progress.late), stock: stockScreen, home: titleScreen,
   });
 }
 
@@ -114,6 +118,7 @@ function introScreen(i) {
 function startShift(i) {
   index = i;
   demo = false; paused = false;
+  arm(false);
   game = createShop(planFor(i), { stock: progress.stock, perks: business.perks(), fergus: progress.fergus });
   open();
   hide();
@@ -125,7 +130,7 @@ function startShift(i) {
 }
 /** Put a new game on the shelf. */
 function open() {
-  beats = []; wait = 0.75; drag = null;
+  beats = []; wait = 0.75; drag = null; next = null;
   now = { folk: game.folk, hinges: game.hinges, braces: game.braces, till: 0, charge: game.charge, combo: 0, left: game.total };
   view.reset(game);
   view.chatty = !demo;
@@ -187,9 +192,14 @@ function resume() { paused = false; sound.unlock(); hide(); }
 // ---- Playing -------------------------------------------------------------------
 const ready = () => !paused && !demo && game?.phase === 'open' && !beats.length && wait <= 0;
 function play(list) { beats.push(...list); view.hint = null; }
+/** The rules are done and the last pills are rolling to a stop, so a quick
+ *  player can already start the next swipe. */
+const settled = () => !paused && !demo && game?.phase === 'open' && beats.every((b) => b.type === 'climb');
+let next = null; // a swipe made while things settle
 function go(a, way) {
-  if (!ready()) return;
   view.held = null; drag = null; view.drag = null;
+  if (!ready()) { next = settled() ? { a, way } : null; return; }
+  next = null;
   play(swipe(game, a, way));
 }
 function arm(on) { armed = on; $('pestle').classList.toggle('on', on); $('pestle').setAttribute('aria-pressed', on); }
@@ -214,7 +224,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const i = view.pick(e.clientX, e.clientY);
   if (i < 0) { view.held = null; arm(false); return; }
   if (armed) { whack(i); return; }
-  if (!ready()) return;
+  if (!settled()) return;
   // Tap one, then the one beside it, works as well as swiping.
   const from = view.held, way = from !== null && Object.keys(WAYS).find((w) => beside(game, from, w) === i);
   if (way) { go(from, way); return; }
@@ -301,6 +311,7 @@ function act(e) {
       if (e.bursts.length) sound.play('splash');
       if (e.sugar) sound.play('sting-cured');
       if (e.given.length) sound.play('dose', 4);
+      else if (index === 0 && e.chain === 1) once('bubble', 'Match the pill in their bubble to cure them');
       for (const q of e.cured) {
         sound.play('cure', Math.min(now.combo, 12) / 2); sound.play('sale');
         if (q.type === 'intern' && !progress.fergus) banner('Fergus is himself again!', 2400);
@@ -342,6 +353,7 @@ function soundtrack(dt) {
 let last = performance.now();
 function tick(dt) {
   if (wait > 0) wait -= dt;
+  if (next && ready()) go(next.a, next.way);
   if (wait <= 0 && beats.length) { act(beats.shift()); if (!beats.length && game.phase === 'open') suggest(); }
   else if (wait <= 0 && game.phase !== 'open') {
     if (demo) backdropGame(); else endScreen(game.phase === 'won');

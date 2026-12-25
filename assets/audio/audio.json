@@ -235,6 +235,30 @@
   "beatsPerBar": 4,
   "swapBeats": 1
  },
+ "chase-honk": {
+  "file": "chase-honk.mp3",
+  "seconds": 1.1
+ },
+ "chase-peck": {
+  "file": "chase-peck.mp3",
+  "seconds": 0.95
+ },
+ "chase-calm": {
+  "file": "chase-calm.mp3",
+  "seconds": 32.727,
+  "loopStart": 0.25,
+  "loopEnd": 32.977292,
+  "bpm": 176,
+  "beatsPerBar": 4
+ },
+ "chase-frantic": {
+  "file": "chase-frantic.mp3",
+  "seconds": 32.727,
+  "loopStart": 0.25,
+  "loopEnd": 32.977292,
+  "bpm": 176,
+  "beatsPerBar": 4
+ },
  "tower-bin": {
   "file": "tower-bin.mp3",
   "seconds": 1.25

@@ -2,11 +2,13 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
+const KEY = 'pharmageddon.muted';
 let muted = false;
+try { muted = localStorage.getItem(KEY) === '1'; } catch { /* blocked: sound on */ }
 let list = null;
 const buffers = {};
 let playing = null; // { name, source, gain, level, startedAt }
@@ -34,7 +36,11 @@ export const sound = {
   /** What this mode wants loaded. Set before the first unlock(). */
   names: [],
   get muted() { return muted; },
-  set muted(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; },
+  set muted(v) {
+    muted = v;
+    if (out) out.gain.value = v ? 0 : 1;
+    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* this visit only */ }
+  },
   /** Browsers only allow sound after a tap, so call this from one. */
   unlock() {
     try {
@@ -148,6 +154,8 @@ function hiss(from, to, at, length, volume) {
 }
 
 const BEEPS = {
+  'chase-honk': (pitch) => { const f = 2 ** (pitch / 12); note('sawtooth', 210 * f, 120 * f, 0, 0.42, 0.14); note('sawtooth', 214 * f, 96 * f, 0.36, 0.8, 0.16); hiss(700, 300, 0, 1, 0.12); },
+  'chase-peck': () => { note('sine', 190, 38, 0, 0.34, 0.5); hiss(900, 160, 0, 0.3, 0.5); note('square', 95, 50, 0, 0.1, 0.12); },
   'match-clear': (pitch) => { const f = 1175 * 2 ** (pitch / 12); note('sine', f, f, 0, 0.35, 0.12); note('sine', f * 2.7, f * 2.7, 0, 0.15, 0.04); },
   'match-roll': () => hiss(500, 300, 0, 0.35, 0.12),
   'match-bottle': () => [0, 0.2, 0.38, 0.54].forEach((t) => note('triangle', 320, 180, t, 0.12, 0.2)),

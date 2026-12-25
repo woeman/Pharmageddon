@@ -538,7 +538,7 @@
  },
  "battler": {
   "name": "Pecking Order",
-  "note": "Line meanings: win = the rival beats us, lose = we beat the rival, rematch = challenge after a loss, after = idle line once beaten. {PET}, {RIVAL} and {HERO} are filled in by the game. Ponyo's display name may change, so it appears only in his own entry.",
+  "note": "Line meanings: win = the rival beats us, lose = we beat the rival, rematch = challenge after a loss, after = idle line once beaten. {PET}, {RIVAL} and {HERO} are filled in by the game.",
   "rules": {
    "attitudes": {
     "brash": "steamrolls cute",
@@ -551,10 +551,10 @@
   },
   "pets": [
    {
-    "id": "ponyo",
-    "name": "Ponyo",
+    "id": "repeat",
+    "name": "Repeat",
     "species": "parrot",
-    "bio": "Ninety grams of menace who learned to talk at the pharmacy counter and means every word as a threat.",
+    "bio": "Ninety grams of menace, named after the prescription, who learned to talk at the pharmacy counter and means every word as a threat.",
     "look": "Tiny, round, fluffy yellow parrot with pink wings and cheeks, a scruffy pink crest, one notched eyebrow feather, a hard stare and a small teal intern lanyard",
     "signing_line": "SIGN HERE. AND HERE. AND HERE.",
     "smoko_line": "BACK IN FIVE MINUTES.",

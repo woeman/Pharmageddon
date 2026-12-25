@@ -46,12 +46,16 @@ const folkPic = (type, i = 0) => (type === 'ibis' ? pic('ibis', 3) : pic(`folk-$
 const gearPic = (kind, v = 1) => pic(`gear-${kind}-${v}`, framesOf(kind));
 
 // ---- Screens ----------------------------------------------------------------
+let shownAt = 0;
 function show(html, actions = {}, dim = true) {
+  shownAt = performance.now();
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
+// A double tap shouldn't press whatever turns up where the last button was.
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function indoors() { $('hud').hidden = $('tray').hidden = true; choose(null); }
