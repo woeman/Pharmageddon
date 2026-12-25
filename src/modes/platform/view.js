@@ -255,7 +255,7 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
     c.fillStyle = paper; c.fillRect(-1.2, -2.4, 2.4, 1.6); c.lineWidth = 0.06; c.strokeStyle = '#0c2f96'; c.strokeRect(-1.2, -2.4, 2.4, 1.6);
     rule(c, 0.03, '#0c2f96', -1.2, -1.98, 1.2, -1.98, -1.2, -1.62, -0.1, -1.62, -1.2, -1.24, -0.1, -1.24, -0.1, -1.98, -0.1, -0.8);
     text(c, 'THE BIG BRIDGE', 0, -2.18, 0.26, '#0c2f96', SHOUT);
-    text(c, `SHEET ${s.plan.no ?? ''}`, -0.65, -1.79, 0.2, '#0c2f96'); text(c, 'DRAWN: ASLEEP', -0.65, -1.42, 0.17, '#0c2f96'); text(c, 'CHECKED:', -0.65, -1.02, 0.18, '#0c2f96');
+    text(c, `SHEET ${s.plan.no ?? ''}`, -0.65, -1.79, 0.2, '#0c2f96'); text(c, 'DRAWN: ASLEEP', -0.65, -1.42, 0.135, '#0c2f96'); text(c, 'CHECKED:', -0.65, -1.02, 0.18, '#0c2f96');
     if (!stamped) { c.setLineDash([0.12, 0.09]); c.strokeStyle = open ? '#0a9c8f' : '#8fa3cc'; c.lineWidth = 0.05; c.strokeRect(0.02, -1.86, 1.06, 0.94); c.setLineDash([]); text(c, open ? 'STAMP' : 'NOT', 0.55, -1.52, 0.25, open ? '#0a9c8f' : '#8fa3cc', SHOUT); text(c, open ? 'HERE' : 'YET', 0.55, -1.23, 0.25, open ? '#0a9c8f' : '#8fa3cc', SHOUT); } else {
       const k = Math.min(1, (time - stamped) * 6), q = 1 + (1 - k) * 1.5; c.save(); c.translate(0.3, -1.45); c.rotate(-0.16); c.scale(q, q); c.globalAlpha = k; c.strokeStyle = '#0a9c8f'; c.lineWidth = 0.09; c.strokeRect(-1.2, -0.38, 2.4, 0.76); text(c, 'SIGNED OFF', 0, 0.03, 0.44, '#0a9c8f', SHOUT); c.restore(); c.globalAlpha = 1;
     }

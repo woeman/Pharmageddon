@@ -33,7 +33,7 @@ h1, h2 { text-shadow: none; } h2 { font-size: 33px; line-height: 1.05; text-wrap
 .look-3 { --poster: url(../../../assets/platform/poster-3.webp); }
 .look-4 { --poster: url(../../../assets/platform/poster-4.webp); }
 .title .card { text-shadow: 0 0 8px #0a1f70, 0 0 3px #0a1f70; }
-h1 { transform: none; font-size: clamp(32px, 10.4vw, 76px); color: #ffffff; margin-bottom: 4px; }
+h1 { transform: none; font-size: clamp(32px, 10.4vw, 62px); color: #ffffff; margin-bottom: 4px; }
 h1 + h2 { font-size: 28px; color: var(--teal); }
 .no { font-weight: 700; color: var(--teal); } .card .no { margin-bottom: 2px; }
 .go { border: 0; border-radius: 0; box-shadow: none; background: #ffffff; font-size: 25px; letter-spacing: 0; }
@@ -54,5 +54,9 @@ h1 + h2 { font-size: 28px; color: var(--teal); }
 .earned { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; } .earned li { display: flex; gap: 10px; align-items: center; opacity: .65; } .earned li.on { opacity: 1; font-weight: 700; } .earned li i { width: 18px; height: 18px; border: 2px dashed #9fc3ff; flex: none; } .earned li.on i { background: var(--teal); border: 2px solid #fff; }
 @media (max-width: 350px) { #run button { width: 62px; } .hits { grid-template-columns: 74px 84px; } #jump { width: 84px; height: 84px; } #slam { width: 74px; height: 74px; } }
 @media (max-height: 480px) { #hint { top: 62px; } #run button { height: 78px; } #jump { width: 84px; height: 84px; margin-bottom: 18px; } .hits { grid-template-columns: 78px 84px; } #slam { width: 76px; height: 76px; } }
+@media (max-height: 480px) and (orientation: landscape) {
+  .title { background: linear-gradient(90deg, #0a1f70f7 44%, #0a1f7000 66%), var(--poster) 100% 0 / 52% auto no-repeat, #0a1f70; }
+  .title .card { margin-left: 20px; margin-right: auto; width: min(400px, 48vw); } .title h1 { font-size: 44px; }
+}
 /* With a mouse and keyboard, the buttons only get in the way. */
 @media (hover: hover) and (pointer: fine) { body:not(.touch) #pad { display: none; } }

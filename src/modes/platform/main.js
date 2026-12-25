@@ -25,9 +25,9 @@ const view = createView(canvas, { calm, look: heroStage(storage), line: (t) => (
 const called = (type) => ({ priya: 'Priya', ibis: 'Bin chicken', rubber: 'The rubber' })[type] ?? world.zombieName(type);
 
 const CALM = 'platform-calm', FRANTIC = 'platform-frantic', GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['platform-clang', 'platform-bubble', 'platform-stamp', 'platform-rub', 'platform-snore', 'squawk', 'dose', 'cure', 'sale', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
+sound.names = ['platform-clang', 'platform-bubble', 'platform-stamp', 'platform-rub', 'platform-snore', 'blister', 'squawk', 'dose', 'cure', 'sale', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
 
-let game = null, index = 0, paused = false, live = false, tense = 0, over = 0, spare = 0;
+let game = null, index = 0, paused = false, live = false, tense = 0, over = 0, spare = 0, snoreAt = 0;
 const planFor = (i) => ({ ...(SHEETS[i] ?? variation(i - SHEETS.length)), no: i + 1 });
 
 // ---- Screens ----------------------------------------------------------------
@@ -120,7 +120,7 @@ function introScreen(i) {
 }
 
 function startSheet(i) {
-  index = i; paused = false; over = 0; tense = 0; spare = 0; hints.clear(); letGo();
+  index = i; paused = false; over = 0; tense = 0; spare = 0; snoreAt = 3; hints.clear(); letGo();
   view.setLook(heroStage(storage));
   game = createSheet(planFor(i), { gear: progress.gear, perks: business.perks() });
   hide();
@@ -307,6 +307,7 @@ function frame(now) {
     if (index === 0 && game.cures === 0 && h.ground && game.folk.some((z) => Math.abs(z.x - h.x) < 5 && Math.abs(z.y - h.y) < 1)) once('slam', touchy ? 'Jump, then press Pestle. The steel does the rest.' : 'Jump, then press the down arrow. The steel does the rest.');
     if (index === 0 && game.time > 40 && !game.scripts.some((p) => p.got)) once('stamp', 'Get to the title block and stamp it to finish.');
     if (game.folk.some((z) => ['awake', 'winding', 'charging'].includes(z.state) && Math.abs(z.x - h.x) < 9 && Math.abs(z.y - h.y) < 5) || game.boss?.doses) tense = 2; else tense = Math.max(0, tense - dt);
+    if (playing() && game.time > snoreAt && game.folk.some((z) => z.state === 'asleep' && Math.abs(z.x - h.x) < 6 && Math.abs(z.y - h.y) < 4)) { sound.play('platform-snore'); snoreAt = game.time + 7; }
     hud();
     if (over > 0 && (over -= dt) <= 0) { view.draw(dt); endScreen(game.phase === 'signed'); }
   }

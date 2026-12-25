@@ -77,6 +77,15 @@ export const ZOMBIES = {
     doses: 3, speed: 0.07, spend: 240, damage: 3, size: 1.15, boss: true,
     look: { shirt: '#26365c', hair: '#f4f4f0', suit: true },
   },
+  // Bus people: one who won't pay, and one who can't remember parking it.
+  evader: {
+    doses: 1, speed: 0.12, spend: 20, damage: 1, size: 0.95,
+    look: { shirt: '#3a3f55', hair: '#1f1a24' },
+  },
+  busdriver: {
+    doses: 2, speed: 0.05, spend: 60, damage: 1, size: 1.05,
+    look: { shirt: '#7fb2e5', hair: '#b9b4c4' },
+  },
   // The night crew on The Big Bridge, asleep on the job.
   nightshift: {
     doses: 1, speed: 0.05, spend: 14, damage: 1, size: 1,
