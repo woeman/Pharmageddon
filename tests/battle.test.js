@@ -9,9 +9,9 @@ import { seeded } from '../tools/balance.js';
 import { PLAYERS, career } from '../tools/balance-battle.js';
 
 const world = readWorld(JSON.parse(readFileSync(new URL('../data/world.json', import.meta.url), 'utf8')));
-const ponyo = () => makePet('ponyo');
+const repeat = () => makePet('repeat');
 /** A battle where the rival's pet is about to do what the test says. */
-function facing(plan, { rival = 'bulk', pets = [ponyo()], rng = seeded(1) } = {}) {
+function facing(plan, { rival = 'bulk', pets = [repeat()], rng = seeded(1) } = {}) {
   const b = createBattle({ rival, pets, rng });
   b.plan = plan;
   return b;
@@ -31,7 +31,7 @@ test('only the loser of a clash is hurt, and good timing helps either way', () =
   for (const [tap, bonus] of [['miss', 0], ['good', 1], ['perfect', 2]]) {
     const won = facing('cute'), lost = facing('brash');
     choose(won, 'brash'); land(won, tap);
-    assert.equal(won.foe.max - won.foe.puff, PETS.ponyo.brash + bonus);
+    assert.equal(won.foe.max - won.foe.puff, PETS.repeat.brash + bonus);
     assert.equal(mine(won).puff, mine(won).max);
     choose(lost, 'cute'); land(lost, tap);
     assert.equal(mine(lost).max - mine(lost).puff, RIVALS.bulk.brash - bonus);
@@ -40,12 +40,12 @@ test('only the loser of a clash is hurt, and good timing helps either way', () =
 });
 
 test('repeating a move wears it out, and changing it freshens it up', () => {
-  const p = ponyo();
+  const p = repeat();
   Object.assign(p, { last: 'brash', repeats: 2 });
-  assert.equal(power(p, 'brash'), PETS.ponyo.brash - 2);
-  assert.equal(power(p, 'sly'), PETS.ponyo.sly);
+  assert.equal(power(p, 'brash'), PETS.repeat.brash - 2);
+  assert.equal(power(p, 'sly'), PETS.repeat.sly);
   p.training = ['stale'];
-  assert.equal(power(p, 'brash'), PETS.ponyo.brash);
+  assert.equal(power(p, 'brash'), PETS.repeat.brash);
 });
 
 test('a signature needs full grit, beats any attitude and spends the grit', () => {
@@ -86,7 +86,7 @@ test('medicine is one of each, one a turn, and keeps the turn', () => {
 });
 
 test('the pet on call steps in once, tired, and the battle ends when both are out', () => {
-  const b = facing('brash', { pets: [ponyo(), makePet('possum')] });
+  const b = facing('brash', { pets: [repeat(), makePet('possum')] });
   assert.equal(b.pets[1].puff, Math.ceil(b.pets[1].max / 2));
   mine(b).puff = 1;
   choose(b, 'cute'); land(b);
@@ -96,18 +96,18 @@ test('the pet on call steps in once, tired, and the battle ends when both are ou
   mine(b).puff = 1; b.plan = 'brash';
   choose(b, 'cute'); land(b);
   assert.equal(b.phase, 'lost');
-  const s = facing('brash', { pets: [ponyo(), makePet('possum')] });
+  const s = facing('brash', { pets: [repeat(), makePet('possum')] });
   assert.ok(swap(s)); assert.ok(!swap(s));
 });
 
 test('tells are honest unless the pet is bluffing, and shift after a shuffle', () => {
-  const honest = createBattle({ rival: 'bulk', pets: [ponyo()], rng: seeded(5) });
+  const honest = createBattle({ rival: 'bulk', pets: [repeat()], rng: seeded(5) });
   for (let i = 0; i < 40; i++) {
     honest.foe.puff = honest.foe.max; mine(honest).puff = mine(honest).max; honest.foe.grit = 0;
     if (/\d$/.test(honest.tell)) assert.equal(honest.tell.slice(0, -1), honest.plan);
     choose(honest, 'brash'); land(honest);
   }
-  const b = createBattle({ rival: 'heritage', pets: [ponyo()], rng: seeded(5) });
+  const b = createBattle({ rival: 'heritage', pets: [repeat()], rng: seeded(5) });
   b.rival.bluff = b.rival.blank = 0;
   b.foe.puff = Math.floor(b.foe.max * 0.5); b.plan = 'cute';
   choose(b, 'brash'); land(b);
@@ -153,31 +153,40 @@ test('training never goes past its limit', () => {
 
 test('the roster remembers, starts with the parrot, and survives a bad save', () => {
   const store = shelf(), r = openRoster(store);
-  assert.equal(r.active, 'ponyo');
+  assert.equal(r.active, 'repeat');
   assert.ok(r.recruit('possum', 5)); assert.ok(!r.recruit('possum'));
   r.win('bulk'); r.lead('possum'); r.jot('possum', 'sly0', 'sly');
   const again = openRoster(store);
-  assert.equal(again.active, 'possum'); assert.equal(again.onCall, 'ponyo');
+  assert.equal(again.active, 'possum'); assert.equal(again.onCall, 'repeat');
   assert.equal(again.beaten('bulk'), 1);
   assert.deepEqual(again.note('possum', 'sly0'), ['sly']);
   for (const junk of ['{', 'null', '[]', '{"active":"yeti","pets":5,"beaten":null}']) {
-    assert.equal(openRoster({ getItem: () => junk, setItem() {} }).active, 'ponyo');
+    assert.equal(openRoster({ getItem: () => junk, setItem() {} }).active, 'repeat');
   }
 });
 
 test('training that is owed survives closing the page, with the same offer', () => {
   const store = shelf(), r = openRoster(store), owed = openOwed(store, r);
-  owed.add('ponyo', 1); owed.add('ponyo', 2);
+  owed.add('repeat', 1); owed.add('repeat', 2);
   const { offer } = owed.next(seeded(1));
   const back = openOwed(store, r);
   assert.deepEqual(back.next(seeded(2)).offer, offer);
-  back.settle(); r.train('ponyo', offer[0]);
+  back.settle(); r.train('repeat', offer[0]);
   assert.equal(back.next().grade, 2);
   back.settle();
   assert.equal(openOwed(store, r).next(), null);
-  for (const junk of ['{', 'null', '5', '[null,{"pet":"yeti","grade":1},{"pet":"ponyo","grade":99}]']) {
+  for (const junk of ['{', 'null', '5', '[null,{"pet":"yeti","grade":1},{"pet":"repeat","grade":99}]']) {
     assert.equal(openOwed({ getItem: () => junk, setItem() {} }, r).next(), null);
   }
+});
+
+test('a save from before the parrot was renamed keeps its parrot', () => {
+  const old = { active: 'ponyo', onCall: null, pets: { ponyo: { xp: 90, training: ['a'] } }, notes: {}, beaten: { bulk: 1 } };
+  const roster = openRoster({ getItem: () => JSON.stringify(old), setItem() {} });
+  assert.equal(roster.active, 'repeat');
+  assert.deepEqual(roster.pets, ['repeat']);
+  assert.equal(roster.pet('repeat').xp, 90);
+  assert.equal(roster.beaten('bulk'), 1);
 });
 
 test('everyone has their words and their pictures', () => {
@@ -185,7 +194,7 @@ test('everyone has their words and their pictures', () => {
   for (const id of Object.keys(PETS)) {
     const p = pets.find((x) => x.id === id);
     for (const m of [...ATTITUDES, 'signature']) assert.ok(p.moves[m].name && p.moves[m].joke, `${id} ${m}`);
-    if (id !== 'ponyo') { for (const a of ATTITUDES) assert.equal(p.tells[a].length, 2); assert.ok(p.tells.blank); }
+    if (id !== 'repeat') { for (const a of ATTITUDES) assert.equal(p.tells[a].length, 2); assert.ok(p.tells.blank); }
     assert.ok(existsSync(new URL(`../assets/battle/pet-${id}.webp`, import.meta.url)), id);
   }
   for (const [id, r] of Object.entries(RIVALS)) {

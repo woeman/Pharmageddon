@@ -126,7 +126,7 @@ function startNight(i) {
   for (const key of Object.keys(shown)) delete shown[key];
   layout();
   banner(planFor(i).title);
-  if (i === 0) hint('Pick the Feverphew, then tap the garden');
+  if (i === 0) hint('Pick the mint, then tap the garden');
 }
 
 function endScreen(won) {

@@ -5,7 +5,7 @@ import { PETS } from '../modes/battle/config.js';
 
 const KEY = 'pharmageddon.battle.v1';
 const ATTITUDES = ['brash', 'sly', 'cute'];
-const FIRST = 'ponyo';
+const FIRST = 'repeat', OLD_FIRST = 'ponyo';
 const count = (n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 
 export function openRoster(storage) {
@@ -15,6 +15,9 @@ export function openRoster(storage) {
     if (saved && typeof saved === 'object') data = { ...data, ...saved };
   } catch { /* unreadable save: start fresh */ }
   for (const part of ['beaten', 'pets', 'notes']) if (!data[part] || typeof data[part] !== 'object') data[part] = {};
+  // Saves from before the parrot was renamed.
+  if (data.pets[OLD_FIRST]) { data.pets[FIRST] = data.pets[OLD_FIRST]; delete data.pets[OLD_FIRST]; }
+  for (const job of ['active', 'onCall']) if (data[job] === OLD_FIRST) data[job] = FIRST;
   data.pets[FIRST] ??= {};
   for (const [id, p] of Object.entries(data.pets)) data.pets[id] = { xp: count(p?.xp), training: Array.isArray(p?.training) ? p.training : [] };
   // Drop anything a damaged save made up, or a battle can't start.

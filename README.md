@@ -52,7 +52,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 - Read the rival pet's body language, then pick the attitude that beats it. Brash beats cute, cute beats sly, sly beats brash.
 - The game keeps notes on what each bit of body language meant last time. Some pets bluff, and two change their habits mid-battle.
-- Tap when the gold ring meets the white one to hit harder, or to brace. Timed taps can be turned off from the pause screen.
+- Tap when the closing ring meets the dashed one to hit harder, or to brace. Timed taps can be turned off from the pause screen.
 - Repeating an attitude weakens it. Full grit unlocks the pet's signature move.
 - Beat a rival to hire their pet. The last rival opens once the other five are beaten.
 - On a keyboard, 1 to 4 pick a move and space times the tap.

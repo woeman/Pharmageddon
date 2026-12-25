@@ -45,7 +45,7 @@ let rest = false;     // a tea break was asked for mid-turn
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const fill = (line, pet) => line.replaceAll('{PET}', petText[pet]?.name ?? '').replaceAll('{RIVAL}', b ? rivalText[b.rival.id].name : '');
 const say = (group, pet) => fill(pickOne(text.lines[group]), pet);
-const heroLine = () => pickOne(text.lines.hero.filter((l) => roster.active === 'ponyo' || !/grams/.test(l)));
+const heroLine = () => pickOne(text.lines.hero.filter((l) => roster.active === 'repeat' || !/grams/.test(l)));
 
 // ---- Screens ------------------------------------------------------------
 let shownAt = 0;
