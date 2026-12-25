@@ -21,7 +21,7 @@ export function createGarden(night, { rng = Math.random, herbs = Object.keys(HER
     spite: RULES.spite + 25 * level('compost'),
     trickle: RULES.trickle * (1 + 0.12 * level('worms')),
     companion: RULES.companion + 0.05 * level('labels'),
-    palings, maxPalings: palings,
+    palings, maxPalings: palings, grudge: RULES.grudge * level('paling'),
     rest: Object.fromEntries(herbs.map((h) => [h, 0])),
     till: 0, takings: 0, cures: 0, combo: 0, bestCombo: 0, trampled: 0, charge: 0,
     lastCols: [], water: 0, tide: false, motion: null, rushed: false,
@@ -320,6 +320,7 @@ function breakIn(s, z) {
   z.gone = true;
   s.palings = Math.max(0, s.palings - ZOMBIES[z.type].damage);
   if (s.combo >= 5) s.events.push({ type: 'comboLost' });
+  earn(s, s.grudge); // nothing makes spite like a break-in
   s.combo = 0;
   if (ZOMBIES[z.type].boss) s.motion = null;
   s.events.push({ type: 'raid', z });
@@ -444,4 +445,15 @@ export function step(s, dt) {
     s.birds = [];
     s.events.push({ type: 'dawn', clean: s.palings === s.maxPalings });
   }
+}
+
+/** Maximum Daily Dose: cures everybody in the garden and out on the mud, hard
+ *  hats and all, and takes 40% of the committee's doses. Cones and birds go too. */
+export function legend(s) {
+  if (s.phase !== 'night') return false;
+  s.events.push({ type: 'legend' });
+  for (const z of patients(s)) treat(s, z, ZOMBIES[z.type].boss ? Math.ceil(z.maxDoses * 0.4) : z.doses, { hats: true });
+  for (const b of s.birds) if (b.state !== 'away') leave(s, b);
+  s.cones = [];
+  return true;
 }

@@ -88,7 +88,7 @@ export function throwPack(s, med, { size = null, to = null, from = 0, intern = f
   const spec = size ?? MEDS[med];
   const golden = med === 'resurrectalol';
   const cols = golden || size ? spec.cols : spec.cols + s.samples.bulk * (2 / spec.rows);
-  const wall = Math.max(4, s.width / 2 - 12);
+  const wall = clamp(s.width / 2 - 12, 4, RULES.spread);
   if (to === null) {
     // Mostly thrown over somebody who needs it, sometimes just thrown.
     const crowd = inView(s);
@@ -127,13 +127,17 @@ function gap(px, py, x0, y0, x1, y1) {
 export const strokeSpent = (s, stroke) => (s.used[stroke] ?? 0) > RULES.strokeLength;
 
 /** Part of a swipe, from one point to the next. `stroke` is the same for every
- *  part until the finger lifts. A tap is a swipe that goes nowhere. */
-export function swipe(s, stroke, x0, y0, x1, y1) {
+ *  part until the finger lifts. A tap is a swipe that goes nowhere.
+ *  A `light` swipe is a mouse with no button held. A mouse can't be lifted over
+ *  things, so until it pops something it is only on its way: it doesn't run dry
+ *  and it doesn't bother the toads. */
+export function swipe(s, stroke, x0, y0, x1, y1, { light = false } = {}) {
   if (s.phase !== 'session' || s.wash > 0 || strokeSpent(s, stroke)) return 0;
-  s.used[stroke] = (s.used[stroke] ?? 0) + Math.hypot(x1 - x0, y1 - y0);
+  const passing = light && !(stroke in s.used);
+  if (!passing) s.used[stroke] = (s.used[stroke] ?? 0) + Math.hypot(x1 - x0, y1 - y0);
   // Toads first: touch one and the hand is no good for anything else.
   for (const t of s.toads) {
-    if (t.state !== 'leap' || gap(t.x, t.y, x0, y0, x1, y1) > 7.5) continue;
+    if (passing || t.state !== 'leap' || gap(t.x, t.y, x0, y0, x1, y1) > 7.5) continue;
     t.state = 'puffed'; t.vy = Math.min(t.vy, -20); t.age = 0;
     s.wash = RULES.washSeconds / (1 + s.samples.gloves);
     s.licked += 1;
@@ -167,6 +171,7 @@ export function swipe(s, stroke, x0, y0, x1, y1) {
     }
     if (p.left === 0 && !p.done && p.med !== 'resurrectalol') finish(s, p);
   }
+  if (count) s.used[stroke] ??= 0;
   return count;
 }
 
@@ -439,5 +444,18 @@ export function takeSample(s, key) {
   s.offer = [];
   s.samples[key] += 1;
   if (key === 'restock') s.shelves = Math.min(RULES.shelves, s.shelves + 1);
+  return true;
+}
+
+/** Maximum Daily Dose: cures every zombie on screen, shuts the umbrella and
+ *  takes 40% of a boss's doses. */
+export function legend(s) {
+  if (s.phase !== 'session') return false;
+  s.events.push({ type: 'legend' });
+  for (const z of inView(s)) {
+    if (z.brolly) { z.brolly = false; z.brollyIn = RULES.brolly.down; }
+    const strong = 1 + s.samples.strength * 0.5; // give() adds it back
+    give(s, z, ZOMBIES[z.type].boss ? Math.ceil(z.maxDoses * 0.4) / strong : z.doses, true);
+  }
   return true;
 }

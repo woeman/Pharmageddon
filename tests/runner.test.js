@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTES, ENDLESS, RULES, FOLK, STOPS, TERMINI, fareBonus } from '../src/modes/runner/config.js';
-import { ROWS, createRun, step, change, jump, kneel, goExpress, along, nextStop } from '../src/modes/runner/sim.js';
+import { ROWS, createRun, step, change, jump, kneel, goExpress, along, nextStop, legend } from '../src/modes/runner/sim.js';
 import { openProgress } from '../src/modes/runner/progress.js';
 import { staff } from '../src/shared/progress.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
@@ -42,6 +42,14 @@ test('low things are jumped, high things are knelt under, and neither the other 
     run(s, 1.2, () => { if (move && !t.tried && t.z - s.z < 3) { t.tried = true; move(s); } });
     assert.equal(s.crashes, hits, `${how} ${move?.name}`);
   }
+});
+
+test('a jump pressed just before he lands happens as he lands, and an old one is forgotten', () => {
+  const jumps = (when) => { const s = empty(); jump(s); let asked = false; return run(s, 1.3, () => { if (!asked && s.vy < 0 && s.y < when) { asked = true; jump(s); } }).filter((e) => e.type === 'jump').length; };
+  assert.equal(jumps(0.4), 2); assert.equal(jumps(1.29), 1);
+  const s = empty(); jump(s); let asked = false;
+  run(s, 1, () => { if (!asked && s.vy < 0 && s.y < 0.4) { asked = true; jump(s); kneel(s); } });
+  assert.equal(s.y, 0, 'kneeling instead calls it off');
 });
 
 test('a crash costs time, speed and some of the line, and never touches him twice at once', () => {
@@ -138,6 +146,12 @@ test('the last bus does end', () => {
   assert.equal(s.phase, 'lost'); assert.ok(s.passed >= 4);
 });
 
+test('a damaged save is tidied, not believed', () => {
+  const p = openProgress({ getItem: () => '{"routes":{"r1":"x","r2":-3,"r3":9},"depot":{"shoes":"x","rope":77},"best":"lots"}', setItem() {} });
+  assert.deepEqual([p.route('r1'), p.route('r2'), p.route('r3'), p.depot.shoes, p.depot.rope, p.best], [0, 0, 2, undefined, 3, 0]);
+  assert.ok(Number.isFinite(createRun(ROUTES[0], { depot: p.depot }).clock));
+});
+
 test('progress is kept and Gus joins the staff', () => {
   const saved = {}, storage = { getItem: (k) => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } }, p = openProgress(storage);
   assert.ok(!p.open(ROUTES, 1)); p.clear('r1', true); p.clear('r1', false); p.hireGus(); p.buy('shoes'); p.best = 7; p.best = 3;
@@ -146,4 +160,15 @@ test('progress is kept and Gus joins the staff', () => {
   assert.deepEqual(staff(storage), ['Gus']);
   const withGus = createRun(ROUTES[1], { gus: true, rng: seeded(1) }), without = createRun(ROUTES[1], { rng: seeded(1) });
   assert.ok(Math.abs(withGus.clock - without.clock - 3) < 1e-9);
+});
+
+test('Maximum Daily Dose puts everyone in sight aboard, but the big fella still has to be met', () => {
+  const s = empty(); load(s, 8); s.evader = { i: 5 };
+  for (let i = 0; i < 6; i++) wait(s, 5 + i * 9, 'commuter', (i % 3) - 1);
+  const far = wait(s, 80), big = wait(s, 30, 'forward');
+  assert.equal(legend(s), true);
+  assert.equal(s.cures, 7); assert.equal(s.line.length, 15); assert.equal(s.evader, null);
+  assert.equal(far.state, 'sick'); assert.equal(big.state, 'sick'); assert.equal(big.needs, 3);
+  assert.equal(s.phase, 'run'); assert.ok(nextStop(s), 'the stop is still ahead');
+  s.phase = 'won'; assert.equal(legend(s), false);
 });

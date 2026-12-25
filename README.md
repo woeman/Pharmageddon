@@ -18,6 +18,12 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Every game is a job. Finishing one adds to what the three pharmacies earn, and a good game adds an hour's trade to the till they share. Empty it at any of them.
 - Spend it on doing up the pharmacies, or on clothes. The more of the game you play, the more epic he looks.
 
+**Every game has a How to play card.** It opens by itself the first time, and again from the title screen, the pause screen, the Games list and any door in town. It shows the controls for the device you're on. A game that isn't nice on that device says so before it opens.
+
+**Every game shares one super move, Maximum Daily Dose.** Cures in any game fill the same flask, about three games' worth. Tap the flask when it's full, or press U. It cures every ordinary zombie in sight and takes a big bite out of a boss, once per game.
+
+**Effects can be calm.** The switch is on every pause screen and in the town menu. It takes out the shaking, zooming and flashing, and it starts on if your device asks for less motion.
+
 **Last Counter Standing** is at <http://localhost:8000/siege.html>.
 
 - Tap or click zombies to dose them before they reach the counter.
@@ -33,7 +39,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 **Pop Goes the Blister** is at <http://localhost:8000/swipe.html>.
 
-- Swipe over a flying pack to pop its blisters. Along the middle gets both rows. The tablets go the way you swiped.
+- Swipe over a flying pack to pop its blisters. Along the middle gets both rows. The tablets go the way you swiped. With a mouse or trackpad, just flick the pointer: there's no button to hold.
 - Tablets cure the zombies they land on. Missed ones stay good on the ground for five seconds.
 - Finish a pack for a bonus and a strong capsule. Finish it in one swipe for a bigger bonus and two capsules.
 - Don't touch the cane toads. Do shoo the bin chickens.
@@ -56,7 +62,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Tap when the closing ring meets the dashed one to hit harder, or to brace. Timed taps can be turned off from the pause screen.
 - Repeating an attitude weakens it. Full grit unlocks the pet's signature move.
 - Beat a rival to hire their pet. The last rival opens once the other five are beaten.
-- On a keyboard, 1 to 4 pick a move and space times the tap.
+- On a keyboard, 1 to 4 pick a move, 5 opens the bag, 6 swaps pets and space times the tap.
 
 **Bitter Pill** is at <http://localhost:8000/match.html>.
 
@@ -77,7 +83,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Stone gates have one timber panel. Stand in front of it and let her smash it for you.
 - In a close-up she attacks from the front: jump a low wing, slide under a high one, jump the ripple, and tap to feed her when her beak is open.
 - Fifteen cures ready the decoy lunch, which sends her away and cures everyone close by.
-- On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy.
+- On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy. With a mouse, he runs to where you point and a click throws.
 
 **Steep Dose** is at <http://localhost:8000/tower.html>.
 
@@ -87,7 +93,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Tap the road to send the pharmacist there. He throws medicine at whoever is close.
 - Tap the big button to bring the next lot up. Going early earns favours.
 - Cure zombies to charge the pestle, which knocks everyone near him down the hill.
-- On a keyboard, the arrow keys pick a yard, the number keys pick gear, N brings up the next lot, C clears a cone or a bin chicken, and space is the pestle.
+- On a keyboard, the arrow keys pick a yard, the number keys pick gear (twice to put it there), X gives it back, WASD walks him along the road, N brings up the next lot, F is double speed, C clears a cone or a bin chicken, and space is the pestle.
 
 **Exact Change** is at <http://localhost:8000/stealth.html>.
 
@@ -97,7 +103,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Come up behind a zombie and press Dose. They get their colour back, walk out and leave a tip.
 - Stand on an empty plinth to pose as a mannequin. Shoo the bin chicken to get your coins back.
 - Each night has three marks: pay to the cent, never be seen, and cure everybody.
-- On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin and a click or Enter throws it.
+- On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin along the row and a click or Enter throws it. At a counter the numbers put coins down, Enter lets him count and Escape steps back.
 
 **Locum League** is at <http://localhost:8000/league.html>.
 
@@ -107,7 +113,8 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Two, four or six locums with the same habit all get better at their jobs.
 - Open the doors and they look after themselves. Your job is the pestle: cures charge it, and it lights the whole floor.
 - Some nights a rival owner brings a team. Whoever gives the last dose gets the customer. The last of the twelve nights is the Headliner, who keeps changing the track.
-- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), O opens the doors, F is double speed and space is the pestle.
+- Leave whenever you like. The season waits for you, and the business gets what you've taken so far.
+- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), G hands over their notes (arrows and Enter pick who learns), O opens the doors, F is double speed and space is the pestle.
 
 **Replacement Bus Service** is at <http://localhost:8000/runner.html>.
 
@@ -118,7 +125,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - A broken-down bus with its back door open can be run through. Everyone on board joins him.
 - The big fella needs five aboard to help him up. Fare evaders climb up the line until you change lanes twice, quickly.
 - Fourteen cures ready Express: a cardboard bus that smashes through everything and stops the clock.
-- On a keyboard, the arrow keys change lanes, jump and kneel, and space goes express.
+- On a keyboard, the arrow keys change lanes, jump and kneel, and space goes express. With a mouse, click beside, above or below him.
 
 **A Bridge Too Pharm** is at <http://localhost:8000/platform.html>.
 
@@ -144,16 +151,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 ## Install it
 
-Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
+Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet, once it has had a few minutes online to save itself (about 70 MB). Computers save the whole game from a browser tab too. A phone in a browser tab saves only the town and the games it opens, to spare its data.
 
 - **Android, Windows, Mac (Chrome or Edge):** press Install the game on the title screen.
 - **iPhone and iPad:** tap Share, then Add to Home Screen.
 
 This needs a secure (https) address, or `localhost` on your own computer.
 
-After adding or changing game files, run `npm run offline` to update the list that installed copies save. A new mode's page also needs the manifest, icon and font links from `index.html`.
+After adding or changing game files, run `npm run offline`. It updates the list that installed copies save, and the list of code at the top of each page, which lets a phone fetch it all at once. A new mode's page also needs the manifest, icon and font links from `index.html`.
 
-To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. That opens its door on the map, lists it under Games and adds it to the shared income.
+To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. Give it a card in `src/shared/howto-text.js` with a picture in `assets/howto`, then use `modeLinks()`, `howToButton()` and `firstTime()` as the other games do. That opens its door on the map, lists it under Games and adds it to the shared income.
 
 ## Where things are
 
@@ -168,9 +175,12 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |
 | `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
 | `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
+| `src/shared/epic.js`, `epic.css` | Big hits for every mode: pauses, camera kicks, streaks, the super move and the calm setting. Draw flashes through `impact`, which allows two a second at most |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |
+| `src/shared/howto-text.js`, `assets/howto` | How each game is played, and how nice it is on each device. Change this when a game's controls change |
+| `src/shared/howto.js`, `howto.css` | The How to play card and its moving pictures of the controls |
 | `src/shared/install.js`, `sw.js`, `manifest.webmanifest` | Installing the game and playing it offline |
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUNDS, ENDLESS, RULES, FOLK, SHOP, viewBonus } from '../src/modes/glide/config.js';
-import { PLACE, createRun, step, glide, height, slope, speed, goFold, reach } from '../src/modes/glide/sim.js';
+import { PLACE, createRun, step, glide, height, slope, speed, goFold, legend, reach } from '../src/modes/glide/sim.js';
 import { openProgress } from '../src/modes/glide/progress.js';
 import { heroStage, staff } from '../src/shared/progress.js';
 import { pageFor } from '../src/shared/modes.js';
@@ -138,4 +138,29 @@ test('stamps add up over several goes, and Juno joins the staff', () => {
   assert.deepEqual(openProgress(box).round('g1'), { dry: true, whole: true }); assert.equal(p.open(ROUNDS, 1), true);
   p.hireJuno(); assert.deepEqual(staff(box), ['Juno']); assert.equal(heroStage(box), 1);
   assert.equal(openProgress(memory({ 'pharmageddon.glide.v1': '{oops' })).round('g1'), null);
+});
+
+test('Maximum Daily Dose cures everyone in sight and holds off the storm, but wins nothing by itself', () => {
+  const s = empty(); put(s, 'lounger', 30); put(s, 'forward', 45); put(s, 'lounger', 90); s.storm = -50;
+  assert.ok(legend(s));
+  assert.equal(s.cures, 2); assert.equal(s.chain.length, 2); assert.equal(s.storm, -110); assert.equal(s.phase, 'run');
+  run(s, 1); for (const d of s.chain) assert.ok(Math.hypot(d.x - s.x, d.y - s.y) < 6, 'they are reeled in');
+
+  const t = empty({}, ROUNDS[7]); t.retreat.x = t.x + 20;
+  legend(t); assert.equal(t.retreat.left, 2); assert.equal(t.phase, 'run');
+  t.retreat.left = 1; t.retreat.flee = 0; t.retreat.x = t.x + 20;
+  legend(t); assert.equal(t.retreat.left, 1); assert.equal(t.phase, 'run');
+  t.phase = 'won'; assert.equal(legend(t), false);
+});
+
+test('spray starch softens a landing and lets him keep more speed in the air', () => {
+  const crash = (shop) => { const s = empty({ shop }); load(s, 4); s.x = 22; s.y = height(s, 24) + 3; s.vx = 16; s.vy = -9; s.ground = false; s.air = 1; run(s, 0.4); return s.crumples; };
+  assert.equal(crash({}), 1); assert.equal(crash({ starch: 3 }), 0);
+  const sail = (shop) => { const s = empty({ shop }); fly(s, 30); run(s, 1); return s.vx; };
+  assert.ok(sail({ starch: 3 }) > sail({}));
+});
+
+test('a damaged save cannot hand out rounds or alterations that do not exist', () => {
+  const p = openProgress(memory({ 'pharmageddon.glide.v1': '{"rounds":{"g1":5,"g2":{"dry":true}},"shop":{"wax":99,"buttons":-4,"starch":"x","lining":2},"best":"far"}' }));
+  assert.equal(p.round('g1'), null); assert.ok(p.round('g2')); assert.deepEqual(p.shop, { lining: 2 }); assert.equal(p.best, 0);
 });

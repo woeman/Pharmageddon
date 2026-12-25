@@ -1,5 +1,5 @@
 /* A Bridge Too Pharm: white line on blue, teal for medicine, gold for money. */
-:root { --ink: #0a1033; --plum: #0d2f96; --gold: #ffc83c; --teal: #16e0cc; --paper: #f2f7ff; --shout: "Saira Stencil One", Impact, sans-serif; }
+:root { --l-left: max(12px, calc(50vw - 438px)); --l-top: calc(76px + env(safe-area-inset-top)); --ink: #0a1033; --plum: #0d2f96; --gold: #ffc83c; --teal: #16e0cc; --paper: #f2f7ff; --shout: "Saira Stencil One", Impact, sans-serif; }
 #street { cursor: default; outline: none; }
 #hud { max-width: 900px; z-index: 2; }
 .row { grid-template-columns: 1fr auto 1fr; }
@@ -52,11 +52,38 @@ h1 + h2 { font-size: 28px; color: var(--teal); }
 .meet.look { background: #0a1a5e; }
 .meet b { font: 21px/1.1 var(--shout); } .card .meet p { margin: 3px 0 0; font-size: 15px; line-height: 1.3; }
 .earned { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; } .earned li { display: flex; gap: 10px; align-items: center; opacity: .65; } .earned li.on { opacity: 1; font-weight: 700; } .earned li i { width: 18px; height: 18px; border: 2px dashed #9fc3ff; flex: none; } .earned li.on i { background: var(--teal); border: 2px solid #fff; }
-@media (max-width: 350px) { #run button { width: 62px; } .hits { grid-template-columns: 74px 84px; } #jump { width: 84px; height: 84px; } #slam { width: 74px; height: 74px; } }
-@media (max-height: 480px) { #hint { top: 62px; } #run button { height: 78px; } #jump { width: 84px; height: 84px; margin-bottom: 18px; } .hits { grid-template-columns: 78px 84px; } #slam { width: 76px; height: 76px; } }
+/* The flask sits beside the hints on a phone */
+@media (max-width: 620px) { #hint { left: 86px; } }
+@media (max-width: 370px) { #run button { width: 62px; } .hits { grid-template-columns: 74px 84px; } #jump { width: 84px; height: 84px; } #slam { width: 74px; height: 74px; } }
+@media (max-height: 480px) { #hint { top: 62px; } #banner { top: 32%; } #run button { height: 78px; } #jump { width: 84px; height: 84px; margin-bottom: 18px; } .hits { grid-template-columns: 78px 84px; } #slam { width: 76px; height: 76px; } }
 @media (max-height: 480px) and (orientation: landscape) {
   .title { background: linear-gradient(90deg, #0a1f70f7 44%, #0a1f7000 66%), var(--poster) 100% 0 / 52% auto no-repeat, #0a1f70; }
   .title .card { margin-left: 20px; margin-right: auto; width: min(400px, 48vw); } .title h1 { font-size: 44px; }
 }
 /* With a mouse and keyboard, the buttons only get in the way. */
 @media (hover: hover) and (pointer: fine) { body:not(.touch) #pad { display: none; } }
+
+/* The big scene is a detail drawing of him, on its own sheet, with his measurements. */
+#legend-go .glass { fill: #0a1a5ecc; } #legend-go .rim { stroke: #fff; stroke-width: 2.6; stroke-linecap: butt; stroke-linejoin: miter; }
+#legend.legend-platform { --l-ink: #0a1a5e; --l-tilt: 0deg; --l-font: var(--shout); --l-colour: #fff; --l-tall: 250%; --l-y: 2%;
+  --l-back: linear-gradient(#ffffff1f 1px, #0000 1px) 0 0 / 22px 22px, linear-gradient(90deg, #ffffff1f 1px, #0000 1px) 0 0 / 22px 22px, linear-gradient(#ffffff2e 1px, #0000 1px) 0 0 / 110px 110px, linear-gradient(90deg, #ffffff2e 1px, #0000 1px) 0 0 / 110px 110px, #0d2f96;
+  --l-slab: linear-gradient(#ffffff1f 1px, #0000 1px) 0 0 / 22px 22px, linear-gradient(90deg, #ffffff1f 1px, #0000 1px) 0 0 / 22px 22px, #123ca8; }
+#legend.legend-platform .slab { left: max(18px, calc(50% - 460px)); right: max(18px, calc(50% - 460px)); top: 20%; height: 49%; border: 3px solid #fff; outline: 1px solid #fff; outline-offset: 5px; overflow: hidden; animation: platform-open .28s cubic-bezier(.2,.8,.3,1) both; }
+/* He is drawn from the top down, and the line that does it is medicine */
+#legend.legend-platform .slab img { transform: translateX(-50%); animation: platform-draw .5s .12s linear both, platform-near 1.2s linear both; }
+#legend.legend-platform .slab i { z-index: 1; inset: 0; opacity: 1; background: none; border-bottom: 5px solid #16e0cc; box-shadow: 0 1px 0 #fff; animation: platform-pen .5s .12s linear both; }
+/* Dimension lines, one each side */
+#legend.legend-platform .slab::before, #legend.legend-platform .slab::after { content: ""; position: absolute; z-index: 1; top: 12px; bottom: 12px; width: 13px; background: linear-gradient(#fff 0 0) 50% / 2px 100% no-repeat, linear-gradient(#fff 0 0) 0 0 / 100% 2px no-repeat, linear-gradient(#fff 0 0) 0 100% / 100% 2px no-repeat; }
+#legend.legend-platform .slab::before { left: 12px; } #legend.legend-platform .slab::after { right: 12px; }
+#legend.legend-platform .line { font: 700 clamp(20px, 5.4vw, 30px)/1.15 Barlow, sans-serif; text-shadow: none; }
+#legend.legend-platform .name { bottom: 10%; font-size: clamp(38px, 12vw, 96px); line-height: 1; text-shadow: none; color: #16e0cc; }
+#legend.legend-platform .name span { animation: platform-stamp .16s calc(.42s + var(--i) * .16s) cubic-bezier(.3,.7,.4,1) both; }
+@keyframes platform-open { from { clip-path: inset(50% 0); } to { clip-path: inset(-10px); } }
+@keyframes platform-draw { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 60%); } }
+@keyframes platform-near { from { scale: 1; } to { scale: 1.07; } }
+@keyframes platform-pen { from { transform: translateY(-100%); } to { transform: translateY(3px); } }
+@keyframes platform-stamp { from { opacity: 0; transform: scale(2.2) rotate(-6deg); } to { transform: rotate(-2deg); } }
+@media (min-aspect-ratio: 1/1) { #legend.legend-platform .slab img { mask-image: linear-gradient(90deg, #0000, #000 14% 86%, #0000); } }
+@media (max-height: 480px) { #legend.legend-platform { --l-tall: 330%; } #legend.legend-platform .slab { top: 17%; height: 56%; } #legend.legend-platform .name { font-size: clamp(36px, 8.4vw, 72px); bottom: 5%; } }
+.calm #legend.legend-platform .slab img, .calm #legend.legend-platform .slab i { animation: none; } .calm #legend.legend-platform .slab i { display: none; }
+.calm #legend.legend-platform .slab, .calm #legend.legend-platform .name span { animation: legend-fade .35s both; }

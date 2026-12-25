@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createShop, swipe, pestle, moves, wanted, beside } from '../src/modes/match/sim.js';
+import { createShop, swipe, pestle, legend, moves, wanted, beside } from '../src/modes/match/sim.js';
 import { SHIFTS, FOLK, MEET, RULES, MEDS, lateNight } from '../src/modes/match/config.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
 import { openProgress } from '../src/modes/match/progress.js';
@@ -201,4 +201,19 @@ test('late nights give the Founder room, and holey shelves get one bottle', () =
   const boss = lateNight(4), at = boss.send.findIndex(([type]) => type === 'founder');
   assert.ok(boss.send.slice(at + 1).every(([, gap]) => gap >= 6));
   for (const n of [5, 12, 19]) assert.equal(lateNight(n).bottles, 1);
+});
+
+test('Maximum Daily Dose cures the steps, dents the Founder and leaves the shelf alone', () => {
+  const g = lay(DULL, { send: [['founder', 0], ['shuffler', 0]] });
+  const boss = g.folk[0];
+  const crowd = ['tradie', 'jogger'].map((type, k) => ({ id: 800 + k, type, pos: k + 1, wait: 1, turns: 0, needs: FOLK[type].needs.map((n) => ({ med: T, left: n, of: n })) }));
+  g.folk.push(...crowd);
+  const shelf = JSON.stringify(g.cells), beats = legend(g);
+  assert.deepEqual(beats.map((b) => b.type), ['legend']);
+  assert.deepEqual(g.folk, [boss]);
+  assert.deepEqual(boss.needs.map((n) => n.left), [12, 12, 12]);
+  assert.deepEqual([g.cures, g.combo, g.turn, beats[0].cured.length, JSON.stringify(g.cells)], [2, 2, 0, 2, shelf]);
+  legend(g); g.queue = [];
+  assert.deepEqual(legend(g).map((b) => b.type), ['legend', 'won']);
+  assert.deepEqual(legend(g), []);
 });

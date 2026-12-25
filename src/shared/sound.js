@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 0.9, 'league-hire': 0.45, 'league-handover': 0.45, 'league-tired': 0.5, 'runner-bell': 0.4, 'runner-kneel': 0.4, 'runner-horn': 0.4, 'runner-glass': 0.7, 'runner-crash': 0.5, 'platform-clang': 0.45, 'platform-bubble': 0.4, 'platform-stamp': 0.7, 'platform-rub': 0.4, 'platform-snore': 0.35, 'glide-swoop': 0.4, 'glide-land': 0.5, 'glide-lift': 0.5, 'glide-dusk': 0.45, 'glide-snip': 0.35 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 0.9, 'league-hire': 0.45, 'league-handover': 0.45, 'league-tired': 0.5, 'runner-bell': 0.4, 'runner-kneel': 0.4, 'runner-horn': 0.4, 'runner-glass': 0.7, 'runner-crash': 0.5, 'platform-clang': 0.45, 'platform-bubble': 0.4, 'platform-stamp': 0.7, 'platform-rub': 0.4, 'platform-snore': 0.35, 'glide-swoop': 0.4, 'glide-land': 0.5, 'glide-lift': 0.5, 'glide-dusk': 0.45, 'glide-snip': 0.35, 'epic-ready': 0.6, 'epic-wind': 0.7, 'epic-strike': 1, 'epic-heavy': 0.45, 'epic-combo': 0.55, 'epic-boss': 0.9 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
@@ -30,6 +30,14 @@ async function loadAll(names) {
     try { await load(name); } catch { continue; }
     if (name === wanted) startMusic(name);
   }
+  if (wanted) late(wanted);
+}
+/** Fetch a track that wasn't in `names` when it is first asked for. What is playing carries on until then. */
+async function late(name) {
+  if (!list?.[name] || buffers[name] || sound.names.includes(name) || late.coming === name) return;
+  late.coming = name;
+  try { await load(name); if (name === wanted) startMusic(name); } catch { /* no internet: ask again next time */ }
+  late.coming = null;
 }
 
 export const sound = {
@@ -69,6 +77,7 @@ export const sound = {
     if (!ctx) return;
     if (!name) stopMusic(ctx.currentTime, 0.5);
     else if (buffers[name]) startMusic(name);
+    else late(name);
   },
   /** How many beats into the music we are, or null with none playing. For rules that keep time. */
   beat() {
@@ -159,6 +168,12 @@ function hiss(from, to, at, length, volume) {
 }
 
 const BEEPS = {
+  'epic-ready': () => [294, 349, 440, 392].forEach((f, i) => note('triangle', f * 2, f * 2, i * 0.12, 0.4, 0.12)),
+  'epic-wind': () => { note('sawtooth', 55, 220, 0, 1.2, 0.08); hiss(300, 5000, 0, 1.25, 0.14); },
+  'epic-strike': () => { note('sine', 150, 30, 0, 1.4, 0.5); for (const f of [147, 220, 294]) note('sawtooth', f, f * 0.99, 0, 1.3, 0.07); hiss(3000, 150, 0, 0.7, 0.35); note('triangle', 880, 880, 0.12, 1.5, 0.1); },
+  'epic-heavy': (pitch) => note('sine', 130 * 2 ** (pitch / 12), 42, 0, 0.2, 0.3),
+  'epic-combo': (pitch) => [587, 880, 1175].forEach((f, i) => note('triangle', f * 2 ** (pitch / 12), f * 2 ** (pitch / 12), i * 0.06, 0.2, 0.09)),
+  'epic-boss': () => { for (const f of [147, 220, 294, 440]) note('sawtooth', f, f, 0, 1.6, 0.05); [587, 698, 880, 1175].forEach((f, i) => note('triangle', f, f, 0.1 + i * 0.1, 0.5, 0.1)); },
   'chase-honk': (pitch) => { const f = 2 ** (pitch / 12); note('sawtooth', 210 * f, 120 * f, 0, 0.42, 0.14); note('sawtooth', 214 * f, 96 * f, 0.36, 0.8, 0.16); hiss(700, 300, 0, 1, 0.12); },
   'chase-peck': () => { note('sine', 190, 38, 0, 0.34, 0.5); hiss(900, 160, 0, 0.3, 0.5); note('square', 95, 50, 0, 0.1, 0.12); },
   'league-drop': () => { note('sine', 220, 32, 0, 1.4, 0.5); note('sawtooth', 880, 55, 0, 0.5, 0.12); hiss(6000, 200, 0, 0.9, 0.3); },

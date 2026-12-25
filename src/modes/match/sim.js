@@ -429,3 +429,21 @@ function finish(g, beats) {
   beats.push(beat(g, g.phase));
   return true;
 }
+
+/** Maximum Daily Dose: cures everybody on the steps, and gives a boss 40% of
+ *  what he needs. The shelf is left alone and it doesn't use up a move. */
+export function legend(g) {
+  if (g.phase !== 'open') return [];
+  const given = [], cured = [];
+  for (const z of [...g.folk].sort((a, b) => b.pos - a.pos)) {
+    for (const need of z.needs) {
+      const n = Math.min(need.left, ZOMBIES[z.type].boss ? Math.ceil(need.of * 0.4) : need.left);
+      need.left -= n;
+      if (n) given.push({ id: z.id, med: need.med, n, next: false });
+    }
+    if (!wanted(z).length) cured.push(cure(g, z));
+  }
+  const beats = [beat(g, 'legend', { given, cured })];
+  finish(g, beats);
+  return beats;
+}

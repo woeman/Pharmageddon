@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { W, H, HOME, BAR, RULES, LOCUMS, HABITS, MEDICINES, TRACKS, NIGHTS, CROWD, PRIZES, LAST_NIGHT } from '../src/modes/league/config.js';
-import { openDoors, beat, slam, canSlam, isLit, isDrop, countHabits, readCrowd, levelPower } from '../src/modes/league/sim.js';
-import { startSeason, hire, hireInto, waveOn, move, handOver, canHandOver, sendHome, draftRival, tonight, settle, takePrize, floorOf, couchOf, bands, locumsOn } from '../src/modes/league/run.js';
+import { openDoors, beat, slam, legend, canSlam, isLit, isDrop, countHabits, readCrowd, levelPower } from '../src/modes/league/sim.js';
+import { startSeason, hire, hireInto, waveOn, move, handOver, canHandOver, sendHome, draftRival, tonight, settle, takePrize, floorOf, couchOf, bands, locumsOn, cashUp, birdLeft } from '../src/modes/league/run.js';
 import { openProgress } from '../src/modes/league/progress.js';
 import { staff } from '../src/shared/progress.js';
 import { playSeason, playNight } from '../tools/league.js';
@@ -123,6 +123,30 @@ test('an empty floor loses licence and earns nothing, and money needs cures', ()
   assert.equal(run.night, 2);
 });
 
+test('leaving mid-season pays what has been taken, and never twice', () => {
+  const run = season(); let cash = 0, cures = 0;
+  assert.equal(cashUp(run), null, 'nobody cured, nothing owed');
+  for (let night = 0; night < 3; night++) {
+    while (locumsOn(run) < bands(run) && hire(run, 0));
+    settle(run, playNight(run).result);
+    const due = cashUp(JSON.parse(JSON.stringify(run)));
+    assert.deepEqual(cashUp(run), due, 'a saved season owes the same');
+    cash += due.cash; cures += due.cures;
+    assert.deepEqual(cashUp(run), { cash: 0, cures: 0 });
+  }
+  assert.deepEqual([cash, cures], [run.till, run.cures]);
+  assert.ok(cash > 0);
+});
+
+test('a bin chicken only counts once the night is over', () => {
+  const run = season(); run.tokens = 3;
+  assert.equal(birdLeft(run, true), 1);
+  assert.equal(birdLeft(run, false), -1);
+  assert.equal(run.tokens, 3);
+  run.tokens = 0;
+  assert.equal(birdLeft(run, false), 0);
+});
+
 test('a derby brings a team on the far side and a prize afterwards', () => {
   const run = season(); run.night = NIGHTS.findIndex((n) => n.derby) + 1;
   const team = draftRival(run);
@@ -162,4 +186,28 @@ test('a season is saved mid-way, and a broken save is thrown out', () => {
   for (const bad of ['{', '{"season":{"night":"x"}}', '{"season":{"units":[{"who":"nobody"}]}}', '[]', 'null']) assert.equal(openProgress(store({ 'pharmageddon.league.v1': bad })).season, null, bad);
   const p = openProgress(s); p.hireTilly();
   assert.ok(staff(s).includes('Tilly'));
+});
+
+test('Maximum Daily Dose cures a quarter of the crowd, dents a boss, and cannot win alone', () => {
+  const run = season(); run.night = LAST_NIGHT;
+  const night = () => { const g = tonight(run); for (const u of g.units) { u.med = { ...u.med, tempo: Infinity }; u.stamina = Infinity; } while (g.crowd.length < 12) beat(g); g.events.length = 0; return g; };
+  const g = night(), boss = g.crowd.find((z) => z.kind.boss), here = g.crowd.length, state = g.rng.state;
+  boss.hp = boss.most;
+  assert.ok(legend(g));
+  assert.equal(g.rng.state, state, 'no dice');
+  assert.equal(g.events[0].type, 'legend');
+  assert.equal(g.cured[0], Math.ceil(g.total / 4));
+  assert.equal(g.took > 0, true);
+  assert.ok(Math.abs(boss.hp - boss.most * 0.6) < 1e-6 && !boss.cured);
+  assert.ok(g.crowd.length === here && g.crowd.filter((z) => !z.cured && !z.kind.boss).every((z) => z.wait >= BAR));
+  assert.equal(play(g).won, false);
+  const again = night(); again.crowd.find((z) => z.kind.boss).hp = boss.most; legend(again);
+  assert.deepEqual(play(again), g.result, 'the same every time');
+  assert.equal(legend(g), false, 'not once the night is over');
+});
+
+test('a saved choice of soft lights is carried over to the calm setting, once', () => {
+  const s = store({ 'pharmageddon.league.v1': '{"soft":true}' });
+  assert.equal(openProgress(s).takeSoft(), true);
+  assert.equal(openProgress(s).takeSoft(), false);
 });

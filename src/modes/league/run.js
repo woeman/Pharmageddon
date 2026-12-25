@@ -162,14 +162,14 @@ export function tonight(run, charge = 0) {
 export function settle(run, result) {
   const n = nightOf(run), hustle = countHabits(floorOf(run)).hustle?.step ?? 0;
   run.licence = Math.max(0, run.licence - result.lost);
-  run.cures += result.us; run.till += result.took + (result.won ? 10 : 0) + (n.derby && result.won ? 30 : 0);
+  run.cures += result.us; run.till += RULES.pay * (result.took + (result.won ? 10 : 0) + (n.derby && result.won ? 30 : 0));
   if (n.derby && result.won) run.derbies++;
   if (result.joined) run.tilly = true;
   const earned = { pay: income(run), clean: result.clean ? RULES.cleanTip : 0, hustle: hustle ? HABITS.hustle.at[hustle - 1] : 0 };
   run.tokens += earned.pay + earned.clean + earned.hustle;
   run.offer = null;
   if (run.licence <= 0) { run.over = true; return earned; }
-  if (run.night === LAST_NIGHT && result.boss) { run.won = true; run.till += 150 * (run.grade + 1); }
+  if (run.night === LAST_NIGHT && result.boss) { run.won = true; run.till += RULES.pay * 150 * (run.grade + 1); }
   if (n.derby) dice(run, (rng) => { run.offer = shuffle(Object.keys(PRIZES).filter((p) => !run.prizes.includes(p)), rng).slice(0, result.won ? 3 : 2); if (!run.offer.length) run.offer = null; });
   // The Headliner keeps doing encores until somebody cures him.
   if (run.night !== LAST_NIGHT || run.won) run.night++;
@@ -178,7 +178,16 @@ export function settle(run, result) {
   fillQueue(run);
   return earned;
 }
+/** What the season has taken since this was last asked, for the business. The
+ *  season itself carries on, so leaving in the middle of one still pays. */
+export function cashUp(run) {
+  if (!run.cures) return null; // nobody cured, nothing owed
+  const had = run.banked ?? {}, since = (key) => Math.max(0, run[key] - (Number.isFinite(had[key]) ? had[key] : 0));
+  const due = { cash: since('till'), cures: since('cures') };
+  run.banked = { till: run.till, cures: run.cures };
+  return due;
+}
 export function takePrize(run, id) { if (!run.offer?.includes(id)) return false; run.prizes.push(id); run.offer = null; return true; }
 
 /** A bin chicken after the takings: shoo it for a token, or it takes one. */
-export function birdLeft(run, shooed) { const change = shooed ? 1 : run.tokens > 0 ? -1 : 0; run.tokens += change; return change; }
+export const birdLeft = (run, shooed) => (shooed ? 1 : run.tokens > 0 ? -1 : 0);

@@ -2,33 +2,40 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
 import { ROUNDS, ENDLESS, SHOP, LOOKS, LINES, JUNO, viewBonus } from './config.js';
-import { createRun, step, goFold, progress as share, suburbName } from './sim.js';
+import { createRun, step, goFold, legend as strike, progress as share, suburbName } from './sim.js';
 import { openProgress } from './progress.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage), progress = openProgress(storage);
 const TRACK = ['glide-calm', 'glide-frantic'];
 const GROANS = ['groan-1', 'groan-2', 'groan-3'];
-sound.names = ['cure', 'sale', 'buy', 'pop', 'raid', 'squawk', 'glide-swoop', 'glide-land', 'glide-lift', 'glide-dusk', 'glide-snip', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK];
+sound.names = ['cure', 'sale', 'buy', 'pop', 'raid', 'squawk', 'glide-swoop', 'glide-land', 'glide-lift', 'glide-dusk', 'glide-snip', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK, ...EPIC_SOUNDS];
 const world = await loadWorld();
 await Promise.all(['400', '900'].map((w) => document.fonts.load(`${w} 20px "Londrina Solid"`).catch(() => {})));
-const view = createView(canvas, { calm, look: heroStage(storage) });
+const view = createView(canvas, { look: heroStage(storage) });
 const mode = world.mode('glide');
 
 let game = null, index = 0, demo = false, paused = false, ending = 0, autopilot = null;
 const endless = () => index >= ROUNDS.length;
 const roundFor = (i) => ROUNDS[i] ?? ENDLESS;
+const legend = createLegend({
+  id: 'glide', worth: 1 / 150, line: 'Hold on to the coat.',
+  image: () => new URL(`../../../assets/glide/hero-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => Boolean(live()),
+  strike: () => strike(game),
+});
 
 // ---- Screens ------------------------------------------------------------------
 let shownAt = 0;
@@ -41,7 +48,8 @@ function show(html, actions = {}, dim = true) {
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; canvas.focus({ preventScroll: true }); }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 function offDuty() { $('hud').hidden = true; for (const id of ['banner', 'sub', 'hint']) $(id).classList.remove('on'); if (!demo) outForAFly(); }
@@ -55,7 +63,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The delivery van is in the shop. The coat is not.</p>
     <button class="go" id="start">${begun ? 'Back in the air' : 'Take off'}</button>
-    ${modeLinks()}
+    ${modeLinks('glide')}
   </div></div>`, { start: begun ? roundsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -117,6 +125,7 @@ function introScreen(i) {
 function begin(i) {
   index = i; demo = false; paused = false; ending = 0; autopilot = null; holding.clear(); keysDown.clear();
   taught = { hold: progress.round('g1') ? 9 : 0, hint: '' };
+  legend.fresh();
   game = createRun(roundFor(i), { shop: progress.shop, juno: progress.juno, perks: business.perks() });
   view.warm(game.route);
   view.reset(game);
@@ -137,6 +146,7 @@ function outForAFly() {
 }
 
 function endScreen() {
+  legend.save();
   const s = game, won = s.phase === 'won', round = roundFor(index), dry = won && s.peakWet === 0, whole = won && !s.torn;
   const last = index === ROUNDS.length - 1, first = won && last && !progress.round(round.id), metres = Math.round(s.x), further = endless() && metres > progress.best;
   if (won) progress.deliver(round.id, { dry, whole });
@@ -181,15 +191,17 @@ function pause() {
     <h2>Hanging in the air</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Keep flying</button>
+    ${howToButton('glide')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this delivery again</button>
     <button class="go quiet" id="quit">Come down</button>
-  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; if (game.cures) endScreen(); else roundsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => begin(index), quit: () => { paused = false; if (game.cures) endScreen(); else roundsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Playing ----------------------------------------------------------------------
-const live = () => game && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+const live = () => game && !legend.busy && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
 const holding = new Set(), keysDown = new Set(); // fingers and keys that are down
 canvas.addEventListener('pointerdown', (e) => {
   if (!live() || e.button > 0) return;
@@ -198,16 +210,23 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ }
 });
 for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(end, (e) => holding.delete(e.pointerId));
+// A finger put down during the hero's big scene counts as soon as it is over.
+addEventListener('pointerdown', (e) => { if (legend.busy && e.button <= 0) holding.add(e.pointerId); }, true);
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => holding.delete(e.pointerId));
 const fold = () => { sound.unlock(); if (live()) goFold(game); };
 // On the way down, because a tap while another finger is held may never become a click
 for (const kind of ['pointerdown', 'click']) $('slam').addEventListener(kind, fold);
 $('pause').addEventListener('click', pause);
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // and pressing one with the mouse doesn't take it
 
 const HOLD = new Set([' ', 'ArrowDown', 's']);
 const key = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
   const k = key(e);
+  if (legend.busy) { if (HOLD.has(k)) keysDown.add(k); return; }
   if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((k === 'Enter' || k === ' ') && !e.repeat && (e.target === document.body || e.target === canvas) && panel.firstChild) { e.preventDefault(); panel.querySelector('#start, #go, #resume, #next-round')?.click(); return; }
   if (!live() || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
   if (HOLD.has(k)) keysDown.add(k); else if (k === 'f' || k === 'g' || k === 'Enter') { if (!e.repeat) fold(); } else return;
   e.preventDefault(); sound.unlock();
@@ -267,14 +286,20 @@ const told = {};
 function once(name, text) { if (told[name]) return false; told[name] = true; banner(text, 1900); return true; }
 let cureAt = 0;
 function hear(e) {
-  view.react(e, game);
+  if (e.type === 'cure' && !demo) {
+    legend.cure();
+    // Five is only news once. A chain that keeps tearing would say it all day
+    e.tier = e.chain === 5 && taught.five ? 0 : impact.streak(e.chain);
+    if (e.tier) { taught.five = true; $('banner').classList.remove('on'); }
+  }
+  view.react(e, game, { hush: demo });
   if (demo) return;
   const s = game;
   switch (e.type) {
     case 'cure':
       if (s.time - cureAt > 0.05) sound.play('cure', Math.min(e.chain, 24) / 2);
       cureAt = s.time;
-      if (e.chain % 10 === 0) banner(`${e.chain} in the chain`, 1000); else if (Math.random() < 0.14) sub(`“${world.curedLine(e.one.type)}”`);
+      if (Math.random() < 0.14) sub(`“${world.curedLine(e.one.type)}”`);
       break;
     case 'tablet': sound.play('pop', 5 + Math.random() * 3); break;
     case 'crisp': sound.play('glide-swoop', Math.min(12, (e.streak - 1) * 2)); view.say(e.streak > 1 ? `Crisp x${e.streak}` : LINES.crisp[Math.floor(Math.random() * LINES.crisp.length)], e.x, e.y + 4, { size: 21 }); break;
@@ -286,7 +311,7 @@ function hear(e) {
     case 'bounced': sound.play('raid', 4); sub('bounced'); break;
     case 'forward': sound.play('raid', -3); sub('forward'); break;
     case 'juno': sound.play('sting-cured'); sub(`${JUNO.name}, ${JUNO.age}, from the weather report, has hold of a sleeve. Get her down safely.`, 3600); break;
-    case 'ready': sound.play('buy', 4); if (!once('ready', 'Ready to fold')) sub('Ready to fold.'); break;
+    case 'ready': sound.play('buy', 4); if (!once('ready', matchMedia('(hover: hover)').matches ? 'Press F to fold' : 'Ready to fold')) sub('Ready to fold.'); break;
     case 'fold': sound.play('glide-snip'); sound.play('glide-lift', -4); banner('Paper dart!'); sub('fold'); break;
     case 'unfold': sound.play('glide-land', 3); break;
     case 'barbie': sound.play('glide-lift', 3); sub('barbie'); break;
@@ -295,7 +320,7 @@ function hear(e) {
     case 'swooped': sound.play('raid'); sub('swooped'); break;
     case 'rain': sound.play('glide-dusk'); sub('wet'); break;
     case 'dry': sub('dry'); break;
-    case 'guru': sound.play('sting-cured'); banner(e.left ? `${e.left} to go` : 'Coming down!', 1500); sub('guru', 3000); break;
+    case 'guru': sound.play('sting-cured'); sound.play('epic-boss'); banner(e.left ? `${e.left} to go` : 'Coming down!', 1500); sub('guru', 3000); break;
     case 'suburb':
       sound.play('glide-snip');
       for (let i = 0; i < Math.min(6, e.chain); i++) setTimeout(() => sound.play('sale', i * 1.5), 120 + i * 80);
@@ -322,29 +347,32 @@ function soundtrack(dt) {
 // ---- Loop -----------------------------------------------------------------------------------
 let last = performance.now(), typical = 16, owed = 0;
 const TICK = 1 / 120;
-function tick(dt) {
+function tick(real) {
+  const dt = impact.time(real);
   if (autopilot && demo) { autopilot(game, dt); game.storm = game.x - 400; game.wet = 0; game.fold = 0; game.charge = 0; } else if (!window.glideGame.robot) game.tuck = (holding.size > 0 || keysDown.size > 0) && game.phase === 'run';
   // Small, equal steps, so a jump goes as far on a slow phone as on a fast one
   for (owed += dt; owed >= TICK; owed -= TICK) step(game, TICK);
   for (const e of game.events.splice(0)) hear(e);
-  if (game.phase !== 'run') { ending += dt; if (ending > (demo ? 0.4 : 2.6)) { if (demo) outForAFly(); else endScreen(); } }
-  soundtrack(dt);
+  if (game.phase !== 'run') { ending += real; if (ending > (demo ? 0.4 : 2.6)) { if (demo) outForAFly(); else endScreen(); } }
+  soundtrack(real);
   view.draw(game, dt, { menu: demo });
   if (!demo) drawHud();
 }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
-  // If frames keep coming late, draw fewer pixels
+  // If frames keep coming late, draw fewer pixels. Not on a still picture, as it wipes the canvas
   if (now - last < 200) typical += (now - last - typical) * 0.02;
-  if (typical > 27) { view.lighten(); typical = 16; }
+  if (typical > 27 && !paused && !legend.busy) { view.lighten(); typical = 16; }
   last = now;
-  if (!paused && !window.glideGame.held) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy && !window.glideGame.held) tick(dt);
   requestAnimationFrame(frame);
 }
 
 // For the browser test and for poking at in the console.
-window.glideGame = { held: false, robot: false, get game() { return game; }, view, tick, begin, endScreen, titleScreen, show: (i) => introScreen(i) };
+window.glideGame = { held: false, robot: false, get game() { return game; }, view, legend, tick, begin, endScreen, titleScreen, show: (i) => introScreen(i) };
 view.warm(ROUNDS[0]);
 outForAFly();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('glide');

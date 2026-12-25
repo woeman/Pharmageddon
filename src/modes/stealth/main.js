@@ -2,17 +2,18 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createNight, step, act, context, throwCoin, putCoin, takeBack, stopCounting, leaveNote, countForMe, canPay, listDone, marks, pay } from './sim.js';
+import { createNight, step, act, context, throwCoin, putCoin, takeBack, stopCounting, leaveNote, countForMe, canPay, listDone, marks, pay, legend as strike } from './sim.js';
 import { NIGHTS, MEET, LOOKS, STAFFROOM, COINS, LOUD, CHANGE, RULES, FOLK, money, lateNight } from './config.js';
 import { openProgress } from './progress.js';
 import { createView, drawCoin } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), pocket = $('pocket'), counter = $('counter');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
@@ -21,14 +22,21 @@ const progress = openProgress(storage);
 const world = await loadWorld();
 const mode = world.mode('stealth');
 const zombieLines = world.lines.zombie;
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: (t) => (t === 'intern' ? 'You validated my parking.' : world.curedLine(t)), groan: () => zombieLines[Math.floor(Math.random() * zombieLines.length)] });
+const view = createView(canvas, { look: heroStage(storage), curedLine: (t) => (t === 'intern' ? 'You validated my parking.' : world.curedLine(t)), groan: () => zombieLines[Math.floor(Math.random() * zombieLines.length)] });
 const called = (type) => ({ intern: 'Bao', camera: 'Security camera', ibis: 'Bin chicken' })[type] ?? world.zombieName(type);
 
 const CALM = 'stealth-calm', FRANTIC = 'stealth-frantic';
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['stealth-coin', 'stealth-pay', 'stealth-spotted', 'stealth-step-wet', 'stealth-alarm', 'squawk', 'dose', 'cure', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
+sound.names = ['stealth-coin', 'stealth-pay', 'stealth-spotted', 'stealth-step-wet', 'stealth-alarm', 'squawk', 'dose', 'cure', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC, ...EPIC_SOUNDS];
 
-let game = null, index = 0, paused = false, live = false, tense = 0, over = 0;
+let game = null, index = 0, paused = false, live = false, tense = 0, over = 0, touchy = matchMedia('(pointer: coarse)').matches;
+let row = 0; // people cured in a row, over any number of nights, until somebody grabs him
+const legend = createLegend({
+  id: 'stealth', worth: 1 / 8, line: 'I was never here.',
+  image: () => new URL(`../../../assets/stealth/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => playing() && !game.counting && game.folk.some((z) => z.type !== 'camera' && z.state !== 'cured'),
+  strike: () => strike(game),
+});
 const planFor = (i) => NIGHTS[i] ?? lateNight(i - NIGHTS.length);
 
 // ---- Screens ----------------------------------------------------------------
@@ -45,7 +53,7 @@ panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) 
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
-function indoors() { live = false; $('hud').hidden = pocket.hidden = counter.hidden = true; $('banner').classList.remove('on'); $('hint').classList.remove('on'); disarm(); view.stick = null; drag = null; }
+function indoors() { live = false; $('hud').hidden = pocket.hidden = counter.hidden = true; $('banner').classList.remove('on'); $('hint').classList.remove('on'); disarm(); letGo(); }
 
 function titleScreen() {
   indoors();
@@ -55,7 +63,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The plaza is shut, the staff are zombies, and the pharmacies are out of cotton balls. He will be in and out before anyone sees him. He will also be leaving the right money.</p>
     <button class="go" id="start">${begun ? 'Go back in' : 'Slip inside'}</button>
-    ${modeLinks()}
+    ${modeLinks('stealth')}
   </div></div>`, { start: begun ? nightsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -73,7 +81,7 @@ function nightsScreen() {
     <button class="night" id="late" ${done ? '' : 'disabled'}><em>+</em><span>Late night shopping<small>${progress.late ? `Best: night ${progress.late}` : 'After night 10. It never ends.'}</small></span></button></div>
     <button class="go" id="staff">Staff room, $${business.cash} to spend</button>
     <button class="go quiet" id="home">Back to the title</button>
-  </div>`, { ...Object.fromEntries(NIGHTS.map((_, i) => [`night-${i}`, () => introScreen(i)])), late: () => introScreen(NIGHTS.length), staff: staffScreen, home: titleScreen });
+  </div>`, { ...Object.fromEntries(NIGHTS.map((_, i) => [`night-${i}`, () => introScreen(i)])), late: () => introScreen(NIGHTS.length + progress.late), staff: staffScreen, home: titleScreen });
 }
 
 function staffScreen() {
@@ -94,7 +102,7 @@ function introScreen(i) {
   indoors();
   index = i;
   const plan = planFor(i), fresh = castOf(plan).filter((t) => !progress.met(t)).slice(0, 2);
-  const line = plan.tip ?? `“${world.lines.hero[i % world.lines.hero.length]}”`;
+  const line = (!touchy && plan.keysTip) || plan.tip || `“${world.lines.hero[i % world.lines.hero.length]}”`;
   show(`<div class="card">
     <h2>${i < NIGHTS.length ? `${i + 1}. ` : ''}${plan.title}</h2>
     <p>${line}</p>
@@ -116,6 +124,7 @@ async function startNight(i) {
   starting = false; index = i; paused = false; over = 0; tense = 0; hints.clear();
   game = createNight(plan, { gear: progress.gear, perks: business.perks(), bao: progress.bao });
   hide();
+  legend.fresh();
   $('hud').hidden = pocket.hidden = false;
   live = true;
   for (const k of Object.keys(shown)) delete shown[k];
@@ -123,8 +132,8 @@ async function startNight(i) {
   view.reset(game);
   hud();
   banner(plan.title);
-  if (i === 0) hint('Drag anywhere to move. Head for the teal glow.', 6);
-  if (i === 1) hint('Tap a coin below, then tap the floor to throw it.', 6);
+  if (i === 0) hint(touchy ? 'Drag anywhere to move. Head for the teal glow.' : 'Arrow keys or WASD to walk, Shift to sneak. Head for the teal glow.', 7);
+  if (i === 1) hint(touchy ? 'Tap a coin below, then tap the floor to throw it.' : 'Press a coin\'s number, then click where to throw it. Enter throws it straight ahead.', 7);
 }
 
 /** Put the night on the books, once, however it ended. */
@@ -132,6 +141,7 @@ let settled = null;
 function settle() {
   if (!game || settled === game) return false;
   settled = game;
+  legend.save();
   const won = game.phase === 'won', total = pay(game);
   if (won && index < NIGHTS.length) progress.clear(planFor(index).id, marks(game));
   if (won && index >= NIGHTS.length) progress.late = index - NIGHTS.length + 1;
@@ -170,28 +180,31 @@ function endScreen(won) {
 
 function pause() {
   if (paused || !live || !panel.matches(':empty')) return;
-  paused = true;
+  paused = true; letGo();
   sound.hush();
   show(`<div class="card">
     <h2>Behind a pot plant</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Carry on</button>
+    ${howToButton('stealth')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the plaza</button>
-  </div>`, { resume, sound: toggleSound, again: () => { settle(); paused = false; startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { settle(); paused = false; startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Moving about -----------------------------------------------------------------
-let drag = null, armed = null;
-const keys = new Set(), playing = () => live && !paused && game?.phase === 'sneaking' && panel.matches(':empty');
+let drag = null, aimer = null, armed = null; // the pointer that walks, the one that aims, and the coin in his hand
+function letGo() { keys.clear(); drag = aimer = null; view.stick = null; }
+const keys = new Set(), playing = () => live && !paused && !legend.busy && game?.phase === 'sneaking' && panel.matches(':empty');
 function arm(d) {
   if (!playing() || !game.purse.includes(d) || game.hero.posing) return;
   if (armed === d) { disarm(); return; }
   armed = d; game.aiming = true;
   view.aim = { d, range: RULES.throwRange + (progress.gear.arm ? 2 : 0), loud: LOUD[d], to: null };
-  hint(`${money(d)}. Tap where to throw it.`, 9);
+  hint(touchy ? `${money(d)}. Tap where to throw it.` : `${money(d)}. Click where to throw it, or press Enter.`, 9);
   drawCoins(true);
 }
 function disarm() { armed = null; view.aim = null; if (game) game.aiming = false; $('hint').classList.remove('on'); if (live) drawCoins(true); }
@@ -200,40 +213,54 @@ function aimAt(e) {
   view.aim.to = { x: h.x + (p.x - h.x) * k, y: h.y + (p.y - h.y) * k };
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (!playing() || e.button > 0 || drag) return;
-  e.preventDefault(); sound.unlock();
+  if (!playing() || e.button > 0) return;
+  e.preventDefault(); sound.unlock(); touchy = e.pointerType !== 'mouse';
+  if (armed ? aimer !== null : drag !== null) return;
   try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ }
-  drag = { id: e.pointerId, aim: Boolean(armed), x: e.clientX, y: e.clientY };
-  if (armed) aimAt(e); else view.stick = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, r: 58 };
+  // One thumb can keep walking while the other throws.
+  if (armed) { aimer = e.pointerId; aimAt(e); } else { drag = e.pointerId; view.stick = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, r: 58 }; }
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (armed && !drag && e.pointerType === 'mouse' && playing()) { aimAt(e); return; }
-  if (!drag || e.pointerId !== drag.id || !playing()) return;
-  if (drag.aim) { if (armed) aimAt(e); return; }
-  const s = view.stick; if (!s) return;
+  if (!playing()) return;
+  if (armed && (aimer === e.pointerId || (aimer === null && e.pointerType === 'mouse'))) { aimAt(e); return; }
+  const s = view.stick; if (!s || e.pointerId !== drag) return;
   s.dx = (e.clientX - s.x) / s.r; s.dy = (e.clientY - s.y) / s.r;
   const far = Math.hypot(s.dx, s.dy); // the ring trails after a thumb that wanders
   if (far > 1.25) { s.x += s.dx * s.r * (1 - 1.25 / far); s.y += s.dy * s.r * (1 - 1.25 / far); s.dx *= 1.25 / far; s.dy *= 1.25 / far; }
 });
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => {
-  if (!drag || e.pointerId !== drag.id) return;
-  if (drag.aim && armed && type === 'pointerup' && playing()) { aimAt(e); throwCoin(game, armed, view.aim.to.x, view.aim.to.y); disarm(); }
-  drag = null; view.stick = null;
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, (e) => {
+  if (e.pointerId === drag) { drag = null; view.stick = null; }
+  if (e.pointerId !== aimer) return;
+  aimer = null;
+  if (armed && type === 'pointerup' && playing()) { aimAt(e); throwCoin(game, armed, view.aim.to.x, view.aim.to.y); disarm(); }
 });
-$('do').addEventListener('click', () => { sound.unlock(); if (playing() && !game.counting) act(game); });
+addEventListener('contextmenu', (e) => { if (live) e.preventDefault(); });
+/** A button that works at once under a second thumb. Phones only make clicks for the first. */
+function press(b, run) {
+  b.addEventListener('click', run);
+  b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // so no click follows
+  b.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { touchy = true; run(); } });
+}
+press($('do'), () => { sound.unlock(); if (playing() && !game.counting) act(game); });
 $('pause').addEventListener('click', pause);
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
 const keyOf = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
-  const k = keyOf(e);
+  const k = keyOf(e), onButton = e.target.closest?.('button');
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // a Mac never says when a key held with Cmd is let go
   if (k === 'Shift') keys.add(k);
+  if (legend.busy) return;
   if (k === 'Escape' && game?.counting && live) { stopCounting(game); return; }
   if (k === 'Escape' && armed) { disarm(); return; }
-  if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
-  if (!playing() || e.target.closest?.('button')) return;
+  if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
+  if (!playing()) return;
   if (WAYS[k]) { e.preventDefault(); sound.unlock(); keys.add(k); }
-  if (k === ' ' && !e.repeat) { e.preventDefault(); sound.unlock(); if (!game.counting) act(game); }
-  if (/^[1-6]$/.test(k)) { const d = COINS[k - 1]; if (game.counting) { putCoin(game, d); drawCounter(true); } else arm(d); }
+  if (onButton && (k === ' ' || k === 'Enter')) return; // that presses the button
+  if (k === ' ') { e.preventDefault(); sound.unlock(); if (!game.counting && !e.repeat) act(game); }
+  // The number of a coin along the row. By key, as Shift turns 1 into something else.
+  const n = /^(?:Digit|Numpad)([1-6])$/.exec(e.code)?.[1], d = n && !e.repeat && tally(game.purse)[n - 1]?.[0];
+  if (d) { if (game.counting) { putCoin(game, d); drawCounter(true); } else arm(d); }
+  if (k === 'Enter' && game.counting && !e.repeat) $('auto')?.click();
   if (k === 'Enter' && armed) { e.preventDefault(); const h = game.hero, to = view.aim.to ?? { x: h.x + Math.cos(h.face) * 4, y: h.y + Math.sin(h.face) * 4 }; throwCoin(game, armed, to.x, to.y); disarm(); }
 });
 addEventListener('keyup', (e) => keys.delete(keyOf(e)));
@@ -262,14 +289,14 @@ function drawCoins(force = false) {
   const now = `${game.purse.join()}|${armed}`;
   if (!force && shown.coins === now) return;
   shown.coins = now;
-  $('coins').replaceChildren(...tally(game.purse).map(([d, n]) => { const b = coinButton(d, n, { on: armed === d, label: `Throw ${money(d)}, ${n} left` }); b.addEventListener('click', () => { sound.unlock(); arm(d); }); return b; }));
+  $('coins').replaceChildren(...tally(game.purse).map(([d, n]) => { const b = coinButton(d, n, { on: armed === d, label: `Throw ${money(d)}, ${n} left` }); press(b, () => { sound.unlock(); arm(d); }); return b; }));
 }
 function drawCounter(force = false) {
   const c = game.counting;
   if (!c) { if (!counter.hidden) { counter.hidden = true; pocket.hidden = !live; shown.counter = ''; } return; }
   const now = `${c.kind}|${game.purse.join()}|${c.down.join()}|${Boolean(c.auto)}`;
   if (!force && shown.counter === now) return;
-  if (counter.hidden) { counter.hidden = false; pocket.hidden = true; drag = null; view.stick = null; keys.clear(); disarm(); }
+  if (counter.hidden) { counter.hidden = false; pocket.hidden = true; letGo(); disarm(); }
   shown.counter = now;
   if (c.kind === 'change') {
     counter.innerHTML = '<h3>Change machine</h3><p>Which coin should it break up? It is not a quiet machine.</p><div class="purse"></div><div class="choices"><button id="step-back">Step back</button></div>';
@@ -295,6 +322,7 @@ function hud() {
   put('list', listDone(game) ? '<li class="go">Get to the way out</li>' : game.supplies.map((s) => `<li class="${s.iou ? 'owed' : s.paid ? 'done' : ''}">${s.name}</li>`).join('') + (game.plan.mustCure && game.supplies.every((s) => s.paid) ? '<li class="go">Cure the Centre Manager</li>' : ''));
   const c = context(game), b = $('do');
   put('verb', c?.label ?? (game.hero.moving > RULES.sneak ? 'Loud' : 'Quiet'));
+  if (c && !touchy && !game.counting) once('space', `Press space: ${c.label.toLowerCase()}.`);
   put('doses', '<i></i>'.repeat(Math.min(12, game.doses)));
   $('doses').setAttribute('aria-label', `${game.doses} doses left`);
   b.className = c ? (c.sure || c.kind === 'pay' ? 'sure' : 'ready') : ''; b.disabled = !c;
@@ -309,6 +337,8 @@ function hint(text, seconds = 5) { $('hint').textContent = text; $('hint').class
 function once(key, text) { if (index > 3 || hints.has(key)) return; hints.add(key); hint(text); }
 
 function react(e) {
+  if (e.type === 'cured') { legend.cure(); e.row = ++row; e.tier = impact.streak(row); }
+  if (e.type === 'grabbed' || e.type === 'braced') row = 0;
   view.hear(e);
   if (e.type === 'noise') { if (e.kind === 'coin') sound.play('stealth-coin', { 5: 7, 10: 5, 20: 2, 50: -4, 100: 0, 200: 3 }[game.coins.findLast((c) => c.thrown)?.d] ?? 0); if (e.kind === 'squeak') sound.play('stealth-step-wet', Math.random() * 4); if (e.kind === 'machine') sound.play('buy', -5); }
   if (e.type === 'alarm') sound.play('stealth-alarm');
@@ -320,7 +350,8 @@ function react(e) {
   if (e.type === 'over') { counter.classList.remove('shake'); void counter.offsetWidth; counter.classList.add('shake'); }
   if (e.type === 'bagged') { sound.play('stealth-pay'); if (e.last) banner('Now get out'); else if (index === 0) once('next', 'Paid. One more to go, and lighter pockets are quieter.'); }
   if (e.type === 'picked') sound.play('sale', 5);
-  if (e.type === 'cured') { sound.play('dose'); sound.play('cure', Math.min(12, game.cures * 2)); if (e.z.type === 'manager') sound.play('sting-cured'); }
+  if (e.type === 'cured') { sound.play('dose'); sound.play('cure', Math.min(12, game.cures * 2)); if (e.z.type === 'manager') { sound.play('sting-cured'); sound.play('epic-boss'); } }
+  if (e.type === 'lost') sound.play('dose', -7);
   if (e.type === 'halfway') { sound.play('dose'); sound.play('stealth-spotted', 4); banner(`${e.left} to go`); }
   if (e.type === 'spat') { sound.play('dose', -5); once('spat', 'Face to face, they spit it out. It buys you two seconds.'); }
   if (e.type === 'grabbed' || e.type === 'braced') { sound.play('raid'); disarm(); once('grab', 'He straightened his collar. Run while they are dizzy.'); }
@@ -343,15 +374,18 @@ addEventListener('resize', layout);
 
 let before = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - before) / 1000); before = now;
-  if (live && !paused && game) {
+  let dt = Math.min(0.05, (now - before) / 1000); before = now;
+  legend.update();
+  if (live && !paused && game && !legend.busy) {
+    const real = dt;
+    dt = impact.time(dt);
     step(game, dt, playing() ? heading() : { x: 0, y: 0 });
     for (const e of game.events.splice(0)) react(e);
-    tense = game.folk.some((z) => z.state === 'chase') ? 2.5 : Math.max(0, tense - dt);
+    tense = game.folk.some((z) => z.state === 'chase') ? 2.5 : Math.max(0, tense - real);
     hud();
-    if (over > 0 && (over -= dt) <= 0) { view.draw(dt); endScreen(game.phase === 'won'); }
+    if (over > 0 && (over -= real) <= 0) { view.draw(dt); endScreen(game.phase === 'won'); }
   }
-  if (live && view.ready) view.draw(paused ? 0 : dt);
+  if (live && view.ready && !legend.busy) view.draw(paused ? 0 : dt);
   sound.music(paused ? null : tense > 0 && live ? FRANTIC : CALM);
   requestAnimationFrame(frame);
 }
@@ -359,6 +393,7 @@ titleScreen();
 layout();
 document.fonts?.load('400 20px Limelight').then(() => { if (view.ready && live) view.reset(game); }).catch(() => {});
 requestAnimationFrame(frame);
+firstTime('stealth');
 
 /** For tests and screenshots. */
-if (new URLSearchParams(location.search).has('debug')) window.exact = { get game() { return game; }, view, start: startNight, progress, business, FOLK };
+if (new URLSearchParams(location.search).has('debug')) window.exact = { get game() { return game; }, view, start: startNight, progress, business, FOLK, legend };

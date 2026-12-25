@@ -73,4 +73,20 @@ dd { font-size: 27px; }
   .card p { margin: 5px 0 8px; } dl { margin: 6px 0; gap: 2px 16px; font-size: 16px; } dd { font-size: 23px; }
   #banner { font-size: 27px; top: 84px; }
 }
-@media (prefers-reduced-motion: reduce) { #pestle:not(:disabled) { animation: none; } }
+.calm #pestle:not(:disabled) { animation: none; }
+
+/* Maximum Daily Dose: he stands in a round window, with the light turning behind him. */
+#legend.legend-match { --l-ink: #150a26; --l-back: radial-gradient(circle at 50% 44%, #43207aeb, #150a26f5 62%); --l-colour: #fff; --l-edge: #ffc933; --l-font: var(--shout); --l-tilt: 0deg; --l-case: none; --l-x: 50%; --l-y: 50%; --l-tall: 150%; --size: min(88vw, 50vh); }
+#legend.legend-match .slab { left: calc(50% - var(--size) / 2); right: auto; top: 21%; width: var(--size); height: var(--size); overflow: visible; border: 0; border-radius: 50%; animation-name: legend-window;
+  background: repeating-conic-gradient(#150a26 0 1.4deg, #1fb7b0 0 13.6deg, #150a26 0 15deg, #7a35c9 0 28.6deg, #150a26 0 30deg, #ffc62e 0 43.6deg, #150a26 0 45deg); box-shadow: 0 0 0 5px #150a26, 0 0 0 10px #ffc933, 0 0 0 15px #150a26, 0 0 60px 20px #35e0d255; }
+#legend.legend-match .slab::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; background: #1c0f33; box-shadow: 0 0 0 4px #150a26, 0 0 0 7px #ffc933, 0 0 0 11px #150a26; }
+/* Shafts of coloured light, wider than the window */
+#legend.legend-match .slab i { inset: -90%; z-index: -1; opacity: .3; background: repeating-conic-gradient(#35e0d2 0 7deg, #0000 0 22deg, #ffc933 0 27deg, #0000 0 45deg, #a154ff 0 53deg, #0000 0 72deg); -webkit-mask: radial-gradient(#000 25%, #0000 68%); mask: radial-gradient(#000 25%, #0000 68%); animation: legend-turn 1.6s linear both; }
+#legend.legend-match .slab img { left: -25%; top: 9%; width: 137%; height: auto; max-width: none; clip-path: circle(calc(var(--size) * .41) at 55% 22.4%); transform: none; animation-name: legend-glass; }
+#legend.legend-match .name { font-weight: 700; line-height: .84; font-size: clamp(50px, 15vw, 116px); }
+#legend.legend-match .line { font-weight: 700; font-size: clamp(25px, 6.6vw, 40px); }
+#legend.legend-match .name span:last-child { color: #8ff7ea; }
+@keyframes legend-window { from { transform: scale(.2) rotate(-50deg); } }
+@keyframes legend-turn { from { transform: rotate(-24deg); } to { transform: rotate(8deg); } }
+@keyframes legend-glass { from { opacity: 0; } }
+@media (max-height: 480px) { #legend.legend-match { --size: 58vh; } #legend.legend-match .slab { top: 16%; } #legend.legend-match .name { font-size: 62px; bottom: 3%; } #legend.legend-match .line { top: 2%; font-size: 26px; } }

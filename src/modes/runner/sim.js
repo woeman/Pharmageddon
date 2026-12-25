@@ -11,7 +11,7 @@ const par = (route) => R.speed + route.quick + R.perGear * 2;
 export function createRun(route, { depot = {}, gus = false, perks = {}, rng = Math.random } = {}) {
   const s = {
     route, rng, phase: 'run', time: 0, events: [], id: 0,
-    z: 0, x: 0, y: 0, vy: 0, lane: 0, kneel: 0, speed: 0, gear: 0, clean: 0, stumble: 0, mercy: 0,
+    z: 0, x: 0, y: 0, vy: 0, lane: 0, kneel: 0, speed: 0, gear: 0, clean: 0, stumble: 0, mercy: 0, wantJump: 0,
     line: [],          // who is aboard, first behind him first
     path: [{ z: -60, x: 0, y: 0, k: 0 }], // where he has been, which is where they go
     folk: [], things: [], stops: [], built: 0, legs: 0, at: 0, passed: 0,
@@ -124,15 +124,16 @@ export function change(s, way) {
   return true;
 }
 export function jump(s) {
-  if (s.phase !== 'run' || s.y > 0 || s.inside) return false;
-  s.vy = R.jump; s.y = 0.001; s.kneel = 0;
+  if (s.phase !== 'run' || s.inside) return false;
+  if (s.y > 0) { s.wantJump = 0.14; return false; } // a touch early: he goes again as he lands
+  s.vy = R.jump; s.y = 0.001; s.kneel = 0; s.wantJump = 0;
   say(s, 'jump');
   return true;
 }
 export function kneel(s) {
   if (s.phase !== 'run') return false;
   if (s.y > 0) s.vy = Math.min(s.vy, -11); // drop straight into it
-  s.kneel = R.kneel;
+  s.kneel = R.kneel; s.wantJump = 0;
   say(s, 'kneel');
   return true;
 }
@@ -194,7 +195,7 @@ export function step(s, dt) {
   if (s.phase !== 'run') { if (s.phase === 'won') { s.speed *= 1 - dt * 1.6; s.z += s.speed * dt; s.path.push({ z: s.z, x: s.x, y: s.y, k: 0 }); } return; }
   s.time += dt;
   if (s.express > 0) { s.express -= dt; if (s.express <= 0) { s.express = 0; s.mercy = 0.8; say(s, 'expressEnds'); } } else s.clock -= dt;
-  s.mercy = Math.max(0, s.mercy - dt); s.stumble = Math.max(0, s.stumble - dt); s.kneel = Math.max(0, s.kneel - dt);
+  s.mercy = Math.max(0, s.mercy - dt); s.stumble = Math.max(0, s.stumble - dt); s.kneel = Math.max(0, s.kneel - dt); s.wantJump = Math.max(0, s.wantJump - dt);
 
   // Speed
   s.clean += dt * (1 + s.shoes * 0.25);
@@ -210,7 +211,7 @@ export function step(s, dt) {
   s.x += Math.max(-go, Math.min(go, to - s.x));
   if (s.y > 0) {
     s.vy -= R.gravity * dt; s.y += s.vy * dt;
-    if (s.y <= 0) { s.y = 0; s.vy = 0; say(s, 'land'); if (s.kneel) s.kneel = R.kneel; }
+    if (s.y <= 0) { s.y = 0; s.vy = 0; say(s, 'land'); if (s.kneel) s.kneel = R.kneel; else if (s.wantJump) jump(s); }
   }
   s.path.push({ z: s.z, x: s.x, y: s.y, k: s.kneel > 0 ? 1 : 0 });
   while (s.path.length > 3 && s.path[1].z < s.z - 45) s.path.shift();
@@ -310,4 +311,17 @@ function people(s, dt, was) {
     board(s, f);
   }
   s.folk = s.folk.filter((f) => f.z > s.z - 20 && f.state !== 'gone' && (f.state !== 'aboard'));
+}
+
+/** Maximum Daily Dose: everyone in sight up the road gets aboard at once, and a
+ *  fare evader pays. The big fella still has to be run into, with fewer to help. */
+export function legend(s) {
+  if (s.phase !== 'run') return false;
+  say(s, 'legend');
+  if (s.evader) shake(s);
+  for (const f of s.folk) {
+    if (f.state !== 'sick' || f.missed || f.z < s.z - 1 || f.z > s.z + 60) continue;
+    if (f.needs) f.needs = Math.max(1, f.needs - Math.ceil(FOLK[f.who].needs * 0.4)); else board(s, f);
+  }
+  return true;
 }

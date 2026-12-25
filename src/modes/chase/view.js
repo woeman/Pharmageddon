@@ -2,7 +2,9 @@
 // of the time the camera runs behind him. In a close-up it runs in front.
 import { RULES, FOLK, THINGS } from './config.js';
 import { MOVES, target, panelX } from './sim.js';
-import { createArt, INK, CREAM, RED, TEAL, GOLD } from './art.js';
+import { sound } from '../../shared/sound.js';
+import { feel, impact } from '../../shared/epic.js';
+import { createArt, INK, CREAM, RED, ORANGE, TEAL, GOLD } from './art.js';
 
 const SHOUT = 'Shrikhand, Bangers, serif';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -11,15 +13,18 @@ const ease = (t) => t * t * (3 - 2 * t);
 const FAR = 85; // metres of path drawn
 const TALL = { back: 2.75, front: 3.5 }; // he is drawn bigger than life, being the hero
 
-export function createView(canvas, { calm = false, look = 1, curedLine = () => '' } = {}) {
+export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
   const c = canvas.getContext('2d', { alpha: false });
   let W = 0, H = 0, dpr = 1, finest = 2, lens = 1, horizon = 0, feet = 0, high = 6, back = 5.2;
-  let sky = null, ground = {}, stale = true;
-  let clock = 0, shake = 0, cut = 0, stride = 0, sway = 0, swayV = 0, lastX = 0, throwing = 0, birdRun = 0;
+  let sky = null, skies = {}, ground = {}, laid = '', stale = true;
+  let clock = 0, cut = 0, flash = 0, stride = 0, sway = 0, swayV = 0, lastX = 0, throwing = 0, birdRun = 0;
   let front = false, blow = null, lunch = null;
   const floats = [], bits = [], falling = [], tosses = [];
+  // The big moments: see the section on them below
+  const bands = [], cracks = [], puffs = [], later = [], queue = new Map();
+  let title = null, puff = null, wave = null, reel = 0, wound = 0, quiet = false;
   const petals = Array.from({ length: 9 }, (_, i) => ({ x: (i * 0.37) % 1, y: (i * 0.61) % 1, v: 0.05 + (i % 5) * 0.02, r: i }));
-  const art = createArt(() => { stale = true; });
+  const art = createArt(() => { skies = {}; laid = ''; stale = true; });
   art.setLook(look);
 
   // ---- The camera ------------------------------------------------------------------
@@ -27,7 +32,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     dpr = Math.min(finest, window.devicePixelRatio || 1);
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); skies = {};
     stale = true; aim();
   }
   function aim() {
@@ -48,10 +53,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
 
   // ---- Backdrop and ground, painted once for each size -------------------------------
+  // Both ways the camera looks are kept, so a turn in the middle of a run costs nothing.
   function paint(night, boards) {
     stale = false;
-    const A = art.art;
-    sky = document.createElement('canvas');
+    const key = `${night}${boards}`, way = `${key}${front}`;
+    if (laid !== key) { laid = key; skies = {}; layGround(night, boards); }
+    sky = skies[way] ??= paintSky(night);
+  }
+  function paintSky(night) {
+    const A = art.art, sky = document.createElement('canvas');
     sky.width = Math.ceil(Math.max(W * 1.5, 700) * dpr); sky.height = Math.ceil((horizon + 60) * dpr);
     const k = sky.getContext('2d'), sw = sky.width / dpr, sh = sky.height / dpr;
     k.scale(dpr, dpr); k.imageSmoothingQuality = 'high';
@@ -84,7 +94,10 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     const low = k.createLinearGradient(0, foot - 30 * u, 0, foot + 14); low.addColorStop(0, 'rgba(255,160,40,.35)'); low.addColorStop(1, 'rgba(60,16,30,.75)'); k.fillStyle = low; k.fillRect(0, 0, sw, sh);
     k.restore();
     if (night) { k.globalCompositeOperation = 'multiply'; k.fillStyle = '#5b4a9e'; k.fillRect(0, 0, sw, sh); k.globalCompositeOperation = 'source-over'; }
-
+    return sky;
+  }
+  function layGround(night, boards) {
+    const A = art.art;
     // The grass tile holds 16 metres, and the path tile 8.
     const tile = (w, h, f) => { const o = document.createElement('canvas'); o.width = w; o.height = h; f(o.getContext('2d'), w, h); return o; };
     const dark = (g, w, h) => { if (night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6a5ab0'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } };
@@ -192,7 +205,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
         const p = place(panelX(s, i), ahead), w = ((s.half * 2) / 3) * p.k, hit = s.strike?.gate === t && !s.strike.landed;
         const o = art.prop(i === t.open || (i === t.burst && i === t.timber) ? 'broken' : i === t.timber ? 'timber' : 'stone');
         c.drawImage(o.img, p.x - w / 2, p.y - 2.75 * p.k, w + 1, 2.8 * p.k);
-        if (i === t.timber && t.open < 0 && hit) { c.lineWidth = 0.12 * p.k; c.strokeStyle = GOLD; c.globalAlpha = fade * (0.5 + 0.5 * Math.sin(clock * 14)); c.strokeRect(p.x - w / 2, p.y - 2.6 * p.k, w, 2.6 * p.k); c.globalAlpha = fade; }
+        if (i === t.timber && t.open < 0 && hit) { c.lineWidth = 0.12 * p.k; c.strokeStyle = GOLD; c.globalAlpha = fade * (0.6 + 0.4 * Math.sin(clock * 12)); c.strokeRect(p.x - w / 2, p.y - 2.6 * p.k, w, 2.6 * p.k); c.globalAlpha = fade; }
       }
     } else {
       const o = art.prop(t.kind), p = place(t.x, ahead), wide = THINGS[t.kind].w > 6;
@@ -210,7 +223,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
   function drawFolk(s, t, ahead) {
     if (back + ahead < 0.9) return;
-    const cured = t.state === 'cured', img = art.art[`${cured ? 'cured' : 'zombie'}-${t.who}`], p = place(t.x, ahead), edge = FOLK[t.who].edge;
+    const cured = t.state === 'cured' && !queue.has(t.id), img = art.art[`${cured ? 'cured' : 'zombie'}-${t.who}`], p = place(t.x, ahead), edge = FOLK[t.who].edge;
     if (!img) return;
     const h = (edge ? 3 : 2.5) * p.k, w = (h * img.width) / img.height, tt = clock * (cured ? 10 : t.who === 'jogger' ? 9 : 4) + t.phase;
     shade(p, 0.6);
@@ -228,6 +241,14 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   let aimed = null;
 
   // ---- Her ----------------------------------------------------------------------------------------
+  /** The rest of her shadow: wings from one side of the lawn to the other. */
+  function overhead(x, t) {
+    const p = place(x * 0.6, 3.5), w = Math.max(W * 0.62, 7 * p.k), beat = feel.calm ? 0 : Math.sin(clock * 5) * 0.12;
+    c.fillStyle = `rgba(40,4,24,${0.24 * clamp(t * 1.6)})`; c.beginPath();
+    c.ellipse(p.x, p.y, w * 0.2, w * 0.13, 0, 0, 7);
+    for (const d of [-1, 1]) { c.moveTo(p.x, p.y - w * 0.07); c.quadraticCurveTo(p.x + d * w * 0.5, p.y - w * (0.24 + beat), p.x + d * w, p.y - w * 0.04); c.quadraticCurveTo(p.x + d * w * 0.5, p.y + w * 0.02, p.x, p.y + w * 0.09); }
+    c.fill();
+  }
   function shadowMark(x, ahead, t, locked) {
     const p = place(x, ahead), r = mix(1.9, RULES.peckWidth + 0.1, clamp(t)) * p.k;
     c.fillStyle = `rgba(30,4,20,${0.25 + 0.35 * clamp(t)})`; c.beginPath(); c.ellipse(p.x, p.y, r, r * 0.42, 0, 0, 7); c.fill();
@@ -250,6 +271,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     if (m === 'stomp') { const q = MOVES.stomp.at - 0.5; o.foot = t < q ? ease(clamp(t / 0.6)) : Math.max(0, 1 - (t - q) * 9); }
     if (m === 'wingLow' || m === 'wingHigh') o.spread = clamp(t * 3) * 1.2;
     if (m === 'peck' && t > MOVES.peck.at - 0.22 && t < MOVES.peck.at + 0.4) o.noHead = true;
+    if (reel) { const q = Math.sin(Math.min(1, reel) * Math.PI); o.head = (o.head ?? 0) - 0.42 * q; o.spread = (o.spread ?? 0) + q * 1.4; o.hy = (o.hy ?? 0) - 30 * q; }
     c.save(); c.translate(x, y); c.scale(k * grow, k * grow); art.ibis(c, o); c.restore();
     birdAt = { x, y, k: k * grow, hs: o.headSize ?? 1, hx: o.hx ?? 0, hy: o.hy ?? 0 };
     // Dust where her feet land
@@ -275,7 +297,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       const park = ease(clamp(t / 0.35)), X = W / 2 + side * mix(W * 0.62 + (1 - park) * W * 0.6, -W * 1.4, ease(q)), w = Math.max(W * 0.95, p.k * 7), h = w * 0.36;
       if (!behind) {
         if (t < m.at - 0.05) { // the line it will take
-          c.fillStyle = `rgba(255,236,180,${0.16 + 0.12 * Math.sin(clock * 16)})`; const b = 0.62 * p.k; c.fillRect(0, y - b / 2, W, b);
+          c.fillStyle = `rgba(255,236,180,${0.2 + 0.08 * Math.sin(clock * 12)})`; const b = 0.62 * p.k; c.fillRect(0, y - b / 2, W, b);
           c.fillStyle = 'rgba(255,240,200,.95)'; for (let i = 0; i < 3; i++) { const cx = W / 2 - side * (i - 1) * W * 0.24 - side * ((clock * 160) % (W * 0.24)); c.beginPath(); c.moveTo(cx + side * 10, y - 11); c.lineTo(cx - side * 10, y); c.lineTo(cx + side * 10, y + 11); c.closePath(); c.fill(); }
         }
         c.save(); c.translate(X, y); c.scale(side, 1); c.rotate(low ? 0.1 : -0.05); c.drawImage(img, -w * 0.12, -h * (low ? 0.72 : 0.6) + Math.sin(clock * 30) * 2, w, h); c.restore();
@@ -293,10 +315,10 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     const vx = dt > 0 ? (s.x - lastX) / dt : 0; lastX = s.x;
     swayV += (-vx * 0.55 - sway) * 60 * dt - swayV * 7 * dt; sway += swayV * dt; sway = clamp(sway, -7, 7);
     shade(floor, 0.75 - Math.min(0.35, s.y * 0.2), 0.5);
-    if (s.mercy > 0 && s.phase === 'run' && Math.floor(clock * 14) % 2 && s.mercy < RULES.mercy - 0.25) c.globalAlpha = 0.55;
+    if (s.mercy > 0 && s.phase === 'run' && !wave && s.mercy < RULES.mercy - 0.25) c.globalAlpha = 0.72 + 0.28 * Math.cos(clock * 12);
     c.save(); c.translate(p.x, p.y); c.scale(size, size);
     if (s.stumble > 0) c.rotate(Math.sin(s.stumble * 24) * 0.12);
-    art.hero(c, { back: !front, stride, air: clamp(s.y * 2.2), low: s.slide > 0 ? clamp(Math.min(s.slide, RULES.slide - s.slide) * 11) : 0, lean: clamp(vx / 9, -1, 1), stack: s.stack, sway: calm ? 0 : sway + Math.sin(stride) * 0.5, throwing });
+    art.hero(c, { back: !front, stride, air: clamp(s.y * 2.2), low: s.slide > 0 ? clamp(Math.min(s.slide, RULES.slide - s.slide) * 11) : 0, lean: clamp(vx / 9, -1, 1), stack: s.stack, sway: feel.calm ? 0 : sway + Math.sin(stride) * 0.5, throwing });
     c.restore(); c.globalAlpha = 1;
     if (s.wraps > 0) { c.lineWidth = 3; c.strokeStyle = 'rgba(246,227,189,.8)'; c.beginPath(); c.ellipse(p.x, p.y - 50 * size, 46 * size, 66 * size, 0, 0, 7); c.setLineDash([8, 7]); c.lineDashOffset = clock * 20; c.stroke(); c.setLineDash([]); }
   }
@@ -310,37 +332,216 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     for (const f of floats) if (Math.abs(f.y - y) < size && f.age < 0.3) y -= size * 1.05;
     floats.push({ text, x: clamp(x, half, W - half), y: clamp(y, 110, H - 30), size, colour, life, age: 0 });
   }
-  function burst(x, y, colours, n, power = 1) { if (calm) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = (70 + Math.random() * 220) * power; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 110, r: 3 + Math.random() * 6, spin: a, colour: colours[i % colours.length], age: 0 }); } }
+  function burst(x, y, colours, n, power = 1, more = {}) {
+    n = Math.min(feel.calm ? Math.ceil(n / 3) : n, 190 - bits.length);
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = (70 + Math.random() * 220) * power * (feel.calm ? 0.4 : 1); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 110, r: 3 + Math.random() * 6, long: 0.6, spin: a, turn: 7, fall: 620, colour: colours[i % colours.length], age: 0, life: 0.7, ...more }); }
+  }
 
-  function react(e, s) {
-    const h = hand(s), me = place(s.x, 0, s.y + 1);
+  // ---- The big moments --------------------------------------------------------------------------------------
+  // Printed like the poster: fat bands of flat ink that don't quite line up,
+  // cracks in the path, painted dust, and lettering stacked five colours deep.
+  const DOSE = ['#0b6f70', TEAL, '#c9fff4'], SUNNY = [RED, ORANGE, GOLD];
+  const hit = (weight, at, more) => { if (!quiet) impact.hit(weight, { at, still: false, ...more }); };
+  /** Bands that open out from a spot in the gardens, or from `at` on the screen. */
+  function band(r, colours, { x = 0, z = null, y = 0, at = null, life = 0.4, flat = 1, thick = 0.16, wait = 0 } = {}) { if (bands.length < 26) bands.push({ r, colours, x, z, y, at, life, flat, thick, age: -wait }); }
+  function drawBands(s, dt, under) {
+    for (const b of bands) {
+      if ((b.flat < 1) !== under) continue;
+      b.age += dt; if (b.age < 0) continue;
+      const t = Math.min(1, b.age / b.life), p = b.at ?? place(b.x, b.z - s.run, b.y), k = b.at ? 1 : p.k;
+      if (p.d < 0.8) continue;
+      const open = feel.calm ? 0.8 : 1 - (1 - t) ** 3, wide = b.r * k * b.thick * (feel.calm ? 0.5 : 1 - t * 0.75), r = b.r * k * open;
+      c.globalAlpha = Math.min(1, (1 - t) * (feel.calm ? 0.8 : 2.4));
+      const line = (q, w, colour, dx = 0) => { c.lineWidth = w; c.strokeStyle = colour; c.beginPath(); c.arc(dx, 0, Math.max(0.5, q), 0, 7); c.stroke(); };
+      c.save(); c.translate(p.x, p.y); c.scale(1, b.flat);
+      line(r, wide * b.colours.length + Math.min(6, 2 + wide * 0.3), INK);
+      b.colours.forEach((colour, i) => line(r + (1 - i) * wide, wide, colour, (i - 1) * 1.6));
+      c.restore();
+    }
+    c.globalAlpha = 1;
+    prune(bands, (b) => b.age < b.life);
+  }
+  /** The path splits where she lands. It stays split until he has run past. */
+  function crack(x, z, size) { cracks.push({ x, z, size, age: 0, arms: Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.28 + Math.random() * 0.4, l = size * (0.6 + Math.random() * 0.6); return [a, l, a + (Math.random() - 0.5) * 0.9]; }) }); if (cracks.length > 5) cracks.shift(); }
+  function drawCracks(s, dt) {
+    for (const k of cracks) {
+      k.age += dt;
+      const ahead = k.z - s.run, open = Math.min(1, k.age * 9), dot = (a, l) => place(k.x + Math.cos(a) * l * open, ahead + Math.sin(a) * l * open);
+      if ((front ? back - ahead : back + ahead) < 1.6 + k.size) { k.age = 9; continue; }
+      c.globalAlpha = Math.min(1, (2.6 - k.age) * 1.6);
+      for (const [colour, w, lift] of [['#ffb466', 0.12, 1.5], [INK, 0.09, 0]]) {
+        c.fillStyle = colour; c.beginPath();
+        for (const [a, l, b] of k.arms) { const m = [k.x + Math.cos(a) * l * 0.5 * open, Math.sin(a) * l * 0.5 * open], p = place(k.x, ahead), q = place(m[0], ahead + m[1]), e = place(m[0] + Math.cos(b) * l * 0.5 * open, ahead + m[1] + Math.sin(b) * l * 0.5 * open), n = w * k.size * 0.5; c.moveTo(p.x - n * p.k, p.y + lift); c.lineTo(q.x - n * 0.6 * q.k, q.y + lift); c.lineTo(e.x, e.y + lift); c.lineTo(q.x + n * 0.6 * q.k, q.y + n * 0.5 * q.k + lift); c.lineTo(p.x + n * p.k, p.y + n * 0.6 * p.k + lift); }
+        c.fill();
+        const h = dot(0, 0); c.beginPath(); c.ellipse(h.x, h.y + lift, k.size * 0.3 * h.k * open, k.size * 0.09 * h.k * open, 0, 0, 7); c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+    prune(cracks, (k) => k.age < 2.6);
+  }
+  /** Painted dust: one cloud, made once, then only moved about. */
+  function cloud() {
+    puff = document.createElement('canvas'); puff.width = puff.height = 128;
+    const k = puff.getContext('2d');
+    for (const [colour, dx, dy, m] of [[INK, 0, 0, 1.08], ['#a5512c', 0, 0, 1], ['#e08a4a', -3, -5, 0.86], ['#ffd09a', -8, -11, 0.56]]) { k.fillStyle = colour; k.beginPath(); for (const [x, y, r] of [[64, 66, 34], [36, 72, 22], [92, 72, 23], [48, 44, 22], [80, 42, 24], [64, 88, 24]]) { k.moveTo(64 + (x - 64) * m + dx + r * m, 64 + (y - 64) * m + dy); k.arc(64 + (x - 64) * m + dx, 64 + (y - 64) * m + dy, r * m, 0, 7); } k.fill(); }
+    k.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 420; i++) { k.globalAlpha = Math.random() * 0.5; k.fillRect((i * 53) % 128, (i * 97) % 128, 1 + (i % 9), 1); } // dry brush
+  }
+  function dust(x, y, size, n, wide = 1) { if (feel.calm) n = Math.ceil(n / 3); for (let i = 0; i < n && puffs.length < 26; i++) { const a = n > 1 ? (i / (n - 1)) * 2 - 1 : 0; puffs.push({ x: x + a * size * 0.5, y, vx: a * size * 3.4 * wide * (feel.calm ? 0.2 : 1), vy: -(1 - Math.abs(a) * 0.7) * size * 1.5, size: size * (0.7 + Math.random() * 0.5), turn: Math.random() * 6, age: -Math.random() * 0.05 }); } }
+  function drawDust(dt) {
+    if (!puffs.length) return;
+    if (!puff) cloud();
+    for (const p of puffs) { p.age += dt; if (p.age < 0) continue; const t = p.age / 0.6; p.x += p.vx * dt * (1 - t); p.y += p.vy * dt * (1 - t); const r = p.size * (0.5 + Math.sqrt(t) * 0.8); c.globalAlpha = Math.max(0, Math.min(1, (1 - t) * 1.6)); c.save(); c.translate(p.x, p.y); c.rotate(p.turn + t * 0.6); c.drawImage(puff, -r / 2, -r / 2, r, r); c.restore(); }
+    c.globalAlpha = 1;
+    prune(puffs, (p) => p.age < 0.6);
+  }
+  /** Lettering off the top of the poster. Drawn once, then shown. */
+  function bill(text, size, colours = SUNNY, life = 1.25) {
+    if (quiet) return;
+    c.font = `${size}px ${SHOUT}`; size = Math.min(size, (size * W * 0.78) / c.measureText(text).width);
+    c.font = `${size}px ${SHOUT}`;
+    const deep = size * 0.085, w = c.measureText(text).width + size * 0.9, h = size * 2, o = document.createElement('canvas');
+    o.width = Math.ceil(w * dpr); o.height = Math.ceil(h * dpr);
+    const k = o.getContext('2d'); k.scale(dpr, dpr); k.font = `${size}px ${SHOUT}`; k.textAlign = 'center'; k.lineJoin = 'round';
+    const x = w / 2 - deep, y = h * 0.6, n = colours.length;
+    k.strokeStyle = INK; k.lineWidth = size * 0.24; for (let i = n; i >= 0; i--) k.strokeText(text, x + i * deep * 0.8, y + i * deep);
+    for (let i = n; i > 0; i--) { k.fillStyle = k.strokeStyle = colours[i - 1]; k.lineWidth = size * 0.07; k.strokeText(text, x + i * deep * 0.8, y + i * deep); k.fillText(text, x + i * deep * 0.8, y + i * deep); }
+    k.fillStyle = CREAM; k.strokeStyle = INK; k.lineWidth = size * 0.05; k.strokeText(text, x, y); k.fillText(text, x, y);
+    title = { o, w, h, life, age: 0 };
+  }
+  function drawBill(dt) {
+    if (!title) return;
+    title.age += dt;
+    const q = title.age / title.life, t = Math.min(1, title.age / 0.16); if (q >= 1) { title = null; return; }
+    c.save(); c.translate(W / 2, Math.max(W > H ? 92 : 128, H * (front ? 0.3 : 0.2))); c.rotate(-0.055);
+    c.globalAlpha = feel.calm ? clamp(Math.min(q * 6, (1 - q) * 4)) : clamp((1 - q) * 6);
+    if (!feel.calm) { const z = t < 1 ? 1.2 - 0.25 * t : 0.95 + Math.min(0.05, (title.age - 0.16) * 0.5); c.scale(z, z); }
+    c.drawImage(title.o, -title.w / 2, -title.h / 2, title.w, title.h); c.restore(); c.globalAlpha = 1;
+  }
+  /** Do something a little later, by the game's own clock. */
+  const soon = (wait, f) => later.push({ at: clock + wait, f });
+
+  // Maximum Daily Dose: an arch of medicine rolls from him to the horizon, the
+  // way the sun comes up on a supergraphic, and whoever it passes is cured.
+  const WAVE = 0.85, waveAt = (t) => mix(-3.2, 62, t * t);
+  const arrives = (ahead) => Math.sqrt(clamp((ahead + 3.2) / 65)) * WAVE;
+  function drawArch() {
+    const t = wave.age / WAVE; if (t >= 1 || feel.calm) return;
+    const p = place(0, front ? -waveAt(t) : waveAt(t)); if (p.d < 0.6) return;
+    const w = 0.62 * p.k, r = 5.4 * p.k;
+    c.lineCap = 'butt';
+    const arc = (q, wide, colour) => { c.lineWidth = wide; c.strokeStyle = colour; c.beginPath(); c.arc(p.x, p.y, Math.max(1, q), Math.PI, 0); c.stroke(); };
+    arc(r, w * 5 + Math.max(3, w * 0.4), INK);
+    ['#0b6f70', TEAL, '#c9fff4', CREAM, GOLD].forEach((colour, i) => arc(r + (2 - i) * w, w + 0.6, colour));
+  }
+  /** The path lights up behind the arch, and it breaks over the horizon. */
+  function drawWave(s, dt) {
+    wave.age += dt;
+    const t = clamp(wave.age / WAVE), over = clamp((wave.age - WAVE * 0.8) / 0.9);
+    if (wave.age > WAVE * 0.8 + 0.9) { wave = null; return; }
+    const from = front ? 0.9 : -back + 1.1, to = front ? -waveAt(t) : waveAt(t), a = feel.calm ? 0.3 * Math.sin(clamp(wave.age / 1.4) * Math.PI) : 0.62 * (1 - over);
+    c.globalAlpha = a; c.fillStyle = TEAL;
+    if (front ? to < from : to > from) { // round the bends, one edge up and the other back
+      c.beginPath();
+      for (let i = 0; i < 28; i++) { const q = i < 14 ? i / 13 : (27 - i) / 13, p = place((s.half + 0.35) * (i < 14 ? -1 : 1), mix(from, to, q * q)); c.lineTo(p.x, p.y); }
+      c.closePath(); c.fill();
+    }
+    if (over > 0) {
+      const p = place(0, front ? -60 : 60), r = Math.max(W, H * 0.7) * (feel.calm ? 0.5 : 0.12 + (1 - (1 - over) ** 3) * 0.7);
+      c.save(); c.beginPath(); c.rect(-20, -20, W + 40, horizon + 22); c.clip();
+      ['#0b6f70', TEAL, '#c9fff4', CREAM, GOLD].forEach((colour, i) => { c.globalAlpha = (feel.calm ? 0.3 : 0.85) * Math.min(1, (1 - over) * 1.7); c.lineWidth = r * 0.085; c.strokeStyle = colour; c.beginPath(); c.arc(p.x, horizon + 6, r * (1 - i * 0.085), Math.PI, 0); c.stroke(); });
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+  /** Hurt: the edges of the film tear and go dark red. The middle stays clear. */
+  function drawWound(dt) {
+    wound = Math.max(0, wound - dt * 1.7); if (!wound) return;
+    const deep = Math.min(W, H) * (feel.calm ? 0.09 : 0.05 + 0.11 * wound), n = 46;
+    for (const [colour, m] of [['#5e0a16', 1], [INK, 0.62]]) {
+      c.fillStyle = colour; c.globalAlpha = Math.min(1, wound * 1.8) * (feel.calm ? 0.5 : 0.92); c.beginPath();
+      for (const side of [0, 1]) { const X = side ? W : 0, d = side ? -1 : 1; c.moveTo(X, 0); for (let i = 0; i <= n; i++) c.lineTo(X + d * deep * m * (0.35 + ((i * 7 + side * 3) % 11) / 11 * (i % 2 ? 1 : 0.4)), (H * i) / n); c.lineTo(X, H); c.closePath(); }
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function pop(e, s, hot) {
+    const ahead = e.f.z - s.z, p = place(e.f.x, ahead, 1.3);
+    band(1.25 + hot * 0.7, DOSE, { x: e.f.x, z: s.run + ahead, y: 1.3, life: 0.34 + hot * 0.12 });
+    if (hot > 0.35) band(1.9 + hot * 0.9, SUNNY, { x: e.f.x, z: s.run + ahead, y: 1.3, life: 0.44, wait: 0.05, thick: 0.09 });
+    burst(p.x, p.y, [TEAL, '#fff', GOLD], 9 + Math.round(hot * 9), clamp(p.k / 45, 0.35, 1));
+    if (floats.length > 5) return;
+    float(`+$${e.amount}`, p.x, p.y - 1.5 * p.k, { size: clamp(p.k * 0.62, 21, 36) * (1 + hot * 0.25), colour: GOLD });
+    if (e.early) { if (!floats.some((f) => f.early)) { float('Long throw!', p.x, p.y - 2.2 * p.k, { size: 19, colour: TEAL }); floats.at(-1).early = true; } }
+    else if (Math.random() < 0.22) float(curedLine(e.f.type), p.x, p.y - 2.3 * p.k, { size: 17, life: 1.9 });
+  }
+  /** `hush` is for the menus, where someone runs in the background. */
+  function react(e, s, { hush = false } = {}) {
+    quiet = hush;
+    const span = Math.min(W, H), h = hand(s), me = place(s.x, 0, s.y + 1);
     switch (e.type) {
-      case 'turn': front = e.view === 'front'; cut = 1; aim(); stale = true; floats.length = bits.length = tosses.length = 0; blow = null; break;
+      case 'turn': front = e.view === 'front'; cut = 1; flash = 0; aim(); stale = true; floats.length = bits.length = tosses.length = bands.length = cracks.length = puffs.length = 0; later.length = 0; queue.clear(); wave = null; reel = 0; blow = null; break;
       case 'toss': throwing = 1; tosses.push({ what: e.what, bird: e.bird, x: h.x, y: h.y, to: e.bird ? null : s.bites.at(-1)?.to, t: 0, secs: s.bites.at(-1)?.secs ?? 0.3 }); break;
       case 'cure': {
+        if (e.tier) { bill(`${e.streak} in a row`, 46 + Math.min(4, e.tier) * 6, e.tier > 2 ? DOSE : SUNNY); hit(0.5, me); }
         if (front) break; // it landed behind the camera
-        const p = place(e.f.x, e.f.z - s.z, 1.3);
-        burst(p.x, p.y, [TEAL, '#fff', GOLD], 12, clamp(p.k / 45, 0.35, 1));
-        float(`+$${e.amount}`, p.x, p.y - 1.5 * p.k, { size: clamp(p.k * 0.62, 21, 36), colour: GOLD });
-        if (e.early) { if (!floats.some((f) => f.early)) { float('Long throw!', p.x, p.y - 2.2 * p.k, { size: 19, colour: TEAL }); floats.at(-1).early = true; } }
-        else if (Math.random() < 0.22) float(curedLine(e.f.type), p.x, p.y - 2.3 * p.k, { size: 17, life: 1.9 });
+        const hot = Math.min(1, (e.streak ?? 0) / 20), ahead = e.f.z - s.z;
+        if (wave && wave.age < 0.05) { queue.set(e.f.id, clock + arrives(ahead)); soon(arrives(ahead), () => { queue.delete(e.f.id); pop(e, s, 0.5); }); break; }
+        pop(e, s, hot); hit(0.17 + hot * 0.12, place(e.f.x, ahead, 1.3));
         break;
       }
+      case 'lot': band(150, SUNNY, { at: h, life: 0.5, thick: 0.1 }); burst(h.x, h.y - 30, [GOLD, CREAM], 14, 0.9); hit(0.34, h); break;
       case 'filling': burst(me.x, me.y - 20, [CREAM, GOLD], 4, 0.6); break;
-      case 'extra': case 'near': float(e.type === 'near' ? `Close! +$${e.amount}` : `+$${e.amount}`, me.x, me.y - 90, { size: 22, colour: GOLD }); break;
-      case 'fed': { const m = mouth(); burst(m.x, m.y, [TEAL, '#fff', GOLD], 18, 1.1); float(`Down the hatch! +$${e.amount}`, W / 2, Math.max(H * 0.2, m.y + 60), { size: 30, colour: GOLD, life: 1.2 }); if (s.face) s.face.fedAt = s.face.t; break; }
+      case 'extra': float(`+$${e.amount}`, me.x, me.y - 90, { size: 22, colour: GOLD }); break;
+      case 'near': float(`Close! +$${e.amount}`, me.x, me.y - 104, { size: 25, colour: GOLD }); break;
+      case 'fed': {
+        const m = mouth(), top = Math.max(H * 0.36, m.y + 60);
+        band(span * 0.36, DOSE, { at: m, life: 0.55, thick: 0.1 }); band(span * 0.5, SUNNY, { at: m, life: 0.65, wait: 0.09, thick: 0.08 });
+        burst(m.x, m.y, [TEAL, '#fff', GOLD], 30, 1.5); float(`Down the hatch! +$${e.amount}`, W / 2, top, { size: 27, colour: GOLD, life: 1.2 });
+        hit(0.75, m, { still: true }); reel = Math.max(reel, 0.7);
+        if (s.face) s.face.fedAt = s.face.t;
+        break;
+      }
       case 'hurt':
-        shake = 1; burst(h.x, h.y, [CREAM, '#e9b368'], 10);
+        wound = 1; hit(0.62, h, { quiet: true }); burst(h.x, h.y, [CREAM, '#e9b368'], 14);
         for (const what of e.gone) falling.push({ what, x: h.x, y: h.y, vx: (Math.random() - 0.5) * 380, vy: -330 - Math.random() * 160, r: 0, age: 0 });
         break;
-      case 'wrapped': burst(h.x, h.y, [CREAM, '#fff'], 14); float('Greaseproof!', me.x, me.y - 100, { size: 26 }); break;
-      case 'peck': shake = 1.1; blow = { x: e.x, t: 0, gate: e.gate ? s.strike?.gate : null, z: s.z }; { const p = place(e.x, e.gate ? s.strike.gate.z - s.z : 0); burst(p.x, p.y, ['#e98a4c', '#8a4a2c', CREAM], 16, 1.1); } break;
-      case 'smash': shake = 1.4; float('Smashed it!', W / 2, H * 0.4, { size: 34, colour: GOLD }); break;
-      case 'clonk': float('Clonk. Stone.', W / 2, H * 0.4, { size: 30 }); break;
-      case 'stomp': shake = 1.5; break;
-      case 'sweep': shake = 0.6; break;
+      case 'wrapped': burst(h.x, h.y, [CREAM, '#fff'], 18); hit(0.4, me); float('Greaseproof!', me.x, me.y - 100, { size: 26 }); break;
+      case 'peck': {
+        blow = { x: e.x, t: 0, gate: e.gate ? s.strike?.gate : null, z: s.z };
+        const ahead = e.gate ? s.strike.gate.z - s.z : 0, p = place(e.x, ahead);
+        crack(e.x, s.run + (front ? -ahead : ahead), e.gate ? 1.6 : 2.1); dust(p.x, p.y, clamp(p.k * 1.9, 34, 120), 9);
+        burst(p.x, p.y, ['#c96a3c', '#8a4a2c', '#f2c890'], 16, 1.5, { ink: true, long: 0.75, fall: 900 });
+        hit(0.8, p, { still: true });
+        break;
+      }
+      case 'smash': {
+        const gate = s.strike?.gate, p = place(e.x ?? panelX(s, gate?.timber ?? 1), gate ? gate.z - s.z : 6, 1.3);
+        bill('Smashed it!', 62); band(4.4 * p.k, SUNNY, { at: p, life: 0.5, thick: 0.1 });
+        burst(p.x, p.y, ['#a5612f', '#d08a48', '#7a4220'], 20, clamp(p.k / 22, 0.9, 2.2), { ink: true, long: 0.24, size: clamp(p.k * 0.5, 9, 26), grow: 1.6, life: 0.95 });
+        dust(p.x, p.y + p.k, clamp(p.k * 2.6, 60, 170), 8); hit(1, p, { still: true });
+        break;
+      }
+      case 'clonk': float('Clonk. Stone.', W / 2, H * 0.4, { size: 30 }); hit(0.55, null, { still: true }); break;
+      case 'move': if (e.move === 'roar') soon(0.45, () => { const m = mouth(); for (let i = 0; i < 4; i++) band(span * 0.85, [ORANGE, GOLD, CREAM], { at: m, life: 0.9, wait: i * 0.2, thick: 0.022 }); hit(0.62, m); }); break;
+      case 'stomp': {
+        const p = place(0, -24);
+        crack(-1.6, s.run - 12, 4); dust(W * 0.5, p.y + 6, Math.min(W, H) * 0.3, 14, 1.5);
+        burst(W * 0.5, p.y + 20, ['#c96a3c', '#8a4a2c', '#f2c890'], 22, 1.9, { ink: true, long: 0.75, fall: 900, life: 0.9 });
+        hit(0.95, p, { still: true });
+        break;
+      }
+      case 'sweep': { const side = s.face?.side ?? 1; for (let i = 0; i < 3; i++) burst(W / 2 + side * W * (0.3 - i * 0.3), place(0, 0).y - H * 0.12, ['#fff6e2', '#e6d3b4', INK], 5, 0.8, { feather: true, fall: 110, life: 1.1, turn: 3 }); hit(0.5, null, { quiet: true }); break; }
       case 'land': { const p = place(s.x, 0); burst(p.x, p.y, ['#e9a06a'], 5, 0.5); break; }
-      case 'decoy': cut = 0.5; lunch = { t: 0, x: h.x, y: h.y }; break;
+      case 'decoy': cut = 0; lunch = { t: 0, x: h.x, y: h.y }; band(5.5, SUNNY, { z: s.run + (front ? -1 : 1), life: 0.65, flat: 0.3, thick: 0.1 }); if (!hush) flash = impact.flash(0.45); hit(0.8, h, { still: true }); break;
+      case 'legend':
+        wave = { age: 0 }; if (!hush) flash = impact.flash(0.8);
+        burst(me.x, me.y, [TEAL, '#c9fff4', CREAM, GOLD], 46, 2.1, { life: 1 }); band(4, DOSE, { z: s.run, life: 0.6, flat: 0.3 });
+        if (front) soon(arrives(40), () => { const m = mouth(); reel = 1.6; band(span * 0.6, DOSE, { at: m, life: 0.7 }); band(span * 0.85, [GOLD, CREAM, TEAL], { at: m, life: 0.85, wait: 0.12, thick: 0.08 }); burst(m.x, m.y, [TEAL, '#c9fff4', CREAM], 40, 2); hit(0.9, m, { still: true }); if (!quiet) sound.play('epic-boss'); });
+        else soon(WAVE, () => hit(0.7, { x: W / 2, y: horizon }));
+        break;
+      case 'won': for (let i = 0; i < 3; i++) band(span * (0.5 + i * 0.2), i % 2 ? DOSE : SUNNY, { at: h, life: 0.9, wait: i * 0.14, thick: 0.09 }); burst(h.x, h.y, [TEAL, GOLD, CREAM, '#e9327f'], 50, 2, { life: 1.3, fall: 380 }); hit(0.85, h); if (!hush) impact.slow(s.scene.finale ? 1.1 : 0.6, 0.35); break;
+      case 'lost': wound = 1.6; hit(1, h, { quiet: true }); if (!hush) impact.slow(0.9, 0.3); break;
     }
   }
 
@@ -353,18 +554,22 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     const night = !!s.scene.night, boards = s.scene.place === 'boardwalk';
     if (stale || paper !== `${night}${boards}`) { paper = `${night}${boards}`; paint(night, boards); }
     const fade = (v, r) => Math.max(0, v - dt * r);
-    shake = fade(shake, 3); cut = fade(cut, 5.5); throwing = fade(throwing, 5);
+    flash = fade(flash, 2.4); cut = fade(cut, 5.5); reel = fade(reel, 0.9); throwing = fade(throwing, 5);
     if (s.phase === 'run') { stride += dt * (6.5 + s.v * 0.62); birdRun += dt * 6.4; }
-    eye += (s.x * 0.62 - eye) * Math.min(1, dt * 7); turn = calm ? 0 : bend(s.run) * (front ? -1 : 1);
+    eye += (s.x * 0.62 - eye) * Math.min(1, dt * 7); turn = feel.calm ? 0 : bend(s.run) * (front ? -1 : 1);
+    if (later.length) { for (const l of later) if (l.at <= clock) { l.done = true; l.f(); } prune(later, (l) => !l.done); }
     aimed = !front && s.layers > 0 ? target(s) : null;
 
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.save();
-    if (shake && !calm) c.translate(Math.sin(clock * 73) * shake * 6, Math.cos(clock * 61) * shake * 7);
-    const sw = sky.width / dpr, pan = calm ? 0 : clamp(turn * 26000 * 0.4 - eye * 6, -(sw - W) / 2, (sw - W) / 2);
+    impact.camera(c, W, H, 1.1);
+    const sw = sky.width / dpr, pan = feel.calm ? 0 : clamp(turn * 26000 * 0.4 - eye * 6, -(sw - W) / 2, (sw - W) / 2);
     c.fillStyle = '#7a1420'; c.fillRect(-20, -20, W + 40, H + 40);
     c.drawImage(sky, W / 2 - sw / 2 + pan, 0, sw, sky.height / dpr);
     drawGround(s);
+    drawCracks(s, dt);
+    if (wave) drawWave(s, dt);
+    drawBands(s, dt, true);
 
     const list = [];
     scenery(s, list);
@@ -376,27 +581,34 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       }
       if (Number.isFinite(s.end) && s.end - s.z < FAR - back && s.end - s.z > -4) list.push({ d: back + s.end - s.z, f: () => { const o = art.prop('exit'), p = place(0, s.end - s.z), w = o.wide * p.k * (s.half / 3); c.drawImage(o.img, p.x - w / 2, p.y - o.tall * p.k, w, o.tall * p.k); } });
       const k = s.strike;
-      if (k && !k.landed) { const ahead = k.gate ? k.gate.z - s.z : 0.05; list.push({ d: back + ahead + (k.gate ? -0.4 : 0.1), f: () => shadowMark(k.x, ahead - (k.gate ? 0.9 : 0), k.t / RULES.stalk, k.locked) }); if (k.locked && k.t > RULES.stalk + RULES.lock - 0.16) list.push({ d: back + ahead - 0.2, f: () => beak((k.t - RULES.stalk - RULES.lock + 0.16) / 0.16, k.x, ahead) }); }
+      if (k && !k.landed) { const ahead = k.gate ? k.gate.z - s.z : 0.05; list.push({ d: back + ahead + (k.gate ? -0.4 : 0.1), f: () => { overhead(k.x, k.t / RULES.stalk); shadowMark(k.x, ahead - (k.gate ? 0.9 : 0), k.t / RULES.stalk, k.locked); } }); if (k.locked && k.t > RULES.stalk + RULES.lock - 0.16) list.push({ d: back + ahead - 0.2, f: () => beak((k.t - RULES.stalk - RULES.lock + 0.16) / 0.16, k.x, ahead) }); }
       if (blow) { blow.t += dt; const ahead = blow.gate ? blow.gate.z - s.z : 0; if (blow.t < 0.42) list.push({ d: back + ahead - 0.25, f: () => beak(blow.t < 0.14 ? 1 : 1 - (blow.t - 0.14) / 0.28, blow.x, ahead) }); else blow = null; }
-      list.push({ d: back, f: () => drawHero(s, dt) });
+      if (wave) list.push({ d: back + waveAt(wave.age / WAVE), f: drawArch });
+      list.push({ d: back + 0.01, f: () => drawDust(dt) }, { d: back, f: () => drawHero(s, dt) });
       list.sort((a, b) => b.d - a.d).forEach((o) => o.f());
     } else {
       const her = list.filter((o) => o.d > back + 9), near = list.filter((o) => o.d <= back + 9);
       her.sort((a, b) => b.d - a.d).forEach((o) => o.f());
       if (s.decoy <= 0) drawBird(s);
       near.sort((a, b) => b.d - a.d).filter((o) => o.d > back).forEach((o) => o.f());
+      if (wave) drawArch();
+      drawDust(dt); // behind him, so it can't hide what is coming
       attack(s, true);
       for (const d of s.face?.drops ?? []) if (!d.done) { const q = clamp(d.t / d.secs), p = place(d.x, 0, (1 - q * q) * 9 + 0.9), floor = place(d.x, 0); c.lineWidth = 3; c.strokeStyle = 'rgba(255,240,190,.8)'; c.beginPath(); c.ellipse(floor.x, floor.y, 0.6 * floor.k, 0.2 * floor.k, 0, 0, 7); c.stroke(); floating(d.what, p, floor); }
       drawHero(s, dt);
       attack(s, false);
       near.filter((o) => o.d <= back).forEach((o) => o.f());
     }
+    drawBands(s, dt, false);
     drawBits(s, dt);
     c.restore();
-    if (!calm) drawPetals(dt, s);
+    if (!feel.calm) drawPetals(dt, s);
     if (night) { c.fillStyle = 'rgba(40,20,110,.17)'; c.fillRect(0, 0, W, H); }
     drawFloats(dt);
-    if (cut > 0.55) { c.fillStyle = INK; c.fillRect(0, 0, W, H); if (!calm) { c.fillStyle = CREAM; c.fillRect(W * 0.31, 0, 2, H); c.fillRect(W * 0.72, 0, 1, H); } } else if (cut > 0 && !calm) { c.fillStyle = `rgba(255,190,110,${cut * 0.7})`; c.fillRect(0, 0, W, H); }
+    drawWound(dt); drawBill(dt);
+    // A cut in the film: a black frame, or a soft dip when calm
+    if (feel.calm ? cut > 0 : cut > 0.55) { c.globalAlpha = feel.calm ? cut * 0.8 : 1; c.fillStyle = INK; c.fillRect(0, 0, W, H); c.globalAlpha = 1; if (!feel.calm) { c.fillStyle = CREAM; c.fillRect(W * 0.31, 0, 2, H); c.fillRect(W * 0.72, 0, 1, H); } }
+    if (flash && !feel.calm) { c.fillStyle = `rgba(255,232,190,${flash * 0.7})`; c.fillRect(0, 0, W, H); }
     if (menu) { c.fillStyle = 'rgba(40,6,16,.35)'; c.fillRect(0, 0, W, H); }
   }
   function drawBits(s, dt) {
@@ -410,12 +622,21 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     if (lunch) { lunch.t += dt; const q = lunch.t / 0.9; if (q > 1) lunch = null; else { const x = mix(lunch.x, W * 1.1, q), y = lunch.y - Math.sin(q * Math.PI) * H * 0.22; c.save(); c.translate(x, y); c.rotate(q * 8); c.scale(3, 3); art.sandwich(c, ['lettuce', 'egg', 'tomato'], 20); c.restore(); } }
     for (const f of falling) { f.age += dt; f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += dt * 8; c.save(); c.translate(f.x, f.y); c.rotate(f.r); art.filling(c, f.what, 30, true); c.restore(); }
     for (let i = falling.length; i--;) if (falling[i].age > 1.4) falling.splice(i, 1);
-    for (const b of bits) { b.age += dt; b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt; c.globalAlpha = clamp(1.6 - b.age * 2.4); c.fillStyle = b.colour; c.save(); c.translate(b.x, b.y); c.rotate(b.spin + b.age * 7); c.fillRect(-b.r, -b.r * 0.6, b.r * 2, b.r * 1.2); c.restore(); }
+    for (const b of bits) {
+      b.age += dt; b.vy += b.fall * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.feather) { b.vx *= 1 - 2 * dt; b.vy *= 1 - 2.5 * dt; }
+      const q = b.age / b.life, w = (b.size ?? b.r) * (1 + (b.grow ?? 0) * q), h = w * b.long;
+      c.globalAlpha = clamp((1 - q) * 2.4); c.fillStyle = b.colour; c.save(); c.translate(b.x, b.y); c.rotate(b.spin + b.age * b.turn);
+      if (b.feather) { c.beginPath(); c.ellipse(0, 0, w * 1.9, w * 0.5, 0, 0, 7); c.fill(); }
+      else { if (b.ink) { c.fillStyle = INK; c.fillRect(-w - 1.5, -h - 1.5, w * 2 + 3, h * 2 + 3); c.fillStyle = b.colour; } c.fillRect(-w, -h, w * 2, h * 2); }
+      c.restore();
+    }
     c.globalAlpha = 1;
-    for (let i = bits.length; i--;) if (bits[i].age > 0.7) bits.splice(i, 1);
+    prune(bits, (b) => b.age < b.life);
   }
+  const prune = (list, keep) => { for (let i = list.length; i--;) if (!keep(list[i])) list.splice(i, 1); };
   function drawFloats(dt) {
-    for (const f of floats) { f.age += dt; const q = f.age / f.life; c.globalAlpha = clamp((1 - q) * 4); const pop = f.age < 0.12 ? 0.6 + (f.age / 0.12) * 0.5 : 1; c.save(); c.translate(f.x, f.y - q * 34); c.scale(pop, pop); c.rotate(-0.04); say(f.text, 0, 0, f.size, f.colour); c.restore(); }
+    for (const f of floats) { f.age += dt; const q = f.age / f.life; c.globalAlpha = clamp((1 - q) * 4); const pop = f.age < 0.12 && !feel.calm ? 0.6 + (f.age / 0.12) * 0.5 : 1; c.save(); c.translate(f.x, f.y - q * 34); c.scale(pop, pop); c.rotate(-0.04); say(f.text, 0, 0, f.size, f.colour); c.restore(); }
     c.globalAlpha = 1;
     for (let i = floats.length; i--;) if (floats[i].age > floats[i].life) floats.splice(i, 1);
   }
@@ -428,7 +649,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       const k = 0.2 + p.y * 0.36; c.save(); c.translate(p.x * W, p.y * H); c.rotate(p.r); c.scale(k, k * Math.abs(Math.cos(p.r * 0.8)) + 0.1); c.drawImage(img, -34, -19); c.restore();
     }
   }
-  function reset(s) { floats.length = bits.length = falling.length = tosses.length = 0; blow = lunch = null; front = s.view === 'front'; eye = s.x; lastX = s.x; sway = swayV = 0; shake = 0; cut = 1; aim(); stale = true; }
+  function reset(s) { floats.length = bits.length = falling.length = tosses.length = 0; bands.length = cracks.length = puffs.length = later.length = 0; queue.clear(); blow = lunch = title = wave = null; front = s.view === 'front'; eye = s.x; lastX = s.x; sway = swayV = flash = wound = reel = 0; cut = 1; aim(); stale = true; }
 
   resize();
   return {
@@ -439,6 +660,9 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     get ready() { return art.ready; },
     /** Metres across the path for each pixel dragged. */
     get reach() { return back / lens; },
+    /** The spot across the path that this part of the screen points to. The camera
+     *  goes 0.62 of the way with him, so allow for that. */
+    under: (px) => ((px - W / 2) * back) / lens / 0.38,
     /** Him and the sandwich on a canvas of their own, for the screens. */
     portrait(canvasTo, stack) { const k = canvasTo.getContext('2d'); k.clearRect(0, 0, canvasTo.width, canvasTo.height); k.save(); k.translate(canvasTo.width / 2, canvasTo.height * 0.97); const z = canvasTo.height / 172; k.scale(z, z); art.hero(k, { stride: 0.5, stack }); k.restore(); },
   };

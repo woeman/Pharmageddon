@@ -2,29 +2,36 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
 import { ROUTES, ENDLESS, DEPOT, LOOKS, LINES, GUS, RULES, fareBonus } from './config.js';
-import { createRun, step, change, jump, kneel, goExpress, nextStop, progress as share } from './sim.js';
+import { createRun, step, change, jump, kneel, goExpress, nextStop, legend as strike, progress as share } from './sim.js';
 import { openProgress } from './progress.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage), progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 const TRACK = ['runner-calm', 'runner-frantic'];
-sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'shoo', 'runner-bell', 'runner-kneel', 'runner-horn', 'runner-glass', 'runner-crash', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK];
-const [world, view] = await Promise.all([loadWorld(), createView(canvas, $('over'), { calm, look: heroStage(storage) })]);
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'shoo', 'runner-bell', 'runner-kneel', 'runner-horn', 'runner-glass', 'runner-crash', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK, ...EPIC_SOUNDS];
+const [world, view] = await Promise.all([loadWorld(), createView(canvas, $('over'), { look: heroStage(storage) }).catch(() => null)]);
 const mode = world.mode('runner');
 
 let game = null, index = 0, demo = false, paused = false, ending = 0, autopilot = null;
+const legend = createLegend({
+  id: 'runner', worth: 1 / 170, line: 'Nobody waits any longer.',
+  image: () => new URL(`../../../assets/runner/face-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => live(),
+  strike: () => strike(game),
+});
 const endless = () => index >= ROUTES.length;
 const routeFor = (i) => ROUTES[i] ?? ENDLESS;
 
@@ -37,9 +44,25 @@ function show(html, actions = {}, dim = true) {
   panel.innerHTML = html;
   shownAt = performance.now();
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  if (keyed) panel.querySelector('.go')?.focus({ preventScroll: true });
   panel.scrollTop = 0;
 }
+// With the keyboard, each screen starts on its main button. The first key press
+// finds it if nothing has been picked yet, and a key held down presses nothing.
+let keyed = false;
+addEventListener('pointerdown', () => { keyed = false; }, true);
+addEventListener('keydown', (e) => {
+  keyed = true;
+  if (panel.matches(':empty')) return;
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
+  if (panel.contains(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || !['Enter', ' ', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  panel.querySelector('.go')?.focus();
+}, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
+// Swipes are key presses on a computer.
+const keys = matchMedia('(hover: hover)').matches;
+const worded = (text) => (keys ? text?.replace('Swipe', 'Press') : text);
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 function offRoad() { $('hud').hidden = true; $('banner').classList.remove('on'); $('sub').classList.remove('on'); if (!demo) outForARun(); }
@@ -52,7 +75,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>No bus is coming. He is the bus.</p>
     <button class="go" id="start">${begun ? 'Back on the road' : 'Start the service'}</button>
-    ${modeLinks()}
+    ${modeLinks('runner')}
   </div></div>`, { start: begun ? routesScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -85,19 +108,19 @@ function depotScreen() {
     <button class="go" id="back">Back to the routes</button>
   </div>`, {
     back: routesScreen,
-    ...Object.fromEntries(Object.entries(DEPOT).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.depot[key] ?? 0])) { progress.buy(key); sound.play('buy'); depotScreen(); } }])),
+    ...Object.fromEntries(Object.entries(DEPOT).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.depot[key] ?? 0])) { progress.buy(key); sound.play('buy'); depotScreen(); if (keyed) $(`buy-${key}`).focus({ preventScroll: true }); } }])),
   });
 }
 
 function introScreen(i) {
   offRoad();
   index = i;
-  const route = routeFor(i), keys = matchMedia('(hover: hover)').matches;
+  const route = routeFor(i);
   const lesson = i === 0 ? `<p>Run into zombies to cure them. They line up behind you, and the longer the line, the more everyone pays when you pull in at a stop on the left.</p>
     <div class="keys">
-      <div><b>Swipe across</b>to change lanes${keys ? ', or press left and right' : ''}</div><div><b>Swipe up</b>to jump${keys ? ', or press up' : ''}</div>
-      <div><b>Swipe down</b>to kneel, as good buses do${keys ? ', or press down' : ''}</div><div><b>Express</b>fills up as you cure people${keys ? '. Space uses it' : ''}</div>
-    </div><p>Don't let the clock run out. A crash costs time, and some of the line lets go.</p>` : `<p>${route.tip ?? 'No terminus, no timetable to speak of, and less time at every stop.'}</p>`;
+      <div><b>${keys ? 'Left and right' : 'Swipe across'}</b>to change lanes</div><div><b>${keys ? 'Up' : 'Swipe up'}</b>to jump</div>
+      <div><b>${keys ? 'Down' : 'Swipe down'}</b>to kneel, as good buses do</div><div><b>${keys ? 'Space' : 'Express'}</b>${keys ? 'to go express. It ' : ''}fills up as you cure people</div>
+    </div>${keys ? '<p>Mouse only? Click beside him to change lanes, above him to jump and below him to kneel.</p>' : ''}<p>Don't let the clock run out. A crash costs time, and some of the line lets go.</p>` : `<p>${worded(route.tip) ?? 'No terminus, no timetable to speak of, and less time at every stop.'}</p>`;
   show(`<div class="card">
     <h2>${endless() ? '' : `Route ${route.no}: `}${route.title}</h2>
     ${lesson}
@@ -110,6 +133,7 @@ function begin(i) {
   index = i; demo = false; paused = false; ending = 0; autopilot = null; warned = 99;
   game = createRun(routeFor(i), { depot: progress.depot, gus: progress.gus, perks: business.perks() });
   view.reset(game);
+  legend.fresh();
   hide();
   $('hud').hidden = false;
   for (const key of Object.keys(shown)) delete shown[key];
@@ -126,6 +150,7 @@ function outForARun() {
 }
 
 function endScreen() {
+  legend.save();
   const s = game, won = s.phase === 'won', route = routeFor(index), perfect = won && !s.skipped && !s.lost;
   const last = index === ROUTES.length - 1, first = won && last && !progress.route(route.id), further = endless() && s.passed > progress.best;
   if (won) progress.clear(route.id, perfect);
@@ -162,27 +187,30 @@ function endScreen() {
 }
 
 function pause() {
-  if (paused || demo || !panel.matches(':empty')) return;
-  paused = true;
+  if (paused || demo || game?.phase !== 'run' || !panel.matches(':empty')) return;
+  paused = true; fingers.clear();
   sound.hush();
   show(`<div class="card">
     <h2>Layover</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Keep running</button>
+    ${howToButton('runner')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this route again</button>
     <button class="go quiet" id="quit">End the service</button>
-  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else routesScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else routesScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Playing ----------------------------------------------------------------------
-const live = () => game && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+const live = () => Boolean(game) && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+const playing = () => live() && !legend.busy;
 // Each stretch of a finger's path that is long enough counts, so one long wiggle
 // can change lanes twice without lifting.
 const fingers = new Map();
 canvas.addEventListener('pointerdown', (e) => {
-  if (!live() || e.button > 0) return;
+  if (!playing() || e.button > 0) return;
   e.preventDefault();
   sound.unlock();
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, at: e.timeStamp, way: '' });
@@ -191,21 +219,29 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
   if (!f || !live()) return;
+  // A finger held down through the hero's big scene carries on from wherever it is after
+  if (legend.busy) { f.x = e.clientX; f.y = e.clientY; f.at = e.timeStamp; f.way = ''; return; }
   for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
     const dx = p.clientX - f.x, dy = p.clientY - f.y, far = Math.max(Math.abs(dx), Math.abs(dy));
     if (p.timeStamp - f.at > 260 && far < 22) { f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; f.way = ''; continue; }
     const way = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-    // The same way again without lifting needs a longer push, so one swipe is one lane
-    if (far < (way === f.way ? 78 : 24)) continue;
-    move(way);
+    // However long it is, one swipe is one lane. Turning back, or resting, starts the next.
+    if (way === f.way) { if (far >= 8) { f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; } continue; }
+    if (far < (f.way ? 34 : 24)) continue;
+    move(way); f.moved = true;
     f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; f.way = way;
   }
 });
-for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, (e) => fingers.delete(e.pointerId));
+for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, (e) => {
+  const f = fingers.get(e.pointerId);
+  fingers.delete(e.pointerId);
+  // Dragging a trackpad is hard work, so a click beside, above or below him does the same as a swipe
+  if (f && end === 'pointerup' && e.pointerType === 'mouse' && !f.moved && live()) move(view.side(game, e.clientX, e.clientY));
+});
 function move(way) {
   if (way === 'left') change(game, -1); else if (way === 'right') change(game, 1); else if (way === 'up') jump(game); else kneel(game);
 }
-const express = () => { sound.unlock(); if (live()) goExpress(game); };
+const express = () => { sound.unlock(); $('slam').blur(); if (playing()) goExpress(game); };
 // On the way down, because a tap straight after a swipe may never become a click
 for (const kind of ['pointerdown', 'click']) $('slam').addEventListener(kind, express);
 $('pause').addEventListener('click', pause);
@@ -213,16 +249,18 @@ $('pause').addEventListener('click', pause);
 const WAY = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
-  if (!live() || e.repeat || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // the browser's own shortcuts
+  if (k === 'Escape' || k === 'p') { if (!e.repeat && !legend.busy) paused ? resume() : pause(); return; }
+  if (!playing() || e.repeat || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
   if (WAY[k]) move(WAY[k]); else if (k === ' ' || k === 'g') express(); else return;
   e.preventDefault(); sound.unlock();
 });
 addEventListener('blur', () => fingers.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 // Leaving the page ends the service like the pause screen's button does, so the till isn't lost.
-addEventListener('pagehide', () => { if (!demo && (game.cures || game.till)) { paused = false; endScreen(); } });
+addEventListener('pagehide', () => { if (!demo && (game?.cures || game?.till)) { paused = false; endScreen(); } });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('wheel', (e) => { if (panel.matches(':empty')) e.preventDefault(); }, { passive: false }); // on a trackpad this would zoom the page or go back a page
 addEventListener('resize', () => view?.resize());
 
 // ---- HUD ------------------------------------------------------------------------------
@@ -257,8 +295,11 @@ function drawHud() {
 
 // ---- What the rules say happened ---------------------------------------------------------
 const taught = {};
+let struck = 0; // how many the strike has cured so far, so they chime one after the other
 function once(key, text) { if (taught[key]) return false; taught[key] = true; banner(text, 1900); return true; }
 function hear(e) {
+  if (e.type === 'shaken' && !demo) legend.cure(); // he pays, so he counts
+  if (e.type === 'cure' && !demo) { legend.cure(); e.tier = impact.streak(e.aboard); }
   view.react(e, game);
   if (demo) return;
   switch (e.type) {
@@ -266,11 +307,12 @@ function hear(e) {
     case 'jump': sound.play('dose', -5); break;
     case 'kneel': sound.play('runner-kneel'); break;
     case 'bump': sound.play('runner-crash', 7); break;
-    case 'cure': sound.play('cure', Math.min(e.aboard, 16) / 2); if (e.aboard % 10 === 0) banner(`${e.aboard} aboard`, 1000); if (e.one.stop && Math.random() < 0.4) sub(`“${world.curedLine(e.one.type)}”`); break;
-    case 'heavy': sound.play('slam'); sub('heavy'); break;
+    case 'legend': struck = 1; break;
+    case 'cure': if (struck) { setTimeout(() => sound.play('cure', Math.min(e.aboard, 16) / 2), 60 * struck++); break; } sound.play('cure', Math.min(e.aboard, 16) / 2); if (e.one.stop && Math.random() < 0.4) sub(`“${world.curedLine(e.one.type)}”`); break;
+    case 'heavy': sound.play('epic-boss'); sub('heavy'); break;
     case 'gus': sub(`${GUS.name}, ${GUS.age}, thirty years behind the wheel, is aboard.`, 3200); sound.play('sting-cured'); break;
     case 'ready': sound.play('buy', 4); once('ready', 'Express is ready'); break;
-    case 'express': sound.play('runner-horn'); sound.play('slam'); banner('Express!'); sub('express'); break;
+    case 'express': sound.play('runner-horn'); sound.play('slam'); sub('express'); break;
     case 'expressEnds': sound.play('runner-crash', -4); break;
     case 'smash': sound.play('runner-crash', Math.random() * 6 - 3); break;
     case 'crash': sound.play('runner-crash'); sound.play('raid', 2); sub(e.how === 'forward' ? 'bowled' : 'crash'); break;
@@ -279,7 +321,7 @@ function hear(e) {
     case 'three': sound.play('runner-horn', -3); banner('Three at once!', 1300); break;
     case 'evader': sound.play('squawk', -8); once('evader', 'Swerve! Swerve!'); sub('evader', 3000); break;
     case 'shaken': sound.play('sale', 3); sub('shaken'); break;
-    case 'stop': sound.play('runner-bell'); if (e.off.length) { for (let i = 0; i < Math.min(7, e.off.length); i++) setTimeout(() => sound.play('sale', i * 1.5), 90 + i * 85); } if (!e.stop.final) { if (!once('kneel', 'Swipe down to kneel for tips') && e.off.length >= 15) banner('Full bus!', 1100); } break;
+    case 'stop': sound.play('runner-bell'); if (e.off.length) { for (let i = 0; i < Math.min(7, e.off.length); i++) setTimeout(() => sound.play('sale', i * 1.5), 90 + i * 85); } if (!e.stop.final) { if (!once('kneel', worded('Swipe down to kneel for tips')) && e.off.length >= 15) banner('Full bus!', 1100); } break;
     case 'knelt': sound.play('sting-cured'); sub('kneel'); break;
     case 'skipped': sub('skip'); break;
     case 'time': view.say(`+${Math.round(e.amount)} seconds`, game.x, 2.4, game.z + 5, { colour: '#7affea', size: 22, life: 1.5 }); break;
@@ -299,13 +341,15 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------
 let last = performance.now(), typical = 16;
-function tick(dt) {
+function tick(real) {
+  const dt = demo ? real : impact.time(real);
   if (autopilot && demo) { autopilot(game, dt); game.clock = 60; }
   // Small steps, so nothing is missed on a slow phone
   for (let left = dt; left > 1e-6;) { const d = Math.min(left, 1 / 60); step(game, d); left -= d; }
+  struck = 0;
   for (const e of game.events.splice(0)) hear(e);
-  if (game.phase !== 'run') { ending += dt; if (ending > (demo ? 0.5 : 2.4)) { if (demo) outForARun(); else endScreen(); } }
-  soundtrack(dt);
+  if (game.phase !== 'run') { ending += real; if (ending > (demo ? 0.5 : 2.4)) { if (demo) outForARun(); else endScreen(); } }
+  soundtrack(real);
   view.draw(game, dt, { menu: demo });
   if (!demo) drawHud();
 }
@@ -315,16 +359,19 @@ function frame(now) {
   if (now - last < 200) typical += (now - last - typical) * 0.02;
   if (typical > 27) { view.lighten(); typical = 16; }
   last = now;
-  if (!paused && !window.busGame.held) tick(dt);
+  legend.update();
+  if (view.lost) pause(); // the graphics are gone for a moment, so don't let him run blind
+  if (!paused && !legend.busy && !window.busGame.held) tick(dt);
   requestAnimationFrame(frame);
 }
 
 // For the browser test and for poking at in the console.
-window.busGame = { held: false, get game() { return game; }, set game(g) { game = g; }, view, tick, begin, endScreen, show: (i) => introScreen(i) };
+window.busGame = { held: false, get game() { return game; }, set game(g) { game = g; }, view, legend, tick, begin, endScreen, show: (i) => introScreen(i) };
 if (view) {
   outForARun();
   titleScreen();
   requestAnimationFrame(frame);
+  firstTime('runner');
 } else {
   show(`<div class="card"><h2>${mode.name}</h2><p>This one is drawn in 3D, and this browser can't do that. Try another browser, or turn on hardware graphics in its settings.</p>${townLink()}</div>`);
 }

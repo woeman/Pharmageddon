@@ -2,9 +2,11 @@
 import { HOURS_KEPT, jobRate, openBusiness, RENOVATIONS } from '../shared/economy.js';
 import { heroStage, readSave, reputation, staff, STAGES } from '../shared/progress.js';
 import { loadWorld } from '../shared/world.js';
+import { feel } from '../shared/epic.js';
 import { sound } from '../shared/sound.js';
 import { PAGES, pageFor } from '../shared/modes.js';
-import { offerInstall } from '../shared/install.js';
+import { caution, howToButton, openHowTo, sticker } from '../shared/howto.js';
+import { offerInstall, saveAfter } from '../shared/install.js';
 import { START, PLACES, AREAS, BUILDINGS, PROPS, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, WORLD } from './layout.js';
 import { buildGrid, scatterTrees, route, move, nearestFree } from './walk.js';
 import { createFolk } from './folk.js';
@@ -16,7 +18,6 @@ import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null, visit = null;
 try { storage = window.localStorage; visit = window.sessionStorage; } catch { /* blocked: play unsaved */ }
 
@@ -27,7 +28,7 @@ const [world, atlas] = await Promise.all([loadWorld(), fetch(new URL('../../asse
 
 const size = (name) => atlas.things[name].slice(2);
 const trees = scatterTrees(size), grid = buildGrid(size, trees);
-const view = createView($('town'), { atlas, trees, calm });
+const view = createView($('town'), { atlas, trees });
 const rescued = (name) => staff(storage).includes(name);
 const folk = createFolk(grid, { rescued });
 
@@ -40,24 +41,29 @@ const petId = battle().active ?? 'repeat';
 const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.pets[0];
 const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
-sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town', 'town-indoors'];
-const talk = createTalk($('talk'), { spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
+sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town']; // the indoor tune comes the first time he goes in
+const talk = createTalk($('talk'), { spots: atlas.faces, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 // ---- Art styles ---------------------------------------------------------
-let look = null, ground = null, mapPicture = null;
+let look = { id: town.data.look }, ground = null, mapPicture = null, turn = 0;
 const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroStage(storage)}` : id}`;
 /** The hero's clothes. His work clothes change by themselves as he gets more epic. */
 async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
+/** Letters, colours and the title picture. */
+function theme(id) {
+  document.documentElement.dataset.look = id;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--plum').trim();
+}
 /** Repaint the town. Nothing changes until every picture is here. */
 async function wearLook(id) {
-  const next = await loadLook(id, { atlas, trees, calm }), old = look;
+  const mine = ++turn, next = await loadLook(id, { atlas, trees, calm: feel.calm }), old = look;
+  if (mine !== turn && ground) return; // another was picked while this one was coming
   look = next;
   try { await dress(); } catch (e) { look = old; throw e; }
   ground = createGround(look.paint);
   view.wear(look, ground);
   talk.faces = look.faces;
-  document.documentElement.dataset.look = id;
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--plum').trim();
+  theme(id);
   mapPicture = null;
   ground.prepare(hero.x, hero.y);
 }
@@ -97,8 +103,18 @@ function titleScreen() {
   const stats = business.cures ? `<p>${business.cures.toLocaleString('en-AU')} cured. ${dollars(business.cash)} in the bank.</p>` : '<p>Golden hour. Brisbane. Everyone is groaning about brunch.</p>';
   show('title', `<div class="front"><h1>Pharmageddon</h1><div class="doors">
     <button class="go" id="start">${town.data.met ? 'Back to work' : 'Start the shift'}</button>
-    <button class="go quiet" id="looks">Art style: ${lookFor(look.id).name}</button>${stats}</div></div>`, { start, looks: () => looksScreen(titleScreen) }, 'title');
+    <button class="go quiet" id="looks">Art style: ${lookFor(look.id).name}</button>${stats}</div></div>`, { start: open, looks: () => looksScreen(titleScreen) }, 'title');
   offerInstall(panel.querySelector('.doors'));
+}
+
+/** The title is up before the town has arrived. Start pressed early opens it as soon as it can. */
+async function open() {
+  const b = $('start');
+  if (!ground) {
+    b.textContent = 'Painting the town…';
+    try { await ready.catch(() => { ready = arrive(); return ready; }); } catch { b.textContent = 'No internet. Try again'; return; }
+  }
+  if (screen === 'title') start();
 }
 
 function start() {
@@ -146,7 +162,7 @@ const PERKS = {
 };
 const door = (id) => {
   const mode = world.mode(id), page = pageFor(id);
-  return page ? `<button class="button" data-page="${page}">Play ${mode.name}</button><p>${mode.setup}.</p>` : `<button class="button quiet" disabled>${mode.name}: opening soon</button>`;
+  return page ? `<button class="button" data-page="${page}">Play ${mode.name}</button>${sticker(id)}<p>${mode.setup}. ${howToButton(id, 'how')}</p>` : `<button class="button quiet" disabled>${mode.name}: opening soon</button>`;
 };
 function openDoors() { for (const b of panel.querySelectorAll('[data-page]')) b.addEventListener('click', () => go(b.dataset.page)); }
 
@@ -172,7 +188,7 @@ function pharmacyScreen(place) {
 function modeScreen(place) {
   const mode = world.mode(place.modes[0]), page = pageFor(mode.id), name = world.placeName(place.id === 'wynnum-garden' ? 'wynnum' : place.id);
   talk.say([page
-    ? { who: name, text: `${mode.setup}.`, choices: [[`Play ${mode.name}`, () => go(page)], ['Not now', null]] }
+    ? { who: name, text: `${mode.setup}.${caution(mode.id) ? ` Caution: ${caution(mode.id)}` : ''}`, choices: [[`Play ${mode.name}`, () => go(page)], ['How to play', () => openHowTo(mode.id)], ['Not now', null]] }
     : { who: name, text: `${mode.setup}. ${mode.name} opens soon. The paint is still wet.` }]);
 }
 
@@ -224,8 +240,8 @@ function mapScreen() {
 function jobsScreen() {
   const rival = world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0];
   const row = ({ id, page }) => {
-    const mode = world.mode(id), rate = jobRate(business.best(id));
-    return `<button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>`;
+    const mode = world.mode(id), rate = jobRate(business.best(id), id);
+    return `<div class="job-row"><button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>${howToButton(id, 'how')}${sticker(id)}</div>`;
   };
   show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${PAGES.map(row).join('')}</div>`), { close: hide }, 'jobs-open');
   openDoors();
@@ -257,8 +273,8 @@ function looksScreen(back = hide) {
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button><button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, looks: () => looksScreen(), sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
   });
 }
 
@@ -317,7 +333,7 @@ function cure(z) {
     sound.play('cure', Math.random() * 5);
     setTimeout(() => sound.play('sale'), 260);
     say(z, world.curedLine(z.type), '', 3.4);
-    say({ x: z.x, y: z.y - 14, still: true }, `+$${pays}`, 'money', 1.3);
+    say({ x: z.x, y: z.y - 34, still: true }, `+$${pays}`, 'money', 1.3);
   });
 }
 
@@ -429,6 +445,7 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const press = e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE';
   if (screen) { if (e.key === 'Escape') panel.querySelector('#close')?.click(); return; }
+  if (talk.open && e.key === 'Escape') { $('talk').querySelector('.choices button:last-child')?.click(); return; } // the last choice is always no
   if (e.target instanceof HTMLButtonElement && e.key !== 'Escape' && !MOVES[e.code]) return; // let buttons be buttons
   if (talk.open) { if (press && !e.repeat) { e.preventDefault(); talk.tap(); } return; }
   if (MOVES[e.code]) { e.preventDefault(); keys.add(e.code); trip = null; sound.unlock(); } else if (press && !e.repeat) { e.preventDefault(); act(); } else if (e.code === 'KeyM') mapScreen(); else if (e.code === 'KeyG') jobsScreen(); else if (e.code === 'KeyL') looksScreen(); else if (e.key === 'Escape' || e.code === 'KeyP') menuScreen();
@@ -437,7 +454,7 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); sound.hush(); remember(); } else if (!$('hud').hidden) sound.unlock(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
-addEventListener('resize', () => view.resize());
+addEventListener('resize', () => { if (ground) view.resize(); });
 
 // ---- Each frame ---------------------------------------------------------
 const WALK = 58, RUN = 118;
@@ -526,13 +543,22 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-// If the chosen look can't be fetched, play in the first one, which is always here.
-try { await wearLook(town.data.look); } catch { await wearLook('pixel'); }
+/** If the chosen look can't be fetched, play in the first one, which is always here. */
+async function arrive() {
+  try { await wearLook(town.data.look); } catch { await wearLook('pixel'); }
+  if (screen === 'title') $('looks').textContent = `Art style: ${lookFor(look.id).name}`;
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+theme(town.data.look);
+let ready = arrive();
+ready.catch(() => {}); // open() deals with it
+saveAfter(ready);
 // Coming back from a game skips the title.
 let back = false;
 try { back = visit?.getItem('pharmageddon.town.open') === '1'; } catch { /* fine */ }
+if (back && town.data.met) back = await ready.then(() => true, () => false);
 if (back && town.data.met) { hide(); $('hud').hidden = false; welcome(); } else titleScreen();
-requestAnimationFrame(frame);
 
 // For the browser test and for poking at in the console.
 window.town = { hero, folk, grid, view, business, town, walkTo, PROPS };

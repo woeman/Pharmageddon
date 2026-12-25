@@ -37,10 +37,29 @@
 }
 @media (max-height: 560px) {
   #tray { left: auto; min-height: 60px; padding-block: 4px; max-width: 360px; } #queue img { width: 20px; height: 20px; } #tray p { font-size: 13px; } #tray b { font-size: 20px; }
-  #queue img:first-child { width: 40px; height: 40px; } #tip { font-size: 16px; }
+  #queue img:first-child { width: 40px; height: 40px; } #tip { font-size: 16px; left: 30%; }
   .levels { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
   .level { font-size: 13px; padding-inline: 2px; }
   .level .marks { gap: 2px; }
   .level .marks i { width: 17px; height: 10px; border-width: 2px; }
 }
-@media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
+/* Sideways phones: the pause screen's buttons go two across, so all of them show. */
+@media (max-height: 480px) and (min-width: 640px) { .paused { width: min(100%, 680px); display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .paused > :is(h2, p, #resume) { grid-column: 1 / -1; } }
+.calm #tip { transition: none; }
+/* Short phones have the tip on the left, so the flask goes in the sky opposite him. */
+@media (max-height: 800px) and (max-aspect-ratio: 1/1) { :root { --l-left: calc(100vw - 78px); --l-top: calc(118px + env(safe-area-inset-top)); } }
+
+/* Maximum Daily Dose, as a travel poster: flat bands of sky, a gold disc, him
+   standing out of the waves, and the name on the strip along the bottom. */
+#legend.legend-fling {
+  --l-ink: #14284b; --l-edge: #0000; --l-colour: #14284b; --l-tilt: 0deg; --l-x: 50%; --l-y: 31%; --l-tall: 116%;
+  --l-back: linear-gradient(#f4553a 0 9%, #f9814a 0 20%, #ffc23a 0 32%, #ffdd8f 0 46%, #ffeccb 0);
+  --l-slab: radial-gradient(circle at 50% 52%, #f4553a 0 23vmin, #fff6e6 0 25.5vmin, #ffc23a 0 32vmin, #0000 0);
+}
+.legend-fling::after { content: ""; position: absolute; inset: 0; border: 9px solid #ffeccb; box-shadow: inset 0 0 0 4px #14284b; pointer-events: none; }
+.legend-fling .veil::after { content: ""; position: absolute; inset: 72% 0 0; background: #0f6f78; border-top: 0; }
+#legend.legend-fling .slab { top: 17%; height: 59%; border: 0; }
+#legend.legend-fling .slab i { z-index: 1; inset: auto -60% 0 0; height: 64px; opacity: 1; background: radial-gradient(circle at 50% 100%, #14284b 0 15px, #35b5b2 16px 27px, #ffeccb 28px 33px, #14284b 34px 37px, #0000 38px) 0 0 / 74px 46px repeat-x, linear-gradient(#0000 44px, #0f6f78 0); }
+#legend.legend-fling .line { top: 8%; font-size: clamp(25px, 7vw, 44px); color: #fff6e6; text-shadow: 0 3px 0 #14284b, 2px 0 0 #14284b, -2px 0 0 #14284b, 0 -2px 0 #14284b; }
+#legend.legend-fling .name { bottom: 6%; left: 9px; right: 9px; padding: 14px 12px 8px; background: #ffeccb; border-block: 5px solid #14284b; color: #d63a20; text-shadow: 3px 3px 0 #ffc23a; font-size: clamp(44px, 13vw, 104px); }
+@media (max-height: 480px) { #legend.legend-fling .slab { top: 12%; height: 62%; } #legend.legend-fling .line { top: 6%; left: 5%; right: auto; width: 30%; text-align: left; } #legend.legend-fling .name { bottom: 4%; font-size: clamp(36px, 8vw, 70px); } }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SHEETS, FOLK, CAST, MEET, SHED, RULES, variation } from '../src/modes/platform/config.js';
-import { AIR, STEEL, readMap, createSheet, step, holds, bubbleAt, marks, pay } from '../src/modes/platform/sim.js';
+import { AIR, STEEL, readMap, createSheet, step, holds, bubbleAt, marks, pay, legend } from '../src/modes/platform/sim.js';
 import { openProgress } from '../src/modes/platform/progress.js';
 import { climb, unpack, SKILLS } from '../tools/platform.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
@@ -122,6 +122,14 @@ test('rubbed out steel comes back', () => {
   s.rubbers.length = 0; run(s, RULES.redraw + 0.1); assert.equal(holds(s, 5, 2), true);
 });
 
+test('he can jump just after an edge, and a jump pressed just before landing counts', () => {
+  const late = (wait) => { const s = make(['........', '........', '........', '.@......', '===.....', '........']); while (s.hero.ground) step(s, DT, { x: 1 }); run(s, wait, { x: 1 }); return run(s, 0.03, { x: 1, jump: true }).some((e) => e.type === 'jump'); };
+  assert.equal(late(0.05), true); assert.equal(late(0.2), false);
+  const s = make([...Array(5).fill('.....'), '..@..', '=====', '.....']); s.hero.y = 3; s.hero.ground = false; s.hero.coyote = 0;
+  while (6 - s.hero.y > 1) step(s, DT); // about four ticks up
+  assert.ok(run(s, 0.12, { jump: true }).some((e) => e.type === 'jump'));
+});
+
 test('stamps and gear add to the pay', () => {
   const s = make(['.......', '.@.Z.X.', '=======', '.......']);
   slam(s); run(s, 1.5, { x: 1 });
@@ -141,4 +149,28 @@ test('progress is kept and Priya joins the staff', () => {
   assert.deepEqual([again.sheet('s1'), again.open(SHEETS, 1), again.gear.reach, again.priya, again.extra], [{ everyone: true, scripts: true, steady: false }, true, 1, true, 5]);
   assert.deepEqual(staff(storage), ['Priya']);
   assert.equal(openProgress({ getItem: () => '{broken', setItem() {} }).extra, 0);
+  assert.equal(openProgress({ getItem: () => '{"extra":"x"}', setItem() {} }).extra, 0);
+});
+
+test('Maximum Daily Dose cures everybody near, but does nobody\'s paperwork', () => {
+  // Two sleepers on letter A, one on B, a tradie across a gap, and one too far away
+  const s = make(['..@.1.1..2T..................ZX', '========.===.===......=========', '..aa..bb.......................']);
+  const heard = [];
+  assert.equal(legend(s), true);
+  heard.push(...s.events.splice(0), ...run(s, 1));
+  assert.equal(s.cures, 2);
+  const left = s.folk.filter((z) => !z.cured);
+  assert.deepEqual(left.map((z) => z.group), [1, 2, 0]);
+  assert.ok(!heard.some((e) => e.type === 'approved'), 'no dashed girder is signed off');
+  assert.equal(s.phase, 'climbing');
+});
+
+test('Maximum Daily Dose takes one revision off the Draughtsman, never the last', () => {
+  const s = createSheet(SHEETS.at(-1));
+  s.hero.x = s.boss.x; s.hero.y = s.boss.y;
+  s.folk = [];
+  legend(s); run(s, 1);
+  assert.equal(s.boss.doses, s.boss.max - 1); assert.equal(legend(s), false, 'not while the page is turning');
+  s.turning = 0; s.boss.doses = 1; legend(s); run(s, 1);
+  assert.equal(s.boss.doses, 1);
 });

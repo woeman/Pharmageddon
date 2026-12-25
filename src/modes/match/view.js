@@ -1,5 +1,6 @@
 // Draws Bitter Pill as stained glass, and acts out the beats sim.js returns.
 // The paintings are in assets/match.
+import { feel, impact } from '../../shared/epic.js';
 import { FOLK, MEDS, RULES, SHIFTS } from './config.js';
 import { WAYS } from './sim.js';
 
@@ -20,7 +21,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const out = (t) => 1 - (1 - t) ** 3;
 const bounce = (t) => (t < 0.72 ? (t / 0.72) ** 2 : 1 - 0.07 * Math.sin(((t - 0.72) / 0.28) * Math.PI));
 
-export function createView(canvas, { calm = false, look = 1, curedLine = () => '' } = {}) {
+export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
   const c = canvas.getContext('2d');
   const art = {};
   let repaint = 0, heroLook = 0;
@@ -46,13 +47,14 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   let W = 0, H = 0, dpr = 1, clock = 0, tray = 86;
   let scene = { x: 0, y: 0, w: 1, h: 1 }, img = { x: 0, y: 0, w: 1, h: 1 }, wide = false;
   let cell = 50, left = 0, top = 0, cols = 7, rows = 7, open = [];
-  let backdrop = null, shelf = null;
-  let shake = 0, flash = 0, flashColour = '#fff', strike = null, heroKick = 0, sugarGlow = 0;
+  let backdrop = null, shelf = null, lit = null;
+  let flash = 0, flashColour = '#fff', strike = null, dawn = null, hurt = 0, glow = 0, links = 0, heroKick = 0, sugarGlow = 0;
   const lean = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
   let way = 'down', anyBottle = false;
   const pills = new Map(), people = new Map();
-  const shards = [], orbs = [], floats = [], beams = [], speech = [];
-  let chatty = true;
+  const shards = [], orbs = [], floats = [], beams = [], speech = [], halos = [], cracks = [];
+  const ROSE = rose();
+  let chatty = true, focus = null, shoved = '';
   let cursor = null, held = null, drag = null, hint = null, idle = 0;
 
   // ---- Layout ----------------------------------------------------------------
@@ -81,7 +83,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       img.x = scene.x + scene.w - img.w * 0.995; img.y = scene.y + scene.h - img.h;
       if (img.x > scene.x) img.x = scene.x;
     }
-    paintBackdrop(); paintShelf();
+    paintBackdrop(); paintShelf(); lightShelf();
   }
 
   function paintBackdrop() {
@@ -159,6 +161,20 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     });
   }
 
+  /** The window behind the pills, cut to the panes. Each link in a chain lights
+   *  another ring. Done once a link, so drawing it is only one picture. */
+  function lightShelf() {
+    lit ??= document.createElement('canvas');
+    const b = lit.getContext('2d'), k = shelf.width / (cell * cols + 28);
+    lit.width = shelf.width; lit.height = shelf.height;
+    if (!links) return;
+    const r = cell * Math.min(5.2, 0.9 + links * 0.75);
+    b.scale(k, k); b.translate(14, 14);
+    b.beginPath();
+    for (let i = 0; i < open.length; i++) if (open[i]) { const { x, y } = spot(i); b.rect(x * cell + 1, y * cell + 1, cell - 2, cell - 2); }
+    b.clip(); b.drawImage(ROSE, (cols * cell) / 2 - r, (rows * cell) / 2 - r, r * 2, r * 2);
+  }
+
   const slotX = (pos) => STAIR.from + ((STAIR.to - STAIR.from) * pos) / (RULES.steps - 1);
   /** Where someone on step `pos` puts their feet. Below 0 is down the hill, steps and up is indoors. */
   function stair(pos) {
@@ -194,14 +210,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
 
   /** Start again with a new shop. */
   function reset(g) {
-    for (const list of [shards, orbs, floats, beams, speech]) list.length = 0;
+    for (const list of [shards, orbs, floats, beams, speech, halos, cracks, timers]) list.length = 0;
+    dawn = null; hurt = glow = flash = 0;
     pills.clear(); people.clear();
     ({ cols, rows, open } = g);
     way = 'down'; lean.tx = 0; lean.ty = 0; held = null; hint = null; idle = 0; drag = null;
     resize();
     g.cells.forEach((p, i) => {
       if (!p) return;
-      const { x, y } = spot(i), s = addPill(p, x, calm ? y : y - rows - 1);
+      const { x, y } = spot(i), s = addPill(p, x, feel.calm ? y : y - rows - 1);
       send(s, x, y, 0.45, bounce, (rows - y) * 0.05 + x * 0.025);
     });
     anyBottle = g.cells.some((p) => p?.kind === 'bottle');
@@ -217,14 +234,20 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     }
   }
 
+  // The shop behind the menus makes no fuss.
+  const hit = (weight, at) => { if (!chatty) return; if (weight >= 0.2) focus = at; impact.hit(weight); };
+  function light(strength, colour) { const v = chatty ? impact.flash(strength) : 0; if (v) { flash = v; flashColour = colour; } }
+  const doorway = () => { const s = stair(RULES.steps - 1); return { x: s.x, y: s.y - tall() * 0.5 }; };
+  const hero = () => ({ x: img.x + STAIR.hero * img.w, y: img.y + STAIR.porch * img.h - tall() * 0.95 });
+
   // Long chain reactions gather pace, so nobody waits for one to finish.
   let chain = 1;
-  const speedy = () => 1 / (1 + 0.16 * (chain - 1));
+  const speedy = () => 1 / (1 + 0.42 * (chain - 1));
   /** Play one beat. Returns how long to wait before the next. */
   function act(e) {
     idle = 0; hint = null;
     chain = e.type === 'clear' ? e.chain : e.type === 'roll' ? chain : 1;
-    if (e.type !== 'clear') crowd(e.now.folk); // doses land with the pills, not before
+    if (e.type !== 'clear' && e.type !== 'legend') crowd(e.now.folk); // doses land with the pills, not before
     switch (e.type) {
       case 'no': {
         const s = [...pills.values()].find((p) => at(p, e.a));
@@ -240,12 +263,23 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       }
       case 'whack': strike = { t: 0, ...toScreen(spot(e.i).x, spot(e.i).y) }; heroKick = 1; return 0.34;
       case 'clear': return clear(e);
+      case 'legend': {
+        // Light comes in through the whole window, and down the steps from the top
+        dawn = { t: 0 }; glow = 1; links = 7; lightShelf(); heroKick = 1;
+        light(0.5, '#d6fff6');
+        const from = hero();
+        for (const s of pills.values()) { const p = toScreen(s.tx, s.ty); later(0.12 + Math.hypot(p.x - from.x, p.y - from.y) / Math.hypot(W, H) * 0.7, () => { if (!feel.calm) s.size = 1.28; }); }
+        e.cured.forEach((q) => later(0.14 + (RULES.steps - q.pos) * 0.05, () => better(q)));
+        later(0.5, () => { crowd(e.now.folk); for (const d of e.given) { const p = people.get(d.id); if (p?.state === 'zombie') p.hit = 1; } });
+        for (let i = 0; i < 6; i++) burst({ x: scene.x + scene.w * (0.1 + i * 0.16), y: scene.y + scene.h * 0.2 }, i % 2 ? TEAL : GOLD, 9, 1.3);
+        return 1.15;
+      }
       case 'roll': {
         setLean(e.lean);
         let longest = 0;
         const [dx, dy] = WAYS[e.lean];
         const roll = (s, x, y) => {
-          const far = Math.abs(x - s.x) + Math.abs(y - s.y), dur = (calm ? 0.12 : 0.13 + 0.055 * far) * speedy();
+          const far = Math.abs(x - s.x) + Math.abs(y - s.y), dur = (feel.calm ? 0.12 : 0.13 + 0.055 * far) * speedy();
           // Round things roll. Everything here is round enough.
           send(s, x, y, dur, bounce, 0, dx && s.kind !== 'cone' ? dx * Math.PI * 2 * Math.max(1, Math.round(far / 3)) : 0);
           longest = Math.max(longest, dur);
@@ -263,7 +297,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
           orbs.push({ kind: 'bottle', t: 0, dur: 0.95, from, spin: 0 });
         }
         anyBottle = [...pills.values()].some((p) => p.kind === 'bottle');
-        shake = Math.max(shake, 0.35);
+        hit(e.bottles.length > 1 ? 0.6 : 0.34, doorway());
         for (const p of people.values()) if (p.state === 'zombie') p.hit = 1;
         return 0.55;
       }
@@ -271,7 +305,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
         for (const i of e.inside) {
           const p = people.get(i.id);
           if (p) { p.state = 'inside'; p.to = RULES.steps; p.t = 0; }
-          if (!i.braced) { shake = 0.6; flash = 0.5; flashColour = '#e8364f'; }
+          if (i.braced) hit(0.4, doorway()); else { hit(0.9, doorway()); light(0.45, '#e8364f'); hurt = 1; crack(doorway(), tall() * 1.5, '#ff5a6e'); burst(doorway(), '#e8364f', 14, 1.3); }
         }
         for (const p of [...e.cones, ...e.thrown]) {
           const { x, y } = spot(p.i);
@@ -293,7 +327,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
   const at = (s, i) => Math.round(s.tx) === i % cols && Math.round(s.ty) === Math.floor(i / cols);
 
-  function setLean(w) { way = w; [lean.tx, lean.ty] = WAYS[w]; if (!calm) { lean.vx += lean.tx * 9; lean.vy += lean.ty * 9; } }
+  function setLean(w) { way = w; [lean.tx, lean.ty] = WAYS[w]; if (!feel.calm) { lean.vx += lean.tx * 9; lean.vy += lean.ty * 9; } }
 
   function clear(e) {
     const by = {};
@@ -302,14 +336,18 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       pills.delete(p.id);
       const q = spot(p.i), s = toScreen(q.x, q.y), colour = p.kind === 'cone' ? '#ff8a2b' : p.power === 'sugar' ? '#ffd9f4' : GLOW[p.med];
       mid.x += s.x / e.gone.length; mid.y += s.y / e.gone.length;
-      burst(s, colour, calm ? 2 : e.gone.length > 14 ? 4 : 7);
+      burst(s, colour, (e.gone.length > 14 ? 4 : 6) + Math.min(4, e.chain - 1), 1 + Math.min(5, e.chain - 1) * 0.14);
       if (p.med) (by[p.med] ??= []).push(s);
     }
     for (const m of e.made) { const q = spot(m.i), s = addPill(m, q.x, q.y); s.size = 0.2; floats.push({ ...toScreen(q.x, q.y), text: '', ring: true, t: 0, dur: 0.5 }); }
     for (const l of e.lines) { const q = spot(l.i); beams.push({ kind: 'line', x: q.x, y: q.y, across: WAYS[l.way][0] !== 0, t: 0, dur: 0.42 }); }
-    for (const l of e.bursts) { const q = spot(l.i); beams.push({ kind: 'burst', x: q.x, y: q.y, t: 0, dur: 0.45 }); shake = Math.max(shake, 0.25); }
+    for (const l of e.bursts) { const q = spot(l.i); beams.push({ kind: 'burst', x: q.x, y: q.y, t: 0, dur: 0.45 }); }
     if (e.sugar) sugarGlow = 1;
-    if (e.lines.length) shake = Math.max(shake, 0.2);
+    // Each link in a chain hits harder than the last, and lights more of the window behind the pills
+    const big = e.sugar ? 0.62 : e.bursts.length ? 0.42 : e.lines.length ? 0.36 : e.gone.length > 6 ? 0.24 : 0.12;
+    hit(Math.max(big, Math.min(0.9, [0, 0, 0.26, 0.38, 0.52, 0.66][e.chain] ?? 0.8)), mid);
+    if (e.chain > 1) { glow = 1; links = e.chain; lightShelf(); }
+    if (e.chain > 4) light(0.3, '#ffe9a8');
     heroKick = Math.max(heroKick, 0.6);
     // Each lot of doses flies to whoever it is for.
     let k = 0;
@@ -321,29 +359,58 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     later(land, () => {
       crowd(e.now.folk);
       for (const d of e.given) { const p = people.get(d.id); if (p) p.hit = 1; }
-      for (const q of e.cured) {
-        const p = people.get(q.id);
-        if (!p) continue;
-        p.state = 'cured'; p.t = 0; p.pays = q.pays; p.hit = 0;
-        const s = stair(q.pos);
-        floats.push({ x: s.x, y: s.y - tall() * 1.15, text: `+$${q.pays}`, colour: GOLD, size: 30, t: 0, dur: 1.3 });
-        burst({ x: s.x, y: s.y - tall() * 0.5 }, '#fff3b0', 16);
-        const line = chatty && curedLine(q.type);
-        if (line) { speech.length = 0; speech.push({ text: line, who: p, t: 0, dur: 2.6 }); }
-      }
+      e.cured.forEach(better);
     });
-    if (e.chain > 1) floats.push({ x: clamp(mid.x, left + 90, left + cols * cell - 90), y: mid.y, text: CHAIN[Math.min(e.chain, CHAIN.length - 1)], colour: '#fff', size: 26 + e.chain * 3, t: 0, dur: 0.95 });
+    if (e.chain > 1) {
+      // A new link takes the last one's place
+      for (let i = floats.length - 1; i >= 0; i--) if (floats[i].link) floats.splice(i, 1);
+      const text = CHAIN[Math.min(e.chain, CHAIN.length - 1)], most = cols * cell - 20;
+      c.font = `700 40px ${SHOUT}`;
+      const size = Math.min(24 + e.chain * 7, (most / c.measureText(text).width) * 36), half = (c.measureText(text).width * size) / 80;
+      const x = clamp(mid.x, left + half + 10, left + cols * cell - half - 10), y = clamp(mid.y, top + 40, top + rows * cell - 40);
+      floats.push({ x, y, text, colour: ['', '', '#fff', '#fff3b0', '#ffe07a', GOLD][e.chain] ?? '#8ff7ea', size, t: 0, dur: 0.9 + e.chain * 0.03, link: true });
+      if (e.chain > 2) floats.push({ x, y: y + size * 0.78, text: `Chain of ${e.chain}`, colour: '#fff', size: 17 + e.chain * 1.5, t: 0, dur: 0.9 + e.chain * 0.03, link: true });
+    }
     return (e.lines.length || e.bursts.length ? 0.3 : 0.2) * speedy() + (e.cured.length ? 0.22 : 0);
+  }
+  /** Someone on the steps is cured. A window lights up behind them, bigger as the streak grows. */
+  function better(q) {
+    const p = people.get(q.id);
+    if (!p) return;
+    p.state = 'cured'; p.t = 0; p.pays = q.pays; p.hit = 0;
+    const s = stair(q.pos), h = tall(), boss = FOLK[q.type].anyOrder, hot = Math.min(1, (q.streak ?? 0) / 20), y = s.y - h * 0.6;
+    floats.push({ x: s.x, y: s.y - h * 1.15, text: `+$${q.pays}`, colour: GOLD, size: boss ? 46 : 30, t: 0, dur: 1.3 });
+    halos.push({ x: s.x, y, r: h * (boss ? 1.9 : 0.6 + hot * 0.4), t: 0, dur: boss ? 1.5 : 0.75 });
+    burst({ x: s.x, y }, '#fff3b0', boss ? 26 : 10 + Math.round(hot * 8)); burst({ x: s.x, y }, TEAL, boss ? 26 : 6, boss ? 1.7 : 1);
+    hit(boss ? 1 : q.last ? 0.75 : q.tier ? 0.6 : 0.28 + hot * 0.1, { x: s.x, y });
+    if (boss) { crack({ x: s.x, y }, h * 2.2, GOLD); light(0.4, '#ffe9a8'); }
+    if (chatty && (boss || q.last)) impact.slow(boss ? 0.9 : 0.7, boss ? 0.25 : 0.35);
+    if (q.tier) { for (let i = floats.length - 1; i >= 0; i--) if (floats[i].pane) floats.splice(i, 1); floats.push({ pane: true, text: `${q.streak} in a row!`, size: 27 + q.tier * 3, t: 0, dur: 1.3 }); }
+    const line = chatty && curedLine(q.type);
+    if (line) { speech.length = 0; speech.push({ text: line, who: p, t: 0, dur: 2.6 }); }
+  }
+  /** Cracks running out through the glass from where something hit it. */
+  function crack(at, far, colour) {
+    const lines = [], n = 11;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + Math.random() * 0.4, line = [[at.x, at.y]];
+      for (let k = 1; k <= 5; k++) { const r = (far * k * (0.86 + Math.random() * 0.28)) / 5, b = a + (Math.random() - 0.5) * 0.34; line.push([at.x + Math.cos(b) * r, at.y + Math.sin(b) * r]); }
+      lines.push({ from: 0, line });
+    }
+    // Crossways too, so whole panes look loose
+    for (const k of [1, 3]) for (let i = 0; i < n; i++) if ((i + k) % 3) lines.push({ from: k / 5, line: [lines[i].line[k], lines[(i + 1) % n].line[k]] });
+    if (cracks.length > 2) cracks.shift();
+    cracks.push({ lines, colour, t: 0, dur: 0.75 });
   }
   const timers = [];
   function later(wait, run) { if (wait) timers.push({ wait, run }); else run(); }
 
-  function burst(s, colour, n) {
+  function burst(s, colour, n, power = 1) {
+    n = Math.min(feel.calm ? Math.ceil(n / 3) : n, 200 - shards.length);
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28, v = 60 + Math.random() * 210;
+      const a = Math.random() * 6.28, v = (60 + Math.random() * 210) * power;
       shards.push({ x: s.x, y: s.y, vx: Math.cos(a) * v + lean.tx * 90, vy: Math.sin(a) * v - 70 + lean.ty * 60, r: 3 + Math.random() * cell * 0.13, a, va: (Math.random() - 0.5) * 14, t: 0, dur: 0.45 + Math.random() * 0.4, colour });
     }
-    if (shards.length > 260) shards.splice(0, shards.length - 260);
   }
 
   // ---- Drawing --------------------------------------------------------------------
@@ -373,26 +440,38 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     if (!backdrop) return;
     clock += dt; idle += dt;
     for (const t of [...timers]) if ((t.wait -= dt) <= 0) { timers.splice(timers.indexOf(t), 1); t.run(); }
-    if (calm) { lean.x = lean.tx * 0.3; lean.y = 0; } else {
+    if (feel.calm) { lean.x = lean.tx * 0.3; lean.y = 0; } else {
       // The shop swings over, then settles with a slight lean.
       for (const [p, v, t] of [['x', 'vx', 'tx'], ['y', 'vy', 'ty']]) { lean[v] += ((lean[t] * 0.42 - lean[p]) * 95 - lean[v] * 9) * dt; lean[p] += lean[v] * dt; }
     }
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(backdrop, 0, 0);
-    shake = Math.max(0, shake - dt * 1.6);
-    const sh = calm ? 0 : shake * 9;
-    c.setTransform(dpr, 0, 0, dpr, Math.sin(clock * 71) * sh * dpr, Math.cos(clock * 57) * sh * dpr);
+    glow = Math.max(0, glow - dt * 1.15); hurt = Math.max(0, hurt - dt * 1.1);
+    if (dawn && (dawn.t += dt / 1.5) >= 1) dawn = null;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    shove();
+    c.drawImage(backdrop, 0, 0, W, H);
     c.imageSmoothingQuality = 'medium';
     drawSteps(dt, quiet);
     drawShelf(dt, armed);
+    if (dawn) drawShafts();
     drawEffects(dt);
-    if (flash > 0) { c.globalAlpha = Math.min(1, flash) * 0.55; c.fillStyle = flashColour; c.fillRect(-20, -20, W + 40, H + 40); c.globalAlpha = 1; flash -= dt * 1.5; }
+    if (hurt) drawHurt();
+    if (flash > 0) { if (!feel.calm) { c.globalAlpha = flash * 0.7; c.fillStyle = flashColour; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } flash -= dt * 1.7; }
+  }
+
+  /** Shakes and zooms the whole picture. The page moves the finished canvas, as
+   *  redrawing this much glass at an odd scale is slow on a phone. */
+  function shove() {
+    const { x, y, zoom } = impact.kick, far = Math.hypot(x, y) * 9;
+    const from = focus ?? { x: W / 2, y: H / 2 }, fx = clamp(from.x / W, 0.3, 0.7) * 100, fy = clamp(from.y / H, 0.3, 0.7) * 100;
+    const next = far < 0.2 && zoom < 1.001 ? '' : `translate(${(x * 9).toFixed(1)}px, ${(y * 9).toFixed(1)}px) scale(${(zoom + (2 * far) / Math.min(W, H)).toFixed(4)})`;
+    if (next === shoved) return;
+    shoved = next; canvas.style.transform = next; canvas.style.transformOrigin = `${fx.toFixed()}% ${fy.toFixed()}%`;
   }
 
   function drawSteps(dt, quiet) {
     c.save(); c.beginPath(); c.rect(scene.x - 10, scene.y - 10, scene.w + 10, scene.h + 10); c.clip();
     // Light turning slowly through the glass sun
-    if (!calm) {
+    if (!feel.calm) {
       const sx = img.x + img.w * 0.2, sy = img.y + img.h * 0.38;
       c.save(); c.globalCompositeOperation = 'lighter'; c.translate(sx, sy); c.rotate(clock * 0.04);
       c.fillStyle = 'rgba(255,190,90,.055)';
@@ -403,6 +482,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     heroKick = Math.max(0, heroKick - dt * 2.6);
     const kick = Math.sin(heroKick * Math.PI), heroH = h * 1.5 * HERO_BODY[heroLook], heroAt = { x: img.x + STAIR.hero * img.w, y: img.y + (STAIR.porch + 0.012) * img.h };
     if (sugarGlow > 0) sugarGlow -= dt * 0.9;
+    if (dawn) { const from = hero(), r = Math.hypot(scene.w, scene.h) * 0.72 * swell(dawn.t * 2.4); c.globalAlpha = Math.min(1, (1 - dawn.t) * 1.8) * (feel.calm ? 0.5 : 0.9); c.drawImage(ROSE, from.x - r, from.y - r, r * 2, r * 2); c.globalAlpha = 1; }
+    for (const o of halos) {
+      o.t += dt / o.dur;
+      if (o.t >= 1) continue;
+      const r = o.r * swell(o.t * 3);
+      c.globalAlpha = Math.min(1, (1 - o.t) * 2) * (feel.calm ? 0.6 : 1); c.drawImage(ROSE, o.x - r, o.y - r, r * 2, r * 2);
+    }
+    c.globalAlpha = 1;
+    for (let i = halos.length - 1; i >= 0; i--) if (halos[i].t >= 1) halos.splice(i, 1);
     const order = [...people.values()].sort((a, b) => a.pos - b.pos);
     const heroDrawn = () => sprite(`hero-${heroLook}`, heroAt.x - kick * 5, heroAt.y, heroH, { foot: true, sy: 1 + Math.sin(clock * 2) * 0.006 + kick * 0.03, sx: 1 + kick * 0.02 });
     heroDrawn();
@@ -416,10 +504,10 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       const indoors = clamp((p.pos - (RULES.steps - 0.55)) / 0.5);
       if (p.state !== 'zombie' && p.pos >= RULES.steps - 0.03) { people.delete(p.id); continue; }
       const hop = moving ? Math.abs(Math.sin(p.pos * Math.PI * 2)) * h * 0.09 : 0;
-      const sway = calm ? 0 : p.state === 'zombie' ? Math.sin(clock * 1.7 + p.sway) * 0.045 : Math.sin(clock * 9) * 0.03;
+      const sway = feel.calm ? 0 : p.state === 'zombie' ? Math.sin(clock * 1.7 + p.sway) * 0.045 : Math.sin(clock * 9) * 0.03;
       const tumble = gap < -0.1 ? -0.35 : 0, pop = p.state === 'cured' ? 1 + Math.max(0, 0.3 - p.t) : 1 + p.hit * 0.08;
       c.globalAlpha = 1 - indoors;
-      if (sugarGlow > 0 && p.state === 'zombie') { c.save(); c.globalAlpha = sugarGlow * 0.6; c.fillStyle = `hsl(${(clock * 400 + p.id * 60) % 360} 95% 75%)`; c.beginPath(); c.ellipse(s.x, s.y - tallness * 0.5, tallness * 0.45, tallness * 0.6, 0, 0, 7); c.fill(); c.restore(); }
+      if (sugarGlow > 0 && p.state === 'zombie') { c.save(); c.globalAlpha = sugarGlow * 0.6; c.fillStyle = feel.calm ? '#ffd9f4' : `hsl(${(clock * 400 + p.id * 60) % 360} 95% 75%)`; c.beginPath(); c.ellipse(s.x, s.y - tallness * 0.5, tallness * 0.45, tallness * 0.6, 0, 0, 7); c.fill(); c.restore(); }
       sprite(`${p.state === 'cured' ? 'cured' : 'zombie'}-${WHO[p.type]}`, s.x, s.y - hop, tallness * (1 - indoors * 0.2), { foot: true, angle: sway + tumble, sx: pop, sy: pop });
       c.globalAlpha = 1;
     }
@@ -450,7 +538,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     });
     // Arrow: climbs after your next move
     if (p.z.soon && p.z.pos === p.to) {
-      const bob = calm ? 0 : Math.abs(Math.sin(clock * 4)) * 3, ax = x + w + 1, ay = y - 3 - bob;
+      const bob = feel.calm ? 0 : Math.abs(Math.sin(clock * 4)) * 3, ax = x + w + 1, ay = y - 3 - bob;
       c.fillStyle = '#e8364f'; c.strokeStyle = LEAD; c.lineWidth = 2.5; c.beginPath();
       c.moveTo(ax, ay - u * 0.42); c.lineTo(ax + u * 0.42, ay + u * 0.1); c.lineTo(ax - u * 0.42, ay + u * 0.1); c.closePath(); c.stroke(); c.fill();
     }
@@ -462,6 +550,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     c.save();
     c.translate(cx, cy + lean.y * 7); c.rotate(turn()); c.translate(-cx, -cy);
     c.drawImage(shelf, left - 14, top - 14, cell * cols + 28, cell * rows + 28);
+    if (glow) drawGlow();
     // The low side glows, so you can see which way things will roll
     const [dx, dy] = WAYS[way], pulse = 0.55 + 0.25 * Math.sin(clock * 3);
     for (let i = 0; i < open.length; i++) {
@@ -519,7 +608,67 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     c.restore();
   }
 
+  const swell = (t) => (feel.calm ? 1 : 0.35 + out(Math.min(1, t)) * 0.65);
+  function drawGlow() {
+    c.globalAlpha = Math.min(1, glow * 1.7) * (feel.calm ? 0.35 : Math.min(0.8, 0.34 + links * 0.08));
+    c.drawImage(lit, left - 14, top - 14, cell * cols + 28, cell * rows + 28);
+    if (dawn) { // and the panes catch the light one after another
+      const from = hero(), all = Math.hypot(W, H);
+      for (let i = 0; i < open.length; i++) {
+        if (!open[i]) continue;
+        const { x, y } = spot(i), X = left + x * cell, Y = top + y * cell, k = feel.calm ? 1 - dawn.t : 1 - Math.abs(dawn.t * 1.5 - 0.1 - Math.hypot(X - from.x, Y - from.y) / all) * 3.4;
+        if (k <= 0) continue;
+        c.globalAlpha = k * (feel.calm ? 0.3 : 0.85); c.fillStyle = (x + y) % 3 ? TEAL : GOLD; c.fillRect(X + 2, Y + 2, cell - 4, cell - 4);
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  /** Coloured light, falling from him over the steps and the shelf. */
+  function drawShafts() {
+    const from = hero(), far = Math.hypot(W, H), k = feel.calm ? 0.35 : Math.min(1, dawn.t * 5) * Math.min(1, (1 - dawn.t) * 1.7);
+    // Sideways the shelf is on his right, so the light opens both ways
+    const start = wide ? -0.12 : 1.25, sweep = wide ? 3.3 : 2.0, n = 7;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k * 0.36;
+    [TEAL, GOLD, '#8a5cff'].forEach((colour, which) => {
+      c.beginPath();
+      for (let i = which; i < n; i += 3) {
+        const a = start + (sweep * (i + 0.5)) / n + (feel.calm ? 0 : Math.sin(dawn.t * 3 + i) * 0.05), w = (sweep / n) * (0.2 + (i % 3 ? 0.07 : 0.16)) * (feel.calm ? 1 : 0.5 + out(dawn.t));
+        c.moveTo(from.x, from.y); c.lineTo(from.x + Math.cos(a - w) * far, from.y + Math.sin(a - w) * far); c.lineTo(from.x + Math.cos(a + w) * far, from.y + Math.sin(a + w) * far); c.closePath();
+      }
+      c.fillStyle = colour; c.fill();
+    });
+    c.restore();
+  }
+  /** Someone got in: red splinters push in from the edges of the window. */
+  function drawHurt() {
+    const { x, y, w, h } = scene, n = 26, round = 2 * (w + h), half = round / n / 1.9;
+    c.globalAlpha = Math.min(1, hurt * 2) * 0.9; c.strokeStyle = LEAD; c.lineWidth = 2.5;
+    for (const [side, colour] of ['#e8364f', '#9c1f3f'].entries()) {
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        if ((i % 3 ? 0 : 1) !== side) continue;
+        let d = ((i + 0.5) / n) * round;
+        const deep = (16 + ((i * 7) % 5) * 9) * (feel.calm ? 0.7 : 0.4 + hurt * 0.6), skew = ((i % 3) - 1) * 9;
+        const [px, py, ux, uy] = d < w ? [x + d, y, 1, 0] : (d -= w) < h ? [x + w, y + d, 0, 1] : (d -= h) < w ? [x + w - d, y + h, -1, 0] : [x, y + h - (d - w), 0, -1];
+        c.moveTo(px - ux * half, py - uy * half); c.lineTo(px + ux * half, py + uy * half); c.lineTo(px - uy * deep + ux * skew, py + ux * deep + uy * skew); c.closePath();
+      }
+      c.fillStyle = colour; c.fill(); c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+
   function drawEffects(dt) {
+    for (const k of cracks) {
+      k.t += dt / k.dur;
+      if (k.t >= 1) continue;
+      const show = feel.calm ? 1 : Math.min(1, k.t * 7);
+      c.globalAlpha = Math.min(1, (1 - k.t) * 1.8) * (feel.calm ? 0.45 : 1); c.lineJoin = 'round'; c.lineCap = 'round';
+      c.beginPath();
+      for (const { from, line } of k.lines) { if (show < from) continue; const upto = Math.max(2, Math.ceil(line.length * show)); for (let i = 0; i < Math.min(upto, line.length); i++) i ? c.lineTo(line[i][0], line[i][1]) : c.moveTo(line[i][0], line[i][1]); }
+      c.strokeStyle = LEAD; c.lineWidth = 6; c.stroke(); c.strokeStyle = k.colour; c.lineWidth = 2.2; c.stroke();
+    }
+    c.globalAlpha = 1;
+    for (let i = cracks.length - 1; i >= 0; i--) if (cracks[i].t >= 1) cracks.splice(i, 1);
     for (const p of [...shards]) {
       p.t += dt / p.dur;
       if (p.t >= 1) { shards.splice(shards.indexOf(p), 1); continue; }
@@ -557,14 +706,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
         const k = strike.t, down = clamp(k / 0.55), a = -1.9 + down * down * 2.1;
         c.save(); c.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1; c.translate(strike.x + cell * 1.7, strike.y + cell * 1.2); c.rotate(a);
         sprite('pestle', -cell * 1.7, -cell * 1.2, cell * 3.6, { angle: -0.35 }); c.restore();
-        if (k > 0.52 && !strike.done) { strike.done = true; shake = 0.9; flash = 0.6; flashColour = '#ffe58a'; }
+        if (k > 0.52 && !strike.done) { strike.done = true; hit(0.85, { x: strike.x, y: strike.y }); light(0.5, '#ffe58a'); crack(strike, cell * 4.2, GOLD); }
       }
     }
     for (const f of [...floats]) {
       f.t += dt / f.dur;
       if (f.t >= 1) { floats.splice(floats.indexOf(f), 1); continue; }
       c.globalAlpha = f.t > 0.7 ? (1 - f.t) / 0.3 : 1;
-      if (f.ring) { c.strokeStyle = '#fff'; c.lineWidth = 5 * (1 - f.t); c.beginPath(); c.arc(f.x, f.y, cell * (0.3 + f.t * 0.7), 0, 7); c.stroke(); } else outlined(f.text, f.x, f.y - out(f.t) * 34, f.size * Math.min(1, 0.6 + f.t * 4), f.colour);
+      if (f.pane) { drawPane(f); c.globalAlpha = 1; continue; }
+      if (f.ring) { c.strokeStyle = '#fff'; c.lineWidth = 5 * (1 - f.t); c.beginPath(); c.arc(f.x, f.y, cell * (0.3 + f.t * 0.7), 0, 7); c.stroke(); } else outlined(f.text, f.x, f.y - out(f.t) * 34, f.size * (feel.calm ? 1 : f.link ? 1 + Math.max(0, 0.14 - f.t) * 2.5 : Math.min(1, 0.6 + f.t * 4)), f.colour);
       c.globalAlpha = 1;
     }
     for (const s of [...speech]) {
@@ -583,6 +733,20 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       lines.forEach((l, i) => c.fillText(l, x + 11, y + 8 + size * (0.6 + i * 1.2)));
       c.globalAlpha = 1;
     }
+  }
+  /** A streak, set in a leaded pane up in the sky. */
+  function drawPane(f) {
+    const pop = feel.calm ? 1 : 1 + Math.max(0, 0.14 - f.t) * 5, h = f.size * 1.5;
+    c.font = `700 ${f.size}px ${SHOUT}`;
+    const w = c.measureText(f.text).width + h * 1.5, x = scene.x + Math.max(w / 2 + 12, scene.w * 0.42), y = scene.y + (wide ? Math.max(H < 520 ? 112 : 150, scene.h * 0.2) : 140);
+    c.save(); c.translate(x, y); c.scale(pop, pop);
+    const n = 7, slope = h * 0.42, panes = ['#1fb7b0', '#f59a1c', '#a0319c', '#ffc62e', '#a0319c', '#f59a1c', '#1fb7b0'];
+    c.lineJoin = 'round'; c.strokeStyle = LEAD;
+    c.beginPath(); c.moveTo(-w / 2 - slope, 0); c.lineTo(-w / 2, -h / 2); c.lineTo(w / 2, -h / 2); c.lineTo(w / 2 + slope, 0); c.lineTo(w / 2, h / 2); c.lineTo(-w / 2, h / 2); c.closePath();
+    c.lineWidth = 9; c.stroke(); c.lineWidth = 4; c.strokeStyle = GOLD; c.stroke(); c.save(); c.clip();
+    c.strokeStyle = LEAD; c.lineWidth = 2.5;
+    for (let i = 0; i < n; i++) { const a = -w / 2 - slope + ((w + slope * 2) * i) / n, b = a + (w + slope * 2) / n, lean = i % 2 ? 7 : -7; c.fillStyle = panes[i]; c.beginPath(); c.moveTo(a - (i ? lean : 0), -h / 2); c.lineTo(b + lean, -h / 2); c.lineTo(b - lean, h / 2); c.lineTo(a + (i ? lean : 0), h / 2); c.closePath(); c.fill(); c.stroke(); }
+    c.restore(); outlined(f.text, 0, 2, f.size, '#fff'); c.restore();
   }
   function outlined(text, x, y, size, colour) {
     c.font = `700 ${size}px ${SHOUT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
@@ -603,4 +767,33 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     set hint(h) { hint = h; },
     get busy() { return orbs.some((o) => o.kind === 'bottle') || strike !== null; },
   };
+}
+
+/** A rose window, painted once: it stands behind the cured, behind long chains,
+ *  and fills the sky for Maximum Daily Dose. */
+function rose() {
+  const t = document.createElement('canvas'), k = t.getContext('2d');
+  t.width = t.height = 560; k.translate(280, 280); k.lineJoin = 'round'; k.strokeStyle = LEAD;
+  const ring = (n, r0, r1, colours, turn = 0) => {
+    for (let i = 0; i < n; i++) {
+      const a = ((i + turn) / n) * Math.PI * 2, half = Math.PI / n, mid = (r0 + r1) / 2;
+      // A petal: a point at the middle, round at the far end
+      k.beginPath(); k.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      k.quadraticCurveTo(Math.cos(a - half) * mid, Math.sin(a - half) * mid, Math.cos(a - half * 0.86) * r1 * 0.9, Math.sin(a - half * 0.86) * r1 * 0.9);
+      k.quadraticCurveTo(Math.cos(a) * r1 * 1.09, Math.sin(a) * r1 * 1.09, Math.cos(a + half * 0.86) * r1 * 0.9, Math.sin(a + half * 0.86) * r1 * 0.9);
+      k.quadraticCurveTo(Math.cos(a + half) * mid, Math.sin(a + half) * mid, Math.cos(a) * r0, Math.sin(a) * r0);
+      k.fillStyle = colours[i % colours.length]; k.fill(); k.lineWidth = 5; k.stroke();
+      k.beginPath(); k.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); k.lineTo(Math.cos(a) * r1 * 0.97, Math.sin(a) * r1 * 0.97); k.lineWidth = 2; k.stroke();
+    }
+  };
+  const disc = (r, colour) => { k.beginPath(); k.arc(0, 0, r, 0, 7); k.fillStyle = colour; k.fill(); };
+  disc(278, LEAD); disc(270, GOLD); disc(262, LEAD); disc(256, '#2b1a55');
+  ring(16, 168, 256, ['#1fb7b0', '#7a35c9', '#35e0d2', '#c23a9a']);
+  disc(172, LEAD); disc(166, '#f0a52a'); disc(160, LEAD); disc(155, '#1a4f78');
+  ring(12, 72, 155, ['#35e0d2', '#ffc62e', '#1fb7b0'], 0.5);
+  disc(74, LEAD); disc(68, '#8ff7ea'); ring(8, 14, 66, ['#ffe58a', '#ffb52e']); disc(17, LEAD); disc(12, '#fff8dc');
+  // Uneven glass
+  k.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 40; i++) { const a = i * 2.4, r = (i * 53) % 250; k.fillStyle = i % 2 ? 'rgba(255,255,255,.1)' : 'rgba(21,10,38,.12)'; k.beginPath(); k.moveTo(Math.cos(a) * r, Math.sin(a) * r); k.lineTo(Math.cos(a + 0.3) * (r + 70), Math.sin(a + 0.3) * (r + 70)); k.lineTo(Math.cos(a + 0.5) * r, Math.sin(a + 0.5) * r); k.fill(); }
+  return t;
 }

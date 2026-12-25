@@ -12,12 +12,12 @@ export function seeded(seed) {
   };
 }
 
-const WISHES = ['strength', 'splash', 'training', 'pestle', 'loyalty', 'strength', 'splash', 'pestle', 'training', 'loyalty', 'strength'];
+export const WISHES = ['strength', 'splash', 'training', 'pestle', 'loyalty', 'strength', 'splash', 'pestle', 'training', 'loyalty', 'pestle', 'training', 'loyalty'];
 
-export function play(player, seed) {
+export function play(player, seed, wants = WISHES) {
   const rng = seeded(seed);
   const s = createSiege({ rng });
-  const wishes = [...WISHES];
+  const wishes = [...wants];
   let next = 0, clock = 0;
   const log = [];
   while (s.phase !== 'closed' && s.phase !== 'won') {

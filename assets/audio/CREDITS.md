@@ -1,6 +1,6 @@
 # Music and sound credits
 
-The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). `swipe-calm` and `swipe-frantic` also quote an English nursery tune from the 1850s, which is in the public domain. The electric guitars are clean recordings; their distortion, speaker sound, echo and reverb are made from maths in `mix_epic.py`. All the zombie voices and game effects are made from maths and use no recordings.
+The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). `swipe-calm` and `swipe-frantic` also quote an English nursery tune from the 1850s, which is in the public domain. The electric guitars are clean recordings; their distortion, speaker sound, echo and reverb are made from maths in `mix_epic.py`. All the zombie voices and game effects are made from maths and use no recordings, except the shared big hits (`epic-*`), which also use the guitars, bass, drums and strings below.
 
 The music files are finished recordings that use these instrument libraries:
 

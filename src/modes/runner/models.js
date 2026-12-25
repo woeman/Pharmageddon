@@ -337,8 +337,12 @@ function pieces(t) {
   m.boxNose = S((s) => { s.box(0, 0.62, 0.62, 1.5, 1.05, 0.12, '#fff', { faces: { front: t.cardFront, back: t.card } }); for (const x of [-1, 1]) s.quad([x * 0.75, 0.62, -0.7], [x * 0.75, 0.62, 0.62], [x * 0.75, 1.67, 0.62], [x * 0.75, 1.67, -0.7], '#ffffff', t.cardSide); });
   m.boxBody = S((s) => { for (const x of [-1, 1]) s.quad([x * 0.75, 0.62, -0.92], [x * 0.75, 0.62, 0.92], [x * 0.75, 1.95, 0.92], [x * 0.75, 1.95, -0.92], '#ffffff', t.cardSide); s.quad([-0.75, 1.95, -0.92], [0.75, 1.95, -0.92], [0.75, 1.95, 0.92], [-0.75, 1.95, 0.92], '#ffffff', t.cardTop); });
   // Small change
-  m.cross = S((s) => { s.glow = 1; s.box(0, 0, 0, 0.1, 0.32, 0.1, '#5affea'); s.box(0, 0.11, 0, 0.32, 0.1, 0.1, '#5affea'); });
+  m.cross = S((s) => { s.glow = 1; const tint = { left: '#1c8f9a', right: '#1c8f9a', base: '#136a7a', top: '#d8fffa' }; s.box(0, 0, 0, 0.1, 0.32, 0.1, '#5affea', { tint }); for (const x of [-1, 1]) s.box(x * 0.105, 0.11, 0, 0.11, 0.1, 0.1, '#5affea', { tint }); });
   m.chip = S((s) => { s.glow = 0.4; s.box(0, 0, 0, 0.2, 0.2, 0.05, '#ffffff'); });
+  // Eight-sided hoops: a flat one for a shockwave, and a thick one to stand over the road
+  const hoop = (s, r, q, z = 0) => { for (let i = 0; i < 8; i++) { const [a, b] = [i, i + 1].map((k) => ((k + 0.5) / 8) * Math.PI * 2), at = (n, k) => [Math.cos(n) * k, Math.sin(n) * k, z]; s.quad(at(a, q), at(b, q), at(b, r), at(a, r)); } };
+  m.ring = S((s) => { s.glow = 1; hoop(s, 1, 0.8); });
+  m.gate = S((s) => { s.glow = 1; hoop(s, 1, 0.9); hoop(s, 0.86, 0.82, 0.5); for (let i = 0; i < 8; i++) { const [a, b] = [i, i + 1].map((k) => ((k + 0.5) / 8) * Math.PI * 2); s.quad([Math.cos(a), Math.sin(a), 0], [Math.cos(b), Math.sin(b), 0], [Math.cos(b), Math.sin(b), 0.7], [Math.cos(a), Math.sin(a), 0.7], '#8fd8d0'); } });
   m.petal = S((s) => { s.quad([-0.08, 0, 0], [0, 0, 0.12], [0.08, 0.02, 0], [0, 0, -0.12], '#c08aff'); });
   m.rain = S((s) => { s.glow = 1; s.quad([-0.012, 0, 0], [0.012, 0, 0], [0.012, 1.3, 0.1], [-0.012, 1.3, 0.1], '#a8c0ff'); });
   m.shadow = S((s) => { s.glow = 1; const n = 8; for (let i = 0; i < n; i += 1) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832; s.quad([0, 0, 0], [Math.cos(a), 0, Math.sin(a)], [Math.cos(b), 0, Math.sin(b)], [0, 0, 0], '#1a0a2a'); } });

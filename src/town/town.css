@@ -47,7 +47,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-
 .choices { display: flex; flex-wrap: wrap; gap: 14px; }
 .choices:not(:empty) { margin-top: 12px; }
 .choices button { background: var(--gold); padding: 10px 14px; min-height: 46px; }
-.choices button:last-child:not(:first-child) { background: #ead2b4; }
+.choices button:not(:first-child) { background: #ead2b4; }
 
 #panel { position: fixed; inset: 0; display: grid; overflow-y: auto; background: #1d0d33e0; }
 #panel:empty { display: none; }
@@ -82,7 +82,7 @@ h2 { font-size: 34px; } h3 { font-size: 25px; }
 .rack canvas { width: 96px; height: 128px; image-rendering: var(--render, pixelated); }
 .rack b { font-size: 22px; } .rack em { font-style: normal; font-weight: 400; color: var(--rust); font-size: 22px; margin-top: auto; }
 .rack.on { background: #b9f0e2; }
-.rack:disabled { opacity: .6; cursor: default; }
+.rack:disabled { cursor: default; } .rack:disabled canvas { opacity: .5; } /* faded, but the price stays readable */
 dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; margin: 12px 0; } dd { margin: 0; font-weight: 400; text-align: right; }
 .bar { height: 16px; border: 3px solid var(--ink); background: #ead2b4; } .bar i { display: block; height: 100%; background: #18a999; }
 
@@ -98,7 +98,7 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; margin: 12px
 @media (max-width: 640px) { #area { top: calc(126px + env(safe-area-inset-top)); } }
 @media (max-width: 420px) { #talk > canvas { width: 72px; height: 72px; } #talk p { font-size: 23px; } }
 @media (max-height: 500px) { .room { max-height: 32vh; } #area { top: 14px; } }
-@media (prefers-reduced-motion: reduce) { #talk > i, .me { animation: none; } #area { transition: none; } }
+.calm :is(#talk > i, .me) { animation: none; } .calm #area { transition: none; }
 .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 14px; margin: 14px 3px 4px; }
 .look { display: grid; gap: 2px; align-content: start; padding: 0 0 10px; border: 0; background: var(--card, #f6dfbd); text-align: left; box-shadow: 0 0 0 3px var(--ink); }
 .look img { display: block; width: 100%; height: auto; margin-bottom: 6px; }
@@ -110,3 +110,7 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; margin: 12px
 .job { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 13px; min-height: 62px; text-align: left; background: #f6dfbd; }
 .job:hover { background: var(--gold); }
 .job b { font-size: 25px; } .job em { font-style: normal; color: var(--rust); } .job span { grid-column: 1 / -1; font-size: 19px; }
+.job-row { display: grid; gap: 9px; }
+.job-row:has(.how) { grid-template-columns: 1fr auto; } .job-row .caution { grid-column: 1 / -1; margin: 0; }
+.how { padding: 6px 10px; min-height: 44px; border: 0; background: #ead2b4; font-size: 19px; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
+.job-row .how { width: 74px; margin-left: 3px; } .card p .how { display: block; margin: 8px 3px 3px; }

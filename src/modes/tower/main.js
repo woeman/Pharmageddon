@@ -3,27 +3,28 @@ import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, STREAKS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createHill, step, place, upgrade, upgrades, giveBack, refundFor, sendHero, slam, tapCone, tapBird, sendLot, lotPlan, readLot, zombies, priceOf, inReach } from './sim.js';
+import { createHill, step, place, upgrade, upgrades, giveBack, refundFor, sendHero, slam, legend as strike, tapCone, tapBird, sendLot, lotPlan, readLot, zombies, priceOf, inReach, strideHero } from './sim.js';
 import { SHIFTS, STREETS, GEAR, MEET, NOOR, SHED, LOOKS, RULES, closure } from './config.js';
 import { openProgress } from './progress.js';
 import { createView, gearArt, framesOf } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), tools = $('tools'), tip = $('tip');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['tower-spray', 'tower-place', 'tower-tumble', 'tower-bin', 'tower-piano', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'tower-calm', 'tower-frantic', 'boss'];
+sound.names = ['tower-spray', 'tower-place', 'tower-tumble', 'tower-bin', 'tower-piano', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'tower-calm', 'tower-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('tower');
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
+const view = createView(canvas, { look: heroStage(storage), curedLine: world.curedLine });
 
 let game = null;
 let shift = null;     // which shift is on, or the road closure
@@ -34,6 +35,16 @@ let selected = null;  // the yard being looked at
 let ghost = null;     // gear being considered for it
 let choice = null;    // the upgrade being considered
 let wait = 0;         // a beat between the end of a shift and its results
+let counted = 0;      // how much of the run of cures has been cheered
+const legend = createLegend({
+  id: 'tower', worth: 1 / 235, line: 'The hill is steep. So is the dose.',
+  image: () => new URL(`../../../assets/tower/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => Boolean(game) && !demo && !paused && game.phase === 'hill' && game.lot > 0 && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
+  strike: () => strike(game),
+});
+let banked = true;    // whether this shift's till has gone to the business
+let keys = false;     // playing by keyboard, so screens start on their main button
 
 /** Everything unlocked by the time a shift starts, plus whatever came since. */
 const gearFor = (i) => SHIFTS.filter((s, k) => s.gear && (k <= Math.max(0, i) || progress.shift(SHIFTS[k - 1].id) > 0)).map((s) => s.gear);
@@ -52,6 +63,7 @@ function show(html, actions = {}, dim = true) {
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  if (keys) panel.querySelector('.go:not(:disabled)')?.focus();
   panel.scrollTop = 0;
 }
 // A double tap shouldn't press whatever turns up where the last button was.
@@ -68,7 +80,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The Paddington pharmacy is at the top of a very steep hill. Borrow the neighbours' yards. Hose down whoever is coming up. Gravity is on your side.</p>
     <button class="go" id="start">${begun ? 'Back to the hill' : 'Put the kettle on'}</button>
-    ${modeLinks(world, 'tower')}
+    ${modeLinks('tower')}
   </div></div>`, { start: begun ? shiftsScreen : () => introScreen(SHIFTS[0]) }, false);
   offerInstall($('start').parentElement);
 }
@@ -123,6 +135,7 @@ function shedScreen() {
 
 function introScreen(s) {
   indoors();
+  view.fetchStreet(s.street);
   const i = indexOf(s), gear = s.gear && GEAR[s.gear], med = world.medicines[(i * 3 + 2) % world.medicines.length];
   show(`<div class="card">
     <h2>${s.title}</h2>
@@ -136,8 +149,9 @@ function introScreen(s) {
 
 function startShift(s) {
   shift = s;
-  demo = false; paused = false; wait = 0;
+  demo = false; paused = false; wait = 0; counted = 0; banked = false;
   view.clear();
+  legend.fresh();
   game = createHill(s, { gear: s.endless ? undefined : gearFor(indexOf(s)), shed: progress.shed, noor: progress.noor, perks: business.perks() });
   hide();
   for (const key of Object.keys(shown)) delete shown[key];
@@ -150,22 +164,37 @@ function startShift(s) {
 }
 /** The first shift explains itself, one thing at a time. */
 function coach() {
-  if (game.lot === 0) say(shift.id === 't1' ? `<b>${game.yards.some((y) => y.gear) ? 'Good spot' : 'Tap a yard'}</b> <span>${game.yards.some((y) => y.gear) ? 'You can afford another. When you\'re ready, bring them up.' : 'The neighbours owe him favours. Spend them on gear.'}</span>` : '<b>Set up first</b> <span>Nobody comes up until you say so.</span>', 0);
+  if (game.lot === 0) say(shift.id === 't1' ? `<b>${game.yards.some((y) => y.gear) ? 'Good spot' : 'Tap a yard'}</b> <span>${game.yards.some((y) => y.gear) ? 'You can afford another. When you\'re ready, bring them up.' : 'The neighbours owe him favours. Spend them on gear.'}</span>` : '<b>Set up first</b> <span>Nobody comes up until you say so.</span>', shift.id === 't1' ? 0 : 4200);
+}
+
+/** Put the shift's till in the business, once. Returns true for a record. */
+function bank() {
+  if (banked) return false;
+  banked = true;
+  return game.cures > 0 && business.bank('tower', { cash: game.till, cures: game.cures, takings: game.takings });
+}
+/** Stop part way: he keeps whatever he has taken. */
+function knockOff() {
+  const won = game.phase === 'won';
+  paused = false; wait = 0;
+  if (game.cures) endScreen(won); else shiftsScreen();
+  game = backdropGame(); view.clear();
 }
 
 function endScreen(won) {
-  const clean = game.stilts === game.maxStilts, i = indexOf(shift);
+  legend.save();
+  const early = game.phase === 'hill', clean = game.stilts === game.maxStilts, i = indexOf(shift);
   const first = won && !progress.shift(shift.id);
   if (won) progress.clear(shift.id, clean);
   if (shift.endless) progress.closure = Math.max(0, game.lot - 1);
   const before = heroStage(storage);
-  const record = business.bank('tower', { cash: game.till, cures: game.cures, takings: game.takings });
+  const record = bank();
   const look = heroStage(storage), last = i === SHIFTS.length - 1;
   view.look = look;
   indoors();
   show(`<div class="card">
-    <h2>${won ? (last ? 'Return to sender' : 'Still standing') : shift.endless ? `${Math.max(0, game.lot - 1)} lots cured` : 'It was the stilts'}</h2>
-    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got past the letterbox.' : 'It leans a bit now. He says it always did.') : world.pick('game_over')}</p>
+    <h2>${won ? (last ? 'Return to sender' : 'Still standing') : shift.endless ? `${Math.max(0, game.lot - 1)} lots cured` : early ? 'Knocked off early' : 'It was the stilts'}</h2>
+    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got past the letterbox.' : 'It leans a bit now. He says it always did.') : early ? 'The rest of them can wait at the bottom of the hill.' : world.pick('game_over')}</p>
     <dl>
       <dt>Zombies cured</dt><dd>${game.cures}</dd>
       <dt>Sent back down the hill</dt><dd>${game.tumbles}</dd>
@@ -190,12 +219,14 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('tower')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this shift again</button>
     <button class="go quiet" id="quit">Leave the hill</button>
   </div>`, {
-    resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); },
-    again: () => startShift(shift), quit: () => { paused = false; game = backdropGame(); shiftsScreen(); },
+    resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }, feel: feel.toggle,
+    again: () => { bank(); startShift(shift); }, quit: knockOff,
   });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
@@ -212,6 +243,7 @@ let tipTimer = 0;
 function say(html, ms = 4200) {
   clearTimeout(tipTimer);
   tip.innerHTML = html; tip.hidden = !html;
+  tip.classList.toggle('high', selected !== null && game.yards[selected].y > 11.8); // not over the yard it's about
   if (html && ms) tipTimer = setTimeout(() => { tip.hidden = true; if (selected !== null) explain(); }, ms);
 }
 
@@ -224,6 +256,7 @@ function choose(i) {
 }
 
 function buildTray() {
+  const at = tools.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
   delete shown.tools;
   const yard = selected === null ? null : game.yards[selected];
   for (const key of Object.keys(shown)) if (/^(poor|charge|next|lot|who)/.test(key)) delete shown[key];
@@ -240,6 +273,8 @@ function buildTray() {
       + (ups.length ? '' : `<div class="card2 lump">${gearPic(yard.gear.kind, yard.gear.fork)}<b>${GEAR[yard.gear.kind].forks.find((f) => f.id === yard.gear.fork).name}</b><em>As good as it gets</em></div>`)
       + `<button class="back lump" data-back="1">Give it back<em>+${refundFor(yard.gear)}</em></button>`;
   }
+  // Rebuilding the buttons shouldn't lose a keyboard's place among them.
+  if (at) [...tools.querySelectorAll('button')].find((b) => b.dataset.gear === at.gear && b.dataset.up === at.up)?.focus();
 }
 
 /** What the thing being looked at does, above the tray. */
@@ -265,8 +300,9 @@ function pickUpgrade(fork) {
 }
 tools.addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b || paused || demo || !game) return;
+  if (!b || paused || legend.busy || demo || !game) return;
   sound.unlock();
+  if (e.detail) b.blur(); // so space is still the pestle after a click
   if (b.dataset.gear) pickGear(b.dataset.gear);
   else if (b.dataset.up !== undefined) pickUpgrade(b.dataset.up);
   else if (b.dataset.back) { giveBack(game, selected); choose(null); } else if (b.id === 'pestle') slam(game);
@@ -276,7 +312,7 @@ tools.addEventListener('click', (e) => {
 
 // ---- The street -----------------------------------------------------------------
 canvas.addEventListener('pointerdown', (e) => {
-  if (paused || demo || !game || e.button > 0 || !panel.matches(':empty')) return;
+  if (paused || legend.busy || demo || !game || e.button > 0 || !panel.matches(':empty')) return;
   e.preventDefault();
   sound.unlock();
   const bird = view.pickBird(game, e.clientX, e.clientY);
@@ -289,10 +325,15 @@ canvas.addEventListener('pointerdown', (e) => {
   if (spot) sendHero(game, spot.x, spot.y);
 });
 $('pause').addEventListener('click', pause);
+const STRIDES = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] };
+addEventListener('pointerdown', () => { keys = false; }, true);
 addEventListener('keydown', (e) => {
-  if (e.repeat && !e.key.startsWith('Arrow')) return;
+  keys = true;
+  if (legend.busy || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (e.repeat && !e.key.startsWith('Arrow') && !STRIDES[key]) { if (key === 'enter') e.preventDefault(); return; }
   if (e.key === 'Escape' && selected !== null) { choose(null); return; }
-  if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
+  if (e.key === 'Escape' || key === 'p') { paused ? resume() : pause(); return; }
   if (paused || demo || !game || !panel.matches(':empty')) return;
   const n = Number(e.key);
   if (e.key.startsWith('Arrow')) {
@@ -303,10 +344,14 @@ addEventListener('keydown', (e) => {
     if (best) choose(best.y.i);
   } else if (n >= 1 && selected !== null) {
     if (!game.yards[selected].gear) { if (game.gear[n - 1]) pickGear(game.gear[n - 1]); } else { const o = upgrades(game.yards[selected].gear)[n - 1]; if (o) pickUpgrade(o.fork ?? ''); }
-  } else if (e.key === 'n') sendLot(game);
-  else if (e.key === 'c') { const y = game.yards.find((o) => o.gear?.coned); if (y) tapCone(game, y.i); const b = game.birds.find((o) => o.state !== 'away'); if (b) tapBird(game, b); } else if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); slam(game); }
+  } else if (STRIDES[key]) strideHero(game, ...STRIDES[key]);
+  else if (key === 'n') sendLot(game);
+  else if (key === 'f') { if (selected !== null) choose(null); $('speed').click(); } else if (key === 'x' && selected !== null) tools.querySelector('[data-back]')?.click();
+  else if (key === 'c') { const y = game.yards.find((o) => o.gear?.coned); if (y) tapCone(game, y.i); const b = game.birds.find((o) => o.state !== 'away'); if (b) tapBird(game, b); } else if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); slam(game); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Leaving the page closes up like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => { if (!banked && game.cures) knockOff(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 const layout = () => view.resize();
 addEventListener('resize', layout);
@@ -354,7 +399,14 @@ function drawHud() {
 const lastPlayed = {};
 /** Play a sound, but not on top of itself. */
 function play(name, gap, pitch = 0) { if (clock - (lastPlayed[name] ?? -9) < gap) return; lastPlayed[name] = clock; sound.play(name, pitch); }
+/** Cheer a run of cures. Several can land at once, so look for the biggest step passed. */
+function streak() {
+  const step = STREAKS.filter((n) => n > counted && n <= game.combo).at(-1);
+  counted = game.combo;
+  if (step) view.streak(step, impact.streak(step));
+}
 function handle(e) {
+  if (e.type === 'cure') e.last = !demo && game.lot >= game.lots && !game.queue.length && !zombies(game).length;
   view.react(e, game);
   if (demo) return;
   switch (e.type) {
@@ -368,7 +420,7 @@ function handle(e) {
     case 'throw': play('dose', 0.1); break;
     case 'clonk': play('clink', 0.25); break;
     case 'hatOff': sound.play('clink', 3); break;
-    case 'cure': play('cure', 0.05, Math.min(game.combo, 24) / 3); break;
+    case 'cure': legend.cure(); play('cure', 0.05, Math.min(game.combo, 24) / 3); if (ZOMBIES[e.z.type].boss) sound.play('epic-boss'); break;
     case 'sale': play('sale', 0.08); break;
     case 'tumble': play('tower-tumble', 0.25, Math.random() * 4 - 2); break;
     case 'bin': sound.play('tower-bin'); break;
@@ -376,7 +428,7 @@ function handle(e) {
     case 'crash': if (e.kind === 'bin') play('thud', 0.2); break;
     case 'slam': sound.play('slam'); break;
     case 'charge': play('groan-hungry', 1, -5); break;
-    case 'raid': sound.play('raid'); navigator.vibrate?.(60); break;
+    case 'raid': sound.play('raid'); break;
     case 'braced': sound.play('thud'); banner('The brace held'); break;
     case 'cone': play('thud', 0.2); if (progress.meet('cone')) say('<b>A cone!</b> <span>Your gear has stopped. Tap the cone to get rid of it.</span>', 5000); break;
     case 'coneGone': sound.play('pop', -10); break;
@@ -412,12 +464,14 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------------
 let clock = 0, last = performance.now();
-function tick(dt) {
-  clock += dt;
+function tick(real) {
+  const dt = impact.time(real);
+  clock += real;
   for (let i = 0; i < (fast && !demo ? 2 : 1); i++) step(game, dt);
   for (const e of game.events.splice(0)) handle(e);
-  if (wait > 0 && (wait -= dt) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); view.clear(); }
-  soundtrack(dt);
+  if (!demo) streak();
+  if (wait > 0 && (wait -= real) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); view.clear(); }
+  soundtrack(real);
   // The inside of a bend, where a sprinkler reaches the most road.
   const suggest = !demo && shift?.id === 't1' && game.lot === 0 && !game.yards.some((y) => y.gear) ? 4 : null;
   view.draw(game, dt, { selected: demo ? null : selected, ghost, demo, suggest });
@@ -426,13 +480,15 @@ function tick(dt) {
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy) tick(dt);
   requestAnimationFrame(frame);
 }
 game = backdropGame();
 titleScreen();
 layout();
 requestAnimationFrame(frame);
+firstTime('tower');
 
 // For the browser test and for poking at in the console.
-window.towerGame = { get game() { return game; }, view, tick, startShift, SHIFTS, closure, choose };
+window.towerGame = { get game() { return game; }, view, tick, startShift, SHIFTS, closure, choose, legend };

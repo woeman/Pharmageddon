@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createHill, step, place, upgrade, giveBack, refundFor, priceOf, specs, working, height, readLot, sendLot, sendHero, slam, tapCone, tapBird, zombies } from '../src/modes/tower/sim.js';
+import { createHill, step, place, upgrade, giveBack, refundFor, priceOf, specs, working, height, readLot, sendLot, sendHero, slam, legend, tapCone, tapBird, zombies, strideHero } from '../src/modes/tower/sim.js';
 import { SHIFTS, STREETS, GEAR, FOLK, MEET, RULES, WIDE, TALL, closure } from '../src/modes/tower/config.js';
 import { streetFor } from '../src/modes/tower/street.js';
 import { framesOf } from '../src/modes/tower/view.js';
@@ -171,6 +171,24 @@ test('a closed road always ends', () => {
   assert.ok(s.lot > 8, `${s.lot} lots`);
 });
 
+test('the keys walk him to the road, and never off the bottom of it', () => {
+  for (const id of Object.keys(STREETS)) {
+    const s = hill('s1', {}, id), road = streetFor(id).routes.flatMap((r) => r.path);
+    for (let i = 0; i < 30 && strideHero(s, 0, 1); i++) Object.assign(s.hero, s.hero.to);
+    assert.ok(s.hero.y > TALL - 2 && s.hero.y <= TALL, `${id} ${s.hero.y}`);
+    assert.ok(road.some(([x, y]) => x === s.hero.x && y === s.hero.y));
+    for (let i = 0; i < 30 && strideHero(s, 0, -1); i++) Object.assign(s.hero, s.hero.to);
+    assert.ok(s.hero.y < 3.5, `${id} ${s.hero.y}`);
+  }
+});
+
+test('nonsense in the shed is thrown out', () => {
+  const p = openProgress({ getItem: () => '{"shifts":{"t1":1},"shed":{"stilt":99,"boots":"x","grip":-3,"cheese":4},"closure":"far"}' });
+  assert.deepEqual(p.shed, { stilt: 2, baking: 0, boots: 0, grip: 0 });
+  assert.equal(p.closure, 0);
+  assert.equal(p.shift('t1'), 1);
+});
+
 test('progress is kept, and a broken save starts afresh', () => {
   const box = {}, storage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } };
   const p = openProgress(storage);
@@ -182,4 +200,18 @@ test('progress is kept, and a broken save starts afresh', () => {
   assert.ok(again.open(SHIFTS, 1) && again.noor);
   assert.equal(again.shed.boots, 1);
   assert.equal(openProgress({ getItem: () => '{oh no' }).shift('t1'), 0);
+});
+
+test('Maximum Daily Dose cures the whole road, hats and all, but only dents a boss', () => {
+  const s = hill('s2 t2 P1');
+  sendLot(s); run(s, 14);
+  const all = zombies(s), boss = all.find((z) => z.type === 'piano'), before = s.cures;
+  assert.ok(all.some((z) => z.hat > 0) && all.length > 3 && boss.doses === boss.maxDoses);
+  assert.ok(legend(s));
+  assert.deepEqual(zombies(s), [boss]);
+  assert.ok(Math.abs(boss.doses - boss.maxDoses * 0.6) < 1e-6);
+  assert.equal(s.cures, before + all.length - 1);
+  assert.equal(s.stilts, s.maxStilts);
+  s.phase = 'closed';
+  assert.equal(legend(s), false);
 });

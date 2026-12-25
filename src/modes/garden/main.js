@@ -3,27 +3,28 @@ import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createGarden, step, plant, pull, whyNot, golden, sendSione, tapBird, tapCone, tapCustomer, cellAt, colsOf } from './sim.js';
+import { createGarden, step, plant, pull, whyNot, golden, legend as strike, sendSione, tapBird, tapCone, tapCustomer, cellAt, colsOf } from './sim.js';
 import { NIGHTS, HERBS, LOOKS, SHED, RULES, COLS, ROWS, overtime } from './config.js';
 import { openProgress } from './progress.js';
 import { createView } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), tray = $('tray');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['pop', 'foil', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'shoo', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'garden-calm', 'garden-frantic', 'boss'];
+sound.names = ['pop', 'foil', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'shoo', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'garden-calm', 'garden-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('garden');
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
+const view = createView(canvas, { look: heroStage(storage), curedLine: world.curedLine });
 
 let game = null;
 let index = 0;       // which night; NIGHTS.length and up is overtime
@@ -31,6 +32,14 @@ let demo = false;    // the garden behind the menus
 let paused = false;
 let armed = null;    // a herb, 'pull' or 'sione', waiting for a spot
 let wait = 0;        // a beat between the end of a night and its results
+
+const legend = createLegend({
+  id: 'garden', worth: 1 / 66, line: 'Nothing grows here without a script.',
+  image: () => new URL(`../../../assets/garden/hero-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => !demo && !paused && game?.phase === 'night' && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
+  strike: () => { arm(null); strike(game); },
+});
 
 const planFor = (i) => NIGHTS[i] ?? overtime(i - NIGHTS.length);
 /** Everything unlocked by the time a night starts, plus whatever was won since. */
@@ -46,7 +55,8 @@ function show(html, actions = {}, dim = true) {
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { if (performance.now() - shownAt < 300) return; sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; canvas.focus({ preventScroll: true }); }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); if (paused) sound.hush(); }
 function indoors() { $('hud').hidden = true; $('yard').hidden = true; tray.innerHTML = ''; arm(null); }
@@ -59,7 +69,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>Behind the Wynnum pharmacy there is a garden, and tonight it's all that stands between the mudflats and the back fence. Plant herbs. Cure whoever wanders in.</p>
     <button class="go" id="start">${begun ? 'Back to the garden' : 'Start planting'}</button>
-    ${modeLinks(world, 'garden')}
+    ${modeLinks('garden')}
   </div></div>`, { start: begun ? nightsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -118,6 +128,7 @@ function startNight(i) {
   index = i;
   demo = false; paused = false; wait = 0;
   view.clear();
+  legend.fresh();
   game = createGarden(planFor(i), { herbs: herbsBy(i), shed: progress.shed, sione: progress.sione });
   hide();
   buildTray();
@@ -130,7 +141,8 @@ function startNight(i) {
 }
 
 function endScreen(won) {
-  const plan = planFor(index), clean = game.palings === game.maxPalings;
+  legend.save();
+  const plan = planFor(index), clean = game.palings === game.maxPalings, early = game.phase === 'night';
   const first = won && index < NIGHTS.length && !progress.night(plan.id);
   if (won && index < NIGHTS.length) progress.clear(plan.id, clean);
   if (won && index >= NIGHTS.length) progress.overtime = index - NIGHTS.length + 1;
@@ -141,8 +153,8 @@ function endScreen(won) {
   indoors();
   const last = index === NIGHTS.length - 1;
   show(`<div class="card">
-    <h2>${won ? (last ? 'Meeting adjourned' : 'Dawn over Wynnum') : 'The fence is down'}</h2>
-    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody touched the fence. He noticed, and nodded.' : 'The garden held.') : world.pick('game_over')}</p>
+    <h2>${won ? (last ? 'Meeting adjourned' : 'Dawn over Wynnum') : early ? 'Gone in for the night' : 'The fence is down'}</h2>
+    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody touched the fence. He noticed, and nodded.' : 'The garden held.') : early ? 'He told the mint to use its judgement. It hasn\'t any.' : world.pick('game_over')}</p>
     <dl>
       <dt>Zombies cured</dt><dd>${game.cures}</dd>
       <dt>Best run of cures</dt><dd>${game.bestCombo}</dd>
@@ -166,12 +178,16 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('garden')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the garden</button>
-  </div>`, { resume, sound: toggleSound, again: () => { paused = false; startNight(index); }, quit: () => { paused = false; game = backdropGame(); nightsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { paused = false; startNight(index); }, quit: () => { if (game.cures) leave(); else { paused = false; game = backdropGame(); nightsScreen(); } } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
+/** Stop here, and keep what has been earned so far. */
+function leave() { paused = false; wait = 0; endScreen(game.phase === 'won'); game = backdropGame(); }
 
 /** A quiet garden to look at behind the menus. */
 function backdropGame() {
@@ -198,7 +214,7 @@ const planted = new Set();
 let drag = null;
 tray.addEventListener('pointerdown', (e) => {
   const button = e.target.closest('[data-pick]');
-  if (!button || paused || !game || demo) return;
+  if (!button || paused || legend.busy || !game || demo) return;
   e.preventDefault();
   sound.unlock();
   const what = button.dataset.pick;
@@ -239,7 +255,7 @@ function act({ c, r }) {
 
 // ---- Garden input -----------------------------------------------------------------
 canvas.addEventListener('pointerdown', (e) => {
-  if (paused || demo || !game || e.button > 0) return;
+  if (paused || legend.busy || demo || !game || e.button > 0) return;
   e.preventDefault();
   sound.unlock();
   const bird = view.pickBird(game, e.clientX, e.clientY);
@@ -256,8 +272,11 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') view.cursor = armed ? view.pick(e.clientX, e.clientY) : null; });
 canvas.addEventListener('pointerleave', () => { view.cursor = null; });
 $('pause').addEventListener('click', pause);
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // nor does pressing one with the mouse take it
 addEventListener('keydown', (e) => {
-  if (e.repeat && !e.key.startsWith('Arrow')) return;
+  if (legend.busy || (e.repeat && !e.key.startsWith('Arrow'))) return;
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && panel.firstChild && (e.target === document.body || e.target === canvas)) { e.preventDefault(); panel.querySelector('.go:not(.quiet)')?.click(); return; }
   if (e.key === 'Escape' && armed) { arm(null); view.cursor = null; return; }
   const key = e.key.toLowerCase(); // caps lock or not
   if (key === 'escape' || key === 'p') { paused ? resume() : pause(); return; }
@@ -277,8 +296,12 @@ addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { pause(); sound.hush(); } else if (!demo && !paused) sound.unlock();
 });
+addEventListener('pagehide', () => { if (!demo && game.cures) leave(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
-function layout() { view.resize(); const { left, right, yard } = view.board; Object.assign($('yard').style, { top: `${yard - $('yard').offsetHeight - 7}px`, left: `${left}px`, width: `${right - left}px` }); }
+function layout() { view.resize(); const { left, right, yard } = view.board; Object.assign($('yard').style, { top: `${yard - $('yard').offsetHeight - 7}px`, left: `${left}px`, width: `${right - left}px` });
+  // The flask stands in the yard, between him and Sione's button.
+  const small = $('yard').offsetHeight < 60, root = document.documentElement.style;
+  root.setProperty('--l-top', `${yard - (small ? 55 : 69)}px`); root.setProperty('--l-left', `${right - (small ? 178 : 218)}px`); }
 addEventListener('resize', layout);
 
 // ---- HUD ------------------------------------------------------------------------------
@@ -311,7 +334,12 @@ function drawHud() {
 // ---- Events from the rules ---------------------------------------------------------------
 let doseAt = 0, thrownAt = 0;
 function handle(e) {
-  view.react(e);
+  if (e.type === 'cure' && !demo) {
+    legend.cure();
+    e.tier = impact.streak(e.streak);
+    e.last = game.phase === 'night' && !game.folk.some((z) => z.kind === 'zombie') && !game.queue.some((q) => !ZOMBIES[q.type].steals);
+  }
+  view.react(e, demo);
   if (demo) return;
   switch (e.type) {
     case 'plant': sound.play('foil', -4); if (index === 0 && game.cells.filter(Boolean).length === 1) hint('Spite grows back. Plant the other rows too.', 3000); break;
@@ -320,7 +348,7 @@ function handle(e) {
     case 'dose': if (clock - doseAt > 0.07) { doseAt = clock; sound.play('dose', Math.random() * 3); } break;
     case 'clonk': if (clock - doseAt > 0.07) { doseAt = clock; sound.play('clink'); } break;
     case 'hatOff': sound.play('clink', 3); break;
-    case 'cure': sound.play('cure', Math.min(game.combo, 24) / 3); break;
+    case 'cure': sound.play('cure', Math.min(e.streak, 24) / 3); if (ZOMBIES[e.z.type].boss) sound.play('epic-boss'); break;
     case 'sale': case 'raid': case 'shoo': case 'upsell': sound.play(e.type); break;
     case 'trample': sound.play('raid', 6); break;
     case 'splat': sound.play('splash'); break;
@@ -367,25 +395,31 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------------
 let clock = 0, last = performance.now();
-function tick(dt) {
-  clock += dt;
+function tick(real) {
+  const dt = impact.time(real);
+  clock += real;
   step(game, dt);
-  for (const e of game.events.splice(0)) handle(e);
-  if (wait > 0 && (wait -= dt) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); }
-  soundtrack(dt);
+  const events = game.events.splice(0);
+  // Several can be cured at once, and each has its own place in the streak.
+  let after = events.filter((e) => e.type === 'cure').length;
+  for (const e of events) { if (e.type === 'cure') e.streak = Math.max(1, game.combo - --after); handle(e); }
+  if (wait > 0 && (wait -= real) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); }
+  soundtrack(real);
   view.draw(game, dt, { armed, demo });
   if (!demo) drawHud();
 }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy) tick(dt);
   requestAnimationFrame(frame);
 }
 game = backdropGame();
 titleScreen();
 layout();
 requestAnimationFrame(frame);
+firstTime('garden');
 
 // For the browser test and for poking at in the console.
-window.gardenGame = { get game() { return game; }, view, tick, startNight, colsOf };
+window.gardenGame = { get game() { return game; }, view, legend, tick, startNight, colsOf };

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createChase, step, steer, jump, slide, toss, decoy, target, MOVES, panelX } from '../src/modes/chase/sim.js';
+import { createChase, step, steer, jump, slide, toss, decoy, legend, target, MOVES, panelX } from '../src/modes/chase/sim.js';
 import { SCENES, ENDLESS, FOLK, FILLINGS, THINGS, RULES, SUBTITLES, stackBonus } from '../src/modes/chase/config.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
 import { openProgress } from '../src/modes/chase/progress.js';
@@ -126,6 +126,12 @@ test('close-ups: each attack has an answer, and the course waits', () => {
   assert.equal(face('gulp', (g) => toss(g)).s.fed, 1);
 });
 
+test('a decoy thrown while she lines up a gate still leaves the gate openable', () => {
+  const s = path([{ kind: 'gate', z: 30, timber: 1, open: -1 }]); let thrown = false;
+  const heard = types(run(s, 4, (g) => { steer(g, panelX(g, 1)); if (!thrown && g.strike) { g.charge = 1; thrown = decoy(g); } }));
+  assert.ok(thrown && heard.includes('smash') && heard.includes('through'));
+});
+
 test('a decoy cures everyone close and sends her away', () => {
   const s = path([zombie(10), zombie(20), zombie(80)]);
   assert.equal(decoy(s), false);
@@ -155,9 +161,43 @@ test('scenes open in order, and what is bought stays bought', () => {
   assert.ok(openProgress(storage).open(SCENES, 0));
 });
 
+test('a damaged save is tidied, not believed', () => {
+  const p = openProgress({ getItem: () => '{"scenes":{"c1":"x","c2":9},"deli":{"lunch":"9","tongs":-1},"best":null}', setItem() {} });
+  assert.deepEqual([p.scene('c1'), p.scene('c2'), p.deli.lunch, p.deli.tongs, p.best], [0, 2, undefined, undefined, 0]);
+  assert.equal(createChase(SCENES[0], { deli: p.deli }).layers, RULES.layers);
+});
+
+test('no scene is a gold mine next to the others', () => {
+  const pay = SCENES.map((scene) => { const runs = Array.from({ length: 12 }, (_, i) => play(scene, SKILLS.fair, i * 31 + 7)); return runs.reduce((a, s) => a + s.till, 0) / runs.reduce((a, s) => a + s.time, 0); });
+  pay.forEach((p, i) => { if (i) assert.ok(p < pay[i - 1] * 3 && p < 26, `${SCENES[i].id}: $${p.toFixed(1)} a second`); });
+});
+
 test('all his looks and everyone else are painted', () => {
   const need = ['back', 'front', 'legA', 'legB', 'lining'].flatMap((n) => [1, 2, 3, 4].map((k) => `hero-${k}-${n}`));
   for (const who of Object.keys(FOLK)) need.push(`zombie-${who}`, `cured-${who}`);
   for (const name of [...need, 'ibis-head', 'ibis-body', 'ibis-leg', 'poster']) assert.ok(existsSync(new URL(`../assets/chase/${name}.webp`, import.meta.url)), name);
   assert.ok(FILLINGS.length > 3);
+});
+
+test('Maximum Daily Dose cures the path ahead and puts her off, but a scene still runs its length', () => {
+  const s = path([zombie(10), zombie(50), zombie(90)], { scene: { peck: 1 } });
+  s.strike = { t: 0.5, x: 0 };
+  assert.ok(legend(s));
+  assert.equal(s.cures, 2);
+  assert.equal(s.strike, null);
+  assert.ok(!types(run(s, 5)).includes('shadow'));
+
+  const gate = path([{ kind: 'gate', z: 30, timber: 1, open: -1 }]);
+  let used = false;
+  const heard = types(run(gate, 4, (g) => { steer(g, panelX(g, 1)); if (!used && g.strike) used = legend(g); }));
+  assert.ok(used && heard.includes('smash') && heard.includes('through') && !heard.includes('hurt'));
+
+  // The finale is won by getting through all of it, not by the strike
+  const last = path([], { scene: { finale: true, parts: [{ face: ['peck', 'roar', 'roar'] }] } });
+  used = false;
+  const seen = types(run(last, 12, (g) => { if (!used && g.face?.move && g.face.t > 1) { used = legend(g); assert.equal(g.phase, 'run'); } }));
+  assert.equal(seen.filter((t) => t === 'move').length, 3);
+  assert.ok(!seen.includes('hurt') && seen.includes('fed'));
+  assert.equal(last.phase, 'won');
+  assert.equal(legend(last), false);
 });

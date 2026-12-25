@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { ATTITUDES, BEATS, RULES, PETS, RIVALS, FINAL, BAG, TRAINING, GRADES, TIMING, isOpen, rivalFor, gradeOf } from '../src/modes/battle/config.js';
-import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining, openOwed } from '../src/modes/battle/sim.js';
+import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining, openOwed, legend } from '../src/modes/battle/sim.js';
 import { openRoster } from '../src/shared/roster.js';
 import { readWorld } from '../src/shared/world.js';
 import { seeded } from '../tools/balance.js';
@@ -215,4 +215,18 @@ test('beginners can start, reading tells pays, and the last rival is a fight', (
   assert.ok(first(PLAYERS.newbie, 'bulk') > 0.85);
   assert.ok(first(PLAYERS.regular, 'night') > first(PLAYERS.masher, 'night') + 0.3);
   assert.ok(first(PLAYERS.newbie, FINAL) < 0.6);
+});
+
+test('Maximum Daily Dose tires the rival, keeps the turn, and never wins from full puff', () => {
+  const b = facing('cute');
+  const { tell, turn } = b;
+  assert.equal(legend(b), true);
+  assert.equal(b.foe.puff, b.foe.max - Math.ceil(b.foe.max * 0.4));
+  assert.deepEqual([b.phase, b.tell, b.turn, b.plan], ['choose', tell, turn, 'cute']);
+  assert.ok(cured(b) > 0 && cured(b) < b.rival.queue);
+  b.foe.puff = 3;
+  legend(b);
+  assert.equal(b.phase, 'won');
+  assert.ok(b.events.some((e) => e.type === 'smoko' && e.foe));
+  assert.equal(legend(b), false);
 });

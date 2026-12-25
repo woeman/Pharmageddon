@@ -19,4 +19,21 @@
 .samples .ware:active { transform: translateY(3px); }
 .label { font-size: 15px; color: #e9dcc0; }
 @media (max-height: 480px) and (min-width: 640px) { .samples { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 8px; } }
-@media (prefers-reduced-motion: reduce) { .bar.gold.full { animation: none; } }
+.calm .bar.gold.full { animation: none; }
+
+/* Maximum Daily Dose, on paper: one pull of a black brush with him in front of
+   it, a line of medicine underneath, and his seal in the corner. */
+#legend.legend-swipe {
+  --l-ink: #1a1716; --l-edge: #0000; --l-colour: #1a1716; --l-tilt: -5deg; --l-x: 43%; --l-y: 53%; --l-tall: 165%;
+  --l-back: radial-gradient(ellipse at 50% 40%, #fbf2e0 30%, #e6d6ba);
+  --l-slab: linear-gradient(#2a2523, #1a1716 30% 80%, #35302d);
+  --l-lines: repeating-linear-gradient(90deg, #0000 0 90px, #fff6e60f 90px 210px), repeating-linear-gradient(#0000 0 13px, #fff6e633 13px 14px, #0000 14px 31px, #fff6e61f 31px 33px);
+}
+#legend.legend-swipe .slab { top: 22%; height: 48%; border: 0; clip-path: polygon(0 5%, 9% 3.5%, 21% 4.5%, 34% 1.5%, 47% 2.5%, 60% 0, 74% 1.5%, 88% 1%, 100% 3%, 100% 96%, 91% 95%, 83% 97.5%, 70% 96%, 58% 98.5%, 45% 97%, 33% 99.5%, 22% 97.5%, 10% 99%, 0 97%); }
+.legend-swipe .veil::after { content: ""; position: absolute; left: 7%; right: 13%; top: 73.5%; height: 11px; background: #2fd0c0; border-radius: 40% 90% 80% 20% / 60% 40% 90% 70%; transform: rotate(-5deg); animation: legend-slab .35s .2s both; --l-tilt: -5deg; }
+#legend.legend-swipe .line { top: 9%; font-size: clamp(25px, 7vw, 46px); text-shadow: none; }
+#legend.legend-swipe .name { bottom: 7%; font-size: clamp(50px, 14.5vw, 122px); text-shadow: none; transform: rotate(-3deg); }
+#legend.legend-swipe .name span:last-child { color: #d23a22; }
+.legend-swipe::after { content: ""; position: absolute; right: 7%; bottom: 5%; width: 52px; height: 52px; border-radius: 9px; background: #d23a22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='rotate(-40 20 20)' stroke='%23fff6e6' stroke-width='3'%3E%3Crect x='6' y='13' width='28' height='14' rx='7' fill='none'/%3E%3Cpath d='M20 13h7a7 7 0 0 1 0 14h-7z' fill='%23fff6e6'/%3E%3C/g%3E%3C/svg%3E"); transform: rotate(7deg); animation: legend-stamp .2s .72s both; }
+.calm .legend-swipe::after { animation: legend-fade .3s .6s both; }
+@media (max-height: 480px) { #legend.legend-swipe .slab { top: 13%; height: 60%; } .legend-swipe .veil::after { top: 76%; } #legend.legend-swipe .line { top: 7%; left: 3%; right: auto; width: 26%; text-align: left; font-size: 26px; z-index: 1; color: #1a1716; } #legend.legend-swipe .name { bottom: 3%; font-size: clamp(40px, 9vw, 76px); } }

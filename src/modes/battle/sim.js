@@ -222,3 +222,13 @@ export function openOwed(storage, roster) {
     settle() { list.shift(); save(); },
   };
 }
+
+/** Maximum Daily Dose: the pharmacist sees to the queue himself, and the rival's
+ *  pet loses 40% of its puff. That can finish a tired pet, never a fresh one. */
+export function legend(b) {
+  if (b.phase !== 'choose') return false;
+  b.events.push({ type: 'legend' });
+  hurt(b, b.foe, Math.ceil(b.foe.max * 0.4));
+  if (b.foe.puff <= 0) { b.phase = 'won'; b.events.push({ type: 'smoko', foe: true, pet: b.foe.id }, { type: 'won' }); }
+  return true;
+}
