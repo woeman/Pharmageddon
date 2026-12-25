@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { START, PLACES, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, BUILDINGS, PROPS, seeded } from '../src/town/layout.js';
 import { buildGrid, scatterTrees, route, nearestFree } from '../src/town/walk.js';
+import { sampler } from '../src/town/terrain.js';
 import { createFolk } from '../src/town/folk.js';
 import { openTown, OUTFITS } from '../src/town/save.js';
 import { LOOKS, folder } from '../src/town/looks.js';
@@ -36,6 +37,13 @@ test('every door, person and sign in town can be walked to', () => {
   for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) assert.ok(reaches(x, y + 14, 30), id);
   for (const [id, [x, y]] of Object.entries(INTERN_SPOTS)) assert.ok(reaches(x, y + 14, 30), id);
   SIGN_SPOTS.forEach(([x, y], i) => assert.ok(reaches(x, y + 10, 24), `sign ${i} at ${x},${y}`));
+});
+
+test('nothing but reeds stands in the river', () => {
+  const ground = sampler();
+  for (const [name, x, y] of [...PROPS, ...BUILDINGS.map((b) => [b.id, b.x, b.y]), ...SIGN_SPOTS.map(([a, b]) => ['sign', a, b])]) {
+    if (name !== 'reeds') assert.ok(ground.waterPast(x, y) > 4, `${name} at ${x},${y}`);
+  }
 });
 
 test('the town uses only art, words and people that exist', () => {

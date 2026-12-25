@@ -4,7 +4,7 @@
 import { feel } from '../shared/epic.js';
 import { WORLD, BUILDINGS, PROPS, BRIDGES, PLACES, RIVER, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS } from './layout.js';
 import { CHUNK } from './ground.js';
-import { sampler, GRASS } from './terrain.js';
+import { quickSampler, GRASS } from './terrain.js';
 
 const CELL_W = 48, CELL_H = 64, FRAMES = 8;
 const TAU = Math.PI * 2;
@@ -31,6 +31,22 @@ export function createView(canvas, { atlas, trees }) {
     return at ? { img: look.things, x: at[0], y: at[1], w, h, k: look.res, pad: look.pad } : { img: look.plain, x: bx, y: by, w, h, k: 1, pad: 0 };
   };
   const put = (c, a, x, y) => c.drawImage(a.img, a.x - a.pad, a.y - a.pad, a.w * a.k + a.pad * 2, a.h * a.k + a.pad * 2, x - a.pad / a.k, y - a.pad / a.k, a.w + (a.pad * 2) / a.k, a.h + (a.pad * 2) / a.k);
+
+  // Sprites a look tints: `lift` ones by name, and trees with another in front.
+  // Each is painted once, when first needed.
+  const tinted = new Map();
+  function tint(name, [mode, colour, alpha]) {
+    if (tinted.has(name)) return tinted.get(name);
+    const a = art(name), c = document.createElement('canvas'), x = c.getContext('2d');
+    const w = c.width = a.w * a.k + a.pad * 2, h = c.height = a.h * a.k + a.pad * 2;
+    x.drawImage(a.img, a.x - a.pad, a.y - a.pad, w, h, 0, 0, w, h);
+    x.globalCompositeOperation = mode; x.globalAlpha = alpha; x.fillStyle = colour; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(a.img, a.x - a.pad, a.y - a.pad, w, h, 0, 0, w, h);
+    const made = { ...a, img: c, x: a.pad, y: a.pad };
+    tinted.set(name, made);
+    return made;
+  }
+  const dressed = (o) => { const t = paint.lift?.[o.img] ?? (o.behind ? paint.behind : null); return t ? tint(o.img, t) : art(o.img); };
 
   // Long shadows, thrown to the right. Each is made once, when first needed.
   const shadows = new Map();
@@ -63,6 +79,9 @@ export function createView(canvas, { atlas, trees }) {
     ...BUILDINGS.map((b) => ({ ...b, img: b.id, big: true, fade: 1 })),
     ...[...PROPS, ...trees].map(([img, x, y]) => ({ img, x, y, fade: 1, big: spot[img][3] > 100 })),
   ].map((o) => ({ ...o, w: spot[o.img][2], h: spot[o.img][3] }));
+  // Leafy trees with another one's leaves over them.
+  const leafy = still.filter((o) => ['jaca', 'jaca2', 'fig'].includes(o.img));
+  for (const o of leafy) o.behind = leafy.some((q) => q.y > o.y && q.y - q.h * 0.95 < o.y - o.h * 0.4 && Math.abs(q.x - o.x) < (q.w + o.w) * 0.42);
 
   function resize() {
     const dpr = window.devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
@@ -82,13 +101,13 @@ export function createView(canvas, { atlas, trees }) {
   /** Put on a look: its pictures and the hand that paints with them. */
   function wear(next, floor) {
     look = next; paint = next.paint; ground = floor;
-    shadows.clear();
+    shadows.clear(); tinted.clear();
     glow = makeGlow();
     resize();
   }
 
-  const sprite = (name, x, y, flip = false, dy = 0) => {
-    const a = art(name), px = snap(x - a.w / 2 - view.x), py = snap(y - a.h + dy - view.y);
+  const sprite = (name, x, y, flip = false, dy = 0, a = art(name)) => {
+    const px = snap(x - a.w / 2 - view.x), py = snap(y - a.h + dy - view.y);
     if (px > view.w + 4 || py > view.h + 4 || px + a.w < -4 || py + a.h < -4) return;
     if (flip) { ctx.save(); ctx.translate(px + a.w, py); ctx.scale(-1, 1); put(ctx, a, 0, 0); ctx.restore(); } else put(ctx, a, px, py);
   };
@@ -143,7 +162,7 @@ export function createView(canvas, { atlas, trees }) {
       if (!seen(o.x, o.y, o.w / 2, o.h)) continue;
       const hidden = o.big && hero.y < o.y - 2 && hero.y > o.y - o.h + 10 && Math.abs(hero.x - o.x) < o.w / 2 - 6;
       o.fade += ((hidden ? 0.42 : 1) - o.fade) * Math.min(1, dt * 9);
-      list.push([o.y, () => { ctx.globalAlpha = o.fade > 0.98 ? 1 : o.fade; sprite(o.img, o.x, o.y); ctx.globalAlpha = 1; }]);
+      list.push([o.y, () => { ctx.globalAlpha = o.fade > 0.98 ? 1 : o.fade; sprite(o.img, o.x, o.y, false, 0, dressed(o)); ctx.globalAlpha = 1; }]);
     }
     for (const b of BRIDGES) if (b.across) { list.push([b.y0 + 2, () => sprite('truss', (b.x0 + b.x1) / 2, b.y0 + 3)]); list.push([b.y1 + 8, () => sprite('truss', (b.x0 + b.x1) / 2, b.y1 + 40)]); }
     const fx = 330 + Math.sin(time * 0.045) * 210;
@@ -220,7 +239,7 @@ export function createView(canvas, { atlas, trees }) {
     toScreen: (x, y) => ({ x: (x - view.x) * view.css, y: (y - view.y) * view.css }),
     /** The whole town at quarter size, for the map. */
     map() {
-      const c = document.createElement('canvas'), k = 4, w = c.width = WORLD.w / k, h = c.height = WORLD.h / k, x = c.getContext('2d'), image = x.createImageData(w, h), g = sampler();
+      const c = document.createElement('canvas'), k = 4, w = c.width = WORLD.w / k, h = c.height = WORLD.h / k, x = c.getContext('2d'), image = x.createImageData(w, h), g = quickSampler();
       const tone = (kind, tuft) => (kind === GRASS ? paint.tones[GRASS][tuft ? 1 : 0] : paint.tones[kind]);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const [r, gr, b] = tone(g.at(i * k + 2, j * k + 2), (i * 7 + j * 5) % 11 < 2); image.data.set([r, gr, b, 255], (j * w + i) * 4); }
       x.putImageData(image, 0, 0);

@@ -209,6 +209,7 @@ export function create({ atlas, trees, calm }) {
   return {
     chunk: inSquares(ground, trees),
     shadow: null,
+    behind: ['source-atop', '#07050f', 0.5], // so a stand of jacarandas reads as one bright tree at a time
     glow: { stops: [[0, 'rgba(255,190,110,.34)'], [0.35, 'rgba(255,90,170,.13)'], [1, 'rgba(150,60,255,0)']], lamps: 0.8, windows: 0.35 },
     tones: { [WATER]: [14, 22, 74], [ROAD]: [196, 40, 158], [KERB]: [104, 28, 116], [PATH]: [62, 34, 104], [DECK]: [255, 150, 50], [SAND_]: [72, 38, 58], [GRASS]: [[10, 18, 26], [18, 46, 32]] },
     doses: [TEAL, '#4a3a78'],

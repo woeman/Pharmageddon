@@ -3,7 +3,7 @@
 import { ZOMBIES, makeZombie, dose } from '../shared/zombies.js';
 import { WORLD, INTERN_SPOTS } from './layout.js';
 import { move, nearestFree } from './walk.js';
-import { sampler, PATH } from './terrain.js';
+import { quickSampler, PATH } from './terrain.js';
 
 // Which walking sprites each kind of zombie uses.
 const LOOKS = { shuffler: 'bowls', jogger: 'gym', tradie: 'tradie', sunburnt: 'tourist' };
@@ -13,7 +13,7 @@ const CROWD = 20, STAYS = 45; // zombies about town, and seconds a cured one han
 export const THROW = 84; // how far he can throw a dose
 
 export function createFolk(grid, { rng = Math.random, rescued = () => false } = {}) {
-  const ground = sampler();
+  const ground = quickSampler();
   const folk = [], birds = [], events = [];
   let nextId = 1;
 

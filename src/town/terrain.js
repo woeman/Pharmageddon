@@ -81,3 +81,16 @@ export function sampler(x0 = 0, y0 = 0, x1 = WORLD.w, y1 = WORLD.h) {
     },
   };
 }
+
+/** A sampler for the whole town that only ever looks at what is close by. Much
+ *  quicker for asking about many places, but a distance over 40 may come
+ *  back as anything over 40. */
+export function quickSampler() {
+  const TILE = 128, tiles = new Map();
+  const near = (x, y) => {
+    const cx = Math.floor(x / TILE), cy = Math.floor(y / TILE), key = cy * 1000 + cx;
+    if (!tiles.has(key)) tiles.set(key, sampler(cx * TILE, cy * TILE, (cx + 1) * TILE, (cy + 1) * TILE));
+    return tiles.get(key);
+  };
+  return Object.fromEntries(['waterPast', 'roadPast', 'pathPast', 'at'].map((ask) => [ask, (x, y) => near(x, y)[ask](x, y)]));
+}

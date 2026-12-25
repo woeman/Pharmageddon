@@ -9,6 +9,8 @@ Each style is a pair of files here, `<id>.js` and `<id>.css`, plus a folder of p
 | `chunk(cx, cy, zoom)` | One 128 by 128 square of ground, as a canvas. Use `inSquares()` from `../land.js` to draw it from smooth outlines. Leave water clear to show `water()` |
 | `water(ctx, view, time)` | The river, filling the screen, before anything else |
 | `shadow` | `{ colour, alpha, lean, squash, all }` or `null`. `all` gives trees and lamps a shadow too |
+| `lift` | Optional: `{ sprite: [blend mode, colour, alpha] }`, to tint a sprite that came out too dark |
+| `behind` | Optional: the same three, for a leafy tree with another in front of it |
 | `glow` | `{ stops, lamps, windows }` or `null`: light added round lamps and doors |
 | `tones` | Map colours, as `[r, g, b]` for each kind of ground |
 | `doses` | Colours of the pips over a zombie that needs several doses: given, still needed |

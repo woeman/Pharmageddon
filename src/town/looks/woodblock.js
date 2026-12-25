@@ -178,6 +178,7 @@ export function create({ trees, calm }) {
 
   return {
     chunk: inSquares(ground, trees),
+    lift: { herbs: ['color-dodge', '#8a8f86', 0.55] }, // printed darker than the rest of the town
     shadow: { colour: '#081126', alpha: 0.42, lean: 0.34, squash: 0.3, all: true },
     glow: { stops: [[0, 'rgba(230,170,90,.34)'], [0.45, 'rgba(210,140,70,.12)'], [1, 'rgba(200,130,70,0)']], lamps: 0.8, windows: 0.4 },
     tones: { [WATER]: [21, 45, 76], [ROAD]: [27, 43, 69], [KERB]: [145, 165, 166], [PATH]: [107, 132, 141], [DECK]: [130, 150, 158], [SAND_]: [125, 141, 139], [GRASS]: [[30, 70, 83], [36, 78, 91]] },

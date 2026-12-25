@@ -30,6 +30,14 @@ async function loadAll(names) {
     try { await load(name); } catch { continue; }
     if (name === wanted) startMusic(name);
   }
+  if (wanted) late(wanted);
+}
+/** Fetch a track that wasn't in `names` when it is first asked for. What is playing carries on until then. */
+async function late(name) {
+  if (!list?.[name] || buffers[name] || sound.names.includes(name) || late.coming === name) return;
+  late.coming = name;
+  try { await load(name); if (name === wanted) startMusic(name); } catch { /* no internet: ask again next time */ }
+  late.coming = null;
 }
 
 export const sound = {
@@ -69,6 +77,7 @@ export const sound = {
     if (!ctx) return;
     if (!name) stopMusic(ctx.currentTime, 0.5);
     else if (buffers[name]) startMusic(name);
+    else late(name);
   },
   /** How many beats into the music we are, or null with none playing. For rules that keep time. */
   beat() {
