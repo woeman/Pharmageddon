@@ -19,7 +19,7 @@ export const HOWTO = {
     mouse: [['click', 'Click a zombie to dose it. Tough ones need a few.'], ['click', 'Click a cured customer once to sell them something extra.'], ['keys Space', 'Slam, when the button glows gold.']],
     tip: 'Dose whoever is closest first. Cures fill the slam.',
     dose: 'Everyone on the street is cured, and a boss loses a big share.',
-    fit: { upright: 'great', sideways: 'fine', computer: 'great' },
+    fit: { upright: 'great', sideways: 'fine', computer: 'fine' },
   },
   fling: {
     goal: 'Fling giant tablets at the boats. The fizz cures whoever it touches.',
@@ -29,17 +29,17 @@ export const HOWTO = {
     mouse: [['m-pull', 'Hold the button, drag back, then let go to fling.'], ['click', 'Click while it flies to make it fizz early.'], ['keys ↑ ↓ ← →', 'Or aim with the arrows: up and down for angle, left and right for power.'], ['keys Space', 'Fling, then again to fizz.']],
     tip: 'A tablet that lands in the river still fizzes, and tips the boats.',
     dose: 'Foam rolls over the boat and gives everyone aboard half their course.',
-    fit: { upright: 'great', sideways: 'great', computer: 'great' },
+    fit: { upright: 'great', sideways: 'fine', computer: 'fine' },
   },
   swipe: {
     goal: 'Pop the flying packs so the tablets rain on the zombies below.',
     lose: 'A zombie that reaches the stall takes a shelf. You have five.',
     spots: [[29, 43, 'Swipe along the arrow'], [6, 74, 'Tablets cure these'], [49, 88, 'Protect the stall']],
     touch: [['swipe', 'Swipe along the middle of a pack to pop both rows.'], ['swipe', 'Tablets fly the way you swipe, so swipe towards the zombies.']],
-    mouse: [['m-swipe', 'Hold the button and swipe along the middle of a pack.'], ['m-swipe', 'Tablets fly the way you swipe, so swipe towards the zombies.']],
+    mouse: [['m-flick', 'Flick the pointer along the middle of a pack. No need to hold the button.'], ['m-flick', 'Tablets fly the way you swipe, so swipe towards the zombies.']],
     tip: 'Never touch a cane toad, or he has to stop and wash his hands.',
     dose: 'Everyone on screen is cured, and a boss loses a big share.',
-    fit: { upright: 'great', sideways: 'fine', computer: 'rough', why: { computer: 'It needs fast swipes, which are hard work on a trackpad.' } },
+    fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   garden: {
     goal: 'Plant herbs in the rows to cure zombies before they reach the back fence.',
@@ -59,7 +59,7 @@ export const HOWTO = {
     mouse: [['click', 'Read the clue, then click a move.'], ['keys 1 2 3', 'Or press a number. 4 is the signature move.'], ['keys Space', 'Press when the closing ring meets the dashed one, to hit harder.']],
     tip: 'Brash beats cute. Cute beats sly. Sly beats brash.',
     dose: 'He steps in himself: their pet tires a lot, and you still get your turn.',
-    fit: { upright: 'great', sideways: 'great', computer: 'great' },
+    fit: { upright: 'great', sideways: 'great', computer: 'fine' },
   },
   match: {
     goal: 'Line up three pills of the kind each zombie needs, to cure it before it climbs the steps.',
@@ -79,7 +79,7 @@ export const HOWTO = {
     mouse: [['keys ← →', 'Steer.'], ['keys ↑ ↓', 'Jump and slide.'], ['keys Space', 'Throw a bite at the nearest zombie. It costs a filling.'], ['keys G', 'Throw the decoy lunch, when it is full.']],
     tip: 'Her shadow follows you, then stops. Be somewhere else when the beak lands.',
     dose: 'Everyone ahead is cured, and the ibis leaves you alone for a while.',
-    fit: { upright: 'great', sideways: 'great', computer: 'great' },
+    fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   tower: {
     goal: 'Put gear in the yards to cure zombies on their way up the hill.',
@@ -109,7 +109,7 @@ export const HOWTO = {
     mouse: [['m-drag', 'Drag someone from the queue to your side of the floor.'], ['m-drag', 'Drag one onto another to hand over their notes and level them up.'], ['keys O', 'Open the doors, when you are ready.'], ['keys Space', 'Pestle, when it is full.']],
     tip: 'Two or more with the same habit make each other better. The front of the queue is cheapest.',
     dose: 'Up to a quarter of the crowd is cured while everyone dances for a bar.',
-    fit: { upright: 'great', sideways: 'great', computer: 'great' },
+    fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   runner: {
     goal: 'You are the bus. Run into zombies to pick them up, and drop them at the stops.',
@@ -129,7 +129,7 @@ export const HOWTO = {
     mouse: [['keys ← →', 'Run.'], ['keys Space', 'Jump. Hold it to go higher.'], ['keys X', 'Slam the pestle. It cures everybody on that piece of steel.']],
     tip: 'Jump straight after a slam on steel to go much higher.',
     dose: 'A ring crosses gaps and cures sleepers. Some still have to be seen in person.',
-    fit: { upright: 'fine', sideways: 'great', computer: 'great' },
+    fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   glide: {
     goal: 'Glide over the hills on your coat, staying ahead of the storm.',
@@ -139,7 +139,7 @@ export const HOWTO = {
     mouse: [['keys Space', 'Hold going down a hill to dive. Let go going up to sail off the top.'], ['m-hold', 'Or hold the mouse button.'], ['keys F', 'Fold, when it is full.']],
     tip: 'Land along a slope, not into it. The faster he goes, the further the cure reaches.',
     dose: 'One beat of giant wings cures everyone close and blows the storm back.',
-    fit: { upright: 'fine', sideways: 'great', computer: 'great' },
+    fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
 };
 

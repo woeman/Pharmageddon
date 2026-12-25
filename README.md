@@ -39,7 +39,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 **Pop Goes the Blister** is at <http://localhost:8000/swipe.html>.
 
-- Swipe over a flying pack to pop its blisters. Along the middle gets both rows. The tablets go the way you swiped.
+- Swipe over a flying pack to pop its blisters. Along the middle gets both rows. The tablets go the way you swiped. With a mouse or trackpad, just flick the pointer: there's no button to hold.
 - Tablets cure the zombies they land on. Missed ones stay good on the ground for five seconds.
 - Finish a pack for a bonus and a strong capsule. Finish it in one swipe for a bigger bonus and two capsules.
 - Don't touch the cane toads. Do shoo the bin chickens.

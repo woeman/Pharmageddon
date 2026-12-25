@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { WORLD, RULES, MEDS, SESSIONS, SAMPLES, sessionPlan } from '../src/modes/swipe/config.js';
+import { createBlade } from '../src/modes/swipe/blade.js';
 import { createSwipe, startSession, step, swipe, throwPack, blisterAt, takeSample, legend, folkX } from '../src/modes/swipe/sim.js';
 import { ZOMBIES, makeZombie } from '../src/shared/zombies.js';
 import { seeded } from '../tools/balance.js';
@@ -254,5 +255,50 @@ test('Maximum Daily Dose cures everyone on screen, but only dents a boss', () =>
     assert.equal(boss.brolly, false);
     s.phase = 'samples';
     assert.equal(legend(s), false);
+  }
+});
+
+/** Move a mouse along some legs, [x, y, milliseconds to get there], with no button held. */
+function wave(s, legs) {
+  let stroke = 0, x = legs[0][0], y = legs[0][1], t = 1000;
+  const blade = createBlade({ begin: () => ++stroke, cut: (n, a, b) => swipe(s, n, a.x, a.y, b.x, b.y, { light: true }), end() {} });
+  blade.move(x, y, t);
+  for (const [toX, toY, ms] of legs.slice(1)) {
+    const steps = Math.max(1, Math.round(ms / 8)), fromX = x, fromY = y;
+    for (let i = 1; i <= steps; i++) { t += 8; x = fromX + (toX - fromX) * (i / steps); y = fromY + (toY - fromY) * (i / steps); blade.move(x, y, t); }
+  }
+  return { stroke, blade, t };
+}
+
+test('a mouse flick pops a pack with no button held, and a slow move does not', () => {
+  const s = quiet(); hang(s, 'nozombitol');
+  wave(s, [[-25, 60], [25, 60, 1500]]);
+  assert.equal(s.popped, 0);
+  wave(s, [[-25, 60], [25, 60, 140]]);
+  assert.equal(s.popped, 8); assert.equal(s.oneStrokes, 1);
+});
+
+test('stopping ends a flick, so the next one is a new swipe', () => {
+  const s = quiet(), hand = wave(s, [[-25, 60], [25, 60, 140], [25, 60, 100], [-25, 60, 140]]);
+  assert.equal(hand.stroke, 2);
+  hand.blade.rest(hand.t + 40); assert.ok(hand.blade.cutting);
+  hand.blade.rest(hand.t + 200); assert.ok(!hand.blade.cutting);
+});
+
+test('a mouse on its way to a pack passes over toads and does not run dry', () => {
+  const toad = (s, x) => s.toads.push({ id: s.nextId++, state: 'leap', x, y: 60, vx: 0, vy: 0, dir: 1 });
+  const s = quiet(256); hang(s, 'nozombitol', 55); toad(s, -40);
+  wave(s, [[-120, 60], [80, 60, 400]]);
+  assert.equal(s.licked, 0); assert.equal(s.popped, 8);
+  const t = quiet(256); hang(t, 'nozombitol', 0); toad(t, 40);
+  wave(t, [[-30, 60], [60, 60, 250]]);
+  assert.equal(t.licked, 1, 'but a swipe that has popped something still counts');
+});
+
+test('packs come down within reach on a wide screen', () => {
+  const s = quiet(256);
+  for (let i = 0; i < 60; i++) {
+    const p = throwPack(s, 'nozombitol', { to: i % 2 ? 120 : -120 }), top = -p.vy / RULES.gravity;
+    assert.ok(Math.abs(p.x + p.vx * top * 1.45) <= RULES.spread + 0.01);
   }
 });

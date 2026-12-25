@@ -21,14 +21,14 @@ export const sticker = (id) => { const why = caution(id); return why ? `<p class
 const ARROWS = { up: 'M32 40V10m-9 9 9-9 9 9', down: 'M32 8v30m-9-9 9 9 9-9', sideways: 'M14 24h36M22 16l-8 8 8 8m20-16 8 8-8 8', swipe: 'M10 36 50 12m-13-1 13 1-5 12', drag: 'M12 30h38m-9-9 9 9-9 9', pull: 'M52 14 16 34m13 2-13-2 4-13' };
 const finger = (move) => `<circle class="finger ${move}" cx="32" cy="24" r="10"/>`;
 const touch = (move, arrow) => `<svg viewBox="0 0 64 48" aria-hidden="true">${arrow ? `<path d="${ARROWS[arrow]}"/>` : `<circle class="ripple ${move}" cx="32" cy="24" r="12"/>`}${finger(move)}</svg>`;
-const mouse = (move, arrow) => `<svg viewBox="0 0 64 48" aria-hidden="true">${arrow ? `<path d="${ARROWS[arrow]}" class="faint"/>` : ''}<g class="mouse ${move}"><rect x="21" y="7" width="22" height="34" rx="11"/><path class="press" d="M32 7v14H21v-3A11 11 0 0 1 32 7z"/><path d="M32 7v14M21 21h22"/></g></svg>`;
+const mouse = (move, arrow, press = true) => `<svg viewBox="0 0 64 48" aria-hidden="true">${arrow ? `<path d="${ARROWS[arrow]}" class="faint"/>` : ''}<g class="mouse ${move}"><rect x="21" y="7" width="22" height="34" rx="11"/>${press ? '<path class="press" d="M32 7v14H21v-3A11 11 0 0 1 32 7z"/>' : ''}<path d="M32 7v14M21 21h22"/></g></svg>`;
 const PICTURES = {
   tap: () => touch('tap'), hold: () => touch('hold'), lift: () => touch('lift'),
   up: () => touch('up', 'up'), down: () => touch('down', 'down'), sideways: () => touch('sideways', 'sideways'),
   swipe: () => touch('swipe', 'swipe'), drag: () => touch('drag', 'drag'), pull: () => touch('pull', 'pull'),
   ring: () => '<svg viewBox="0 0 64 48" aria-hidden="true"><circle class="dashed" cx="32" cy="24" r="11"/><circle class="closing" cx="32" cy="24" r="11"/></svg>',
   pad: () => '<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="10" width="56" height="28" rx="6"/><path d="M32 10v28"/><path class="solid" d="M22 17v14l-9-7zM42 17v14l9-7z"/></svg>',
-  click: () => mouse('tap'), 'm-hold': () => mouse('hold'), 'm-swipe': () => mouse('swipe', 'swipe'), 'm-drag': () => mouse('drag', 'drag'), 'm-pull': () => mouse('pull', 'pull'),
+  click: () => mouse('tap'), 'm-hold': () => mouse('hold'), 'm-swipe': () => mouse('swipe', 'swipe'), 'm-flick': () => mouse('swipe', 'swipe', false), 'm-drag': () => mouse('drag', 'drag'), 'm-pull': () => mouse('pull', 'pull'),
 };
 export const pictured = (name) => name.startsWith('keys ') || Object.hasOwn(PICTURES, name);
 const picture = (name) => (name.startsWith('keys ') ? `<span class="keys">${name.slice(5).split(' ').map((k) => (k === '–' ? 'to' : `<kbd>${k}</kbd>`)).join('')}</span>` : PICTURES[name]());
