@@ -14,6 +14,7 @@ import { createGround } from './ground.js';
 import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
 import { openTown, OUTFITS } from './save.js';
+import { createTownStory } from './story.js';
 import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,8 @@ try { storage = window.localStorage; visit = window.sessionStorage; } catch { /*
 // ---- Loading ------------------------------------------------------------
 const business = openBusiness(storage);
 const town = openTown(storage);
-const [world, atlas] = await Promise.all([loadWorld(), fetch(new URL('../../assets/town/atlas.json', import.meta.url)).then((r) => r.json())]);
+const fetched = (path) => fetch(new URL(`../../${path}`, import.meta.url)).then((r) => r.json());
+const [world, atlas, script] = await Promise.all([loadWorld(), fetched('assets/town/atlas.json'), fetched('data/story.json')]);
 
 const size = (name) => atlas.things[name].slice(2);
 const trees = scatterTrees(size), grid = buildGrid(size, trees);
@@ -70,7 +72,7 @@ async function wearLook(id) {
 
 const isOpen = (place) => place.kind !== 'mode' || place.modes.some(pageFor);
 const franchiseOut = () => Object.keys(RIVAL_SPOTS).every((id) => id === 'franchise' || beaten(id));
-const rivalOut = (id) => id !== 'franchise' || franchiseOut();
+const rivalOut = (id) => id !== 'franchise' || franchiseOut() || tale.sterling();
 
 // ---- Leaving and coming back --------------------------------------------
 function remember() { town.data.x = Math.round(hero.x); town.data.y = Math.round(hero.y); town.save(); }
@@ -122,15 +124,7 @@ function start() {
   hide();
   $('hud').hidden = false;
   if (!town.data.met) {
-    town.data.met = true; town.save();
-    const touch = matchMedia('(pointer: coarse)').matches;
-    talk.say([
-      { text: 'A tonic called VivaGlug has hit the shelves. It may cause mild undeath.' },
-      { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
-      { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line },
-      { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
-      { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town.' },
-    ]);
+    tale.tell();
   } else welcome();
 }
 
@@ -150,7 +144,8 @@ function welcome() {
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
     lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: 'repeat-shout', text: 'TALLER.' });
   }
-  if (lines.length) talk.say(lines);
+  const then = () => { if (tale.waiting) tale.tell(); else tale.secret(); };
+  if (lines.length) talk.say(lines, then); else then();
 }
 const STAGE_NAMES = ['a Pharmacist', 'a Pharmacist of Note', 'a Local Hero', 'a Legend of the Counter'];
 
@@ -228,7 +223,7 @@ function mapScreen() {
   mapPicture ??= view.map();
   const pins = [...PLACES].map((p) => {
     const name = p.kind === 'shop' ? 'Clothes' : p.kind === 'bench' ? 'Bench' : p.id === 'wynnum-garden' ? 'Garden' : world.placeName(p.id).replace('Kangaroo Point cliffs', 'Cliffs').replace('Fortitude ', '').replace('Mount Carpark Plaza', 'Plaza').replace('Botanic ', '').replace('The Big ', '');
-    return `<button class="pin ${isOpen(p) ? 'open' : ''} ${p.kind === 'shop' ? 'under' : ''}" data-place="${p.id}" style="left:${(p.x / WORLD.w) * 100}%;top:${((p.y - 10) / WORLD.h) * 100}%">${name}</button>`;
+    return `<button class="pin ${isOpen(p) ? 'open' : ''} ${p.id === tale.goalPlace() ? 'goal' : ''} ${p.kind === 'shop' ? 'under' : ''}" data-place="${p.id}" style="left:${(p.x / WORLD.w) * 100}%;top:${((p.y - 10) / WORLD.h) * 100}%">${name}</button>`;
   }).join('');
   show('map', card('Brisbane, more or less', `<p>Tap a place and he'll walk there. Gold places are open.</p><div class="map">${pins}<i class="me" style="left:${(hero.x / WORLD.w) * 100}%;top:${(hero.y / WORLD.h) * 100}%"></i></div>`, 'wide'), { close: hide });
   mapPicture.id = 'map';
@@ -243,7 +238,7 @@ function jobsScreen() {
     const mode = world.mode(id), rate = jobRate(business.best(id), id);
     return `<div class="job-row"><button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>${howToButton(id, 'how')}${sticker(id)}</div>`;
   };
-  show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${PAGES.map(row).join('')}</div>`), { close: hide }, 'jobs-open');
+  show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${[...PAGES, ...(tale.lastBoss() ? [{ id: 'finale', page: 'finale.html' }] : [])].map(row).join('')}</div>`), { close: hide }, 'jobs-open');
   openDoors();
 }
 
@@ -273,17 +268,35 @@ function looksScreen(back = hide) {
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="case">Case file</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, case: tale.caseFile, looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
   });
 }
 
-function visitPlace(p) {
-  if (p.kind === 'pharmacy') pharmacyScreen(p);
+function visitPlace(p, told = false) {
+  if (!told && tale.wants(p)) tale.tell();
+  else if (p.kind === 'pharmacy') pharmacyScreen(p);
   else if (p.kind === 'shop') shopScreen();
   else if (p.kind === 'bench') benchScreen();
   else modeScreen(p);
 }
+
+// ---- The story ----------------------------------------------------------
+const tips = [
+  { text: matchMedia('(pointer: coarse)').matches ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
+  { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town.' },
+];
+const tale = createTownStory({
+  storage, data: script, world, business, talk, grid, hero, tips, spots: atlas.faces, faces: () => look.faces,
+  go, show, hide, card, busy: () => busy(), walkTo, visitPlace, heroStage: () => heroStage(storage),
+  nextRival: () => (world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0]).id,
+  met: () => town.data.met, welcomed: () => { town.data.met = true; town.save(); }, changed: () => { tale.weather(); wake(); },
+});
+// Two people the town has no sprite for: a very large man in the river, and the same man with a broom.
+const still = (path) => { const i = new Image(); i.src = new URL(`../../assets/story/${path}.webp`, import.meta.url).href; return i; };
+let giant = null, founder = null;
+function wake() { if (tale.giant()) giant ??= still('founder'); if (tale.story.finished) founder ??= still('founder'); }
+wake();
 
 // ---- People -------------------------------------------------------------
 function meetIntern(name) {
@@ -310,14 +323,17 @@ function meetIntern(name) {
 function meetRival(id) {
   const r = world.battler.rivals.find((q) => q.id === id), face = `r-${id}`, wins = beaten(id), page = pageFor('battle');
   const animal = world.battler.pets.find((p) => p.id === r.pet);
-  const lines = [{ who: `${r.name}, ${r.shop}`, face, text: wins ? r.lines.after : r.lines.greeting }];
-  if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ['Not today', null]] });
+  if (id === 'bulk' && tale.wants({ id: 'west-end' })) { tale.tell(); return; }
+  const favour = tale.rivalChoices(id);
+  if (!favour) return; // they had something to say
+  const lines = [{ who: `${r.name}, ${r.shop}`, face, text: tale.rivalLine(id) ?? (wins ? r.lines.after : r.lines.greeting) }];
+  if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ...favour, ['Not today', null]] });
   else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line });
   talk.say(lines);
 }
 
-function readSign(i) { const text = world.town.signs[i % world.town.signs.length]; talk.say([{ who: 'Sign', text }]); }
-function chatTo(p) { say(p, world.town.gossip[(p.id * 7) % world.town.gossip.length]); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
+function readSign(i) { const text = tale.sign(i) ?? world.town.signs[i % world.town.signs.length]; talk.say([{ who: 'Sign', text }]); }
+function chatTo(p) { say(p, tale.gossip(p.id) ?? world.town.gossip[(p.id * 7) % world.town.gossip.length]); if (p.kind === 'customer') tale.chatted(); p.chatted = true; p.wait = 2.5; p.goal = null; p.face = Math.atan2(hero.y - p.y, hero.x - p.x); }
 
 let reload = 0;
 function cure(z) {
@@ -345,6 +361,7 @@ function nearby() {
   for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) if (!folk.guarded(name)) offer(far(x, y), 34, { type: 'talk', label: 'Talk', mark: { x, y, r: 14 }, run: () => meetIntern(name) });
   for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (rivalOut(id)) offer(far(x, y), 34, { type: 'talk', label: 'Talk', mark: { x, y, r: 15 }, run: () => meetRival(id) });
   for (const p of PLACES) offer(far(p.x, p.y), 30, { type: 'place', label: p.kind === 'pharmacy' || p.kind === 'shop' ? 'Go in' : p.kind === 'bench' ? 'Brood' : isOpen(p) ? 'Play' : 'Look', mark: { x: p.x, y: p.y, r: 14 }, run: () => visitPlace(p) });
+  tale.nearby(offer, far);
   if (best) return best;
   SIGN_SPOTS.forEach(([x, y], i) => offer(far(x, y), 24, { type: 'sign', label: 'Read', mark: { x, y, r: 12 }, run: () => readSign(i) }));
   if (best) return best;
@@ -383,7 +400,7 @@ function placeBubbles(dt) {
 const keys = new Set();
 const MOVES = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 let stick = null, trip = null, near = null;
-const busy = () => talk.open || screen !== null;
+const busy = () => talk.open || screen !== null || tale.busy;
 
 function walkTo(spot, then = null) {
   const steps = route(grid, hero, spot);
@@ -534,12 +551,13 @@ function frame(now) {
       if ((lookIn -= dt) <= 0) { lookIn = 0.08; near = nearby(); }
     }
     stepPet(dt);
-    view.draw({ hero, folk, heroSheet: hero.sheet, pet, near: busy() ? null : near, rescued, rivalOut, open: isOpen }, dt);
+    view.draw({ hero, folk, heroSheet: hero.sheet, pet, near: busy() ? null : near, things: tale.things(), giant: tale.giant() && giant, founder, rescued, rivalOut, open: isOpen }, dt);
     ground.prepare(hero.x, hero.y);
     placeBubbles(dt);
+    tale.draw(view, busy());
     set('cash', dollars(business.cash), (v) => { $('cash').textContent = v; });
     set('act', busy() ? '' : near ? `${near.type}|${near.label}` : '', (v) => { $('act').hidden = !v; const [type, label] = v.split('|'); $('act').className = type === 'cure' ? 'cure' : ''; $('act').textContent = label ?? ''; });
-    sound.music(screen === 'pharmacy' || screen === 'shop' ? 'town-indoors' : 'town');
+    sound.music(tale.tune ? tale.tune : screen === 'pharmacy' || screen === 'shop' ? 'town-indoors' : 'town');
   }
   requestAnimationFrame(frame);
 }

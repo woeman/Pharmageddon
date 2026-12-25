@@ -35,7 +35,7 @@ export function preloads(page) {
   if (!main) return html;
   const needs = imports(main);
   const data = needs.has('src/shared/world.js') ? ['data/world.json'] : [];
-  if (page === 'index.html') data.push('assets/town/atlas.json');
+  if (page === 'index.html') data.push('assets/town/atlas.json', 'data/story.json');
   const links = [...data.map((f) => `<link rel="preload" href="${f}" as="fetch" crossorigin>`), ...[...needs].sort().map((f) => `<link rel="modulepreload" href="${f}">`)];
   return html.replace('\n</head>', () => `\n<!-- Made by npm run offline -->\n${links.join('\n')}\n</head>`);
 }

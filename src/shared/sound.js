@@ -62,6 +62,10 @@ export const sound = {
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     } catch { /* no audio here */ }
   },
+  /** Fetch more effects ahead of a scene that wants them. */
+  async also(names) {
+    for (const name of names) if (list?.[name] && !buffers[name] && !this.names.includes(name)) { try { await load(name); } catch { /* beep, or nothing */ } }
+  },
   /** Silence everything while paused. unlock() brings it back. */
   hush() { ctx?.suspend().catch(() => {}); },
   /** `pitch` is in semitones. */

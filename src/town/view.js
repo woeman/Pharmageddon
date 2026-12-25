@@ -121,6 +121,24 @@ export function createView(canvas, { atlas, trees }) {
     ctx.drawImage(sheet, frame * CELL_W * k, (top + row * CELL_H) * k, CELL_W * k, CELL_H * k, 0, 0, CELL_W, CELL_H);
     ctx.restore();
   };
+  /** Someone from the story, who is drawn from their portrait. */
+  const person = (img, pose, x, y, h) => { const w = (h * 580) / 660; if (seenAt(x, y, w, h) && img.naturalWidth) ctx.drawImage(img, pose * 580, 0, 580, 660, snap(x - w / 2 - view.x), snap(y - h - view.y), w, h); };
+  const seenAt = (x, y, w, h) => x + w > view.x && x - w < view.x + view.w && y + 20 > view.y && y - h < view.y + view.h;
+  /** Foam where he stands in the river. */
+  function wash(x, y) {
+    ctx.fillStyle = '#e6fff6';
+    for (let i = 0; i < 17; i++) { const bob = feel.calm ? 0 : Math.sin(time * 2 + i) * 2; ctx.beginPath(); ctx.ellipse(snap(x - 104 + i * 13 - view.x), snap(y + ((i * 5) % 4) + bob - view.y), 11, 5 + (i % 3), 0, 0, TAU); ctx.fill(); }
+  }
+  /** A torn bit of label, with a twinkle. */
+  function scrap({ x, y }) {
+    const px = snap(x - view.x), py = snap(y - view.y), k = 1 / zoom;
+    ctx.fillStyle = '#2a1434'; ctx.fillRect(px - 6, py - 8, 12, 9);
+    ctx.fillStyle = '#fff6e6'; ctx.fillRect(px - 5, py - 7, 10, 7);
+    ctx.fillStyle = '#18a999'; ctx.fillRect(px - 5, py - 7, 10, 2);
+    ctx.fillStyle = '#6a5570'; ctx.fillRect(px - 3, py - 4, 6, k); ctx.fillRect(px - 3, py - 2, 4, k);
+    const s = feel.calm ? 3 : Math.max(0, Math.sin(time * 3 + x)) * 6;
+    if (s > 1) { ctx.fillStyle = '#fff'; ctx.fillRect(px + 5 - s / 2, py - 11, s, 1); ctx.fillRect(px + 4.5, py - 10.5 - s / 2, 1, s); }
+  }
   const shade = (x, y, r) => paint.foot(ctx, snap(x - view.x), snap(y - view.y), r);
 
   // The ferry potters up and down the river.
@@ -183,6 +201,12 @@ export function createView(canvas, { atlas, trees }) {
       const pose = b.state === 'fly' ? 4 + (Math.floor(time * 9 + b.id) % 2) : b.state === 'walk' ? 1 + (Math.floor(time * 5) % 2) : b.state === 'peck' ? (Math.floor(time * 4 + b.id) % 2 ? 3 : 0) : 0;
       list.push([b.y, () => { shade(b.x, b.y - 1, 7); sprite(`ibis${pose}`, b.x, b.y - b.lift, b.face > 0); }]);
     }
+    for (const g of s.things) {
+      if (!seen(g.x, g.y, 14, 60)) continue;
+      if (g.kind === 'scrap') list.push([g.y, () => scrap(g)]);
+      else if (g.kind === 'founder') { if (s.founder?.complete) list.push([g.y, () => { shade(g.x, g.y - 1, 11); person(s.founder, 2, g.x, g.y, 58); }]); } else list.push([g.y + 1, () => paint.pin(ctx, snap(g.x - view.x), snap(g.y - 22 - view.y + Math.sin(time * 4) * 2), true)]);
+    }
+    if (s.giant?.complete) list.push([1040, () => { person(s.giant, 1, 1010, 1040 + (feel.calm ? 0 : Math.sin(time * 0.8) * 3), 250); wash(1010, 1036); }]);
     for (const [name, [x, y]] of Object.entries(INTERN_SPOTS)) list.push([y, () => { shade(x, y - 1, 10); sprite(name.toLowerCase(), x, y, false, s.rescued(name) ? 0 : Math.round(Math.abs(Math.sin(time * 9)) * -2)); }]);
     for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) if (s.rivalOut(id)) list.push([y, () => { shade(x, y - 1, 11); sprite(`r-${id}`, x, y, false, Math.sin(time * 2 + x) > 0.4 ? 1 : 0); }]);
     SIGN_SPOTS.forEach(([x, y]) => list.push([y, () => paint.post(ctx, snap(x - view.x), snap(y - view.y))]));

@@ -24,7 +24,7 @@ export const PHASES = [
   { id: 'pitch', name: 'The Pitch', health: 84, strips: 3, strip: 32, pace: 0.82,
     rule: 'He drinks to heal. Dose the bottle first, then him.',
     says: 'Friend. FRIEND. What if I told you water was just the beginning?',
-    beaten: 'The whole label, at last. He has not read it.',
+    beaten: 'The label is off. Whatever the bottom half said, he cut it off himself.',
     look: { sky: '#ff7a3c', deep: '#3a1050', glow: '#ffb03c' } },
   { id: 'terms', name: 'Terms and Conditions', health: 235, dose: 0.5, clause: 11, pace: 1,
     rule: 'Slip through the gaps. Catch the teal clause: it costs him.',

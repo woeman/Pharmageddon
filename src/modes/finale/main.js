@@ -2,7 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage, readSave } from '../../shared/progress.js';
 import { heroReveal, loadArt } from '../../shared/sprites.js';
-import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { payLine, townLink } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -74,7 +74,7 @@ function titleScreen() {
     <button class="go" id="start">${from ? `Carry on: ${PHASES[from.phase].name}` : 'Go up on the roof'}</button>
     ${from ? '<button class="go quiet" id="top">Start from the top</button>' : ''}
     <button class="go quiet" id="how">How to play</button>
-    ${modeLinks()}
+    ${townLink()}
   </div></div>`, { start: () => (from ? start(from) : howScreen(() => start())), top: () => howScreen(() => start()), how: () => howScreen(() => start(from ?? {})) }, false);
   offerInstall($('start').parentElement);
 }

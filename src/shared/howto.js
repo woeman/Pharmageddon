@@ -12,7 +12,7 @@ const screenNow = () => (isTouch() ? (innerWidth > innerHeight ? 'sideways' : 'u
 export const caution = (id) => warning(id, screenNow());
 
 /** For title and pause screens, and the town. */
-export const howToButton = (id, kind = 'go quiet') => `<button type="button" class="${kind}" data-howto="${id}">How to play</button>`;
+export const howToButton = (id, kind = 'go quiet') => HOWTO[id] ? `<button type="button" class="${kind}" data-howto="${id}">How to play</button>` : ''; // the last boss explains himself
 
 /** The same caution as a yellow sticker, as HTML. */
 export const sticker = (id) => { const why = caution(id); return why ? `<p class="caution"><b>Caution</b> ${why}</p>` : ''; };

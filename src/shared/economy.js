@@ -2,6 +2,8 @@
 // then banks them in the business. Every mode is also a job that lifts the three
 // pharmacies' income, which fills one shared till that is emptied in town.
 
+import { noteStory } from './story.js';
+
 const KEY = 'pharmageddon.business.v1';
 const FRESH = { cash: 0, cures: 0, best: {}, tillFrom: null, shifts: 0 };
 const HOUR = 3600e3;
@@ -12,7 +14,7 @@ const FULL_HOUR = 60; // the least a game must take to count as an hour's trade
 // balance tools. Some games are one long run and some are short rounds, so this
 // is what lets every job be worth about the same to the pharmacies.
 export const GOOD_DAY = {
-  siege: 10000, swipe: 6000, autochess: 2800, runner: 1500, garden: 1200, chase: 1000, glide: 700,
+  finale: 1500, siege: 10000, swipe: 6000, autochess: 2800, runner: 1500, garden: 1200, chase: 1000, glide: 700,
   tower: 600, battle: 500, platform: 450, match: 400, stealth: 250, fling: 200,
 };
 const goodDay = (id) => GOOD_DAY[id] ?? 1000;
@@ -138,6 +140,7 @@ export function openBusiness(storage) {
       const aim = Math.max(FULL_HOUR, goodDay(mode) / 6, (data.best[mode] ?? 0) / 2);
       data.shifts = Math.min(HOURS_KEPT, data.shifts + Math.min(1, amount(takings) / aim));
       save();
+      if (cures || takings) noteStory(storage, mode);
       return record;
     },
     spend(amount) {
