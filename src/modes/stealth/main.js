@@ -28,7 +28,7 @@ const CALM = 'stealth-calm', FRANTIC = 'stealth-frantic';
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 sound.names = ['stealth-coin', 'stealth-pay', 'stealth-spotted', 'stealth-step-wet', 'stealth-alarm', 'squawk', 'dose', 'cure', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
 
-let game = null, index = 0, paused = false, live = false, tense = 0, over = 0;
+let game = null, index = 0, paused = false, live = false, tense = 0, over = 0, touchy = matchMedia('(pointer: coarse)').matches;
 const planFor = (i) => NIGHTS[i] ?? lateNight(i - NIGHTS.length);
 
 // ---- Screens ----------------------------------------------------------------
@@ -45,7 +45,7 @@ panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) 
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
-function indoors() { live = false; $('hud').hidden = pocket.hidden = counter.hidden = true; $('banner').classList.remove('on'); $('hint').classList.remove('on'); disarm(); view.stick = null; drag = null; }
+function indoors() { live = false; $('hud').hidden = pocket.hidden = counter.hidden = true; $('banner').classList.remove('on'); $('hint').classList.remove('on'); disarm(); letGo(); }
 
 function titleScreen() {
   indoors();
@@ -73,7 +73,7 @@ function nightsScreen() {
     <button class="night" id="late" ${done ? '' : 'disabled'}><em>+</em><span>Late night shopping<small>${progress.late ? `Best: night ${progress.late}` : 'After night 10. It never ends.'}</small></span></button></div>
     <button class="go" id="staff">Staff room, $${business.cash} to spend</button>
     <button class="go quiet" id="home">Back to the title</button>
-  </div>`, { ...Object.fromEntries(NIGHTS.map((_, i) => [`night-${i}`, () => introScreen(i)])), late: () => introScreen(NIGHTS.length), staff: staffScreen, home: titleScreen });
+  </div>`, { ...Object.fromEntries(NIGHTS.map((_, i) => [`night-${i}`, () => introScreen(i)])), late: () => introScreen(NIGHTS.length + progress.late), staff: staffScreen, home: titleScreen });
 }
 
 function staffScreen() {
@@ -94,7 +94,7 @@ function introScreen(i) {
   indoors();
   index = i;
   const plan = planFor(i), fresh = castOf(plan).filter((t) => !progress.met(t)).slice(0, 2);
-  const line = plan.tip ?? `“${world.lines.hero[i % world.lines.hero.length]}”`;
+  const line = (!touchy && plan.keysTip) || plan.tip || `“${world.lines.hero[i % world.lines.hero.length]}”`;
   show(`<div class="card">
     <h2>${i < NIGHTS.length ? `${i + 1}. ` : ''}${plan.title}</h2>
     <p>${line}</p>
@@ -123,8 +123,8 @@ async function startNight(i) {
   view.reset(game);
   hud();
   banner(plan.title);
-  if (i === 0) hint('Drag anywhere to move. Head for the teal glow.', 6);
-  if (i === 1) hint('Tap a coin below, then tap the floor to throw it.', 6);
+  if (i === 0) hint(touchy ? 'Drag anywhere to move. Head for the teal glow.' : 'Arrow keys or WASD to walk, Shift to sneak. Head for the teal glow.', 7);
+  if (i === 1) hint(touchy ? 'Tap a coin below, then tap the floor to throw it.' : 'Press a coin\'s number, then click where to throw it. Enter throws it straight ahead.', 7);
 }
 
 /** Put the night on the books, once, however it ended. */
@@ -170,7 +170,7 @@ function endScreen(won) {
 
 function pause() {
   if (paused || !live || !panel.matches(':empty')) return;
-  paused = true;
+  paused = true; letGo();
   sound.hush();
   show(`<div class="card">
     <h2>Behind a pot plant</h2>
@@ -179,19 +179,20 @@ function pause() {
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the plaza</button>
-  </div>`, { resume, sound: toggleSound, again: () => { settle(); paused = false; startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
+  </div>`, { resume, sound: toggleSound, again: () => { settle(); startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Moving about -----------------------------------------------------------------
-let drag = null, armed = null;
+let drag = null, aimer = null, armed = null; // the pointer that walks, the one that aims, and the coin in his hand
+function letGo() { keys.clear(); drag = aimer = null; view.stick = null; }
 const keys = new Set(), playing = () => live && !paused && game?.phase === 'sneaking' && panel.matches(':empty');
 function arm(d) {
   if (!playing() || !game.purse.includes(d) || game.hero.posing) return;
   if (armed === d) { disarm(); return; }
   armed = d; game.aiming = true;
   view.aim = { d, range: RULES.throwRange + (progress.gear.arm ? 2 : 0), loud: LOUD[d], to: null };
-  hint(`${money(d)}. Tap where to throw it.`, 9);
+  hint(touchy ? `${money(d)}. Tap where to throw it.` : `${money(d)}. Click where to throw it, or press Enter.`, 9);
   drawCoins(true);
 }
 function disarm() { armed = null; view.aim = null; if (game) game.aiming = false; $('hint').classList.remove('on'); if (live) drawCoins(true); }
@@ -200,40 +201,53 @@ function aimAt(e) {
   view.aim.to = { x: h.x + (p.x - h.x) * k, y: h.y + (p.y - h.y) * k };
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (!playing() || e.button > 0 || drag) return;
-  e.preventDefault(); sound.unlock();
+  if (!playing() || e.button > 0) return;
+  e.preventDefault(); sound.unlock(); touchy = e.pointerType !== 'mouse';
+  if (armed ? aimer !== null : drag !== null) return;
   try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ }
-  drag = { id: e.pointerId, aim: Boolean(armed), x: e.clientX, y: e.clientY };
-  if (armed) aimAt(e); else view.stick = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, r: 58 };
+  // One thumb can keep walking while the other throws.
+  if (armed) { aimer = e.pointerId; aimAt(e); } else { drag = e.pointerId; view.stick = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, r: 58 }; }
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (armed && !drag && e.pointerType === 'mouse' && playing()) { aimAt(e); return; }
-  if (!drag || e.pointerId !== drag.id || !playing()) return;
-  if (drag.aim) { if (armed) aimAt(e); return; }
-  const s = view.stick; if (!s) return;
+  if (!playing()) return;
+  if (armed && (aimer === e.pointerId || (aimer === null && e.pointerType === 'mouse'))) { aimAt(e); return; }
+  const s = view.stick; if (!s || e.pointerId !== drag) return;
   s.dx = (e.clientX - s.x) / s.r; s.dy = (e.clientY - s.y) / s.r;
   const far = Math.hypot(s.dx, s.dy); // the ring trails after a thumb that wanders
   if (far > 1.25) { s.x += s.dx * s.r * (1 - 1.25 / far); s.y += s.dy * s.r * (1 - 1.25 / far); s.dx *= 1.25 / far; s.dy *= 1.25 / far; }
 });
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => {
-  if (!drag || e.pointerId !== drag.id) return;
-  if (drag.aim && armed && type === 'pointerup' && playing()) { aimAt(e); throwCoin(game, armed, view.aim.to.x, view.aim.to.y); disarm(); }
-  drag = null; view.stick = null;
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, (e) => {
+  if (e.pointerId === drag) { drag = null; view.stick = null; }
+  if (e.pointerId !== aimer) return;
+  aimer = null;
+  if (armed && type === 'pointerup' && playing()) { aimAt(e); throwCoin(game, armed, view.aim.to.x, view.aim.to.y); disarm(); }
 });
-$('do').addEventListener('click', () => { sound.unlock(); if (playing() && !game.counting) act(game); });
+addEventListener('contextmenu', (e) => { if (live) e.preventDefault(); });
+/** A button that works at once under a second thumb. Phones only make clicks for the first. */
+function press(b, run) {
+  b.addEventListener('click', run);
+  b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // so no click follows
+  b.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { touchy = true; run(); } });
+}
+press($('do'), () => { sound.unlock(); if (playing() && !game.counting) act(game); });
 $('pause').addEventListener('click', pause);
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
 const keyOf = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
-  const k = keyOf(e);
+  const k = keyOf(e), onButton = e.target.closest?.('button');
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // a Mac never says when a key held with Cmd is let go
   if (k === 'Shift') keys.add(k);
   if (k === 'Escape' && game?.counting && live) { stopCounting(game); return; }
   if (k === 'Escape' && armed) { disarm(); return; }
-  if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
-  if (!playing() || e.target.closest?.('button')) return;
+  if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
+  if (!playing()) return;
   if (WAYS[k]) { e.preventDefault(); sound.unlock(); keys.add(k); }
-  if (k === ' ' && !e.repeat) { e.preventDefault(); sound.unlock(); if (!game.counting) act(game); }
-  if (/^[1-6]$/.test(k)) { const d = COINS[k - 1]; if (game.counting) { putCoin(game, d); drawCounter(true); } else arm(d); }
+  if (onButton && (k === ' ' || k === 'Enter')) return; // that presses the button
+  if (k === ' ') { e.preventDefault(); sound.unlock(); if (!game.counting && !e.repeat) act(game); }
+  // The number of a coin along the row. By key, as Shift turns 1 into something else.
+  const n = /^(?:Digit|Numpad)([1-6])$/.exec(e.code)?.[1], d = n && !e.repeat && tally(game.purse)[n - 1]?.[0];
+  if (d) { if (game.counting) { putCoin(game, d); drawCounter(true); } else arm(d); }
+  if (k === 'Enter' && game.counting && !e.repeat) $('auto')?.click();
   if (k === 'Enter' && armed) { e.preventDefault(); const h = game.hero, to = view.aim.to ?? { x: h.x + Math.cos(h.face) * 4, y: h.y + Math.sin(h.face) * 4 }; throwCoin(game, armed, to.x, to.y); disarm(); }
 });
 addEventListener('keyup', (e) => keys.delete(keyOf(e)));
@@ -262,14 +276,14 @@ function drawCoins(force = false) {
   const now = `${game.purse.join()}|${armed}`;
   if (!force && shown.coins === now) return;
   shown.coins = now;
-  $('coins').replaceChildren(...tally(game.purse).map(([d, n]) => { const b = coinButton(d, n, { on: armed === d, label: `Throw ${money(d)}, ${n} left` }); b.addEventListener('click', () => { sound.unlock(); arm(d); }); return b; }));
+  $('coins').replaceChildren(...tally(game.purse).map(([d, n]) => { const b = coinButton(d, n, { on: armed === d, label: `Throw ${money(d)}, ${n} left` }); press(b, () => { sound.unlock(); arm(d); }); return b; }));
 }
 function drawCounter(force = false) {
   const c = game.counting;
   if (!c) { if (!counter.hidden) { counter.hidden = true; pocket.hidden = !live; shown.counter = ''; } return; }
   const now = `${c.kind}|${game.purse.join()}|${c.down.join()}|${Boolean(c.auto)}`;
   if (!force && shown.counter === now) return;
-  if (counter.hidden) { counter.hidden = false; pocket.hidden = true; drag = null; view.stick = null; keys.clear(); disarm(); }
+  if (counter.hidden) { counter.hidden = false; pocket.hidden = true; letGo(); disarm(); }
   shown.counter = now;
   if (c.kind === 'change') {
     counter.innerHTML = '<h3>Change machine</h3><p>Which coin should it break up? It is not a quiet machine.</p><div class="purse"></div><div class="choices"><button id="step-back">Step back</button></div>';
@@ -295,6 +309,7 @@ function hud() {
   put('list', listDone(game) ? '<li class="go">Get to the way out</li>' : game.supplies.map((s) => `<li class="${s.iou ? 'owed' : s.paid ? 'done' : ''}">${s.name}</li>`).join('') + (game.plan.mustCure && game.supplies.every((s) => s.paid) ? '<li class="go">Cure the Centre Manager</li>' : ''));
   const c = context(game), b = $('do');
   put('verb', c?.label ?? (game.hero.moving > RULES.sneak ? 'Loud' : 'Quiet'));
+  if (c && !touchy && !game.counting) once('space', `Press space: ${c.label.toLowerCase()}.`);
   put('doses', '<i></i>'.repeat(Math.min(12, game.doses)));
   $('doses').setAttribute('aria-label', `${game.doses} doses left`);
   b.className = c ? (c.sure || c.kind === 'pay' ? 'sure' : 'ready') : ''; b.disabled = !c;

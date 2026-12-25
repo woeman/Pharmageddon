@@ -97,7 +97,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Come up behind a zombie and press Dose. They get their colour back, walk out and leave a tip.
 - Stand on an empty plinth to pose as a mannequin. Shoo the bin chicken to get your coins back.
 - Each night has three marks: pay to the cent, never be seen, and cure everybody.
-- On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin and a click or Enter throws it.
+- On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin along the row and a click or Enter throws it. At a counter the numbers put coins down, Enter lets him count and Escape steps back.
 
 **Locum League** is at <http://localhost:8000/league.html>.
 
