@@ -84,6 +84,8 @@ export function createView(canvas, { atlas, trees }) {
   const leafy = still.filter((o) => ['jaca', 'jaca2', 'fig'].includes(o.img));
   for (const o of leafy) o.behind = leafy.some((q) => q.y > o.y && q.y - q.h * 0.95 < o.y - o.h * 0.4 && Math.abs(q.x - o.x) < (q.w + o.w) * 0.42);
 
+  const spans = BRIDGES.filter((b) => b.across).map((b) => ({ ...b, fade: 1 }));
+
   function resize() {
     const dpr = window.devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
     // Whole steps only. Phones see about 215 art pixels across, desktops more.
@@ -133,7 +135,7 @@ export function createView(canvas, { atlas, trees }) {
     const drift = feel.calm ? 0 : time;
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
     const { hero, folk, heroSheet, pet, near } = s;
-    const wantX = Math.max(0, Math.min(WORLD.w - view.w, hero.x - view.w / 2)), wantY = Math.max(0, Math.min(WORLD.h - view.h, hero.y - 26 - view.h / 2));
+    const wantX = Math.max(0, Math.min(WORLD.w - view.w, hero.x - (view.w >> 1))), wantY = Math.max(0, Math.min(WORLD.h - view.h, hero.y - 26 - (view.h >> 1))); // whole halves, or he shivers against the street
     view.x = view.w >= WORLD.w ? (WORLD.w - view.w) / 2 : snap(wantX);
     view.y = view.h >= WORLD.h ? (WORLD.h - view.h) / 2 : snap(wantY);
 
@@ -166,7 +168,13 @@ export function createView(canvas, { atlas, trees }) {
       o.fade += ((hidden ? 0.42 : 1) - o.fade) * Math.min(1, dt * 9);
       list.push([o.y, () => { ctx.globalAlpha = o.fade > 0.98 ? 1 : o.fade; sprite(o.img, o.x, o.y, false, 0, dressed(o)); ctx.globalAlpha = 1; }]);
     }
-    for (const b of BRIDGES) if (b.across) { list.push([b.y0 + 2, () => sprite('truss', (b.x0 + b.x1) / 2, b.y0 + 3)]); list.push([b.y1 + 8, () => sprite('truss', (b.x0 + b.x1) / 2, b.y1 + 40)]); }
+    // A girder stands on each edge of the deck. The near one goes faint while he's behind it.
+    for (const b of spans) {
+      const x = (b.x0 + b.x1) / 2, behind = hero.x > b.x0 - 12 && hero.x < b.x1 + 12 && hero.y > b.y0 - 8 && hero.y < b.y1;
+      b.fade += ((behind ? 0.42 : 1) - b.fade) * Math.min(1, dt * 9);
+      list.push([b.y0 + 2, () => sprite('truss', x, b.y0 + 3)]);
+      list.push([b.y1, () => { ctx.globalAlpha = b.fade > 0.98 ? 1 : b.fade; sprite('truss', x, b.y1 + 3); ctx.globalAlpha = 1; }]);
+    }
     const fx = 330 + Math.sin(time * 0.045) * 210;
     list.push([riverAt(fx) + 22, () => sprite('ferry', fx, riverAt(fx) + 26, Math.cos(time * 0.045) < 0, Math.sin(time * 1.6) * 1.4)]);
 
@@ -194,7 +202,7 @@ export function createView(canvas, { atlas, trees }) {
       const name = pet.id === 'repeat' ? (pet.shout > 0 ? 'repeat5' : `repeat${[0, 1, 2, 1][Math.floor(time * 11) % 4]}`) : `p-${pet.id}`;
       sprite(name, pet.x, pet.y - lift, pet.left, 0, PETS.includes(pet.id) ? petArt(pet.id) : art(name));
     }]);
-    list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor((time * (hero.running ? 13 : 9)) % FRAMES) : 0); }]);
+    list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor(hero.stride % FRAMES) : 0); }]);
     list.sort((a, b) => a[0] - b[0]);
     for (const [, run] of list) run();
 

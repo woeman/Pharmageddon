@@ -16,7 +16,7 @@ export const SAND = { x: 1796, from: 640 };
 export const ROADS = [
   [19, [[232, 600], [320, 590], [372, 520], [400, 420], [440, 400], [1640, 400]]],
   [19, [[480, 400], [480, 690]]],
-  [19, [[1112, 400], [1112, 640], [1118, 716], [1160, 760], [1400, 760]]],
+  [19, [[1112, 400], [1112, 760], [1400, 760]]],
   [19, [[480, 690], [1112, 690]]],
   [16, [[740, 690], [740, 1190]]],
   [19, [[150, 1190], [1240, 1190], [1330, 1130], [1770, 1130]]],
@@ -37,7 +37,8 @@ export const PATHS = [
 ];
 export const PLAZAS = [[790, 655, 1000, 712], [600, 655, 780, 712], [492, 1150, 720, 1180], [1000, 1605, 1220, 1660], [1040, 372, 1240, 408]];
 
-// Decks that cross the river. The big one has girders drawn over it.
+// Decks that cross the river. The big one has girders along both sides, as long as
+// the deck, so keep streets and tall trees clear of its ends.
 export const BRIDGES = [
   { id: 'big', x0: 1136, x1: 1376, y0: 740, y1: 780, across: true },
   { id: 'foot', x0: 722, x1: 758, y0: 850, y1: 1010, across: false },
@@ -85,7 +86,7 @@ export const PROPS = [
   ['pot', 806, 660], ['pot', 974, 660], ['pot', 516, 372], ['pot', 690, 372], ['pot', 1612, 1100], ['pot', 250, 1160], ['pot', 410, 1160],
   ['rock', 120, 640], ['rock', 356, 640], ['rock', 1650, 860], ['rock', 1448, 862], ['rock', 1740, 1330], ['rock', 1470, 690],
   ['reeds', 1780, 900], ['reeds', 1790, 990], ['reeds', 1776, 1240], ['reeds', 1786, 1400], ['reeds', 1770, 1520], ['reeds', 330, 930], ['reeds', 90, 956], ['reeds', 470, 936],
-  ['jaca', 1660, 452], ['jaca', 1800, 470], ['jaca2', 1580, 470], ['jaca', 850, 850], ['fig', 1110, 850], ['jaca2', 906, 806], ['bougain', 1068, 902], ['bougain', 894, 902],
+  ['jaca', 1660, 452], ['jaca', 1800, 470], ['jaca2', 1580, 470], ['jaca', 850, 850], ['jaca2', 906, 806], ['bougain', 1068, 902], ['bougain', 894, 902],
   ['jaca2', 470, 1100], ['palm', 780, 1130], ['palm', 900, 1160], ['palm', 1010, 1166], ['jaca2', 1120, 1160], ['palm', 1650, 1210], ['palm', 1740, 1230], ['palm', 1500, 1200],
   ['jaca', 686, 838], ['jaca2', 486, 790], ['fig', 330, 780], ['banana', 420, 700],
 ];
@@ -115,7 +116,7 @@ export const AREAS = [
 ];
 
 // Where each rival waits, by the ids in data/world.json.
-export const RIVAL_SPOTS = { bulk: [500, 1206], wellness: [246, 1176], heritage: [1560, 432], app: [820, 700], night: [1206, 392], franchise: [1100, 772] };
+export const RIVAL_SPOTS = { bulk: [500, 1206], wellness: [246, 1176], heritage: [1560, 432], app: [820, 700], night: [1206, 392], franchise: [1076, 776] };
 
 // Interns to rescue, by name, each hemmed in by a few zombies.
 export const INTERN_SPOTS = { Priya: [1420, 796], Mack: [1630, 940], Bao: [1240, 1650], Tilly: [1016, 432], Sione: [1770, 1160], Fergus: [700, 430] };

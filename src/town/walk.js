@@ -76,8 +76,15 @@ export function buildGrid(size, trees) {
   return { open, lawn, free, clear: (x, y) => free(x - 5, y) && free(x + 5, y) && free(x, y - 3) };
 }
 
-/** Slide a walker by (dx, dy), stopping at walls but sliding along them. */
+/** Slide a walker by (dx, dy), stopping at walls but sliding along them.
+ *  Long strides go in short steps, so nobody sprints through a railing. */
 export function move(grid, who, dx, dy) {
+  const steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4);
+  let moved = false;
+  for (let i = 0; i < steps; i++) moved = step(grid, who, dx / steps, dy / steps) || moved;
+  return moved;
+}
+function step(grid, who, dx, dy) {
   const fromStuck = !grid.clear(who.x, who.y);
   let moved = false;
   if (dx && (fromStuck || grid.clear(who.x + dx, who.y))) { who.x += dx; moved = true; }

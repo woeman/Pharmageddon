@@ -5,7 +5,7 @@ const BASE = new URL('../../assets/audio/', import.meta.url);
 const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 0.9, 'league-hire': 0.45, 'league-handover': 0.45, 'league-tired': 0.5, 'runner-bell': 0.4, 'runner-kneel': 0.4, 'runner-horn': 0.4, 'runner-glass': 0.7, 'runner-crash': 0.5, 'platform-clang': 0.45, 'platform-bubble': 0.4, 'platform-stamp': 0.7, 'platform-rub': 0.4, 'platform-snore': 0.35, 'glide-swoop': 0.4, 'glide-land': 0.5, 'glide-lift': 0.5, 'glide-dusk': 0.45, 'glide-snip': 0.35, 'epic-ready': 0.6, 'epic-wind': 0.7, 'epic-strike': 1, 'epic-heavy': 0.45, 'epic-combo': 0.55, 'epic-boss': 0.9 };
 const MUSIC_GAIN = 0.4;
 
-let ctx = null, out = null;
+let ctx = null, out = null, band = null; // everything goes through `out`, and the music through `band` first
 const KEY = 'pharmageddon.muted';
 let muted = false;
 try { muted = localStorage.getItem(KEY) === '1'; } catch { /* blocked: sound on */ }
@@ -57,10 +57,22 @@ export const sound = {
         out = ctx.createGain();
         out.gain.value = muted ? 0 : 1;
         out.connect(ctx.destination);
+        band = ctx.createGain();
+        band.connect(out);
         loadAll(this.names);
       }
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     } catch { /* no audio here */ }
+  },
+  /** For anything that makes its own sound, such as voices. Null if there is none to be made. */
+  desk() { return ctx && !muted ? { ctx, out } : null; },
+  /** Turn the music down for so many seconds while someone talks. 0 brings it back now. */
+  duck(seconds) {
+    if (!band) return;
+    const now = ctx.currentTime;
+    band.gain.cancelScheduledValues(now);
+    if (seconds) band.gain.setTargetAtTime(0.5, now, 0.08);
+    band.gain.setTargetAtTime(1, now + seconds, 0.25);
   },
   /** Silence everything while paused. unlock() brings it back. */
   hush() { ctx?.suspend().catch(() => {}); },
@@ -126,7 +138,7 @@ function startMusic(name) {
   source.loopEnd = track.loopEnd;
   const level = MUSIC_GAIN * (track.gain ?? 1); // a track can ask to be quieter
   gain.gain.value = level;
-  source.connect(gain).connect(out);
+  source.connect(gain).connect(band);
   source.start(at, track.loopStart + offset);
   playing = { name, source, gain, level, startedAt: at - offset };
 }
