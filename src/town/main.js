@@ -40,7 +40,7 @@ const petId = battle().active ?? 'repeat';
 const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.pets[0];
 const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
-sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town', 'town-indoors'];
+sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town']; // the indoor tune comes the first time he goes in
 const talk = createTalk($('talk'), { spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 // ---- Art styles ---------------------------------------------------------
@@ -56,7 +56,7 @@ function theme(id) {
 /** Repaint the town. Nothing changes until every picture is here. */
 async function wearLook(id) {
   const mine = ++turn, next = await loadLook(id, { atlas, trees, calm }), old = look;
-  if (mine !== turn) return; // another was picked while this one was coming
+  if (mine !== turn && ground) return; // another was picked while this one was coming
   look = next;
   try { await dress(); } catch (e) { look = old; throw e; }
   ground = createGround(look.paint);
@@ -111,7 +111,7 @@ async function open() {
   const b = $('start');
   if (!ground) {
     b.textContent = 'Painting the town…';
-    try { await ready; } catch { b.textContent = 'No internet. Try again'; ready = arrive(); return; }
+    try { await ready.catch(() => { ready = arrive(); return ready; }); } catch { b.textContent = 'No internet. Try again'; return; }
   }
   if (screen === 'title') start();
 }
@@ -332,7 +332,7 @@ function cure(z) {
     sound.play('cure', Math.random() * 5);
     setTimeout(() => sound.play('sale'), 260);
     say(z, world.curedLine(z.type), '', 3.4);
-    say({ x: z.x, y: z.y - 14, still: true }, `+$${pays}`, 'money', 1.3);
+    say({ x: z.x, y: z.y - 34, still: true }, `+$${pays}`, 'money', 1.3);
   });
 }
 
@@ -444,6 +444,7 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const press = e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE';
   if (screen) { if (e.key === 'Escape') panel.querySelector('#close')?.click(); return; }
+  if (talk.open && e.key === 'Escape') { $('talk').querySelector('.choices button:last-child')?.click(); return; } // the last choice is always no
   if (e.target instanceof HTMLButtonElement && e.key !== 'Escape' && !MOVES[e.code]) return; // let buttons be buttons
   if (talk.open) { if (press && !e.repeat) { e.preventDefault(); talk.tap(); } return; }
   if (MOVES[e.code]) { e.preventDefault(); keys.add(e.code); trip = null; sound.unlock(); } else if (press && !e.repeat) { e.preventDefault(); act(); } else if (e.code === 'KeyM') mapScreen(); else if (e.code === 'KeyG') jobsScreen(); else if (e.code === 'KeyL') looksScreen(); else if (e.key === 'Escape' || e.code === 'KeyP') menuScreen();

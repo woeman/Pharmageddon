@@ -82,7 +82,7 @@ h2 { font-size: 34px; } h3 { font-size: 25px; }
 .rack canvas { width: 96px; height: 128px; image-rendering: var(--render, pixelated); }
 .rack b { font-size: 22px; } .rack em { font-style: normal; font-weight: 400; color: var(--rust); font-size: 22px; margin-top: auto; }
 .rack.on { background: #b9f0e2; }
-.rack:disabled { opacity: .6; cursor: default; }
+.rack:disabled { cursor: default; } .rack:disabled canvas { opacity: .5; } /* faded, but the price stays readable */
 dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; margin: 12px 0; } dd { margin: 0; font-weight: 400; text-align: right; }
 .bar { height: 16px; border: 3px solid var(--ink); background: #ead2b4; } .bar i { display: block; height: 100%; background: #18a999; }
 
