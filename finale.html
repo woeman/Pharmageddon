@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: The Last Dose</title>
+<meta name="claude:search" content="The Last Dose, the final boss of Pharmageddon, a cheeky zombie arcade game. A wellness founder has drunk his own tonic and stands taller than the city. The pharmacist dodges fine print and smashed avocado on his roof, and throws medicine back, until he has to ask for help.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0a30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/finale/finale.css">
+<!-- Made by npm run offline -->
+<link rel="preload" href="data/world.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="src/modes/battle/config.js">
+<link rel="modulepreload" href="src/modes/finale/config.js">
+<link rel="modulepreload" href="src/modes/finale/giant-art.js">
+<link rel="modulepreload" href="src/modes/finale/giant.js">
+<link rel="modulepreload" href="src/modes/finale/scenery.js">
+<link rel="modulepreload" href="src/modes/finale/sim.js">
+<link rel="modulepreload" href="src/modes/finale/stamps.js">
+<link rel="modulepreload" href="src/modes/finale/view.js">
+<link rel="modulepreload" href="src/shared/collection.js">
+<link rel="modulepreload" href="src/shared/diary.js">
+<link rel="modulepreload" href="src/shared/economy.js">
+<link rel="modulepreload" href="src/shared/epic.js">
+<link rel="modulepreload" href="src/shared/gifts.js">
+<link rel="modulepreload" href="src/shared/howto-text.js">
+<link rel="modulepreload" href="src/shared/howto.js">
+<link rel="modulepreload" href="src/shared/install.js">
+<link rel="modulepreload" href="src/shared/modes.js">
+<link rel="modulepreload" href="src/shared/pages.js">
+<link rel="modulepreload" href="src/shared/prizes.js">
+<link rel="modulepreload" href="src/shared/progress.js">
+<link rel="modulepreload" href="src/shared/saves.js">
+<link rel="modulepreload" href="src/shared/sound.js">
+<link rel="modulepreload" href="src/shared/sprites.js">
+<link rel="modulepreload" href="src/shared/story.js">
+<link rel="modulepreload" href="src/shared/voice.js">
+<link rel="modulepreload" href="src/shared/world.js">
+<link rel="modulepreload" href="src/shared/zombies.js">
+</head>
+<body>
+<canvas id="street" tabindex="0" aria-label="The pharmacy roof, with a giant behind the city. Drag, move the mouse or use the arrow keys to dodge."></canvas>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="patience"><span id="hearts" role="img"></span><small>The queue's patience</small></div>
+    <div class="boss"><b id="who">Barnaby Glugg</b><div class="bar" id="track"><i id="health"></i></div><small id="what"></small></div>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="speech"></p>
+  <div id="card"><p id="banner" role="status"></p><p id="rule"></p></div>
+  <div id="arrival" aria-hidden="true"><div class="who"></div><div class="pet"></div><b></b><span></span><em></em></div>
+  <button id="big" hidden></button>
+  <button id="slam" disabled aria-label="The Full Course: clears the air and doses him hard"><i id="charge"></i><span>Full<br>Course</span></button>
+</div>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/finale/main.js"></script>
+</body>
+</html>

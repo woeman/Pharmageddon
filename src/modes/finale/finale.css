@@ -1,0 +1,57 @@
+/* The Last Dose, on top of siege.css: a manga cover at the worst possible sunset. */
+:root { --plum: #1a0a30; --gold: #ffc63c; }
+#street { cursor: default; }
+.playing #street { cursor: none; }
+#hud { max-width: 1320px; }
+#panel { z-index: 1; }
+.row { grid-template-columns: minmax(88px, auto) minmax(0, 1fr) 46px; gap: 12px; }
+.patience { font: 27px/1 var(--shout); letter-spacing: .04em; color: #ff4f7d; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); white-space: nowrap; }
+.patience i { font-style: normal; color: #5a4470; }
+.patience i::before, .patience b::before { content: "♥"; } .patience b { font-weight: 400; }
+:is(.patience, .boss) small { display: block; font: 700 12px/1.25 Barlow, sans-serif; letter-spacing: 0; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.boss { text-align: center; width: 100%; max-width: 640px; justify-self: center; } .boss b { font: 400 20px/1 var(--shout); letter-spacing: .03em; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+.boss .bar { height: 17px; margin: 4px 0 3px; background: #3c2558; }
+.boss .bar i { background: linear-gradient(#ffb06a, #ff5a3c); transition: width .12s; }
+.boss .bar.label i { background: linear-gradient(#ffe48a, #e8a91c); } .boss .bar.rinse i { background: linear-gradient(#8dffef, #17a698); }
+#speech { position: absolute; left: 50%; top: calc(74px + env(safe-area-inset-top)); width: max-content; max-width: min(88%, 520px); margin: 0; padding: 8px 14px 9px; border: 3px solid var(--ink); border-radius: 16px; background: var(--paper); color: var(--ink); font: 700 16px/1.2 Barlow, sans-serif; text-align: center; text-wrap: balance; opacity: 0; transform: translate(-50%, -6px); transition: opacity .15s, transform .15s; }
+#speech.on { opacity: 1; transform: translate(-50%, 0); }
+#speech.low { top: 60%; font-size: 21px; }
+#speech.him { background: #0b8f86; color: #fff; }
+#card { position: absolute; left: 0; right: 0; top: 47%; padding: 0 12px; text-align: center; }
+#banner { position: static; padding: 0; font-size: clamp(44px, 7.4vh, 78px); color: var(--gold); }
+#rule { width: fit-content; max-width: 460px; margin: 12px auto 0; padding: 8px 14px; border-radius: 10px; background: #150823e6; font: 700 18px/1.25 Barlow, sans-serif; text-wrap: balance; opacity: 0; transition: opacity .2s; }
+#rule.on { opacity: 1; }
+#slam { background: #2b2148; width: 84px; height: 84px; opacity: .55; bottom: calc(10px + env(safe-area-inset-bottom)); } #slam:not(:disabled) { opacity: 1; }
+#slam i { background: #19a99c; } #slam:not(:disabled) i { background: #2fe0cc; } #slam span { font-size: 20px; }
+@keyframes throb { to { transform: scale(1.09); box-shadow: 0 0 0 7px #2fe0cc66; } }
+#big { position: absolute; left: 50%; top: 58%; width: min(84%, 420px); min-height: 96px; transform: translate(-50%, -50%); border: 5px solid var(--ink); border-radius: 22px; background: linear-gradient(90deg, #2fe0cc var(--held, 100%), #fff6e6 var(--held, 100%)); color: var(--ink); font: 42px/1 var(--shout); letter-spacing: .03em; box-shadow: 0 8px 0 var(--ink); touch-action: none; }
+#big small { display: block; margin-top: 5px; font: 700 14px/1 Barlow, sans-serif; letter-spacing: 0; }
+#big:active { transform: translate(-50%, calc(-50% + 5px)); box-shadow: 0 3px 0 var(--ink); }
+
+#hud.over :is(.patience, .boss, #slam) { visibility: hidden; } /* nothing left to count */
+
+/* Somebody has turned up. */
+#arrival { position: absolute; left: 0; right: 0; top: 14%; height: clamp(190px, 34vh, 330px); overflow: hidden; visibility: hidden; border-block: 6px solid var(--ink); background: repeating-linear-gradient(100deg, #ffffff1c 0 12px, #0000 12px 34px), linear-gradient(100deg, #ff7a3c, #e8347c 62%, #6b2fa8); transform: skewY(-3deg); }
+#arrival.on { visibility: visible; animation: arrive .22s ease-out; }
+@keyframes arrive { from { transform: translateX(60%) skewY(-3deg); } }
+#arrival .who { position: absolute; left: max(-6px, calc(50% - 330px)); bottom: 0; height: 102%; aspect-ratio: 580 / 660; background: 50% 0 / 300% 100% no-repeat; }
+#arrival .pet { position: absolute; right: max(6px, calc(50% - 320px)); bottom: 2%; height: 38%; aspect-ratio: 560 / 500; background: 20% 0 / 600% 100% no-repeat; }
+#arrival :is(b, span, em) { position: absolute; left: max(47%, calc(50% - 40px)); right: max(10px, calc(50% - 340px)); }
+#arrival b { top: 10%; font: 400 clamp(40px, 7vh, 66px)/1 var(--shout); color: var(--gold); text-shadow: 0 4px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink); }
+#arrival span { top: 35%; font: 700 clamp(14px, 2vh, 19px)/1.2 Barlow, sans-serif; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+#arrival em { bottom: 8%; right: 34%; font: 400 clamp(17px, 2.6vh, 25px)/1.05 var(--shout); font-style: normal; color: #b8fff4; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+
+.title { background: linear-gradient(#0000 30%, #1a0a30f2 62%); }
+.title .card { width: min(100%, 640px); padding-top: 38vh; }
+.title h1 { font-size: 30px; margin: 0; transform: none; color: #fff; } .title h1 + h2 { font-size: clamp(56px, 16vw, 104px); color: var(--gold); transform: rotate(-3deg); margin-bottom: 14px; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; margin: 12px 0; padding: 0; list-style: none; text-align: left; }
+.how li { padding: 9px 12px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 15.5px; line-height: 1.25; }
+.how b { display: block; font: 400 21px/1.05 var(--shout); } .how .good { background: #0b8f86; color: #fff; }
+.title .card p { text-wrap: balance; }
+.fits { font-size: 15px; } .turn { display: none; color: var(--gold); font-weight: 700; }
+@media (orientation: landscape) and (max-height: 480px) { .turn { display: block; } .title .card { padding-top: 10vh; } #card { top: 30%; } #big { min-height: 70px; } }
+#panel.dim { background: #150823d6; }
+@media (max-height: 700px) { .how { gap: 6px; margin: 8px 0; } .how li { padding: 5px 10px; font-size: 14px; line-height: 1.2; } .how b { font-size: 18px; } .fits { font-size: 14px; line-height: 1.25; } }
+.last { font: 27px/1.1 var(--shout); color: var(--gold); }
+@media (max-width: 420px) { .row { gap: 8px; } .patience { font-size: 23px; } .patience small { font-size: 11px; } }
+.calm #slam:not(:disabled), .calm #arrival.on { animation: none; } .calm :is(#banner, #speech, #rule) { transition: none; }

@@ -145,7 +145,8 @@ export const HOWTO = {
 
 /** What to say before a game opens on this kind of screen, or '' if it's nice there. */
 export function warning(id, screen) {
-  const { fit } = HOWTO[id];
+  const { fit } = HOWTO[id] ?? {};
+  if (!fit) return '';
   if (fit[screen] !== 'rough') return '';
   const better = [['upright', 'a phone'], ['sideways', 'a phone held sideways'], ['computer', 'a computer']].filter(([s]) => fit[s] === 'great' && s !== screen);
   // Turning the phone is easier than finding another device.

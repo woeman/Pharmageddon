@@ -64,6 +64,10 @@ export const sound = {
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     } catch { /* no audio here */ }
   },
+  /** Fetch more effects ahead of a scene that wants them. */
+  async also(names) {
+    for (const name of names) if (list?.[name] && !buffers[name] && !this.names.includes(name)) { try { await load(name); } catch { /* beep, or nothing */ } }
+  },
   /** For anything that makes its own sound, such as voices. Null if there is none to be made. */
   desk() { return ctx && !muted ? { ctx, out } : null; },
   /** Turn the music down for so many seconds while someone talks. 0 brings it back now. */
