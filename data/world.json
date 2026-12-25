@@ -339,6 +339,39 @@
    "cured_line": "Did we win?"
   },
   {
+   "id": "guard",
+   "name": "Night Guard",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 28,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Walks the plaza with a torch, looking for whoever left the lights off",
+   "cured_line": "I've got this shift till six. What year?"
+  },
+  {
+   "id": "browser",
+   "name": "Browser",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 22,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Has been just browsing since March",
+   "cured_line": "I'll have a think about it."
+  },
+  {
+   "id": "cleaner",
+   "name": "Floor Scrubber",
+   "speed": "fast",
+   "doses": 1,
+   "pays": 38,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Rides the machine that leaves the floor wet",
+   "cured_line": "You've walked on it, haven't you."
+   },
+   {
    "id": "hen",
    "name": "Hens Night",
    "speed": "slow",
@@ -364,6 +397,18 @@
    "cured_line": "In hindsight, the font was small."
   },
   {
+   "id": "piano",
+   "name": "The Removalists",
+   "behaviour": "Four of them, one piano, and the wrong address. Cure them and the piano goes back down the hill by itself",
+   "cured_line": "So it's not Level One, then."
+  },
+  {
+   "id": "manager",
+   "name": "The Centre Manager",
+   "behaviour": "Runs Mount Carpark Plaza. Takes three doses from behind, and moves to another office after each",
+   "cured_line": "Your parking expired two hours ago."
+   },
+   {
    "id": "headliner",
    "name": "The Headliner",
    "behaviour": "Has been playing the same set since the outbreak. Changes the track whenever anyone starts to enjoy it",

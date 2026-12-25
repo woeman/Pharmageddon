@@ -1,0 +1,339 @@
+// Runs The Ibis Has Landed in the page: input, screens and the frame loop.
+import { openBusiness } from '../../shared/economy.js';
+import { heroStage } from '../../shared/progress.js';
+import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { loadWorld } from '../../shared/world.js';
+import { sound } from '../../shared/sound.js';
+import { offerInstall } from '../../shared/install.js';
+import { SCENES, ENDLESS, DELI, LOOKS, RULES, SUBTITLES, stackBonus } from './config.js';
+import { createChase, step, steer, jump, slide, toss, decoy, target, progress as share } from './sim.js';
+import { openProgress } from './progress.js';
+import { createPlayer } from './player.js';
+import { createView } from './view.js';
+
+const $ = (id) => document.getElementById(id);
+const panel = $('panel'), canvas = $('street');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let storage = null;
+try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
+
+const business = openBusiness(storage), progress = openProgress(storage);
+const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
+const TRACK = ['chase-calm', 'chase-frantic'];
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'squawk', 'chase-honk', 'chase-peck', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK];
+const world = await loadWorld();
+const mode = world.mode('chase');
+const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
+
+let game = null, index = 0, demo = false, paused = false, ending = 0, autopilot = null;
+const endless = () => index >= SCENES.length;
+const sceneFor = (i) => SCENES[i] ?? ENDLESS;
+
+// ---- Screens ----------------------------------------------------------------
+let shownAt = 0;
+// A double tap shouldn't press whatever turns up where the last button was.
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+function show(html, actions = {}, dim = true) {
+  panel.className = dim ? 'dim' : '';
+  panel.innerHTML = html;
+  shownAt = performance.now();
+  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  panel.scrollTop = 0;
+}
+function hide() { panel.innerHTML = ''; panel.className = ''; }
+const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
+function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
+function offstage() { $('hud').hidden = true; $('banner').classList.remove('on'); $('sub').classList.remove('on'); if (!demo) rehearsal(); }
+
+function titleScreen() {
+  offstage();
+  const begun = progress.scene('c1') > 0;
+  show(`<div class="title"><div class="card">
+    <h1>Pharmageddon</h1>
+    <h2>${mode.name}</h2>
+    <p>He has a sandwich. She is the size of a building, and she knows.</p>
+    <button class="go" id="start">${begun ? 'Back on set' : 'Run'}</button>
+    ${modeLinks()}
+  </div></div>`, { start: begun ? scenesScreen : () => introScreen(0) }, false);
+  offerInstall($('start').parentElement);
+}
+
+function scenesScreen() {
+  offstage();
+  const done = SCENES.every((s) => progress.scene(s.id));
+  const buttons = SCENES.map((s, i) => {
+    const mark = progress.scene(s.id);
+    return `<button class="reel ${mark ? 'done' : ''} ${mark > 1 ? 'clean' : ''}" id="scene-${i}" ${progress.open(SCENES, i) ? '' : 'disabled'}>${s.title}<small>Scene ${i + 1}${mark > 1 ? ', not a crumb lost' : mark ? ', in the can' : ''}</small></button>`;
+  }).join('');
+  show(`<div class="card">
+    <h2>Pick a scene</h2>
+    <div class="reels">${buttons}<button class="reel long" id="endless" ${done ? '' : 'disabled'}>${ENDLESS.title}<small>${progress.best ? `Longest run: ${progress.best} metres` : done ? 'It never ends. The studio begged.' : 'Opens after scene 8'}</small></button></div>
+    <button class="go" id="deli">The deli, $${business.cash} to spend</button>
+    <button class="go quiet" id="home">Back to the title</button>
+  </div>`, { ...Object.fromEntries(SCENES.map((_, i) => [`scene-${i}`, () => introScreen(i)])), endless: () => introScreen(SCENES.length), deli: deliScreen, home: titleScreen });
+}
+
+function deliScreen() {
+  offstage();
+  const wares = Object.entries(DELI).map(([key, u]) => {
+    const have = progress.deli[key] ?? 0, cost = u.cost[have], full = have >= u.max;
+    return `<button class="ware" id="buy-${key}" ${full || cost > business.cash ? 'disabled' : ''}><b>${u.name}</b><span>${u.blurb}</span><em>${full ? 'All bought' : `$${cost}`}${u.max > 1 ? ` (${have}/${u.max})` : ''}</em></button>`;
+  }).join('');
+  show(`<div class="card">
+    <h2>The deli</h2>
+    <p>The business has <span class="cash">$${business.cash}</span>. Whatever you buy here stays bought.</p>
+    <div class="wares">${wares}</div>
+    <button class="go" id="back">Back on set</button>
+  </div>`, {
+    back: scenesScreen,
+    ...Object.fromEntries(Object.entries(DELI).map(([key, u]) => [`buy-${key}`, () => { if (business.spend(u.cost[progress.deli[key] ?? 0])) { progress.buy(key); sound.play('buy'); deliScreen(); } }])),
+  });
+}
+
+function introScreen(i) {
+  offstage();
+  index = i;
+  const scene = sceneFor(i), keys = matchMedia('(hover: hover)').matches;
+  const lesson = i === 0 ? `<div class="keys">
+      <div><b>Drag</b>to steer${keys ? ', or use the left and right keys' : ''}</div><div><b>Tap</b>to throw a medicated bite${keys ? ', or press space' : ''}</div>
+      <div><b>Swipe up</b>to jump${keys ? ', or press up' : ''}</div><div><b>Swipe down</b>to slide${keys ? ', or press down' : ''}</div>
+    </div><p>Fillings make the sandwich taller, and a taller sandwich makes every sale bigger. Lose the lot and she gets the bread.</p>` : `<p>${scene.tip ?? 'Same gardens, same sandwich, no ending. The kitchen runs low as you go.'}</p>`;
+  show(`<div class="card">
+    <h2>${endless() ? '' : `Scene ${i + 1}: `}${scene.title}</h2>
+    ${lesson}
+    <button class="go" id="go">Action</button>
+    <button class="go quiet" id="scenes">All scenes</button>
+  </div>`, { go: () => begin(i), scenes: scenesScreen });
+}
+
+function begin(i) {
+  index = i; demo = false; paused = false; ending = 0; autopilot = null; hold = 0;
+  game = createChase(sceneFor(i), { deli: progress.deli, perks: business.perks() });
+  view.reset(game);
+  $('banner').classList.remove('high');
+  hide();
+  $('hud').hidden = false;
+  for (const key of Object.keys(shown)) delete shown[key];
+  drawHud();
+  banner(sceneFor(i).title);
+}
+/** Someone runs behind the menus. */
+function rehearsal() {
+  demo = true; ending = 0;
+  game = createChase({ ...SCENES[5], speed: [9, 9], peck: 9 });
+  autopilot = createPlayer({ slip: 0.05 });
+  view.reset(game);
+}
+
+function endScreen() {
+  const s = game, won = s.phase === 'won', scene = sceneFor(index), metres = Math.round(s.run), clean = s.pecked === 0;
+  const last = index === SCENES.length - 1, first = won && last && !progress.scene(scene.id), further = endless() && metres > progress.best;
+  if (won) progress.clear(scene.id, clean);
+  if (endless()) progress.best = metres;
+  const before = heroStage(storage);
+  const record = Boolean(s.cures || s.till) && business.bank('chase', { cash: s.till, cures: s.cures, takings: s.till }); // walking straight out isn't a day's work
+  const look = heroStage(storage);
+  view.setLook(look);
+  offstage();
+  const story = s.phase === 'run' ? 'He walked off set with the sandwich. The studio is calling it a creative choice.' : won
+    ? last ? 'He made her a sandwich of her own. She ate it in one go, and the plate, and left a two-star review.' : clean ? 'She never laid a beak on it. He took one bite, slowly.' : 'He made it out with most of a sandwich. She is still out there, looking in bins.'
+    : 'She has the sandwich. He has the serviette.';
+  show(`<div class="card">
+    <h2>${won ? (last ? 'The end?' : 'Cut! Print it') : endless() ? `${metres} metres` : 'Lunch is over'}</h2>
+    <p>${story}</p>
+    ${look > before ? `<div class="him"><canvas id="him" width="224" height="300"></canvas><div><b>${LOOKS[look].name}</b><p>${LOOKS[look].line}</p></div></div>` : ''}
+    <dl>
+      <dt>Zombies cured</dt><dd>${s.cures}</dd>
+      <dt>Tallest sandwich</dt><dd>${s.tallest === RULES.most ? 'The lot' : `${s.tallest} fillings`}</dd>
+      ${endless() ? `<dt>Distance${further ? ', a record' : ''}</dt><dd>${metres} m</dd>` : `<dt>Dodged her</dt><dd>${s.dodged}</dd>`}
+      <dt>Banked for the business${record ? ', a record' : ''}</dt><dd>$${s.till}</dd>
+    </dl>
+    ${first ? `<p>${ENDLESS.title} is open. It has no ending, on purpose.</p>` : ''}
+    ${payLine(business, 'chase')}
+    <button class="go" id="next">${won ? (last ? ENDLESS.title : 'Next scene') : 'Take two'}</button>
+    <button class="go quiet" id="scenes">All scenes, and the deli</button>
+    ${townLink()}
+  </div>`, { next: () => introScreen(won ? index + 1 : index), scenes: scenesScreen });
+  if ($('him')) { const paint = () => $('him') && view.portrait($('him'), ['lettuce', 'tomato', 'egg', 'cheese']); paint(); setTimeout(paint, 700); }
+}
+
+function pause() {
+  if (paused || demo || !panel.matches(':empty')) return;
+  paused = true;
+  sound.hush();
+  show(`<div class="card">
+    <h2>Lunch break</h2>
+    <p>“${world.pick('speaker')}”</p>
+    <button class="go" id="resume">Keep running</button>
+    <button class="go quiet" id="sound">${soundLabel()}</button>
+    <button class="go quiet" id="again">Start this scene again</button>
+    <button class="go quiet" id="quit">Leave the set</button>
+  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else scenesScreen(); } });
+}
+function resume() { paused = false; sound.unlock(); hide(); }
+
+// ---- Playing -------------------------------------------------------------------
+const live = () => game && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+let warned = 0;
+function bite() {
+  if (toss(game)) return;
+  if (game.layers < 1 && game.view === 'back' && target(game) && game.time - warned > 2) { warned = game.time; banner('Nothing left but bread', 1100); }
+}
+const fingers = new Map();
+canvas.addEventListener('pointerdown', (e) => {
+  if (!live() || e.button > 0) return;
+  e.preventDefault();
+  sound.unlock();
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, at: e.timeStamp, from: e.timeStamp, moved: 0, lead: ![...fingers.values()].some((f) => f.lead) });
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ }
+});
+canvas.addEventListener('pointermove', (e) => {
+  const f = fingers.get(e.pointerId);
+  if (!f || !live()) return;
+  // A phone can bundle several moves into one event, so look at each.
+  for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
+    const dx = p.clientX - f.x; f.x = p.clientX; f.y = p.clientY;
+    f.moved = Math.max(f.moved, Math.hypot(p.clientX - f.ax, p.clientY - f.ay));
+    if (p.timeStamp - f.at > 170) { f.at = p.timeStamp; f.ax = p.clientX; f.ay = p.clientY; }
+    const up = f.ay - p.clientY, across = Math.abs(p.clientX - f.ax);
+    if (Math.abs(up) > 26 && Math.abs(up) > across * 1.15) {
+      if (up > 0) jump(game); else slide(game);
+      f.at = p.timeStamp; f.ax = p.clientX; f.ay = p.clientY; f.flicked = true;
+    } else if (f.lead && Math.abs(dx) > 0) steer(game, game.to + dx * view.reach * 1.35);
+  }
+});
+canvas.addEventListener('pointerup', (e) => { const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f && live() && !f.flicked && f.moved < 12 && e.timeStamp - f.from < 280) bite(); });
+canvas.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId));
+const throwDecoy = () => { sound.unlock(); if (live()) decoy(game); };
+$('slam').addEventListener('click', throwDecoy);
+$('pause').addEventListener('click', pause);
+
+let hold = 0;
+const WAY = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
+const held = new Set();
+addEventListener('keydown', (e) => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
+  if (!live() || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
+  if (WAY[k]) { held.add(k); hold = WAY[k]; } else if (e.repeat) return;
+  else if (k === 'ArrowUp' || k === 'w') jump(game);
+  else if (k === 'ArrowDown' || k === 's') slide(game);
+  else if (k === ' ' || k === 'Enter') bite();
+  else if (k === 'g') throwDecoy();
+  else return;
+  e.preventDefault(); sound.unlock();
+});
+addEventListener('keyup', (e) => { held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); hold = held.size ? WAY[[...held].at(-1)] : 0; });
+addEventListener('blur', () => { held.clear(); hold = 0; fingers.clear(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Leaving the page ends the scene like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => { if (!demo && (game.cures || game.till)) { paused = false; endScreen(); } });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('resize', () => view.resize());
+
+// ---- HUD ------------------------------------------------------------------------------
+let bannerTimer = 0, subTimer = 0;
+function banner(text, ms = 1700) {
+  $('banner').textContent = text; $('banner').classList.add('on');
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').classList.remove('on'), ms);
+}
+/** Subtitles, as on a film nobody dubbed properly. */
+function sub(key, ms = 2000) {
+  const list = SUBTITLES[key]; if (!list || demo) return;
+  $('sub').textContent = list[Math.floor(Math.random() * list.length)]; $('sub').classList.add('on');
+  clearTimeout(subTimer); subTimer = setTimeout(() => $('sub').classList.remove('on'), ms);
+}
+const shown = {};
+function set(key, value, apply) { if (shown[key] !== value) { shown[key] = value; apply(value); } }
+function drawHud() {
+  set('till', game.till, (v) => { $('till').textContent = `$${v}`; });
+  set('combo', game.layers, (v) => { $('combo').textContent = v >= RULES.most ? 'The lot! x2.0' : `Sales x${stackBonus(v).toFixed(1)}`; });
+  if (endless()) set('shift', Math.floor(game.run / 5) * 5, (v) => { $('shift').textContent = `${v} m`; $('track').hidden = true; });
+  else { set('shift', index, (v) => { $('shift').textContent = `Scene ${v + 1}`; $('track').hidden = false; }); set('bar', Math.round(share(game) * 100), (v) => { $('progress').style.width = `${v}%`; }); }
+  set('charge', Math.round(game.charge * 100), (v) => { $('charge').style.height = `${v}%`; $('slam').disabled = v < 100; });
+}
+
+// ---- What the rules say happened ---------------------------------------------------------
+const NAMED = { pecked: 'pecked', bitten: 'bitten', wing: 'wing', stomp: 'stomped', gate: 'gate' };
+let taught = {};
+let lotAt = -99;
+function once(key, text) { if (taught[key] || progress.scene('c3') > 1) return; taught[key] = true; banner(text, 1900); }
+function hear(e) {
+  view.react(e, game);
+  if (demo) return;
+  switch (e.type) {
+    case 'jump': sound.play('dose', -5); break;
+    case 'slide': sound.play('shoo', -8); break;
+    case 'toss': sound.play('dose', 5); break;
+    case 'cure': sound.play('cure', Math.min(game.combo, 12) / 2); sound.play('sale'); if (game.combo && game.combo % 10 === 0) banner(`${game.combo} in a row`, 1000); break;
+    case 'filling': sound.play('pop', Math.min(e.layers, 12)); break;
+    case 'lot': if (game.time < lotAt) lotAt = -99; if (game.time - lotAt > 14) { lotAt = game.time; banner('The lot!', 1300); sub('lot'); } sound.play('sting-cured'); break;
+    case 'near': sound.play('sale', 5); break;
+    case 'shadow': if (e.gate) once('gate', 'Line her up with the timber'); else once('shadow', 'Get out of her shadow'); break;
+    case 'lock': sound.play('squawk', -14); break;
+    case 'peck': sound.play('chase-peck'); if (!e.gate && Math.random() < 0.5) sub('peck'); break;
+    case 'smash': sound.play('slam'); break;
+    case 'clonk': sound.play('clink', -6); break;
+    case 'stomp': sound.play('raid', -5); break;
+    case 'sweep': sound.play('shoo', -12); break;
+    case 'hurt': sound.play('raid', 3); sub(NAMED[e.how] ?? 'tripped'); break;
+    case 'wrapped': sound.play('buy'); break;
+    case 'empty': banner('Nothing left but bread', 1100); break;
+    case 'ready': once('decoy', 'The decoy is ready'); sound.play('buy', 4); break;
+    case 'decoy': sound.play('sting-cured'); banner('Second lunch!', 1200); sub('decoy', 2600); break;
+    case 'fed': sound.play('sting-cured', 3); sub('fed'); break;
+    case 'turn': $('banner').classList.toggle('high', e.view === 'front'); if (e.view === 'front') sub('turn', 2400); break;
+    case 'move':
+      if (e.move === 'roar') { sound.play('chase-honk'); sub('roar'); }
+      if (e.move === 'gulp') { sound.play('chase-honk', 5); once('gulp', 'Tap to feed her'); }
+      if (e.move === 'wingLow') once('low', 'Jump the wing');
+      if (e.move === 'wingHigh') once('high', 'Slide under it');
+      if (e.move === 'stomp') once('stomp', 'Jump the ripple');
+      break;
+    case 'won': sound.play('sting-wave-clear'); if (e.amount) banner(`Leftovers: $${e.amount}`, 1800); break;
+    case 'lost': sound.play('sting-game-over'); banner('She has the sandwich', 2200); break;
+  }
+}
+
+// ---- Music and groans ---------------------------------------------------------------------
+let groanIn = 5;
+function soundtrack(dt) {
+  if (demo || game.phase !== 'run') { sound.music(null); return; }
+  sound.music(game.view === 'front' || game.layers >= RULES.most ? TRACK[1] : TRACK[0]);
+  if (game.view === 'back' && (groanIn -= dt) <= 0) { groanIn = 6 + Math.random() * 7; sound.play(GROANS[Math.floor(Math.random() * 4)], Math.random() * 4 - 2); }
+}
+
+// ---- Loop -----------------------------------------------------------------------------------
+let last = performance.now(), typical = 16;
+function tick(dt) {
+  if (autopilot && demo) autopilot(game, dt);
+  if (hold && live()) steer(game, game.x + hold * 1.3);
+  // Small steps, so nothing is missed on a slow phone
+  for (let left = dt; left > 1e-6;) { const d = Math.min(left, 1 / 60); step(game, d); left -= d; }
+  for (const e of game.events.splice(0)) hear(e);
+  if (game.phase !== 'run') { ending += dt; if (ending > (demo ? 0.5 : 1.9)) { if (demo) rehearsal(); else endScreen(); } }
+  soundtrack(dt);
+  view.draw(game, dt, { menu: demo });
+  if (!demo) drawHud();
+}
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000);
+  // If frames keep coming late, draw fewer pixels
+  if (t - last < 200) typical += (t - last - typical) * 0.02;
+  if (typical > 27) { view.lighten(); typical = 16; }
+  last = t;
+  if (!paused && !window.chaseGame.held) tick(dt);
+  requestAnimationFrame(frame);
+}
+
+// Dust and scratches for the print, made once
+{
+  const o = document.createElement('canvas'); o.width = o.height = 220; const k = o.getContext('2d');
+  for (let i = 0; i < 900; i++) { k.fillStyle = i % 3 ? `rgba(255,236,200,${Math.random() * 0.2})` : `rgba(40,6,16,${Math.random() * 0.24})`; k.fillRect(Math.random() * 220, Math.random() * 220, 1 + Math.random() * 1.3, 1 + Math.random() * 1.3); }
+  $('print').style.backgroundImage = `url(${o.toDataURL()})`;
+}
+// For the browser test and for poking at in the console.
+window.chaseGame = { held: false, step: (dt) => { step(game, dt); for (const e of game.events.splice(0)) hear(e); }, get game() { return game; }, view, tick, begin, endScreen, show: (i) => introScreen(i) };
+rehearsal();
+titleScreen();
+requestAnimationFrame(frame);

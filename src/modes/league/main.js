@@ -41,7 +41,7 @@ const who = (u) => (u.hero ? { name: heroName, line: world.lines.hero[(run.night
 const medName = (id) => (id === 'pestle' ? 'Golden pestle' : world.medicines.find((m) => m.id === id).name);
 const strip = (u) => (u.hero ? `hero-${view.look}` : `locum-${u.who}`);
 const pic = (name, frame = 0, frames = 4) => `<i class="pic" style="background-image:url(assets/league/${name}.webp);background-position:${(frame / (frames - 1)) * 100}% 0${name.startsWith('hero') ? ';aspect-ratio:210/275' : ''}"></i>`;
-const stars = (n) => (n > 1 ? `<span class="stars">${'★'.repeat(n)}</span>` : '');
+const stars = (n) => (n > 1 ? `<span class="stars">★${n}</span>` : '');
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const nameOf = (type) => (type === 'intern' ? 'Someone in a lanyard' : world.zombieName(type));
 const rival = () => world.battler.rivals.find((r) => r.id === rivalOf(run));
@@ -60,7 +60,7 @@ function show(html, actions = {}, dim = true) {
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 const softLabel = () => (view.soft ? 'Club lights are soft' : 'Club lights are bright');
-function menus() { screen = 'menu'; game = null; $('hud').hidden = $('tray').hidden = $('show').hidden = true; info.hidden = true; view.clear(); layout(); }
+function menus() { screen = 'menu'; game = null; $('hud').hidden = $('tray').hidden = $('show').hidden = true; info.hidden = true; $('banner').classList.remove('on'); view.clear(); layout(); }
 
 function titleScreen() {
   menus(); screen = 'title'; run = null;
@@ -224,7 +224,7 @@ function refresh() {
   $('night').innerHTML = `<b>${n.derby ? `${n.name} v ${rival().shop.split(',')[0]}` : n.name}</b><small>Night ${run.night} ♫ ${TRACKS[trackOf(run)].name}</small>`;
   hudNumbers();
   if (screen !== 'plan') return;
-  $('habits').innerHTML = Object.entries(counts).sort((a, b) => b[1].n - a[1].n).map(([h, c]) => `<button class="habit ${c.step ? 'on' : ''}" data-habit="${h}">${HABITS[h].icon} ${HABITS[h].name} <em>${c.n}/${STEPS[Math.min(c.step, 2)]}</em></button>`).join('');
+  $('habits').innerHTML = Object.entries(counts).sort((a, b) => b[1].n - a[1].n).map(([h, c]) => `<button class="habit ${c.step ? 'on' : ''}" data-habit="${h}">${HABITS[h].icon} ${HABITS[h].name} <em>${c.step === STEPS.length ? c.n : `${c.n}/${STEPS[c.step]}`}</em></button>`).join('');
   $('couch').innerHTML = Array.from({ length: run.seats }, (_, i) => { const u = couchOf(run).find((q) => q.seat === i); return u ? `<button class="seat full ${selected === u ? 'picked' : ''}" data-seat="${i}" aria-label="${who(u).name}, on the couch">${pic(strip(u), 0)}${stars(u.level)}</button>` : `<button class="seat" data-seat="${i}" aria-label="Empty seat">Couch</button>`; }).join('');
   $('queue').style.setProperty('--n', run.queue.length);
   $('queue').innerHTML = run.queue.map((id, i) => {

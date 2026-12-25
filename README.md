@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Six are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler) and Bitter Pill (match three).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Ten are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth) and Locum League (auto chess).
 
 ## Play it
 
@@ -67,6 +67,47 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - When the pestle is ready, press it, then tap a pill to clear every one like it. That doesn't use up a move.
 - On a keyboard, the arrow keys move, Enter picks up a pill, an arrow then swipes it, and G readies the pestle.
 
+**The Ibis Has Landed** is at <http://localhost:8000/chase.html>.
+
+- Drag left and right to steer. Swipe up to jump and down to slide.
+- Fillings make the sandwich taller, and a taller sandwich makes every sale bigger. It also makes her hungrier.
+- Tap to throw a medicated bite at the nearest zombie. It costs a filling. Bumps and beaks cost more, and with nothing but bread left it's over.
+- Her shadow follows you, then stops. Be somewhere else when the beak comes down.
+- Stone gates have one timber panel. Stand in front of it and let her smash it for you.
+- In a close-up she attacks from the front: jump a low wing, slide under a high one, jump the ripple, and tap to feed her when her beak is open.
+- Fifteen cures ready the decoy lunch, which sends her away and cures everyone close by.
+- On a keyboard, the arrow keys move, jump and slide, space throws and G throws the decoy.
+
+**Steep Dose** is at <http://localhost:8000/tower.html>.
+
+- Tap a yard, then a piece of gear, and tap the gear again to put it there. Gear costs favours, and every cure earns some.
+- Low yards have better pressure, so gear works faster. High yards reach further.
+- Spilt medicine runs down the road and works on whoever is below. People, bins and pianos roll down too.
+- Tap the road to send the pharmacist there. He throws medicine at whoever is close.
+- Tap the big button to bring the next lot up. Going early earns favours.
+- Cure zombies to charge the pestle, which knocks everyone near him down the hill.
+- On a keyboard, the arrow keys pick a yard, the number keys pick gear, N brings up the next lot, C clears a cone or a bin chicken, and space is the pestle.
+
+**Exact Change** is at <http://localhost:8000/stealth.html>.
+
+- Drag a little way to sneak, further to walk. If there is light on you, they can see you.
+- Find everything on the list, pay for each thing with the right coins, then get to the way out.
+- Coins are also for throwing. Tap one, then tap the floor, and people go to look. Bigger coins are louder, and every coin in his pocket makes his walking louder too.
+- Come up behind a zombie and press Dose. They get their colour back, walk out and leave a tip.
+- Stand on an empty plinth to pose as a mannequin. Shoo the bin chicken to get your coins back.
+- Each night has three marks: pay to the cent, never be seen, and cure everybody.
+- On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin and a click or Enter throws it.
+
+**Locum League** is at <http://localhost:8000/league.html>.
+
+- Hire pharmacists from the queue and stand them on your side of the dance floor. The front of the queue is cheapest, and a token waves the front on.
+- The floor lights up in time with the music. Anyone on a lit tile works twice as fast, and the dots show how often each tile is lit.
+- Drag one locum onto another to hand over their notes. One goes home. The other goes up a level and picks up the habit.
+- Two, four or six locums with the same habit all get better at their jobs.
+- Open the doors and they look after themselves. Your job is the pestle: cures charge it, and it lights the whole floor.
+- Some nights a rival owner brings a team. Whoever gives the last dose gets the customer. The last of the twelve nights is the Headliner, who keeps changing the track.
+- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), O opens the doors, F is double speed and space is the pestle.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -103,7 +144,7 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/swipe/sim.js` | Swipe rules, with no drawing |
 | `src/modes/swipe/player.js` | A pretend player, for the title screen and the balance tool |
 | `src/modes/swipe/view.js`, `main.js` | Drawing, screens and input. The look is `siege.css` plus `swipe.css` |
-| `assets/swipe`, `assets/audio/CREDITS-swipe.md` | Its paintings, and the credits for its music |
+| `assets/swipe` | Its paintings |
 | `src/modes/fling/config.js` | Boats, medicines and every number worth tuning |
 | `src/modes/fling/sim.js` | Fling rules: floating, fizzing, foam and curing, with no drawing |
 | `src/modes/fling/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which boats are cleared |
@@ -118,6 +159,23 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/match/sim.js` | Match rules, with no drawing. A move returns the beats for the view to act out |
 | `src/modes/match/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
 | `assets/match` | Its stained glass paintings |
+| `src/modes/chase/config.js` | Scenes, fillings, the deli and every number worth tuning |
+| `src/modes/chase/sim.js`, `player.js` | Chase rules, with no drawing, and the pretend player that tests them |
+| `src/modes/chase/art.js`, `view.js`, `main.js`, `progress.js` | Puppets and props, the camera, screens and input, and which scenes are done |
+| `assets/chase` | Pieces cut from its painted poster |
+| `src/modes/tower/config.js` | Streets, gear, shifts, the shed and every number worth tuning |
+| `src/modes/tower/street.js` | Turns each street's corners into a road to walk up |
+| `src/modes/tower/sim.js` | Tower defence rules, with no drawing |
+| `src/modes/tower/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
+| `assets/tower` | Its clay models, photographed in Blender |
+| `src/modes/stealth/config.js` | Nights and their maps, coins, the staff room and every number worth tuning |
+| `src/modes/stealth/sim.js` | Stealth rules, with no drawing: light, noise, coins and curing |
+| `src/modes/stealth/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which marks are earned |
+| `src/modes/league/config.js` | Locums, medicines, habits, tracks, nights and every number worth tuning |
+| `src/modes/league/sim.js`, `run.js` | One night on the beat, and the season around it, with no drawing |
+| `src/modes/league/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and what is saved |
+| `assets/league` | Its people, crowd and club, modelled and lit in code |
+| `assets/stealth` | Its people and props, modelled and inked in code, with their places in `sheets.json` |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

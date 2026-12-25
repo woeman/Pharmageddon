@@ -84,7 +84,7 @@ b { font-weight: 700; }
 #info .x { position: absolute; right: 6px; top: 5px; width: 34px; height: 34px; border: 0; background: none; font-size: 21px; color: var(--lilac); }
 #info .swap { display: flex; align-items: center; justify-content: center; gap: 4px; }
 #info .swap .face { width: 74px; }
-#info .swap span { font-size: 25px; color: var(--lime); }
+#info .swap > span { font-size: 25px; color: var(--lime); }
 #ghost { position: fixed; z-index: 6; width: 90px; aspect-ratio: 170/212; margin: -92px 0 0 -45px; pointer-events: none; background-size: 400% 100%; filter: drop-shadow(0 8px 9px #000a); }
 
 #panel { position: fixed; z-index: 5; inset: 0; display: grid; overflow-y: auto; }
@@ -106,7 +106,10 @@ h2 { font-size: 36px; text-wrap: balance; }
 .title h1 { font-size: clamp(56px, 17.5vw, 96px); color: var(--lime); -webkit-text-stroke: 1.6px; text-shadow: 0 0 14px #7cff2a, 0 0 44px #59d41a, 0 3px 8px #000; line-height: .92; }
 .title h2 { font-size: 22px; letter-spacing: .06em; margin-bottom: 8px; }
 .modes a { display: block; margin-top: 11px; padding-top: 13px; }
-@media (min-width: 700px) { .title { background-size: auto, auto 100%; } }
+@media (min-aspect-ratio: 1/1) {
+  .title { background: linear-gradient(90deg, #0000 24%, #12041f 47%), var(--ink) var(--poster) 0 12% / 50% auto no-repeat; }
+  .title .card { margin: auto 0 auto auto; width: min(54%, 620px); }
+}
 .pick { display: grid; gap: 9px; margin: 12px 0; }
 .choice { display: grid; grid-template-columns: 44px 1fr auto; gap: 3px 11px; align-items: center; text-align: left; border: 2px solid var(--edge); border-radius: 13px; background: #1e0a38e6; padding: 10px 13px; font-size: 15px; line-height: 1.28; }
 .choice .big { grid-row: span 2; font-size: 30px; text-align: center; }
@@ -131,7 +134,8 @@ dd { margin: 0; font: 21px/1.1 var(--sign); color: var(--gold); text-align: righ
 
 /* Phones held sideways, and short windows: the tray goes beside the floor. */
 @media (min-aspect-ratio: 1/1) {
-  #tray, #show { left: auto; right: 0; top: 0; margin: 0; width: min(46vw, 440px); background: linear-gradient(90deg, #12041f00, #12041fe8 24px); padding-left: 26px; align-content: end; display: flex; flex-direction: column; justify-content: flex-end; }
+  #tray, #show { left: auto; right: 0; top: 0; margin: 0; width: min(46vw, 440px); background: linear-gradient(90deg, #12041f00, #12041fe8 24px); padding-left: 26px; align-content: end; }
+  #tray { display: flex; flex-direction: column; justify-content: flex-end; }
   #tray[hidden], #show[hidden] { display: none; }
   #tray { padding-top: 56px; }
   #hud { margin: 0; right: 0; max-width: none; }
@@ -142,7 +146,7 @@ dd { margin: 0; font: 21px/1.1 var(--sign); color: var(--gold); text-align: righ
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
   #tray { padding-top: 48px; padding-bottom: 6px; } #tip { font-size: 13px; min-height: 17px; margin-bottom: 3px; } #habits { margin-bottom: 4px; min-height: 28px; } .habit { font-size: 13px; }
   .seat { height: 44px; } .person { height: 82px; } #couch { margin-bottom: 5px; } #queue { margin-bottom: 6px; } .person .pic { width: 78px; } #acts .go { min-height: 42px; font-size: 17px; }
-  #info { top: 50px; font-size: 14px; } .card { width: min(100%, 720px); } .title .card { width: min(100%, 520px); } .title h1 { font-size: 52px; } .title p { margin: 4px 0; } h2 { font-size: 29px; }
+  #info { top: 50px; font-size: 14px; } .card { width: min(100%, 720px); } .title .card { width: 54%; padding-block: 8px; } .title h1 { font-size: 52px; } .title p { margin: 4px 0; } h2 { font-size: 29px; }
 }
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) { .person { height: 88px; } .seat { height: 48px; } #tip { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { #slam:not(:disabled) { animation: none; } #banner { transition: none; } }

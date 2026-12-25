@@ -43,6 +43,40 @@ export const ZOMBIES = {
     doses: 2, speed: 0.07, spend: 35, damage: 1, size: 1,
     look: { shirt: '#b48be8', hair: '#f0c04a' },
   },
+  backpacker: {
+    doses: 4, speed: 0.06, spend: 24, damage: 1, size: 1.08,
+    look: { shirt: '#6aa84f', hair: '#d9a441' },
+  },
+  // One rider of a bunch. The bunch is worth what one good customer is.
+  peloton: {
+    doses: 1.5, speed: 0.14, spend: 12, damage: 1, size: 0.95,
+    look: { shirt: '#f2d21f', hair: '#2b1b3d' },
+  },
+  frontrower: {
+    doses: 9, speed: 0.06, spend: 45, damage: 2, size: 1.3,
+    look: { shirt: '#7a1f3d', hair: '#3a2a20' },
+  },
+  piano: {
+    doses: 70, speed: 0.03, spend: 260, damage: 4, size: 1.8, boss: true,
+    look: { shirt: '#c8452f', hair: '#3a2a20' },
+  },
+  // The staff and visitors of Mount Carpark Plaza, after hours.
+  guard: {
+    doses: 1, speed: 0.06, spend: 28, damage: 1, size: 1.05,
+    look: { shirt: '#4070be', hair: '#2b1b1b' },
+  },
+  browser: {
+    doses: 1, speed: 0.05, spend: 22, damage: 1, size: 1,
+    look: { shirt: '#f48c28', hair: '#78502c' },
+  },
+  cleaner: {
+    doses: 1, speed: 0.1, spend: 38, damage: 1, size: 1,
+    look: { shirt: '#569654', hair: '#2b1b1b' },
+  },
+  manager: {
+    doses: 3, speed: 0.07, spend: 240, damage: 3, size: 1.15, boss: true,
+    look: { shirt: '#26365c', hair: '#f4f4f0', suit: true },
+  },
   founder: {
     doses: 32, speed: 0.03, spend: 260, damage: 3, size: 1.3, boss: true,
     look: { shirt: '#8f9a3a', hair: '#3a2a20' },

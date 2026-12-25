@@ -137,10 +137,13 @@ export function createView(canvas, { calm = false, look = 1 } = {}) {
     const acting = place.act < 0.3, frame = u.tired ? 2 : place.slam > 0 ? 3 : acting ? 1 : o.cheer && !u.hero ? 3 : 0;
     place.slam = Math.max(0, (place.slam ?? 0) - dt);
     const bounce = u.tired ? 0 : Math.max(0, Math.sin((1 - f) * Math.PI)) * 0.05 * (view.soft ? 0.4 : 1), hop = Math.min(0.25, Math.hypot(u.x - place.x, u.y - place.y)) * tile * 1.4;
-    sprite(u.hero ? `hero-${view.look}` : `locum-${u.who}`, frame, 4, p.x + (place.hit > 0 ? Math.sin(time * 60) * 2 : 0), p.y, p.s, { flip: acting && place.face < 0, squash: bounce, alpha: u.tired ? 0.72 * alpha : alpha, lift: hop, w: u.hero ? 2.1 : WIDE, h: u.hero ? 2.75 : HIGH, big: (u.hero ? 1.04 : 1) * (1 + (u.level - 1) * 0.045) });
+    sprite(u.hero ? `hero-${view.look}` : `locum-${u.who}`, frame, 4, p.x + (place.hit > 0 ? Math.sin(time * 60) * 2 : 0), p.y, p.s, { flip: acting && place.face < 0, squash: bounce, alpha: u.tired ? 0.72 * alpha : alpha, lift: hop, w: u.hero ? 2.1 : WIDE, h: u.hero ? 2.75 : HIGH, big: (u.hero ? 1.04 : 1) * (1 + (u.level - 1) * 0.03) });
     if (alpha < 1) return;
     const headY = p.y - tile * p.s * (u.tired ? 1.32 : 1.56);
-    if (u.level > 1) for (let i = 0; i < u.level; i++) star(p.x + (i - (u.level - 1) / 2) * tile * p.s * 0.17, headY + tile * p.s * 0.06, tile * p.s * 0.09, '#ffe14a');
+    if (u.level > 1) { // one star and the level, beside the head, so nobody's face is covered
+      const r = tile * p.s * 0.12, x = Math.min(p.x + tile * p.s * 0.36, area.x + area.w - r * 2.6), y = headY + tile * p.s * 0.2;
+      star(x, y, r, '#ffe14a'); ctx.font = `800 ${Math.max(10, r * 1.9)}px Barlow, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a0630'; ctx.strokeText(u.level, x + r * 0.9, y); ctx.fillStyle = '#ffe14a'; ctx.fillText(u.level, x + r * 0.9, y);
+    }
     if (game && !u.tired) {
       meter(p.x, p.y + 4, tile * p.s * 0.6, u.stamina / u.most, u.side ? '#ff9a2a' : '#c89bff');
       if (u.shield > 0) { ctx.strokeStyle = '#ffe14a77'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y - tile * p.s * 0.68, tile * p.s * 0.48, tile * p.s * 0.78, 0, 0, 7); ctx.stroke(); }

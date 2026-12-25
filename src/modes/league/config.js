@@ -14,14 +14,14 @@ export const RULES = {
   prices: [2, 3, 4, 5, 6, 7],           // by place in the queue
   wave: 1,
   licence: 10,
-  levels: 4, perLevel: 0.7,             // each handover adds this much of the first level
+  levels: 6, perLevel: 0.6,             // each handover adds this much of the first level
   stamina: 9,
   dropCures: 9,                         // cures to charge the pestle
   dropBars: 1,
   creamBeats: 10, slowBeats: 6, fizzBeats: 7,
   biteGrowth: 0.4,                      // tougher crowds are also more tiring, by this power
   mostLost: 4,                          // licence points one bad night can cost
-  crowdGrowth: [0.2, 0.04],            // how much tougher the crowd is each night, and how fast that speeds up
+  crowdGrowth: [0.2, 0.05],              // how much tougher the crowd is each night, and how fast that speeds up
 };
 
 /** How many locums may stand on the floor, besides the pharmacist. */
@@ -61,7 +61,7 @@ export const LOCUMS = {
   kit: { name: 'Kit', age: 28, medicine: 'grrrglex', habit: 'caffeine', line: 'On her fifth coffee. It is six o\'clock.' },
   shaz: { name: 'Shaz', age: 44, medicine: 'rigormortisnt', habit: 'caffeine', line: 'Business in the front, ointment in the back.' },
   anand: { name: 'Anand', age: 45, medicine: 'nozombitol', habit: 'scholar', line: 'Has three degrees, and will list them.' },
-  marguerite: { name: 'Marguerite', age: 58, medicine: 'calmadownadol', habit: 'scholar', line: 'Wrote the textbook. Corrects your copy.' },
+  marguerite: { name: 'Margot', age: 58, medicine: 'calmadownadol', habit: 'scholar', line: 'Wrote the textbook. Corrects your copy.' },
   zahra: { name: 'Zahra', age: 32, medicine: 'undeadine', habit: 'scholar', line: 'Wears the goggles on weekends too.' },
   col: { name: 'Big Col', age: 50, medicine: 'calmadownadol', habit: 'chatty', line: 'Asks about your mum. Knows your mum.' },
   rafferty: { name: 'Rafferty', age: 29, medicine: 'factor5000', habit: 'chatty', line: 'Has a story about this. It isn\'t about this.' },
@@ -124,7 +124,7 @@ export const NIGHTS = [
 export const GRADES = [
   { id: 'c', name: 'C Grade', tough: 1, blurb: 'Social. Someone brings oranges.' },
   { id: 'b', name: 'B Grade', tough: 1.4, blurb: 'People have opinions about your roster.' },
-  { id: 'a', name: 'A Grade', tough: 2, blurb: 'There is a mascot, and he hates you.' },
+  { id: 'a', name: 'A Grade', tough: 2.8, blurb: 'There is a mascot, and he hates you.' },
 ];
 
 // After each derby, pick one.
