@@ -127,5 +127,46 @@
   "loopEnd": 53.58333,
   "bpm": 126,
   "beatsPerBar": 7
+ },
+ "match-calm": {
+  "file": "match-calm.mp3",
+  "seconds": 50.769,
+  "loopStart": 0.25,
+  "loopEnd": 51.01923,
+  "bpm": 156,
+  "beatsPerBar": 11,
+  "swapBeats": [
+   0,
+   3,
+   6,
+   9
+  ],
+  "gain": 0.8
+ },
+ "match-frantic": {
+  "file": "match-frantic.mp3",
+  "seconds": 50.769,
+  "loopStart": 0.25,
+  "loopEnd": 51.01923,
+  "bpm": 156,
+  "beatsPerBar": 11,
+  "swapBeats": [
+   0,
+   3,
+   6,
+   9
+  ]
+ },
+ "match-clear": {
+  "file": "match-clear.mp3",
+  "seconds": 0.45
+ },
+ "match-roll": {
+  "file": "match-roll.mp3",
+  "seconds": 0.6
+ },
+ "match-bottle": {
+  "file": "match-bottle.mp3",
+  "seconds": 1.1
  }
 }

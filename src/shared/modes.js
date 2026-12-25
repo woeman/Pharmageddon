@@ -4,6 +4,7 @@ export const PAGES = [
   { id: 'fling', page: 'fling.html' },
   { id: 'swipe', page: 'swipe.html' },
   { id: 'garden', page: 'garden.html' },
+  { id: 'match', page: 'match.html' },
 ];
 
 /** Buttons to every other mode, as HTML for a title screen. */

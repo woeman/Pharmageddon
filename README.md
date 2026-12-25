@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-Four modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game) and Herbs & Spite (garden defence). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
+Five modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence) and Bitter Pill (match three). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
 
 ## Play it
 
@@ -38,6 +38,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Tap cones and bin chickens to get rid of them, and cured customers to sell them something extra.
 - After 25 cures, tap the golden capsule to dose everyone.
 - On a keyboard, 1 to 8 pick a herb, the arrow keys and Enter place it, 0 pulls one out and G uses the capsule.
+
+**Bitter Pill** is at <http://localhost:8000/match.html>.
+
+- Swipe a pill to swap it with the one beside it. Three or more in a line cures whoever on the steps needs that medicine.
+- The shop leans the way you swiped, and the pills roll that way to fill the gaps.
+- Lean left to roll VivaGlug bottles out of the front door. They bowl the zombies back down the steps.
+- Four in a line makes a tablet that clears the row or column you swipe it along. An L or a T makes a splash. Five makes a sugar pill that goes with anything.
+- A red arrow means that zombie climbs a step after your next move.
+- When the pestle is ready, press it, then tap a pill to clear every one like it. That doesn't use up a move.
+- On a keyboard, the arrow keys move, Enter picks up a pill, an arrow then swipes it, and G readies the pestle.
 
 ## Install it
 
@@ -76,6 +86,11 @@ After adding or changing game files, run `npm run offline` to update the list th
 | `src/modes/garden/sim.js` | Garden rules, with no drawing |
 | `src/modes/garden/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which nights are done |
 | `assets/garden` | Its woodblock paintings |
+| `src/modes/match/config.js` | Shifts, zombies' needs, the stockroom and every number worth tuning |
+| `src/modes/match/sim.js` | Match rules, with no drawing. A move returns the beats for the view to act out |
+| `src/modes/match/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
+| `assets/match` | Its stained glass paintings |
+| `src/shared/progress.js` | How far the player has come, and which of the hero's four looks to draw |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
