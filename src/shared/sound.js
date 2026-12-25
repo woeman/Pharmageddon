@@ -9,7 +9,7 @@ let ctx = null, out = null;
 let muted = false;
 let list = null;
 const buffers = {};
-let playing = null; // { name, source, gain, startedAt }
+let playing = null; // { name, source, gain, level, startedAt }
 let wanted = null;
 
 async function load(name) {
@@ -78,7 +78,7 @@ function shot(name, pitch) {
 
 function stopMusic(at, fade) {
   if (!playing) return;
-  playing.gain.gain.setValueAtTime(MUSIC_GAIN, at);
+  playing.gain.gain.setValueAtTime(playing.level, at);
   playing.gain.gain.linearRampToValueAtTime(0, at + fade);
   playing.source.stop(at + fade);
   playing = null;
@@ -87,9 +87,10 @@ function stopMusic(at, fade) {
 function startMusic(name) {
   const track = list[name], from = playing && list[playing.name];
   let at = ctx.currentTime + 0.02, offset = 0;
-  // Two versions of one song (same tempo and length) swap on a bar line.
+  // Two versions of one song (same tempo and length) swap on a bar line,
+  // or sooner if the track says so.
   if (from && from.bpm === track.bpm && from.seconds === track.seconds) {
-    const bar = (60 / track.bpm) * track.beatsPerBar;
+    const bar = (60 / track.bpm) * (track.swapBeats ?? track.beatsPerBar);
     const bars = Math.ceil((at - playing.startedAt) / bar);
     at = Math.max(at, playing.startedAt + bars * bar);
     offset = (bars * bar) % track.seconds;
@@ -101,10 +102,11 @@ function startMusic(name) {
   source.loop = true;
   source.loopStart = track.loopStart;
   source.loopEnd = track.loopEnd;
-  gain.gain.value = MUSIC_GAIN;
+  const level = MUSIC_GAIN * (track.gain ?? 1); // a track can ask to be quieter
+  gain.gain.value = level;
   source.connect(gain).connect(out);
   source.start(at, track.loopStart + offset);
-  playing = { name, source, gain, startedAt: at - offset };
+  playing = { name, source, gain, level, startedAt: at - offset };
 }
 
 function note(type, from, to, at, length, volume) {

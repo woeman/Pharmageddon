@@ -1,6 +1,7 @@
 {
- "version": 1,
+ "version": 6,
  "note": "Text and starting numbers for every mode. Replace {HERO} with the hero's name once chosen. Speeds, doses and payouts are first guesses to tune. The doc 'Pharmageddon world and jokes' is the readable version.",
+ "source_doc": "https://claude.ai/artifact/PKBfquVJZZokATHJePCtsz",
  "chain": {
   "name": "Dose & Sons",
   "tagline": "There are no sons."
@@ -527,6 +528,495 @@
   "game_over": [
    "You were overrun. They left a two-star review.",
    "The pharmacy has fallen. The loyalty points remain valid."
+  ]
+ },
+ "battler": {
+  "name": "Pecking Order",
+  "note": "Line meanings: win = the rival beats us, lose = we beat the rival, rematch = challenge after a loss, after = idle line once beaten. {PET}, {RIVAL} and {HERO} are filled in by the game. Ponyo's display name may change, so it appears only in his own entry.",
+  "rules": {
+   "attitudes": {
+    "brash": "steamrolls cute",
+    "cute": "melts sly",
+    "sly": "outsmarts brash"
+   },
+   "knocked_out": "Nobody is hurt. A worn-out pet goes on smoko",
+   "recruiting": "The pet signs the intern paperwork. No capturing",
+   "stakes": "The winner cures the queue of zombies outside"
+  },
+  "pets": [
+   {
+    "id": "ponyo",
+    "name": "Ponyo",
+    "species": "parrot",
+    "bio": "Ninety grams of menace who learned to talk at the pharmacy counter and means every word as a threat.",
+    "look": "Tiny, round, fluffy yellow parrot with pink wings and cheeks, a scruffy pink crest, one notched eyebrow feather, a hard stare and a small teal intern lanyard",
+    "signing_line": "SIGN HERE. AND HERE. AND HERE.",
+    "smoko_line": "BACK IN FIVE MINUTES.",
+    "enter_line": "NEXT PLEASE.",
+    "win_line": "HAVE A NICE DAY.",
+    "moves": {
+     "brash": {
+      "name": "Next Please",
+      "joke": "A screech that has emptied waiting rooms."
+     },
+     "sly": {
+      "name": "Repeat After Me",
+      "joke": "He says what you said, but worse."
+     },
+     "cute": {
+      "name": "Head Tilt",
+      "joke": "Forty-five degrees. Nobody has survived it."
+     },
+     "signature": {
+      "name": "Polly Pharmacy",
+      "joke": "Everything on the shelf, all at once."
+     }
+    }
+   },
+   {
+    "id": "possum",
+    "name": "Half Price",
+    "species": "brushtail possum",
+    "bio": "Lives in the Pill Barn ceiling and wears whatever sticker he slept on.",
+    "signing_line": "He signs, then eats the pen.",
+    "smoko_line": "Half Price has gone back up into the ceiling.",
+    "moves": {
+     "brash": {
+      "name": "Roof Party",
+      "joke": "3 am. Boots on."
+     },
+     "sly": {
+      "name": "Bin Audit",
+      "joke": "He knows what you threw out."
+     },
+     "cute": {
+      "name": "Biscuit Hands",
+      "joke": "Both paws. One biscuit. Devastating."
+     },
+     "signature": {
+      "name": "Everything Must Go",
+      "joke": "Including him, off the top shelf."
+     }
+    },
+    "tells": {
+     "brash": [
+      "He stamps on the roof tiles.",
+      "He puffs his tail up like a toilet brush."
+     ],
+     "sly": [
+      "He sniffs the lolly jar.",
+      "He checks which bins are out tonight."
+     ],
+     "cute": [
+      "He holds a biscuit in both hands.",
+      "His eyes go very, very round."
+     ],
+     "blank": "He is asleep. Possibly."
+    }
+   },
+   {
+    "id": "alpaca",
+    "name": "Breathe",
+    "species": "alpaca",
+    "bio": "Emotional support alpaca who has never supported anyone.",
+    "signing_line": "She hums the signature. Legal says it counts.",
+    "smoko_line": "Breathe has gone to find herself. She's behind the shed.",
+    "moves": {
+     "brash": {
+      "name": "Cleansing Spit",
+      "joke": "Fully organic. Locally sourced."
+     },
+     "sly": {
+      "name": "Passive Hum",
+      "joke": "She's fine. No, really. She's fine."
+     },
+     "cute": {
+      "name": "Topknot Bounce",
+      "joke": "It has its own rhythm. You will be hypnotised."
+     },
+     "signature": {
+      "name": "Total Alignment",
+      "joke": "Every chakra, one hoof."
+     }
+    },
+    "tells": {
+     "brash": [
+      "Her cheeks fill up. That can't be good.",
+      "Her ears go flat back."
+     ],
+     "sly": [
+      "She hums a single, pointed note.",
+      "She looks at you, then at your shoes."
+     ],
+     "cute": [
+      "Her topknot starts to wobble.",
+      "She leans in for a cuddle."
+     ],
+     "blank": "She is chewing. She has always been chewing."
+    },
+    "look": "Cream alpaca with a big fluffy topknot and a yoga headband"
+   },
+   {
+    "id": "tortoise",
+    "name": "Gladys",
+    "species": "tortoise",
+    "bio": "A hundred and four years old and still holding a grudge from the first forty.",
+    "signing_line": "Gladys has started signing. Please allow four to six weeks.",
+    "smoko_line": "Gladys has gone for a lie down. She was already lying down.",
+    "moves": {
+     "brash": {
+      "name": "Slow Release",
+      "joke": "Any minute now."
+     },
+     "sly": {
+      "name": "Shell Company",
+      "joke": "Entirely above board."
+     },
+     "cute": {
+      "name": "Little Cardigan",
+      "joke": "Beryl knitted it. Look at the buttons."
+     },
+     "signature": {
+      "name": "The Long Game",
+      "joke": "She started this move in 1971."
+     }
+    },
+    "tells": {
+     "brash": [
+      "She takes one whole step forward.",
+      "She lowers her head like a very slow bull."
+     ],
+     "sly": [
+      "She pulls her head in and chuckles.",
+      "She glances at the exit. She'll get there by Thursday."
+     ],
+     "cute": [
+      "She adjusts her cardigan.",
+      "She blinks, one eye at a time."
+     ],
+     "blank": "She hasn't moved. Has she moved?"
+    }
+   },
+   {
+    "id": "guineapig",
+    "name": "Beta",
+    "species": "guinea pig on a robot vacuum",
+    "bio": "Head of Growth. Has no idea he's on a robot vacuum.",
+    "signing_line": "Beta has accepted the terms and conditions without reading them.",
+    "smoko_line": "Beta has returned to his charging dock.",
+    "moves": {
+     "brash": {
+      "name": "Full Suction",
+      "joke": "Your shoelaces are gone."
+     },
+     "sly": {
+      "name": "Silent Update",
+      "joke": "Something has changed. Nobody will say what."
+     },
+     "cute": {
+      "name": "Popcorn Hop",
+      "joke": "A small jump of pure joy, at speed."
+     },
+     "signature": {
+      "name": "Series B",
+      "joke": "He just raised eleven million dollars."
+     }
+    },
+    "tells": {
+     "brash": [
+      "The vacuum revs.",
+      "He squeaks one long note, like a kettle."
+     ],
+     "sly": [
+      "The vacuum reverses, beeping.",
+      "A little light on the vacuum turns purple."
+     ],
+     "cute": [
+      "He does a tiny hop on the spot.",
+      "He wiggles his whole bottom."
+     ],
+     "blank": "The vacuum bumps gently into a wall."
+    }
+   },
+   {
+    "id": "frogmouth",
+    "name": "Graham",
+    "species": "tawny frogmouth",
+    "bio": "Works nights. Looks like a stick. Resents being called an owl.",
+    "signing_line": "Graham signs without breaking eye contact.",
+    "smoko_line": "Graham is pretending to be a branch. Please respect his privacy.",
+    "moves": {
+     "brash": {
+      "name": "Enormous Mouth",
+      "joke": "It just keeps opening."
+     },
+     "sly": {
+      "name": "I Am a Stick",
+      "joke": "He's behind you. He's the stick."
+     },
+     "cute": {
+      "name": "Fluffed Up",
+      "joke": "Now he's a ball. A cross ball."
+     },
+     "signature": {
+      "name": "The Night Shift",
+      "joke": "The lights go out. So do you."
+     }
+    },
+    "tells": {
+     "brash": [
+      "His mouth opens. And opens.",
+      "He clacks his beak twice."
+     ],
+     "sly": [
+      "He goes stiff and looks like a branch.",
+      "One eye closes. The other does not."
+     ],
+     "cute": [
+      "He fluffs up to twice his size.",
+      "He tucks his chin into his chest."
+     ],
+     "blank": "He stares through you, at 4 am."
+    }
+   },
+   {
+    "id": "cassowary",
+    "name": "Deborah",
+    "species": "cassowary",
+    "bio": "Chief Operating Officer. The only bird with her own legal team.",
+    "signing_line": "Deborah's lawyers have signed. She'll start Monday.",
+    "smoko_line": "Deborah is taking this meeting outside.",
+    "moves": {
+     "brash": {
+      "name": "Hostile Takeover",
+      "joke": "It's mostly legs."
+     },
+     "sly": {
+      "name": "Fine Print",
+      "joke": "You agreed to this on page ninety."
+     },
+     "cute": {
+      "name": "Blueberry Mood",
+      "joke": "She found one she liked. You're next."
+     },
+     "signature": {
+      "name": "Restructure",
+      "joke": "Everyone in this room has been let go."
+     }
+    },
+    "tells": {
+     "brash": [
+      "She scrapes one claw down the floor.",
+      "She stands up to her full height. It keeps going."
+     ],
+     "sly": [
+      "She tilts her head and reads your name badge.",
+      "She taps her claw, as if on a calculator."
+     ],
+     "cute": [
+      "She fluffs her neck and looks away, shyly.",
+      "She offers you a blueberry."
+     ],
+     "blank": "She checks her watch. She isn't wearing one."
+    }
+   }
+  ],
+  "rivals": [
+   {
+    "id": "bulk",
+    "name": "Dazza Brogan",
+    "age": 44,
+    "shop": "Pill Barn",
+    "location": "south-bank",
+    "pet": "possum",
+    "look": "Huge man in a bright orange polo covered in red price stickers, with a headset microphone and a foam pointing hand",
+    "personality": "Can only speak in advertisements. Deeply lonely since the escalator broke",
+    "lines": {
+     "greeting": "WELCOME TO PILL BARN. TROLLEYS ARE TWO DOLLARS.",
+     "challenge": "THIS WEEKEND ONLY, I AM GOING TO BEAT YOU.",
+     "win": "PRICES THIS LOW. FEELINGS THIS HIGH.",
+     "lose": "ALL STOCK MUST... mate, do you want to get a sausage?",
+     "rematch": "BACK BY POPULAR DEMAND. IT'S ME. I DEMANDED IT.",
+     "after": "You're alright. That's not a promotion. I just think it."
+    }
+   },
+   {
+    "id": "wellness",
+    "name": "Sage Moonwater",
+    "age": 38,
+    "shop": "Quartz & All",
+    "location": "west-end",
+    "pet": "alpaca",
+    "look": "Tall, in floor-length orange linen and eleven chunky crystal necklaces, with bare feet and a huge sun hat",
+    "personality": "Serene until money is mentioned. Still has forty crates of VivaGlug out the back",
+    "lines": {
+     "greeting": "I sensed you coming. Also, there's a bell.",
+     "challenge": "Your aura needs realigning. I'll use the alpaca.",
+     "win": "The universe provides. Card or cash?",
+     "lose": "I'm not upset. I'm charging you for the healing.",
+     "rematch": "Mercury is out of retrograde. You're not that lucky twice.",
+     "after": "I've forgiven you. It's forty dollars."
+    }
+   },
+   {
+    "id": "heritage",
+    "name": "Beryl Quill",
+    "age": 78,
+    "shop": "Quill's Chemist, est. 1971",
+    "location": "new-farm",
+    "pet": "tortoise",
+    "look": "Tiny, in a mint green cardigan, enormous white hair and pearls, sitting very upright on a folding chair",
+    "personality": "Trained the hero. Sweet, tiny and utterly ruthless. The only person he's afraid of",
+    "lines": {
+     "greeting": "Tuck your shirt in, dear.",
+     "challenge": "Sit down, pet. This won't take long.",
+     "win": "You rushed. You always rushed.",
+     "lose": "Well. About time. Now eat something.",
+     "rematch": "I went easy on you, dear. Gladys is awake now.",
+     "after": "I've told the ladies at bowls about you. Some of it was nice."
+    }
+   },
+   {
+    "id": "app",
+    "name": "Zara Vex",
+    "age": 29,
+    "shop": "Pingacillin",
+    "location": "city",
+    "pet": "guineapig",
+    "look": "Black turtleneck, electric blue scooter helmet she never takes off, and a phone in each hand",
+    "personality": "Runs a pharmacy app and has never met a customer. Alarmed to learn they have faces",
+    "lines": {
+     "greeting": "Hi! Please rate this hello.",
+     "challenge": "I'm disrupting you. Please hold still.",
+     "win": "Great growth. Whose growth? Mine.",
+     "lose": "We're pivoting to scarves.",
+     "rematch": "We've patched the losing.",
+     "after": "I met a customer today. They had a face. I've got so many questions."
+    }
+   },
+   {
+    "id": "night",
+    "name": "Nigel Thrupp",
+    "age": 47,
+    "shop": "Thrupp's All-Nighter",
+    "location": "valley",
+    "pet": "frogmouth",
+    "look": "Long, thin man in a purple dressing gown over a shirt and tie, with huge eye bags and a giant coffee",
+    "personality": "Hasn't slept since 2009. Has held a grudge since university, over a stapler. The hero has the stapler",
+    "lines": {
+     "greeting": "Is it Tuesday? Don't tell me.",
+     "challenge": "Well, well. The stapler thief.",
+     "win": "I shall be writing this in the newsletter.",
+     "lose": "I'd be furious if I could feel my face.",
+     "rematch": "Round two. Or nine. I've lost count, and also the feeling in my hands.",
+     "after": "Keep the stapler. No. Give it back. No. Keep it."
+    }
+   },
+   {
+    "id": "franchise",
+    "name": "Sterling Pestle-Smythe",
+    "age": 61,
+    "shop": "Pestle-Smythe, all 400 of them",
+    "location": "bridge",
+    "pet": "cassowary",
+    "look": "Broad man in a white suit with a crimson pocket square, silver hair swept into a perfect wave, and gold rings on every finger",
+    "personality": "Owns four hundred pharmacies and couldn't find one of them. The final rival",
+    "lines": {
+     "greeting": "And you are? No, don't tell me. I'll buy it.",
+     "challenge": "I own four hundred pharmacies. By lunch, four hundred and three.",
+     "win": "Someone frame this. Then invoice them for it.",
+     "lose": "You can't beat me. I own the bridge. ... Do I own the bridge?",
+     "rematch": "I've bought your last victory. I'd like another one.",
+     "after": "Three pharmacies, and you know everyone's name. How do you do it? Genuinely. How?"
+    }
+   }
+  ],
+  "final_rival": "franchise",
+  "lines": {
+   "start": [
+    "{RIVAL} wants a consultation!"
+   ],
+   "clash_won": [
+    "Clinically significant!",
+    "Maximum attitude!"
+   ],
+   "clash_lost": [
+    "No better than placebo."
+   ],
+   "clash_tie": [
+    "Matching attitudes. Awkward."
+   ],
+   "signature": [
+    "{PET} has stopped following the guidelines."
+   ],
+   "smoko": [
+    "{PET} has gone on smoko."
+   ],
+   "recruit": [
+    "{PET} has signed the intern paperwork. With a foot."
+   ],
+   "lost": [
+    "You were out-dispensed. The queue goes to {RIVAL}."
+   ],
+   "won": [
+    "The queue is yours. Take a number."
+   ],
+   "hero": [
+    "I don't train them. I supervise them.",
+    "This is a professional placement.",
+    "He weighs ninety grams. So does justice.",
+    "Again. With better posture."
+   ]
+  },
+  "bag": [
+   {
+    "medicine": "calmadownadol",
+    "effect": "Restores puff",
+    "side_effect": "{PET} lets the other side go first."
+   },
+   {
+    "medicine": "grrrglex",
+    "effect": "Shows the next attitude",
+    "side_effect": "{PET} now sounds like a smooth radio host."
+   },
+   {
+    "medicine": "placebolol",
+    "effect": "Does nothing, works one time in three",
+    "side_effect": "{PET} feels amazing. No reason."
+   },
+   {
+    "medicine": "factor5000",
+    "effect": "Blocks one lost clash",
+    "side_effect": "{PET} is white, shiny and hard to hold."
+   }
+  ]
+ },
+ "town": {
+  "signs": [
+   "Dose & Sons. There are no sons.",
+   "No thongs, no shirt, no pulse, no worries.",
+   "Ferry replaced by swimming.",
+   "Days since last bin chicken incident: 0",
+   "Mount Carpark Plaza: now 94% car park.",
+   "Lost: one left arm. Sentimental value.",
+   "Please do not feed the ibis. He has savings.",
+   "Caution: hill. This street regrets nothing.",
+   "Jacarandas are slippery when purple. So is the footpath.",
+   "Bus stop. Bus thinking about it.",
+   "Free parking, 3:00 to 3:04 am.",
+   "VivaGlug: feel alive again! (Read the label.)"
+  ],
+  "gossip": [
+   "I was a zombie for three days. Nobody at work noticed.",
+   "They say he owns three pharmacies. And that he irons his socks.",
+   "I bit my landlord. He's put the rent up.",
+   "Lovely man, that pharmacist. Never blinked once.",
+   "I came to in a brunch queue. I was next, too.",
+   "Have you met the sons? Nobody has.",
+   "The ibis has bought the unit above mine.",
+   "I can't look at a smashed avo now. Well. I can. I had two.",
+   "Humid, isn't it? I kept my arm on for most of it.",
+   "His coat was flapping. We were indoors."
   ]
  }
 }

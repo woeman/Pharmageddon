@@ -4,7 +4,7 @@ import { ZOMBIES } from '../../shared/zombies.js';
 import { loadArt } from '../../shared/sprites.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
-import { modeLinks, townLink } from '../../shared/modes.js';
+import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
@@ -109,6 +109,7 @@ function endScreen(won) {
       <dt>Longest streak</dt><dd>${game.bestCombo}</dd>
       <dt>Left over, banked for the business</dt><dd>$${game.till}</dd>
     </dl>
+    ${payLine(business, 'siege')}
     <button class="go" id="again">Open again</button>
     <button class="go quiet" id="home">Back to the title</button>
     ${townLink()}

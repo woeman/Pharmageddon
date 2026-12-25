@@ -1,0 +1,80 @@
+/* Only what differs from siege.css, which the page loads first. */
+:root { --ink: #0b1a2b; --plum: #12304a; --pink: #e2543a; --gold: #f2c14e; --teal: #7ff0dc; --paper: #f3e8cd; --shout: "Potta One", "Bangers", sans-serif; }
+#street { cursor: pointer; outline: none; }
+h1 { font-size: clamp(38px, 11.4vw, 59px); transform: none; }
+h2 { font-size: 32px; line-height: 1.1; }
+.go { font-size: 23px; border-radius: 4px; }
+.go.quiet { font-size: 17px; }
+.round, .cash, dd { font-family: var(--shout); }
+.money { font-size: 32px; color: #d9a6ff; }
+.money small { font-size: 15px; color: #d9a6ff; margin-top: 1px; }
+.shift { font-size: 17px; }
+.shift small { font-size: 16px; color: var(--gold); }
+.bar { background: #1d4a63; border-radius: 3px; }
+#hud { max-width: 62vh; }
+#hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 92px; background: linear-gradient(#0b1a2bd9, #0b1a2b00); z-index: -1; }
+#banner { font-size: clamp(24px, 4.2vh, 38px); line-height: 1.12; transform: scale(.8); }
+#banner.on { transform: none; }
+#panel.dim { background: #0b1a2be0; }
+.title { --poster: url(../../../assets/garden/poster-1.webp); }
+.title.look-2 { --poster: url(../../../assets/garden/poster-2.webp); }
+.title.look-3 { --poster: url(../../../assets/garden/poster-3.webp); }
+.title.look-4 { --poster: url(../../../assets/garden/poster-4.webp); }
+.title { background: linear-gradient(#0b1a2b00 34%, #0b1a2bf0 72%), var(--plum) var(--poster) 50% 12% / cover no-repeat; }
+.title .card { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+h1 + h2 { font-size: 25px; }
+@media (min-width: 700px) { .title { background: linear-gradient(#0b1a2b00 34%, #0b1a2bf0 72%), var(--poster) 50% 12% / auto 128% no-repeat, url(../../../assets/garden/sky.webp) 50% 0 / cover; } }
+@media (min-width: 700px) and (max-height: 519px) { .title { background-position: 0 0, 6% 12%, 50% 0; background-size: auto, auto 175%, cover; } .title .card { margin: auto 4% auto auto; width: 480px; background: #0b1a2bd0; } .title h1 { font-size: 52px; } }
+
+#tray { position: fixed; bottom: 0; left: 0; right: 0; width: min(100%, 62vh); margin: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #0b1a2b; border-top: 3px solid #29586b; touch-action: none; }
+#tray:empty { min-height: 158px; visibility: hidden; }
+.seed { position: relative; width: calc((100% - 20px) / 5); height: clamp(54px, 8.2vh, 74px); border: 2.5px solid #29586b; border-radius: 4px; background: var(--paper); color: var(--ink); padding: 0; overflow: hidden; touch-action: none; }
+.seed img { position: absolute; left: 50%; top: 3px; height: 66%; max-width: 92%; transform: translateX(-50%); object-fit: contain; pointer-events: none; }
+.seed b { position: absolute; left: 0; right: 0; bottom: 0; font: 14px/1.35 var(--shout); background: #d5b9ea; }
+.seed.tool b { background: #c9bfa6; font-size: 13px; }
+.seed i { position: absolute; inset: 0 0 auto; height: 0; background: #0b1a2bb8; pointer-events: none; }
+.seed.poor img { opacity: .45; }
+.seed.poor b { background: #8f8a86; }
+.seed.on { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); z-index: 1; }
+.seed.new { animation: beckon .7s 6 alternate; }
+@keyframes beckon { to { box-shadow: 0 0 0 5px var(--teal); } }
+
+#yard { position: fixed; height: 62px; pointer-events: none; display: flex; justify-content: flex-end; gap: 10px; }
+#yard button { pointer-events: auto; position: relative; width: 62px; height: 62px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: #1d4a63; overflow: hidden; }
+#yard button i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--gold); }
+#yard button img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+#sione { background: var(--paper) !important; }
+#sione img { object-fit: cover !important; object-position: 50% 0; }
+#sione span { position: absolute; left: 0; right: 0; bottom: 3px; font: 12px/1.2 var(--shout); color: var(--ink); background: #f3e8cddd; }
+#sione i { background: #0b1a2bb8 !important; bottom: auto !important; top: 0; }
+#sione.on { box-shadow: 0 0 0 4px var(--gold); }
+#golden:not(:disabled) { animation: throb .6s infinite alternate; }
+
+.nights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 14px 0 4px; }
+.night { aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); font: 24px/1 var(--shout); padding: 0; display: grid; place-content: center; justify-items: center; }
+.night small { font: 700 12px/1.2 Barlow, sans-serif; }
+.night.done { background: var(--gold); }
+.night.clean { box-shadow: 0 0 0 4px var(--teal); }
+.night:disabled { background: #29586b; color: #0b1a2b; cursor: default; }
+.night.long { grid-column: span 2; aspect-ratio: auto; border-radius: 40px; font-size: 18px; }
+.meet { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; margin: 14px 0; padding: 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); }
+.meet img { width: 92px; height: 92px; object-fit: contain; }
+.meet.look { grid-template-columns: 116px 1fr; background: linear-gradient(120deg, #1d4a63, #12303f); border-color: var(--gold); color: var(--paper); }
+.meet.look img { width: 116px; height: 156px; }
+.meet b { font: 22px/1.1 var(--shout); }
+.meet p { margin: 3px 0 0; line-height: 1.3; }
+.ware { border-width: 3px; border-radius: 4px; }
+.ware b { font-size: 17px; } .ware em { font-size: 17px; color: #a5331f; font-style: normal; }
+.ware:disabled { background: #8d9a98; }
+dd { font-size: 20px; }
+@media (max-height: 640px) { h2 { font-size: 26px; } #yard, #yard button { height: 50px; } #yard button { width: 50px; } .go { min-height: 48px; font-size: 20px; margin-top: 9px; } }
+@media (min-width: 700px) { .nights { grid-template-columns: repeat(6, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .seed.new, #golden:not(:disabled) { animation: none; } }
+@media (orientation: landscape) and (max-height: 519px) {
+  #tray { top: 0; right: auto; width: 132px; margin: 0; align-content: center; padding: 6px 6px 6px calc(6px + env(safe-area-inset-left)); box-sizing: content-box; border-top: 0; border-right: 3px solid #29586b; }
+  #tray:empty { min-height: 0; }
+  .seed { width: 62px; height: calc((100vh - 40px) / 5); }
+  #hud { left: 140px; max-width: 150vh; padding-top: 6px; }
+  #hud::before { height: 66px; }
+  .money { font-size: 25px; } .money small { margin-top: -4px; }
+}

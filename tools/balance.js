@@ -54,7 +54,7 @@ export const PLAYERS = {
   sharp: { taps: 4.5, accuracy: 0.97, focus: 0.9 },
 };
 
-if (process.argv[1]?.endsWith('balance.js')) {
+if (globalThis.process?.argv[1]?.endsWith('balance.js')) {
   for (const [name, player] of Object.entries(PLAYERS)) {
     const runs = Array.from({ length: 200 }, (_, i) => play(player, i + 1));
     const avg = (f) => (runs.reduce((n, r) => n + f(r), 0) / runs.length).toFixed(1);

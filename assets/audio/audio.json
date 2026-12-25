@@ -110,5 +110,40 @@
  "shoo": {
   "file": "shoo.mp3",
   "seconds": 0.45
+ },
+ "garden-calm": {
+  "file": "garden-calm.mp3",
+  "seconds": 53.333,
+  "loopStart": 0.25,
+  "loopEnd": 53.58333,
+  "bpm": 126,
+  "beatsPerBar": 7,
+  "gain": 0.75
+ },
+ "garden-frantic": {
+  "file": "garden-frantic.mp3",
+  "seconds": 53.333,
+  "loopStart": 0.25,
+  "loopEnd": 53.58333,
+  "bpm": 126,
+  "beatsPerBar": 7
+ },
+ "town": {
+  "file": "town.mp3",
+  "seconds": 87.273,
+  "loopStart": 0.25,
+  "loopEnd": 87.52273,
+  "bpm": 88,
+  "beatsPerBar": 4,
+  "swapBeats": 1
+ },
+ "town-indoors": {
+  "file": "town-indoors.mp3",
+  "seconds": 87.273,
+  "loopStart": 0.25,
+  "loopEnd": 87.52273,
+  "bpm": 88,
+  "beatsPerBar": 4,
+  "swapBeats": 1
  }
 }
