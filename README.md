@@ -103,7 +103,7 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/swipe/sim.js` | Swipe rules, with no drawing |
 | `src/modes/swipe/player.js` | A pretend player, for the title screen and the balance tool |
 | `src/modes/swipe/view.js`, `main.js` | Drawing, screens and input. The look is `siege.css` plus `swipe.css` |
-| `assets/swipe`, `assets/audio/CREDITS-swipe.md` | Its paintings, and the credits for its music |
+| `assets/swipe` | Its paintings |
 | `src/modes/fling/config.js` | Boats, medicines and every number worth tuning |
 | `src/modes/fling/sim.js` | Fling rules: floating, fizzing, foam and curing, with no drawing |
 | `src/modes/fling/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which boats are cleared |

@@ -20,7 +20,7 @@ try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['dose', 'cure', 'sale', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'siege-calm', 'boss'];
+sound.names = ['dose', 'cure', 'sale', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'fling', 'boss'];
 loadFlingArt();
 const world = await loadWorld();
 const mode = world.mode('fling');
@@ -252,7 +252,7 @@ addEventListener('resize', view.resize);
 // ---- Loop ---------------------------------------------------------------
 let groanIn = 3;
 function soundtrack(dt) {
-  sound.music(game && !paused ? (LEVELS[index].id === 'agm' ? 'boss' : 'siege-calm') : null);
+  sound.music(game && !paused ? (LEVELS[index].id === 'agm' ? 'boss' : 'fling') : null);
   if (game?.phase === 'play' && (groanIn -= dt) <= 0) {
     groanIn = 4 + Math.random() * 5;
     sound.play(GROANS[Math.floor(Math.random() * GROANS.length)], Math.random() * 4 - 2);
