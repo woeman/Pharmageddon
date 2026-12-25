@@ -4,6 +4,7 @@
 import { feel } from '../shared/epic.js';
 import { GESTURES, isGesture } from '../shared/gesture.js';
 import { sound } from '../shared/sound.js';
+import { paintAhead } from '../shared/style.js';
 import { voice } from '../shared/voice.js';
 import { backdrop } from './cast.js';
 import { pictureFor, pose } from './figure.js';
@@ -184,7 +185,9 @@ export function playScene(beats, { cast, stage = 1, heading = null, holds = () =
 
   // Fetch the pictures ahead of time, so nobody pops in late.
   const wanted = (list) => list.flatMap((b) => (Array.isArray(b) ? [pictureFor(b[0], stage, readLine(b).gesture)?.url] : [b.bg && backdrop(b.bg, innerHeight > innerWidth), ...wanted((b.options ?? []).flatMap((o) => o[2]))])).filter(Boolean);
-  const early = [...new Set(wanted(queue))].map((src) => { const i = new Image(); i.src = src; i.decode?.().catch(() => {}); return i; });
+  const pictures = [...new Set(wanted(queue))];
+  paintAhead(pictures);
+  const early = pictures.map((src) => { const i = new Image(); i.src = src; i.decode?.().catch(() => {}); return i; });
   after.then(() => { early.length = 0; });
   if (queue[0]?.bg) goTo(queue[0].bg);
   if (heading) { say.hidden = true; letter(heading.title, heading.sub, heading.paper); ready = true; sound.play('epic-heavy'); } else next();

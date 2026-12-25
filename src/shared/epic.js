@@ -2,6 +2,7 @@
 // kicks, streak milestones, the calmer setting, and the hero's super move,
 // Maximum Daily Dose. Drawing stays with each mode, so each keeps its own style.
 import { sound } from './sound.js';
+import { paintAhead, styleButton } from './style.js';
 import { voice } from './voice.js';
 
 let storage = null;
@@ -25,8 +26,9 @@ export const feel = {
   get calm() { const v = read(CALM) ?? chosen; return v === null ? Boolean(device?.matches) : v === '1'; },
   set calm(on) { chosen = on ? '1' : '0'; write(CALM, chosen); dress(); },
   label: () => (feel.calm ? 'Effects are calm' : 'Effects are epic'),
-  /** For a pause screen: put button() in its HTML, and toggle as its action. */
-  button: (kind = 'go quiet') => `<button class="${kind}" id="feel">${feel.label()}</button>`,
+  /** For a pause screen: put button() in its HTML, and toggle as its action. The art style comes with it. */
+  button: (kind = 'go quiet') => `${feel.only(kind)}${styleButton(kind)}`,
+  only: (kind) => `<button class="${kind}" id="feel">${feel.label()}</button>`,
   toggle() { feel.calm = !feel.calm; const b = document.getElementById('feel'); if (b) b.textContent = feel.label(); },
 };
 let chosen = null; // for when saving is blocked
@@ -155,7 +157,7 @@ export function createLegend({ id, worth, image, line, live, can = () => true, s
     button.classList.toggle('full', full());
     dose.style.transform = `translateY(${(1 - state.charge) * 41}px)`;
     button.setAttribute('aria-label', full() ? `${LEGEND_NAME} is ready. Press U` : `${LEGEND_NAME}: ${ready() ? 'nobody to cure yet' : `${Math.floor(state.charge * 100)} percent${spent ? ', ready again next game' : ''}`}`);
-    if (ready() && !picture) { picture = new Image(); picture.src = image(); } // so it is there when it is needed
+    if (ready() && !picture) { picture = new Image(); picture.src = image(); paintAhead([picture.src]); } // so it is there when it is needed
   }
 
   async function use() {

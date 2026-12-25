@@ -175,6 +175,7 @@ export function createView(canvas, { atlas, trees }) {
     const wantX = Math.max(0, Math.min(WORLD.w - view.w, hero.x - (view.w >> 1))), wantY = Math.max(0, Math.min(WORLD.h - view.h, hero.y - 26 - (view.h >> 1))); // whole halves, or he shivers against the street
     view.x = view.w >= WORLD.w ? (WORLD.w - view.w) / 2 : snap(wantX);
     view.y = view.h >= WORLD.h ? (WORLD.h - view.h) / 2 : snap(wantY);
+    canvas.camera = { x: view.x * view.css, y: view.y * view.css }; // for an art style, so its marks travel with the picture
 
     paint.water(ctx, view, drift);
     for (let cy = Math.floor(view.y / CHUNK); cy * CHUNK < view.y + view.h; cy++) for (let cx = Math.floor(view.x / CHUNK); cx * CHUNK < view.x + view.w; cx++) {

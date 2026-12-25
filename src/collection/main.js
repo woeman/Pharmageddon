@@ -7,6 +7,7 @@ import { heroStage } from '../shared/progress.js';
 import { pageFor } from '../shared/pages.js';
 import { openRoster } from '../shared/roster.js';
 import { sound } from '../shared/sound.js';
+import { inStyle } from '../shared/style.js';
 import { loadWorld } from '../shared/world.js';
 import { openTown } from '../town/save.js';
 import { GRADES, gradeOf, PETS } from '../modes/battle/config.js';
@@ -96,7 +97,7 @@ async function tryOn(id, noisy = true) {
   tag();
   const mine = ++drawing;
   let next = await mirror.wearing(picture(id)).catch(() => null);
-  if (next) { next.setAttribute('role', 'img'); next.setAttribute('aria-label', `The pharmacist wearing ${OUTFITS[id].name}`); } else { next = new Image(720, 1080); next.src = portrait(id); next.alt = `The pharmacist wearing ${OUTFITS[id].name}`; await next.decode().catch(() => {}); }
+  if (next) { next = inStyle(next); next.setAttribute('role', 'img'); next.setAttribute('aria-label', `The pharmacist wearing ${OUTFITS[id].name}`); } else { next = new Image(720, 1080); next.src = portrait(id); next.alt = `The pharmacist wearing ${OUTFITS[id].name}`; await next.decode().catch(() => {}); }
   if (mine !== drawing || part !== 'outfits' || !$('stage')) return; // moved on while it loaded
   hang(next, noisy ? way : 0);
   for (const n of [1, line.length - 1]) new Image().src = portrait(line[(line.indexOf(id) + n) % line.length]); // so the next swipe is instant

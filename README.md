@@ -13,6 +13,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD, and hold Shift to sprint.
 - The big button (or space) does whatever it says: cure, talk, read, go in or play.
 - Games (or G) starts any open game from wherever you are. Map (or M) walks you to a place.
+- Art style, on every title and pause screen and under Style in town, goes over the whole game at once: Hanji Ink, Blue Willow China (both calm), Old Apothecary or Corner Store Riso. Original puts each game back in its own look.
 - Style (or L) repaints the whole town. Golden Hour and Neon After Dark are the epic ones. Watercolour Morning, Moonlit Woodblock and Paper Cut-Outs are calmer.
 - Cure the zombies around an intern to rescue them. Six rival pharmacy owners are about town.
 - Every game is a job. Finishing one adds to what the three pharmacies earn, and a good game adds an hour's trade to the till they share. Empty it at any of them.
@@ -183,6 +184,7 @@ To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to
 | `src/town/layout.js` | The map: buildings, doors, people and signs |
 | `src/town/terrain.js`, `walk.js`, `folk.js`, `save.js` | Ground, routes, zombies about town and the town's save, with no drawing |
 | `src/town/ground.js`, `view.js`, `talk.js`, `main.js` | Drawing, conversations, screens and input |
+| `src/shared/style.js`, `styles/` | Styles over the whole game, drawn on the graphics chip. `styles/README.md` says how to add one |
 | `src/town/looks.js`, `looks/`, `land.js` | The five art styles, and the smooth ground shapes four of them share. `looks/README.md` lists what a style is made of |
 | `assets/town`, `assets/town/looks/<style>` | The pixel art, then each other style's pictures. Installed copies save a style the first time it is used |
 | `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |

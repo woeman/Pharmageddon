@@ -484,6 +484,7 @@ export function createView(canvas, { look = 1 } = {}) {
     open += ((s.tuck ? 0 : 1) - open) * Math.min(1, dt * 16); foldness += ((s.fold > 0 ? 1 : 0) - foldness) * Math.min(1, dt * 14); stride += v * dt * 1.5;
 
     g.setTransform(dots, 0, 0, dots, 0, 0);
+    canvas.camera = { x: camX * scale, y: -camY * scale }; // for an art style, so its marks travel with the picture
     g.save(); impact.camera(g, W, H);
     backdrop(s); if (beat) { sheets(s); greatCoat(s); }
     scenery(s); flowers(dt); folk(s); balloon(s); streamers(s);

@@ -1,6 +1,7 @@
 // Everything that moves on the stage of Pecking Order: the pets, their owners,
 // the queue outside, the timing ring, cut-ins and the stitching when things land.
 import { feel, impact } from '../../shared/epic.js';
+import { paintAhead } from '../../shared/style.js';
 import { voice } from '../../shared/voice.js';
 import { PETS } from './config.js';
 
@@ -29,11 +30,12 @@ export function mug(id, pose, left = false) {
 const loaded = {};
 /** Fetch pictures before they are needed, so nobody pops in late. */
 export function preload(names) {
-  return Promise.all(names.map((n) => (loaded[n] ??= new Promise((done) => {
+  const painted = paintAhead(names.map((n) => new URL(`${n}.webp`, ART).href));
+  return Promise.all([painted, ...names.map((n) => (loaded[n] ??= new Promise((done) => {
     const img = new Image();
     img.onload = img.onerror = () => (img.decode ? img.decode().catch(() => {}).then(done) : done());
     img.src = new URL(`${n}.webp`, ART);
-  }))));
+  })))]);
 }
 export const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
@@ -42,6 +44,7 @@ export function createView() {
   const game = $('game'), els = { us: $('us'), them: $('them') };
   const who = { us: null, them: null };
   const canvas = $('threads'), stage = $('stage'), c = canvas.getContext('2d');
+  canvas.dataset.blank = ''; // nothing on it, so an art style can rest
   let look = 1;
 
   // ---- Pets ---------------------------------------------------------------
@@ -319,7 +322,8 @@ export function createView() {
     const { x, y, zoom } = impact.kick;
     if (x || y || zoom !== 1) { stage.style.transform = `translate(${x * 9}px, ${y * 9}px) scale(${zoom + Math.hypot(x, y) * 0.03})`; moved = true; } else if (moved) { stage.style.transform = ''; moved = false; }
     dt *= rate;
-    if (!bits.length && !sewn.length) { if (!blank) c.clearRect(0, 0, canvas.width, canvas.height); blank = true; return; }
+    if (!bits.length && !sewn.length) { if (!blank) { c.clearRect(0, 0, canvas.width, canvas.height); canvas.dataset.blank = ''; } blank = true; return; }
+    if (blank) delete canvas.dataset.blank;
     blank = false;
     const w = canvas.width, h = canvas.height;
     c.clearRect(0, 0, w, h);

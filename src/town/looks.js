@@ -7,6 +7,8 @@ export const LOOKS = [
   { id: 'paper', name: 'Paper Cut-Outs', blurb: 'Plain shapes, soft shadows, safe scissors.', calm: true },
   { id: 'neon', name: 'Neon After Dark', blurb: 'Every light in Brisbane at once. Sunglasses advised.', calm: false },
 ];
+/** The look that a style over the whole game is drawn from. */
+export const BASE = 'paper';
 export const lookFor = (id) => LOOKS.find((l) => l.id === id) ?? LOOKS[0];
 /** Where a look keeps its pictures. */
 export const folder = (id) => (id === 'pixel' ? 'assets/town' : `assets/town/looks/${id}`);

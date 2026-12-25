@@ -1,0 +1,25 @@
+/* The art style picker looks the same whatever style is on. Only .styles is here. */
+.styles {
+  width: min(100vw - 20px, 760px); max-width: none; max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto; padding: 0 14px 14px; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  border: 0; border-radius: 14px; background: #f7f5f0; color: #1d1b22; text-align: left; text-shadow: none; user-select: none; -webkit-user-select: none;
+  font: 500 16px/1.3 Barlow, system-ui, sans-serif;
+}
+.styles::backdrop { background: #0f0d14cc; }
+.styles * { box-sizing: border-box; font-family: inherit; }
+.styles header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -14px; padding: 8px 8px 4px 14px; background: #f7f5f0; }
+.styles h2 { margin: 0; color: inherit; font: 700 24px/1.1 Barlow, system-ui, sans-serif; letter-spacing: 0; text-shadow: none; -webkit-text-stroke: 0; filter: none; transform: none; }
+.styles p { margin: 0 0 12px; color: inherit; font-size: 16px; }
+.styles .shut { width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
+.styles .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.styles [data-wear] { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-content: start; padding: 6px 6px 10px; border: 2px solid #1d1b2233; border-radius: 10px; background: #fff; color: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.styles [data-wear] img { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 6px; }
+.styles [data-wear] b { padding-left: 4px; font-size: 18px; line-height: 1.2; }
+.styles [data-wear] em { align-self: start; padding: 2px 8px; border-radius: 5px; background: #1d1b2214; font-size: 14px; font-style: normal; font-weight: 700; }
+.styles [data-wear] span { grid-column: 1 / -1; padding: 0 4px; font-size: 15px; }
+.styles [aria-pressed="true"] { border-color: #0a7d74; }
+.styles [aria-pressed="true"] em { background: #0a7d74; color: #fff; }
+.styles button:focus-visible { outline: 3px solid #c2356b; outline-offset: 2px; }
+.styles button:disabled { opacity: .5; cursor: default; }
+.styles.busy .all { cursor: progress; }
+@media (max-width: 480px) { .styles .all { grid-template-columns: 1fr 1fr; } }
