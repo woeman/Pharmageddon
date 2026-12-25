@@ -938,6 +938,141 @@
      ],
      "blank": "She checks her watch. She isn't wearing one."
     }
+   },
+   {
+    "id": "quokka",
+    "name": "Generic",
+    "species": "quokka",
+    "bio": "The same quokka as the famous one, at a third of the price. Same smile. Different box.",
+    "look": "Small quokka with a permanent huge smile, a plain white T-shirt with no words and a teal lanyard",
+    "signing_line": "Generic signs. It is legally identical to a signature.",
+    "smoko_line": "Generic has gone on break. He is still smiling. It is worse.",
+    "moves": {
+     "brash": {
+      "name": "Bioequivalent",
+      "joke": "Hits just as hard. Costs less."
+     },
+     "sly": {
+      "name": "Same Active Ingredient",
+      "joke": "You will not be able to prove a thing."
+     },
+     "cute": {
+      "name": "The Smile",
+      "joke": "It does not have an off switch."
+     },
+     "signature": {
+      "name": "Brand Substitution",
+      "joke": "You asked for the other one. You got him."
+     }
+    }
+   },
+   {
+    "id": "platypus",
+    "name": "Bulk Bill",
+    "species": "platypus",
+    "bio": "Nobody can find the box he goes in on the form, so he brought his own clipboard.",
+    "look": "Platypus with a glossy broad bill, teal visor, clipboard under one arm and a tail like a paddle",
+    "signing_line": "Bulk Bill signs for everyone. No out-of-pocket cost.",
+    "smoko_line": "Bulk Bill has gone back to the creek. His paperwork is up to date.",
+    "moves": {
+     "brash": {
+      "name": "Paddle Slap",
+      "joke": "The tail is also a clipboard."
+     },
+     "sly": {
+      "name": "Item Number",
+      "joke": "He found one that covers this."
+     },
+     "cute": {
+      "name": "Beg Your Pardon",
+      "joke": "A mammal? An egg? In front of everyone?"
+     },
+     "signature": {
+      "name": "No Gap",
+      "joke": "He fills it. With himself."
+     }
+    }
+   },
+   {
+    "id": "echidna",
+    "name": "Sharps",
+    "species": "echidna",
+    "bio": "Needle safety officer. Has never once been hugged at a staff party.",
+    "look": "Round spiky echidna with a long snout and a plain yellow tub worn as a tiny backpack",
+    "signing_line": "Sharps signs. The pen will need to be disposed of properly.",
+    "smoko_line": "Sharps has dug a hole in the car park and is sitting in it.",
+    "moves": {
+     "brash": {
+      "name": "Small Scratch",
+      "joke": "He says that every time."
+     },
+     "sly": {
+      "name": "Dig In",
+      "joke": "He was never here. There is only a hole."
+     },
+     "cute": {
+      "name": "Group Hug",
+      "joke": "Nobody has ever said yes."
+     },
+     "signature": {
+      "name": "Dispose Thoughtfully",
+      "joke": "All of them. In one go."
+     }
+    }
+   },
+   {
+    "id": "wombat",
+    "name": "Sickie",
+    "species": "wombat",
+    "bio": "Has called in sick every Monday since 2019. Perfectly well. Built like a bar fridge.",
+    "look": "Huge square sleepy wombat with a thermometer in his mouth, a scarf and a teal lanyard",
+    "signing_line": "Sickie signs with a cough. It is a very good cough.",
+    "smoko_line": "Sickie has produced a certificate. It is in his own handwriting.",
+    "moves": {
+     "brash": {
+      "name": "Bar Fridge",
+      "joke": "Forty kilos, low to the ground."
+     },
+     "sly": {
+      "name": "Doctor’s Note",
+      "joke": "Signed by a Dr Wombat."
+     },
+     "cute": {
+      "name": "Weak Little Cough",
+      "joke": "You will be bringing him soup."
+     },
+     "signature": {
+      "name": "Long Weekend",
+      "joke": "Nobody hears from him until Tuesday."
+     }
+    }
+   },
+   {
+    "id": "bluetongue",
+    "name": "Say Aah",
+    "species": "blue-tongue lizard",
+    "bio": "Came in for a check-up and started giving them. The tongue is meant to be that colour.",
+    "look": "Stubby banded lizard with a head-mirror and an enormous bright blue tongue",
+    "signing_line": "Say Aah signs. With the tongue. You may keep the pen.",
+    "smoko_line": "Say Aah has found a warm brick and will not be taking calls.",
+    "moves": {
+     "brash": {
+      "name": "Open Wide",
+      "joke": "He goes first."
+     },
+     "sly": {
+      "name": "Hmm, Interesting",
+      "joke": "He writes something down and will not say what."
+     },
+     "cute": {
+      "name": "Sunny Spot",
+      "joke": "He has saved you a bit of the brick."
+     },
+     "signature": {
+      "name": "Second Opinion",
+      "joke": "It is also blue."
+     }
+    }
    }
   ],
   "rivals": [

@@ -2,13 +2,12 @@
 // more epic the hero looks: every mode can ask heroStage() which of his four
 // looks to draw. The score only ever adds up things already saved.
 import { openBusiness } from './economy.js';
+import { readSave } from './saves.js';
+
+export { readSave };
 
 const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1', FLING = 'pharmageddon.fling.v1', GARDEN = 'pharmageddon.garden.v1', MATCH = 'pharmageddon.match.v1', TOWER = 'pharmageddon.tower.v1', STEALTH = 'pharmageddon.stealth.v1', LEAGUE = 'pharmageddon.league.v1', RUNNER = 'pharmageddon.runner.v1', PLATFORM = 'pharmageddon.platform.v1', GLIDE = 'pharmageddon.glide.v1';
 export const STAGES = [0, 8, 22, 42]; // reputation needed for each look
-
-export function readSave(storage, key) {
-  try { const saved = JSON.parse(storage?.getItem(key) ?? 'null'); return saved && typeof saved === 'object' ? saved : {}; } catch { return {}; }
-}
 
 /** Names of the interns on staff, whether the town or a game rescued them. */
 export function staff(storage) {

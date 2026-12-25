@@ -2,6 +2,8 @@
 // then banks them in the business. Every mode is also a job that lifts the three
 // pharmacies' income, which fills one shared till that is emptied in town.
 
+import { noteGame, noteStreet } from './diary.js';
+
 const KEY = 'pharmageddon.business.v1';
 const FRESH = { cash: 0, cures: 0, best: {}, tillFrom: null, shifts: 0 };
 const HOUR = 3600e3;
@@ -124,6 +126,7 @@ export function openBusiness(storage) {
       data.cash += Math.round(cash);
       data.cures += cures;
       save();
+      noteStreet(storage, cures);
     },
     /** Bank a finished run. This is all a mode has to do to join the shared
      *  income. Returns true if it beat the mode's best takings. */
@@ -138,6 +141,7 @@ export function openBusiness(storage) {
       const aim = Math.max(FULL_HOUR, goodDay(mode) / 6, (data.best[mode] ?? 0) / 2);
       data.shifts = Math.min(HOURS_KEPT, data.shifts + Math.min(1, amount(takings) / aim));
       save();
+      noteGame(storage, mode, { cures, takings });
       return record;
     },
     spend(amount) {

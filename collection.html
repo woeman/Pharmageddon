@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: The Staff Room</title>
+<meta name="claude:search" content="The Staff Room of Pharmageddon, a cheeky zombie arcade game set in Brisbane. A daily challenge written as three pharmacy scripts, a dressing room of twenty outfits for a manga hero pharmacist, twelve pet animal interns with ID badges, and a glass cabinet of bronze, silver and gold trophies.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/collection/collection.css">
+<!-- Made by npm run offline -->
+<link rel="preload" href="data/world.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="src/modes/battle/config.js">
+<link rel="modulepreload" href="src/shared/collection.js">
+<link rel="modulepreload" href="src/shared/diary.js">
+<link rel="modulepreload" href="src/shared/economy.js">
+<link rel="modulepreload" href="src/shared/epic.js">
+<link rel="modulepreload" href="src/shared/gifts.js">
+<link rel="modulepreload" href="src/shared/pages.js">
+<link rel="modulepreload" href="src/shared/prizes.js">
+<link rel="modulepreload" href="src/shared/progress.js">
+<link rel="modulepreload" href="src/shared/roster.js">
+<link rel="modulepreload" href="src/shared/saves.js">
+<link rel="modulepreload" href="src/shared/sound.js">
+<link rel="modulepreload" href="src/shared/world.js">
+<link rel="modulepreload" href="src/town/looks.js">
+<link rel="modulepreload" href="src/town/save.js">
+</head>
+<body>
+<header>
+  <a id="out" href="./" aria-label="Back to town">‹ Town</a>
+  <h1>The Staff Room</h1>
+  <span id="cash" aria-label="Money in the bank"></span>
+</header>
+<main id="room" tabindex="-1"></main>
+<nav id="doors" aria-label="Parts of the staff room"></nav>
+<p id="news" role="status"></p>
+<script type="module" src="src/collection/main.js"></script>
+</body>
+</html>

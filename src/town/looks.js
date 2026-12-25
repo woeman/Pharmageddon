@@ -30,15 +30,15 @@ function forget(keep) { for (const path of kept.keys()) if (!path.startsWith(`${
 /** Fetch everything a look needs before it goes on. */
 export async function loadLook(id, { atlas, trees, calm }) {
   const at = folder(id), own = id !== 'pixel';
-  const [brush, things, folk, faces, ground, sheet] = await Promise.all([
-    import(`./looks/${id}.js`), picture(`${at}/things`), picture(`${at}/folk`), picture(`${at}/faces`),
+  const [brush, things, folk, faces, pets, ground, sheet] = await Promise.all([
+    import(`./looks/${id}.js`), picture(`${at}/things`), picture(`${at}/folk`), picture(`${at}/faces`), picture(`${at}/pets`),
     own ? null : picture(`${at}/ground`), own ? fetch(url(`${at}/sheet.json`)).then((r) => { if (!r.ok) throw new Error(`Could not load ${id}`); return r.json(); }) : null,
   ]);
   // Only a sprite this look has no picture of needs the first look's sheet.
   const plain = own && Object.keys(atlas.things).every((name) => sheet.things[name]) ? null : await picture('assets/town/things');
   forget(at);
   return {
-    id, plain, things, folk, faces,
+    id, plain, things, folk, faces, pets,
     res: sheet?.res ?? 1, pad: sheet?.pad ?? 0, spots: sheet?.things ?? atlas.things,
     paint: brush.create({ atlas, trees, calm, pictures: { ground } }),
   };
