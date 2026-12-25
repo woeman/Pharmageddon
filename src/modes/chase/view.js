@@ -447,6 +447,9 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     get ready() { return art.ready; },
     /** Metres across the path for each pixel dragged. */
     get reach() { return back / lens; },
+    /** The spot across the path that this part of the screen points to. The camera
+     *  goes 0.62 of the way with him, so allow for that. */
+    under: (px) => ((px - W / 2) * back) / lens / 0.38,
     /** Him and the sandwich on a canvas of their own, for the screens. */
     portrait(canvasTo, stack) { const k = canvasTo.getContext('2d'); k.clearRect(0, 0, canvasTo.width, canvasTo.height); k.save(); k.translate(canvasTo.width / 2, canvasTo.height * 0.97); const z = canvasTo.height / 172; k.scale(z, z); art.hero(k, { stride: 0.5, stack }); k.restore(); },
   };
