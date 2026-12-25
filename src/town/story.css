@@ -8,7 +8,7 @@
 #goal-mark.far i { animation: none; top: -26px; }
 @keyframes goal-hop { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
 .calm #goal-mark i { animation: none; }
-@media (max-width: 700px) { #area { top: calc(136px + env(safe-area-inset-top)); } }
+@media (max-width: 700px) { #area { top: calc(178px + env(safe-area-inset-top)); } }
 
 .pin.goal { background: #ff3d7f; color: #fff; z-index: 1; }
 .part { color: var(--rust); } .todo { font-size: 27px; line-height: 1.2; } .small { font-size: 20px; }

@@ -22,19 +22,28 @@
 <!-- Made by npm run offline -->
 <link rel="preload" href="data/world.json" as="fetch" crossorigin>
 <link rel="preload" href="assets/town/atlas.json" as="fetch" crossorigin>
+<link rel="preload" href="data/story.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="src/modes/battle/config.js">
+<link rel="modulepreload" href="src/shared/collection.js">
+<link rel="modulepreload" href="src/shared/diary.js">
 <link rel="modulepreload" href="src/shared/economy.js">
 <link rel="modulepreload" href="src/shared/epic.js">
+<link rel="modulepreload" href="src/shared/gifts.js">
 <link rel="modulepreload" href="src/shared/howto-text.js">
 <link rel="modulepreload" href="src/shared/howto.js">
 <link rel="modulepreload" href="src/shared/install.js">
 <link rel="modulepreload" href="src/shared/modes.js">
+<link rel="modulepreload" href="src/shared/pages.js">
+<link rel="modulepreload" href="src/shared/prizes.js">
 <link rel="modulepreload" href="src/shared/progress.js">
+<link rel="modulepreload" href="src/shared/saves.js">
 <link rel="modulepreload" href="src/shared/sound.js">
 <link rel="modulepreload" href="src/shared/story.js">
 <link rel="modulepreload" href="src/shared/world.js">
 <link rel="modulepreload" href="src/shared/zombies.js">
 <link rel="modulepreload" href="src/story/cast.js">
 <link rel="modulepreload" href="src/story/scene.js">
+<link rel="modulepreload" href="src/town/collection.js">
 <link rel="modulepreload" href="src/town/folk.js">
 <link rel="modulepreload" href="src/town/ground.js">
 <link rel="modulepreload" href="src/town/layout.js">
@@ -57,6 +66,8 @@
   <div id="goal-mark" aria-hidden="true" hidden><i></i></div>
   <div id="buttons"><button id="jobs-open" class="chip gold">Games</button><button id="map-open" class="chip">Map</button><button id="menu-open" class="chip">Menu</button></div>
   <button id="looks-open" class="chip">Style</button>
+  <button id="today-open" class="chip">Today</button>
+  <button id="news" class="chip gold" hidden aria-live="polite"></button>
   <p id="area" role="status"></p>
   <div id="stick" hidden><i></i></div>
   <button id="act" hidden></button>

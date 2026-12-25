@@ -67,7 +67,7 @@ function titleScreen() {
   show(`<div class="title"><div class="card">
     <h1>Pharmageddon</h1>
     <h2>${mode.name}</h2>
-    <p>${mode.setup}</p>
+    <p>${mode.setup.replace(/\.$/, '')}.</p>
     <p class="fits">Good on a phone held upright, or a computer with a mouse or keys.</p>
     <p class="turn">${SIDEWAYS}</p>
     ${won.won ? `<p>Cured once already${won.best ? `, in ${clock(won.best)}` : ''}. He has asked for a second opinion.</p>` : ''}

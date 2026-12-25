@@ -7,6 +7,7 @@ import { CHUNK } from './ground.js';
 import { quickSampler, GRASS } from './terrain.js';
 
 const CELL_W = 48, CELL_H = 64, FRAMES = 8;
+const PET_W = 31, PET_H = 28, PETS = ['echidna', 'platypus', 'wombat', 'bluetongue', 'quokka']; // the pets sheet, left to right
 const TAU = Math.PI * 2;
 
 /** Which row of a walking sheet faces this way, and whether to mirror it. */
@@ -111,6 +112,7 @@ export function createView(canvas, { atlas, trees }) {
     if (px > view.w + 4 || py > view.h + 4 || px + a.w < -4 || py + a.h < -4) return;
     if (flip) { ctx.save(); ctx.translate(px + a.w, py); ctx.scale(-1, 1); put(ctx, a, 0, 0); ctx.restore(); } else put(ctx, a, px, py);
   };
+  const petArt = (id) => { const k = look.pets.height / PET_H; return { img: look.pets, x: PETS.indexOf(id) * PET_W * k, y: 0, w: PET_W, h: PET_H, k, pad: 0 }; };
   const walker = (sheet, top, p, frame) => {
     const { row, flip } = facing(p.face), k = sheet.width / (CELL_W * FRAMES);
     const px = snap(p.x - CELL_W / 2 - view.x), py = snap(p.y - CELL_H + 3 - view.y);
@@ -214,7 +216,7 @@ export function createView(canvas, { atlas, trees }) {
       shade(pet.x, pet.y - 1, 6);
       const lift = pet.flies ? 25 + Math.sin(time * 4) * 3 : Math.abs(Math.sin(time * 8)) * (pet.going ? 4 : 0);
       const name = pet.id === 'repeat' ? (pet.shout > 0 ? 'repeat5' : `repeat${[0, 1, 2, 1][Math.floor(time * 11) % 4]}`) : `p-${pet.id}`;
-      sprite(name, pet.x, pet.y - lift, pet.left);
+      sprite(name, pet.x, pet.y - lift, pet.left, 0, PETS.includes(pet.id) ? petArt(pet.id) : art(name));
     }]);
     list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor((time * (hero.running ? 13 : 9)) % FRAMES) : 0); }]);
     list.sort((a, b) => a[0] - b[0]);

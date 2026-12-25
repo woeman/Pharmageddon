@@ -15,6 +15,7 @@ import { createView, facing } from './view.js';
 import { createTalk } from './talk.js';
 import { openTown, OUTFITS } from './save.js';
 import { createTownStory } from './story.js';
+import { createCollection, STAFF_ROOM } from './collection.js';
 import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,6 +45,8 @@ const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.
 const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town']; // the indoor tune comes the first time he goes in
+const collection = createCollection({ storage, button: $('today-open'), news: $('news'), sound });
+const petFace = petInfo.id === 'repeat' ? 'repeat-shout' : null; // only Repeat has a portrait
 const talk = createTalk($('talk'), { spots: atlas.faces, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 // ---- Art styles ---------------------------------------------------------
@@ -125,6 +128,7 @@ function start() {
   $('hud').hidden = false;
   if (!town.data.met) {
     tale.tell();
+    collection.check();
   } else welcome();
 }
 
@@ -142,10 +146,11 @@ function welcome() {
     town.data.stage = stage; town.save();
     sound.play('sting-wave-clear');
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
-    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: 'repeat-shout', text: 'TALLER.' });
+    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: petFace, text: 'TALLER.' });
   }
   const then = () => { if (tale.waiting) tale.tell(); else tale.secret(); };
   if (lines.length) talk.say(lines, then); else then();
+  collection.check();
 }
 const STAGE_NAMES = ['a Pharmacist', 'a Pharmacist of Note', 'a Local Hero', 'a Legend of the Counter'];
 
@@ -193,11 +198,11 @@ function drawHero(canvas, sheet, angle = Math.PI / 2, frame = 0) {
   c.drawImage(sheet, frame * w, row * h, w, h, 0, 0, w, h);
 }
 async function shopScreen() {
-  const racks = Object.entries(OUTFITS).map(([id, o]) => {
+  const racks = Object.entries(OUTFITS).filter(([id, o]) => o.cost || id === 'town').map(([id, o]) => {
     const own = town.owns(id), on = town.data.wearing === id;
     return `<button class="rack ${on ? 'on' : ''}" data-outfit="${id}" ${!own && business.cash < o.cost ? 'disabled' : ''}><canvas width="48" height="64"></canvas><b>${o.name}</b><span>${o.blurb}</span><em>${on ? 'Wearing' : own ? 'Put on' : dollars(o.cost)}</em></button>`;
   }).join('');
-  show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div>`), { close: hide });
+  show('shop', card('Secondhand Scrubs', `<p>One careful owner. The coat stays white. The rest is up to you. You have ${dollars(business.cash)}.</p><div class="racks">${racks}</div><button class="button" id="dressing">Dressing room</button><p>The outfits you earn are kept in there.</p>`), { close: hide, dressing: () => go(`${STAFF_ROOM}#wardrobe`) });
   for (const b of panel.querySelectorAll('[data-outfit]')) {
     const id = b.dataset.outfit;
     picture(clothes(id)).then((img) => drawHero(b.querySelector('canvas'), img), () => { b.disabled = true; }); // offline, and not worn before
@@ -268,8 +273,8 @@ function looksScreen(back = hide) {
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="case">Case file</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, case: tale.caseFile, looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="case">Case file</button><button class="button quiet" id="staff">Staff room and trophies</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, case: tale.caseFile, staff: () => go(STAFF_ROOM), looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
   });
 }
 
@@ -284,13 +289,13 @@ function visitPlace(p, told = false) {
 // ---- The story ----------------------------------------------------------
 const tips = [
   { text: matchMedia('(pointer: coarse)').matches ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
-  { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town.' },
+  { text: 'In a hurry? The Games button starts any open game from wherever you are. The Style button repaints the whole town. Today has three little jobs, and prizes.' },
 ];
 const tale = createTownStory({
   storage, data: script, world, business, talk, grid, hero, tips, spots: atlas.faces, faces: () => look.faces,
   go, show, hide, card, busy: () => busy(), walkTo, visitPlace, heroStage: () => heroStage(storage),
   nextRival: () => (world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0]).id,
-  met: () => town.data.met, welcomed: () => { town.data.met = true; town.save(); }, changed: () => { tale.weather(); wake(); },
+  met: () => town.data.met, welcomed: () => { town.data.met = true; town.save(); }, changed: () => { tale.weather(); wake(); collection.check(); },
 });
 // Two people the town has no sprite for: a very large man in the river, and the same man with a broom.
 const still = (path) => { const i = new Image(); i.src = new URL(`../../assets/story/${path}.webp`, import.meta.url).href; return i; };
@@ -328,7 +333,7 @@ function meetRival(id) {
   if (!favour) return; // they had something to say
   const lines = [{ who: `${r.name}, ${r.shop}`, face, text: tale.rivalLine(id) ?? (wins ? r.lines.after : r.lines.greeting) }];
   if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ...favour, ['Not today', null]] });
-  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line });
+  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: petFace, text: petInfo.enter_line });
   talk.say(lines);
 }
 
@@ -346,6 +351,7 @@ function cure(z) {
     view.burst(z.x, z.y - 28, ['#5effe2', '#c8fff4', '#ffffff'], pays ? 26 : 8);
     if (!pays) return;
     business.earn(pays, 1);
+    collection.check();
     sound.play('cure', Math.random() * 5);
     setTimeout(() => sound.play('sale'), 260);
     say(z, world.curedLine(z.type), '', 3.4);
@@ -456,6 +462,7 @@ function tapAt({ x, y }) {
 $('act').addEventListener('click', () => { sound.unlock(); act(); });
 $('map-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); mapScreen(); } });
 $('jobs-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); jobsScreen(); } });
+for (const id of ['today-open', 'news']) $(id).addEventListener('click', () => { if (!busy()) go(STAFF_ROOM); });
 $('looks-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); looksScreen(); } });
 $('menu-open').addEventListener('click', () => { if (!busy()) { sound.unlock(); menuScreen(); } });
 addEventListener('keydown', (e) => {

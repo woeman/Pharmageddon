@@ -2,6 +2,7 @@
 // writes this; the town only reads it, to pick who follows the player and what
 // a beaten rival says.
 import { PETS } from '../modes/battle/config.js';
+import { gifts } from './gifts.js';
 
 const KEY = 'pharmageddon.battle.v1';
 const ATTITUDES = ['brash', 'sly', 'cute'];
@@ -19,6 +20,7 @@ export function openRoster(storage) {
   if (data.pets[OLD_FIRST]) { data.pets[FIRST] = data.pets[OLD_FIRST]; delete data.pets[OLD_FIRST]; }
   for (const job of ['active', 'onCall']) if (data[job] === OLD_FIRST) data[job] = FIRST;
   data.pets[FIRST] ??= {};
+  for (const id of gifts(storage).pets) data.pets[id] ??= { xp: 3 }; // earned ones start as an Intern
   for (const [id, p] of Object.entries(data.pets)) data.pets[id] = { xp: count(p?.xp), training: Array.isArray(p?.training) ? p.training : [] };
   // Drop anything a damaged save made up, or a battle can't start.
   for (const id of Object.keys(data.pets)) if (!Object.hasOwn(PETS, id)) delete data.pets[id];
