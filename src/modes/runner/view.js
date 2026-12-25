@@ -354,6 +354,9 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
 
   return {
     draw, react, reset, resize, say: pop,
+    get lost() { return gfx.lost; },
+    /** Which side of him a spot on the screen is: left, right, up or down. */
+    side(s, px, py) { const p = project(s.x, 1.1, s.z) ?? [W / 2, H / 2], dx = px - p[0], dy = py - p[1]; return Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; },
     setLook(n) { style = n; },
     /** Draw fewer pixels, for a phone that is struggling. */
     lighten() { if (light > 0.6) { light *= 0.8; resize(); } },
