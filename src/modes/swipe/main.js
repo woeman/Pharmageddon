@@ -2,6 +2,7 @@
 import { openBusiness, comboMultiplier } from '../../shared/economy.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { loadArt } from '../../shared/sprites.js';
+import { modeLinks } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { createSwipe, startSession, step, swipe, strokeSpent, takeSample } from './sim.js';
@@ -56,7 +57,7 @@ function titleScreen() {
     <p>Swipe along the flying packs to pop the tablets out. They rain on the zombies below, who feel much better and buy something. Leave the cane toads alone.</p>
     ${best ? `<p>Your best takings here: $${best}</p>` : ''}
     <button class="go" id="start">Start popping</button>
-    <p class="modes">Also open: <a href="./">${world.mode('siege').name}</a></p>
+    ${modeLinks(world, 'swipe')}
   </div></div>`, { start: newGame }, false);
   offerInstall($('start').parentElement);
 }

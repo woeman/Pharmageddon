@@ -2,21 +2,24 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-Two modes are playable:
-
-- **Last Counter Standing** (`index.html`), siege defence. The street, the boss, the interns and the bin chickens are placeholder art.
-- **Pop Goes the Blister** (`swipe.html`), a swipe game at South Bank. The boss and the interns are placeholder art.
+Three modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher) and Pop Goes the Blister (a swipe game). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
 
 ## Play it
 
 Run `npm start`, then open <http://localhost:8000>. There is nothing to install or build, but it needs Python 3 for the local server.
 
-**Last Counter Standing**
+**Last Counter Standing** is the front page.
 
 - Tap or click zombies to dose them before they reach the counter.
 - Tap cured customers once to sell them something extra.
 - Cure zombies to charge the pestle, then press Slam (or the space bar).
 - Press P or Escape to pause.
+
+**Take Two and Fling** is at <http://localhost:8000/fling.html>.
+
+- Drag back anywhere and let go to fling a tablet. Tap while it flies to make it fizz early.
+- Foam does the curing. A tablet that lands in the river fizzes too, and tips the boats.
+- On a keyboard, the arrow keys aim, space flings and fizzes, and R starts the boat again.
 
 **Pop Goes the Blister** is at <http://localhost:8000/swipe.html>.
 
@@ -46,6 +49,7 @@ After adding or changing game files, run `npm run offline` to update the list th
 | `src/shared/sprites.js` | Character drawing: paintings from `assets/characters`, with drawn stand-ins |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
+| `src/shared/modes.js` | The page each mode lives on, and the links between them |
 | `src/shared/install.js`, `sw.js`, `manifest.webmanifest` | Installing the game and playing it offline |
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |
@@ -55,5 +59,9 @@ After adding or changing game files, run `npm run offline` to update the list th
 | `src/modes/swipe/player.js` | A pretend player, for the title screen and the balance tool |
 | `src/modes/swipe/view.js`, `main.js` | Drawing, screens and input. The look is `siege.css` plus `swipe.css` |
 | `assets/swipe`, `assets/audio/CREDITS-swipe.md` | Its paintings, and the credits for its music |
+| `src/modes/fling/config.js` | Boats, medicines and every number worth tuning |
+| `src/modes/fling/sim.js` | Fling rules: floating, fizzing, foam and curing, with no drawing |
+| `src/modes/fling/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which boats are cleared |
+| `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` (siege) and `npm run balance:swipe` play hundreds of games with simulated players and print how far each kind gets.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

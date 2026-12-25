@@ -1,5 +1,5 @@
 // Made by `npm run offline`. Do not edit by hand.
-// Fingerprint: 7ef6b5b133e3367d
+// Fingerprint: 2518956deb565fdb
 self.OFFLINE_FILES = [
   "./",
   "assets/audio/audio.json",
@@ -39,6 +39,18 @@ self.OFFLINE_FILES = [
   "assets/characters/zombie-gym.webp",
   "assets/characters/zombie-tourist.webp",
   "assets/characters/zombie-tradie.webp",
+  "assets/fling/cliff.webp",
+  "assets/fling/cooler.webp",
+  "assets/fling/crate.webp",
+  "assets/fling/drum.webp",
+  "assets/fling/keg.webp",
+  "assets/fling/nozombitol.webp",
+  "assets/fling/placebolol.webp",
+  "assets/fling/rigormortisnt.webp",
+  "assets/fling/ring.webp",
+  "assets/fling/river.webp",
+  "assets/fling/shufflease.webp",
+  "assets/fling/undeadine.webp",
   "assets/fonts/bangers-latin-400-normal.woff2",
   "assets/fonts/barlow-latin-500-normal.woff2",
   "assets/fonts/barlow-latin-700-normal.woff2",
@@ -52,8 +64,15 @@ self.OFFLINE_FILES = [
   "assets/swipe/toad-puff.webp",
   "assets/swipe/toad-sit.webp",
   "data/world.json",
+  "fling.html",
   "index.html",
   "manifest.webmanifest",
+  "src/modes/fling/config.js",
+  "src/modes/fling/fling.css",
+  "src/modes/fling/main.js",
+  "src/modes/fling/progress.js",
+  "src/modes/fling/sim.js",
+  "src/modes/fling/view.js",
   "src/modes/siege/config.js",
   "src/modes/siege/main.js",
   "src/modes/siege/siege.css",
@@ -68,9 +87,11 @@ self.OFFLINE_FILES = [
   "src/shared/economy.js",
   "src/shared/fonts.css",
   "src/shared/install.js",
+  "src/shared/modes.js",
   "src/shared/sound.js",
   "src/shared/sprites.js",
   "src/shared/world.js",
   "src/shared/zombies.js",
+  "src/vendor/planck.js",
   "swipe.html"
 ];
