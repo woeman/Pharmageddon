@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'league-drop': 1, 'league-hire': 0.6, 'league-handover': 0.6, 'league-tired': 0.5 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
@@ -69,6 +69,11 @@ export const sound = {
     if (!ctx) return;
     if (!name) stopMusic(ctx.currentTime, 0.5);
     else if (buffers[name]) startMusic(name);
+  },
+  /** How many beats into the music we are, or null with none playing. For rules that keep time. */
+  beat() {
+    const bpm = playing && list[playing.name].bpm;
+    return bpm && ctx.state === 'running' ? Math.max(0, ((ctx.currentTime - playing.startedAt) * bpm) / 60) : null;
   },
 };
 
@@ -154,6 +159,10 @@ function hiss(from, to, at, length, volume) {
 }
 
 const BEEPS = {
+  'league-drop': () => { note('sine', 220, 32, 0, 1.4, 0.5); note('sawtooth', 880, 55, 0, 0.5, 0.12); hiss(6000, 200, 0, 0.9, 0.3); },
+  'league-hire': () => { note('square', 440, 440, 0, 0.07, 0.05); note('square', 660, 660, 0.07, 0.07, 0.05); note('triangle', 880, 880, 0.14, 0.18, 0.1); },
+  'league-handover': () => [523, 659, 784, 1047, 1319].forEach((f, i) => note('triangle', f, f, i * 0.07, 0.24, 0.11)),
+  'league-tired': () => { note('triangle', 330, 180, 0, 0.35, 0.14); note('sine', 2200, 2150, 0.36, 0.25, 0.06); },
   'match-clear': (pitch) => { const f = 1175 * 2 ** (pitch / 12); note('sine', f, f, 0, 0.35, 0.12); note('sine', f * 2.7, f * 2.7, 0, 0.15, 0.04); },
   'match-roll': () => hiss(500, 300, 0, 0.35, 0.12),
   'match-bottle': () => [0, 0.2, 0.38, 0.54].forEach((t) => note('triangle', 320, 180, t, 0.12, 0.2)),
