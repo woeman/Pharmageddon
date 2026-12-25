@@ -16,6 +16,7 @@
     "balance:stealth": "node tools/stealth.js",
     "balance:league": "node tools/league.js",
     "balance:runner": "node tools/runner.js",
+    "balance:platform": "node tools/platform.js",
     "balance:glide": "node tools/glide.js",
     "offline": "node tools/offline-files.js"
   }

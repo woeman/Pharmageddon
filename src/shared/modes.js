@@ -15,6 +15,7 @@ export const PAGES = [
   { id: 'stealth', page: 'stealth.html' },
   { id: 'autochess', page: 'league.html' },
   { id: 'runner', page: 'runner.html' },
+  { id: 'platform', page: 'platform.html' },
   { id: 'glide', page: 'glide.html' },
 ];
 

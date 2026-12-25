@@ -383,6 +383,28 @@
    "cured_line": "Where are my shoes? Where's Shelley?"
   },
   {
+   "id": "nightshift",
+   "name": "Night Shift",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 14,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Fell asleep on The Big Bridge in March. Snores a bubble big enough to bounce on",
+   "cured_line": "Is it knock-off yet?"
+  },
+  {
+   "id": "sleepwalker",
+   "name": "Sleepwalker",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 22,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Strolls across thin air as long as somebody has drawn a line there",
+   "cured_line": "Why am I in my pyjamas? Why am I up here?"
+  },
+  {
    "id": "forecaster",
    "name": "Forecaster",
    "speed": "slow",
@@ -436,6 +458,12 @@
    "name": "The Headliner",
    "behaviour": "Has been playing the same set since the outbreak. Changes the track whenever anyone starts to enjoy it",
    "cured_line": "Was that my set? Was I any good?"
+  },
+  {
+   "id": "draughtsman",
+   "name": "The Draughtsman",
+   "behaviour": "Asleep at the top of The Big Bridge and still drawing it. Every dose starts a new revision, and the old one gets rubbed out",
+   "cured_line": "Who approved this bridge? Oh. I did."
   },
   {
    "id": "retreat",

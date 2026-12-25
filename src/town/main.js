@@ -132,8 +132,8 @@ const STAGE_NAMES = ['a Pharmacist', 'a Pharmacist of Note', 'a Local Hero', 'a 
 
 // ---- Places -------------------------------------------------------------
 const PERKS = {
-  city: { name: 'Stronger stock', does: (n) => `The pestle starts ${n * 30}% charged in Last Counter Standing, Bitter Pill, Steep Dose and Locum League, and he takes ${n} more ${n === 1 ? 'dose' : 'doses'} into Exact Change.` },
-  paddington: { name: 'Shelf braces', does: (n) => `The first ${n === 1 ? 'raid' : `${n} raids`} in Last Counter Standing, Bitter Pill and Steep Dose, and the first ${n === 1 ? 'grab' : `${n} grabs`} in Exact Change, ${n === 1 ? 'does' : 'do'} no harm. Locum League gets ${n} more licence.` },
+  city: { name: 'Stronger stock', does: (n) => `The pestle starts ${n * 30}% charged in Last Counter Standing, Bitter Pill, Steep Dose and Locum League, and he takes ${n} more ${n === 1 ? 'dose' : 'doses'} into Exact Change. In A Bridge Too Pharm the steel rings ${n} ${n === 1 ? 'metre' : 'metres'} further.` },
+  paddington: { name: 'Shelf braces', does: (n) => `The first ${n === 1 ? 'raid' : `${n} raids`} in Last Counter Standing, Bitter Pill and Steep Dose, and the first ${n === 1 ? 'grab' : `${n} grabs`} in Exact Change, ${n === 1 ? 'does' : 'do'} no harm. Locum League gets ${n} more licence, and A Bridge Too Pharm ${n} more harness ${n === 1 ? 'clip' : 'clips'}.` },
   wynnum: { name: 'Longer opening hours', does: (n) => `All three pharmacies earn ${n * 25}% more.` },
 };
 const door = (id) => {

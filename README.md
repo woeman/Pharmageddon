@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Twelve are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth), Locum League (auto chess), Replacement Bus Service (a lane runner) and Coat Tails (a hill glider).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Thirteen are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth), Locum League (auto chess), A Bridge Too Pharm (a platform game), Replacement Bus Service (a lane runner) and Coat Tails (a hill glider).
 
 ## Play it
 
@@ -119,6 +119,17 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Fourteen cures ready Express: a cardboard bus that smashes through everything and stops the clock.
 - On a keyboard, the arrow keys change lanes, jump and kneel, and space goes express.
 
+**A Bridge Too Pharm** is at <http://localhost:8000/platform.html>.
+
+- The bridge is still a drawing. Slide a thumb on the left to run, and use Jump and Pestle on the right. Hold Jump to go higher.
+- Pestle slams down and rings the steel. The ring runs along joined girders and columns and cures everybody asleep on them.
+- Dashed girders hold nobody until whoever has the same letter is cured. Then they are approved.
+- Land on a snore bubble to bounce. Bigger bubbles throw him higher, and wake the sleeper.
+- Jump straight after a slam on steel to go much higher. A slam goes through timber.
+- The harness catches him when he falls, as long as he has clips left.
+- Each of the ten sheets has three stamps: cure everybody, find all three scripts, and never fall or get grabbed. After that come the variations, which never end.
+- On a keyboard, the arrow keys run, space jumps and X is the pestle.
+
 **Coat Tails** is at <http://localhost:8000/glide.html>.
 
 - One finger does it. Hold going down a hill to tuck the coat in and dive. Let go going up to spread it and sail off the top.
@@ -204,6 +215,11 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/runner/models.js` | Everybody and everything on the road, built from flat faces in code |
 | `src/modes/runner/view.js`, `main.js`, `progress.js` | The camera, places and effects, screens and input, and which routes are running |
 | `assets/runner` | The hero's four faces. Everything else is made in code |
+| `src/modes/platform/config.js` | The ten sheets as drawings in text, the storeys that make the variations, the tool shed and every number worth tuning |
+| `src/modes/platform/sim.js` | Platform rules, with no drawing |
+| `src/modes/platform/hero.js`, `folk.js`, `view.js` | The jointed hero, the sleepers, and the drawing that turns into a bridge |
+| `src/modes/platform/main.js`, `progress.js` | Screens and input, and which stamps are earned |
+| `assets/platform` | Its four title pictures. Everything else is drawn in code |
 | `src/modes/glide/config.js` | Rounds, the haberdasher and every number worth tuning |
 | `src/modes/glide/sim.js`, `player.js` | Hills, gliding, the chain and the storm, with no drawing, and the pretend player that tests them |
 | `src/modes/glide/paper.js`, `hero.js` | Cuts everybody and everything out of paper, in code |
@@ -211,4 +227,4 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `assets/glide` | The hero's four looks as layered paper. Everything else is made in code |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:glide` flies every round of Coat Tails; add a number of games and a round's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:platform` climbs every sheet of A Bridge Too Pharm; add a number of climbs and a sheet's id (`s1` to `s10`, or `v1` and up for a variation) to check just one, and `node tools/platform.js tapes` records the climbs the tests replay, which need doing again after changing a sheet. `npm run balance:glide` flies every round of Coat Tails; add a number of games and a round's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
