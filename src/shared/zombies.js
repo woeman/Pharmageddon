@@ -86,6 +86,15 @@ export const ZOMBIES = {
     doses: 2, speed: 0.05, spend: 60, damage: 1, size: 1.05,
     look: { shirt: '#7fb2e5', hair: '#b9b4c4' },
   },
+  // Up in the air: the woman from the weather report, and a retreat that won't land.
+  forecaster: {
+    doses: 1, speed: 0.05, spend: 50, damage: 1, size: 1,
+    look: { shirt: '#e8a13c', hair: '#2b1b1b' },
+  },
+  retreat: {
+    doses: 1, speed: 0.05, spend: 90, damage: 1, size: 1,
+    look: { shirt: '#f4efe2', hair: '#b9b4c4' },
+  },
   founder: {
     doses: 32, speed: 0.03, spend: 260, damage: 3, size: 1.3, boss: true,
     look: { shirt: '#8f9a3a', hair: '#3a2a20' },

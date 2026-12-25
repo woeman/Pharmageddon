@@ -370,8 +370,8 @@
    "best_medicine": "nozombitol",
    "behaviour": "Rides the machine that leaves the floor wet",
    "cured_line": "You've walked on it, haven't you."
-   },
-   {
+  },
+  {
    "id": "hen",
    "name": "Hens Night",
    "speed": "slow",
@@ -381,6 +381,17 @@
    "best_medicine": "undeadine",
    "behaviour": "Arrives as four in matching sashes. Cure one and the others stop to check on her",
    "cured_line": "Where are my shoes? Where's Shelley?"
+  },
+  {
+   "id": "forecaster",
+   "name": "Forecaster",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 50,
+   "count": 1,
+   "best_medicine": "factor5000",
+   "behaviour": "Went up on a weather balloon to check the outlook, and is still checking",
+   "cured_line": "There's a forty per cent chance I'm fine."
   }
  ],
  "bosses": [
@@ -419,12 +430,18 @@
    "name": "The Centre Manager",
    "behaviour": "Runs Mount Carpark Plaza. Takes three doses from behind, and moves to another office after each",
    "cured_line": "Your parking expired two hours ago."
-   },
-   {
+  },
+  {
    "id": "headliner",
    "name": "The Headliner",
    "behaviour": "Has been playing the same set since the outbreak. Changes the track whenever anyone starts to enjoy it",
    "cured_line": "Was that my set? Was I any good?"
+  },
+  {
+   "id": "retreat",
+   "name": "The Wellness Retreat",
+   "behaviour": "Three nights in a hot air balloon on nothing but VivaGlug. They won't come down, so go up",
+   "cured_line": "We'd like our deposit back."
   }
  ],
  "ibis": "Not a zombie. Steals loose change in every mode and can't be cured.",
