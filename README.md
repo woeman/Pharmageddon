@@ -18,6 +18,12 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Every game is a job. Finishing one adds to what the three pharmacies earn, and a good game adds an hour's trade to the till they share. Empty it at any of them.
 - Spend it on doing up the pharmacies, or on clothes. The more of the game you play, the more epic he looks.
 
+**The staff room** is behind the Today button, or at <http://localhost:8000/collection.html>.
+
+- Three small jobs a day, called scripts. Each pays, and filling all three earns a stamp. Missing a day loses nothing.
+- Twenty outfits, twelve pet interns and twenty-seven trophies in bronze, silver and gold. Eight outfits come with the job or are sold in town. The rest, and five of the pets, are earned by playing. Nothing costs real money.
+- Everything is counted from the saves the games already keep, so old progress is credited the first time you look.
+
 **Every game has a How to play card.** It opens by itself the first time, and again from the title screen, the pause screen, the Games list and any door in town. It shows the controls for the device you're on. A game that isn't nice on that device says so before it opens.
 
 **Every game shares one super move, Maximum Daily Dose.** Cures in any game fill the same flask, about three games' worth. Tap the flask when it's full, or press U. It cures every ordinary zombie in sight and takes a big bite out of a boss, once per game.
@@ -160,7 +166,7 @@ This needs a secure (https) address, or `localhost` on your own computer.
 
 After adding or changing game files, run `npm run offline`. It updates the list that installed copies save, and the list of code at the top of each page, which lets a phone fetch it all at once. A new mode's page also needs the manifest, icon and font links from `index.html`.
 
-To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. Give it a card in `src/shared/howto-text.js` with a picture in `assets/howto`, then use `modeLinks()`, `howToButton()` and `firstTime()` as the other games do. That opens its door on the map, lists it under Games and adds it to the shared income.
+To add a mode to the town, add its page to `src/shared/pages.js` and a trophy to `src/shared/prizes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. Give it a card in `src/shared/howto-text.js` with a picture in `assets/howto`, then use `modeLinks()`, `howToButton()` and `firstTime()` as the other games do. That opens its door on the map, lists it under Games and adds it to the shared income.
 
 ## Where things are
 
@@ -178,7 +184,10 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/shared/epic.js`, `epic.css` | Big hits for every mode: pauses, camera kicks, streaks, the super move and the calm setting. Draw flashes through `impact`, which allows two a second at most |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
-| `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |
+| `src/shared/pages.js`, `modes.js` | The page each mode lives on, the way back to town, and what a job pays |
+| `src/shared/prizes.js` | Every outfit, prize pet and trophy, and what earns it. Change prizes here |
+| `src/shared/collection.js`, `diary.js`, `gifts.js` | Today's scripts, handing out prizes, and what was done today |
+| `src/collection`, `src/town/collection.js` | The staff room, and its button and news in town |
 | `src/shared/howto-text.js`, `assets/howto` | How each game is played, and how nice it is on each device. Change this when a game's controls change |
 | `src/shared/howto.js`, `howto.css` | The How to play card and its moving pictures of the controls |
 | `src/shared/install.js`, `sw.js`, `manifest.webmanifest` | Installing the game and playing it offline |

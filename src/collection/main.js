@@ -26,7 +26,8 @@ sound.names = ['buy', 'sale', 'pop', 'squawk', 'sting-cured', 'town-indoors'];
 const dollars = (n) => `$${Math.floor(n).toLocaleString('en-AU')}`;
 const percent = (have, need) => Math.round(Math.min(1, have / need) * 100);
 const bar = (have, need) => `<span class="bar"><i style="width:${percent(have, need)}%"></i></span>`;
-const fresh = (key) => (box.isNew(key) ? '<em class="new">New</em>' : '');
+const isNew = (key) => !['outfit:town', 'pet:repeat'].includes(key) && box.isNew(key); // he starts with these
+const fresh = (key) => (isNew(key) ? '<em class="new">New</em>' : '');
 /** How a locked prize is going, in figures. */
 function towards(earn) { const { have, need } = box.towards(earn); return `${bar(have, need)}<small>${Math.min(have, need).toLocaleString('en-AU')} of ${need.toLocaleString('en-AU')}</small>`; }
 
@@ -120,7 +121,7 @@ function pets() {
         <div class="jobs"><button data-lead="${id}" aria-pressed="${leads}">${leads ? 'Leading' : 'Lead'}</button>${leads ? '' : `<button data-call="${id}" aria-pressed="${waits}">${waits ? 'On call' : 'Put on call'}</button>`}</div>`
     : PET_PRIZES[id] ? `<div class="how"><b>${earnText(PET_PRIZES[id])}</b>${towards(PET_PRIZES[id])}</div>` : `<div class="how"><b>Beat ${owner.name} in ${world.battler.name}</b></div>`}</article>`;
   };
-  $('room').innerHTML = `<h2>The interns with paws</h2><p class="lead">${roster.pets.length} of ${all.length} hired. The leader follows him round town and goes first in ${world.battler.name}.</p><div class="badges">${all.map(badge).join('')}</div>`;
+  $('room').innerHTML = `<h2>The pet interns</h2><p class="lead">${roster.pets.length} of ${all.length} hired. The leader follows him round town and goes first in ${world.battler.name}.</p><div class="badges">${all.map(badge).join('')}</div>`;
   for (const b of $('room').querySelectorAll('[data-lead]')) b.addEventListener('click', () => { roster.lead(b.dataset.lead); sound.unlock(); sound.play('squawk', b.dataset.lead === 'repeat' ? 2 : -5); again(`[data-lead="${b.dataset.lead}"]`); });
   for (const b of $('room').querySelectorAll('[data-call]')) b.addEventListener('click', () => { roster.standBy(roster.onCall === b.dataset.call ? null : b.dataset.call); sound.unlock(); sound.play('pop'); again(`[data-call="${b.dataset.call}"]`); });
   box.look(roster.pets.map((id) => `pet:${id}`));
@@ -162,7 +163,7 @@ function earned(list) {
   if (!list.length) return;
   box = openCollection(storage);
   for (const n of list) if (NEWS_IN[n.type]) document.querySelector(`[data-room="${NEWS_IN[n.type]}"]`)?.classList.add('fresh');
-  $('news').innerHTML = headlines(list, { pet: (id) => petText[id].name }).map((l) => `<span>${l}</span>`).join('');
+  $('news').innerHTML = headlines(list).map((l) => `<span>${l}</span>`).join('');
   $('news').className = 'on';
   sound.play('sting-cured');
   clearTimeout(timer);
@@ -188,7 +189,7 @@ addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 till();
 for (const [type, room] of Object.entries(NEWS_IN)) {
   const keys = { outfit: line.filter(town.owns).map((id) => `outfit:${id}`), pet: roster.pets.map((id) => `pet:${id}`), trophy: shelf(storage).filter((t) => box.medals[t.id]).map((t) => `cup:${t.id}:${box.medals[t.id]}`) }[type];
-  if (keys.some(box.isNew)) document.querySelector(`#doors [data-room="${room}"]`).classList.add('fresh');
+  if (keys.some(isNew)) document.querySelector(`#doors [data-room="${room}"]`).classList.add('fresh');
 }
 enter(location.hash.slice(1), false);
 earned(news);

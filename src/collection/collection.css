@@ -24,7 +24,7 @@ h2 { font-size: clamp(31px, 8vw, 46px); }
 #doors a { position: relative; display: grid; place-items: center; min-height: 60px; font-weight: 700; text-decoration: none; }
 #doors a[aria-current="page"] { background: var(--cream); color: var(--ink); }
 #doors a:focus-visible { outline-offset: -5px; }
-#doors .fresh::after { content: ""; position: absolute; top: 11px; right: 8px; width: 11px; height: 11px; border-radius: 50%; background: var(--coral); }
+#doors .fresh::after { content: ""; position: absolute; top: 11px; right: max(8px, 50% - 48px); width: 11px; height: 11px; border-radius: 50%; background: var(--coral); }
 
 .go { display: inline-grid; place-items: center; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 6px; background: var(--brass); color: var(--ink); font-weight: 700; text-decoration: none; }
 .go:hover:not(:disabled) { background: #f4cd7e; } .go:active:not(:disabled) { transform: translateY(2px); }
@@ -90,7 +90,7 @@ body[data-room="trophies"] h3 { margin: 22px 0 8px; font-size: 25px; color: var(
 .cup { position: relative; display: grid; justify-items: center; align-content: start; padding: 0 3px; border: 0; background: none; text-align: center; }
 .cup i { width: 100%; max-width: 150px; aspect-ratio: 200 / 240; background: url(../../assets/collection/trophies.webp) 0 0 / 900% 900% no-repeat; }
 .cup b { width: 100%; padding-top: 5px; border-top: 3px solid #86b9c6b3; font-size: 15px; line-height: 1.2; } .cup small { margin-top: 2px; }
-.cup.locked i { filter: brightness(.16) saturate(0); } .cup.locked b { color: var(--dim); }
+.cup.locked i { filter: brightness(.34) saturate(0) opacity(.8); } .cup.locked b { color: var(--dim); }
 .cup:hover:not(.locked) i { transform: translateY(-4px); }
 @media (min-width: 700px) { .shelf { grid-template-columns: repeat(5, 1fr); } .cup b { font-size: 16px; } }
 
@@ -103,3 +103,17 @@ dialog ul { display: grid; gap: 9px; margin: 15px 0; text-align: left; } dialog 
 #news { position: fixed; z-index: 6; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom)); width: max-content; max-width: min(520px, calc(100vw - 24px)); display: grid; gap: 4px; padding: 13px 18px; border-radius: 8px; background: var(--teal); color: #08302b; font-weight: 700; text-align: center; box-shadow: 0 10px 26px #0009; transform: translate(-50%, 24px); opacity: 0; visibility: hidden; transition: transform .3s, opacity .3s, visibility .3s; pointer-events: none; }
 #news.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 .calm :is(.stage.lit::after) { animation: none; } .calm #news { transition: none; } .calm .cup:hover i { transform: none; }
+
+/* A phone held sideways: the doors move up beside the title, and he stands to the left. */
+@media (max-height: 480px) and (min-width: 560px) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  h1 { position: absolute; clip-path: inset(50%); }
+  body > header { position: sticky; z-index: 6; top: 0; grid-template-columns: 1fr 1fr; padding-top: env(safe-area-inset-top); padding-bottom: 0; min-height: 50px; background: linear-gradient(#5b3430, #3b201f); border-bottom: 2px solid var(--brass); }
+  #doors { inset: env(safe-area-inset-top) 110px auto; z-index: 7; padding: 0; border: 0; background: none; }
+  #doors a { min-height: 48px; }
+  #doors .fresh::after { top: 7px; }
+  #room { padding-top: 10px; } h2 { font-size: 30px; } .lead { margin-bottom: 12px; }
+  body[data-room="wardrobe"] #room { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: repeat(3, auto) 1fr; column-gap: 26px; }
+  .label { justify-items: start; text-align: left; min-height: 0; padding: 0 0 8px; } .rail { margin: 0; padding: 6px 4px; }
+  .stage { grid-column: 1; grid-row: 1 / 5; position: sticky; top: 54px; height: calc(100dvh - 70px); min-height: 0; margin: 0; } .stage img { margin-left: calc((100dvh - 70px) * -.3667); }
+}

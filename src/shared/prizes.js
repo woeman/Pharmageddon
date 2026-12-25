@@ -35,6 +35,9 @@ export const PET_PRIZES = {
   bluetongue: { trophy: 'bigday', grade: 2 },
 };
 
+/** Their names, as in data/world.json, for pages that don't load it. */
+export const PET_NAMES = { quokka: 'Generic', platypus: 'Bulk Bill', echidna: 'Sharps', wombat: 'Sickie', bluetongue: 'Say Aah' };
+
 export const GRADE_NAMES = ['', 'Bronze', 'Silver', 'Gold'];
 
 // How many levels each game has, so the town needn't load every game to count

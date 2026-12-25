@@ -23,6 +23,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-
 #cash { position: absolute; left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); display: grid; place-items: center; font-size: 25px; font-variant-numeric: tabular-nums; }
 #buttons { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 13px; }
 #looks-open { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(67px + env(safe-area-inset-top)); }
+#today-open { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(124px + env(safe-area-inset-top)); }
+#news { position: absolute; left: 50%; bottom: calc(118px + env(safe-area-inset-bottom)); width: max-content; max-width: min(440px, calc(100% - 28px)); transform: translateX(-50%); display: grid; gap: 3px; line-height: 1.2; text-align: center; }
+@media (max-height: 480px) { #news { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+#news:active { transform: translate(-50%, 2px); }
 #area { position: absolute; left: 0; right: 0; top: calc(70px + env(safe-area-inset-top)); margin: 0; text-align: center; font: 400 41px/1 var(--pixel); color: #fff; text-shadow: 0 3px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink), 3px 3px 0 var(--ink), -3px 3px 0 var(--ink); opacity: 0; transition: opacity .35s; }
 #area.on { opacity: 1; }
 #act { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); min-width: 104px; min-height: 72px; padding: 10px 16px; background: var(--gold); font-size: 29px; }

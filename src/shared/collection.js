@@ -4,7 +4,7 @@
 import { readSave } from './saves.js';
 import { dayOf, curesToday, readDiary } from './diary.js';
 import { GOOD_DAY, openBusiness } from './economy.js';
-import { GRADE_NAMES, LEVELS, OUTFITS, PET_PRIZES, TROPHIES } from './prizes.js';
+import { GRADE_NAMES, LEVELS, OUTFITS, PET_NAMES, PET_PRIZES, TROPHIES } from './prizes.js';
 import { GRADES } from '../modes/battle/config.js';
 import { PAGES } from './pages.js';
 import { heroStage, staff } from './progress.js';
@@ -160,35 +160,41 @@ export function openCollection(storage, now = Date.now()) {
 }
 
 /** One line of news in words, or '' for what isn't worth a line. */
-export function newsText(n, { pet = (id) => id } = {}) {
+export function newsText(n) {
   if (n.type === 'trophy') return `${GRADE_NAMES[n.grade]} trophy: ${TROPHIES.find((t) => t.id === n.id).name}.`;
   if (n.type === 'outfit') return `New outfit: ${OUTFITS[n.id].name}.`;
-  if (n.type === 'pet') return `New pet intern: ${pet(n.id)}.`;
+  if (n.type === 'pet') return `New pet intern: ${PET_NAMES[n.id]}.`;
   if (n.type === 'stamp') return `All three scripts filled. Stamp ${n.stamps} earned, and ${money(n.cash)}.`;
   if (n.type === 'card') return `A full card of stamps. ${money(n.cash)} bonus.`;
   return `Script filled: ${money(n.cash)}.`;
 }
 /** The news as a few short lines, best first. */
-export function headlines(news, options, most = 3) {
+export function headlines(news, most = 3) {
   if (news.some((n) => n.past)) {
     const got = (type) => news.filter((n) => n.type === type && n.past).length, some = (n, one, many) => (n ? [`${n} ${n === 1 ? one : many}`] : []);
     const list = [...some(got('trophy'), 'trophy', 'trophies'), ...some(got('outfit'), 'outfit', 'outfits'), ...some(got('pet'), 'pet intern', 'pet interns')];
     return [`Your work so far has earned ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]}. See them in the staff room.`];
   }
   const rank = ['outfit', 'pet', 'card', 'trophy', 'stamp', 'script'], sorted = [...news].sort((a, b) => rank.indexOf(a.type) - rank.indexOf(b.type));
-  const lines = sorted.slice(0, most).map((n) => newsText(n, options));
+  const lines = sorted.slice(0, most).map(newsText);
   if (sorted.length > most) lines.push(`And ${sorted.length - most} more in the staff room.`);
   return lines;
 }
 
+/** How many of today's scripts are filled, out of how many. */
+export function tally(storage, now = Date.now()) {
+  const { scripts } = openCollection(storage, now);
+  return [scripts.filter((s) => s.done >= s.need).length, scripts.length];
+}
+
 let told = { goes: -1, lines: [] };
 /** For a game's end screen: what this go earned, and how today's scripts stand. */
-export function endNews(storage, pet) {
+export function endNews(storage) {
   if (!storage) return '';
   const goes = Object.values(readDiary(storage).games).reduce((sum, g) => sum + g.goes, 0);
   const news = settle(storage);
   // An end screen can be drawn twice, and must still say what the go earned.
-  if (news.length || told.goes !== goes) told = { goes, lines: headlines(news, { pet }) };
-  const scripts = openCollection(storage).scripts, done = scripts.filter((s) => s.done >= s.need).length;
-  return `${told.lines.map((l) => `<p><b>${l}</b></p>`).join('')}<p>Today’s scripts: ${done} of ${scripts.length} filled.</p>`;
+  if (news.length || told.goes !== goes) told = { goes, lines: headlines(news) };
+  const [done, all] = tally(storage);
+  return `${told.lines.map((l) => `<p><b>${l}</b></p>`).join('')}<p>Today’s scripts: ${done} of ${all} filled.</p>`;
 }

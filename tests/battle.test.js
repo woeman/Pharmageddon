@@ -194,7 +194,7 @@ test('everyone has their words and their pictures', () => {
   for (const id of Object.keys(PETS)) {
     const p = pets.find((x) => x.id === id);
     for (const m of [...ATTITUDES, 'signature']) assert.ok(p.moves[m].name && p.moves[m].joke, `${id} ${m}`);
-    if (id !== 'repeat') { for (const a of ATTITUDES) assert.equal(p.tells[a].length, 2); assert.ok(p.tells.blank); }
+    if (Object.values(RIVALS).some((r) => r.pet === id)) { for (const a of ATTITUDES) assert.equal(p.tells[a].length, 2); assert.ok(p.tells.blank); }
     assert.ok(existsSync(new URL(`../assets/battle/pet-${id}.webp`, import.meta.url)), id);
   }
   for (const [id, r] of Object.entries(RIVALS)) {
