@@ -153,6 +153,13 @@ test('progress saves, unlocks in order, and survives a broken save', () => {
   assert.equal(openProgress(undefined).mack, false);
 });
 
+test('a damaged save still lets a boat be cleared', () => {
+  const p = openProgress({ getItem: () => '{"marks":{"food":"lots","shade":-1,"keg":2}}', setItem() {} });
+  assert.deepEqual([p.marks('food'), p.marks('shade'), p.marks('keg')], [0, 0, 2]);
+  p.clear('food', 2);
+  assert.equal(p.marks('food'), 2);
+});
+
 test('every mode has a name and a way back to town', () => {
   for (const { id } of PAGES) assert.ok(world.mode(id), id);
   assert.match(modeLinks(), /href="\.\/"/);
