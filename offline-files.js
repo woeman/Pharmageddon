@@ -145,7 +145,7 @@ self.OFFLINE_CORE = {
   "siege.html": "550cc1e1f8",
   "src/collection/collection.css": "272a1a0911",
   "src/collection/main.js": "f5e545dcc6",
-  "src/collection/mirror.js": "dbcf3fbe57",
+  "src/collection/mirror.js": "1ed3263966",
   "src/modes/battle/battle.css": "4753715b8f",
   "src/modes/battle/config.js": "b1521281b7",
   "src/modes/battle/main.js": "0f340cc25e",
