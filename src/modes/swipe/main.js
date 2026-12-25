@@ -11,6 +11,7 @@ import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { createSwipe, startSession, step, swipe, strokeSpent, legend as strike, takeSample } from './sim.js';
 import { SESSIONS, SAMPLES, sessionPlan } from './config.js';
 import { createPlayer } from './player.js';
+import { createBlade } from './blade.js';
 import { createView } from './view.js';
 import { offerInstall } from '../../shared/install.js';
 
@@ -235,8 +236,19 @@ const fingers = new Map();
 let strokes = 0;
 const canvas = $('street');
 function lift(id) {
+  blade.lift();
   for (const key of id === undefined ? [...fingers.keys()] : [id]) { fingers.delete(key); view.trail(key, null); }
 }
+// A mouse or trackpad needs no button: any quick flick is a swipe.
+const cuts = () => !paused && !demo && !legend.busy && game.phase === 'session' && panel.matches(':empty');
+const blade = createBlade({
+  begin: () => ++strokes,
+  cut(stroke, from, to) {
+    swipe(game, stroke, from.x, from.y, to.x, to.y, { light: true });
+    if (!(game.wash > 0) && !strokeSpent(game, stroke)) view.trail('mouse', to);
+  },
+  end: () => view.trail('mouse', null),
+});
 canvas.addEventListener('pointerdown', (e) => {
   if (paused || demo || legend.busy || e.button > 0) return;
   e.preventDefault();
@@ -248,19 +260,20 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ }
 });
 canvas.addEventListener('pointermove', (e) => {
-  const f = fingers.get(e.pointerId);
-  if (!f || paused || demo || legend.busy) return;
+  const f = fingers.get(e.pointerId), hover = !f && e.pointerType === 'mouse' && !e.buttons;
+  if (hover ? !cuts() : !f || paused || demo || legend.busy) return;
   // Fast swipes report several points at once. Use them all, or corners get cut.
   const points = e.getCoalescedEvents?.() ?? [];
   for (const p of points.length ? points : [e]) {
     const at = view.toUnits(p.clientX, p.clientY);
+    if (hover) { blade.move(at.x, at.y, p.timeStamp); continue; }
     if (Math.hypot(at.x - f.x, at.y - f.y) < 0.4) continue;
     swipe(game, f.stroke, f.x, f.y, at.x, at.y);
     f.x = at.x; f.y = at.y;
     if (!(game.wash > 0) && !strokeSpent(game, f.stroke)) view.trail(e.pointerId, at);
   }
 });
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => lift(e.pointerId));
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) canvas.addEventListener(type, (e) => lift(e.pointerId));
 $('pause').addEventListener('click', () => { if (!legend.busy) pause(); });
 addEventListener('keydown', (e) => {
   if (!e.repeat && !legend.busy && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) paused ? resume() : pause();
@@ -326,6 +339,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   legend.update();
+  blade.rest(now);
   if (!paused && !legend.busy) tick(dt);
   requestAnimationFrame(frame);
 }

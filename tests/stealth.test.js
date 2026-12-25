@@ -152,6 +152,13 @@ test('a careful player can finish every night', () => {
   for (const night of NIGHTS) assert.ok([1, 2, 3, 4, 5, 6].some((seed) => play(night, { care: 1, react: 0.15, greedy: 0.7, seed }).won), night.id);
 });
 
+test('an ordinary player gets through most goes at the first eight nights', () => {
+  for (const night of NIGHTS.slice(0, 8)) {
+    const wins = Array.from({ length: 12 }, (_, i) => play(night, { care: 0.5, react: 0.35, greedy: 0.4, seed: i + 1 }).won).filter(Boolean).length;
+    assert.ok(wins >= 7, `${night.id} ${wins} of 12`);
+  }
+});
+
 test('marks add to the pay, late nights keep getting quicker, and prices rise', () => {
   const g = room(); g.takings = 100; g.phase = 'won'; g.supplies[0].paid = true; assert.equal(pay(g), 160); g.seen = true; assert.equal(pay(g), 140); g.phase = 'lost'; assert.equal(pay(g), 100);
   assert.ok(lateNight(9).quick > lateNight(1).quick);
@@ -164,6 +171,7 @@ test('progress is kept, marks add up over several goes, and Bao joins the staff'
   p.clear('n1', { exact: true, unseen: false, everyone: false }); p.clear('n1', { exact: false, unseen: true, everyone: false }); p.hireBao();
   const again = openProgress(storage); assert.deepEqual(again.night('n1'), { exact: true, unseen: true, everyone: false }); assert.ok(again.open(NIGHTS, 1)); assert.deepEqual(staff(storage), ['Bao']);
   saved['pharmageddon.stealth.v1'] = '{broken'; assert.equal(openProgress(storage).bao, false);
+  saved['pharmageddon.stealth.v1'] = '{"late":"x"}'; assert.equal(openProgress(storage).late, 0);
 });
 
 test('everybody has a name, a line for when they are cured, and pictures', () => {

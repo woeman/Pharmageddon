@@ -5,7 +5,7 @@ import { openBusiness, saleValue, comboMultiplier } from '../src/shared/economy.
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, legend, buyUpgrade, upgradeCost } from '../src/modes/siege/sim.js';
 import { readFileSync } from 'node:fs';
 import { readWorld } from '../src/shared/world.js';
-import { PLAYERS, play, seeded } from '../tools/balance.js';
+import { PLAYERS, WISHES, play, seeded } from '../tools/balance.js';
 
 const run = (s, until, limit = 60) => { for (let t = 0; t < limit && !until(); t += 1 / 60) step(s, 1 / 60); assert.ok(until(), 'timed out'); };
 const opened = () => { const s = createSiege({ rng: seeded(1) }); startShift(s); run(s, () => s.folk.length); return s; };
@@ -118,7 +118,10 @@ test('difficulty: careless players usually lose, good ones can win', () => {
   assert.ok(wins(PLAYERS.sharp) > 0.75);
   // The last shift is the hardest, but not a wall for someone who got that far.
   const slow = wins(PLAYERS.newbie);
-  assert.ok(slow > 0.4 && slow < 0.85, `newbie ${slow}`);
+  assert.ok(slow > 0.8, `newbie ${slow}`);
+  // Extra strength helps, but nobody has to buy it.
+  const plain = Array.from({ length: 40 }, (_, i) => play(PLAYERS.newbie, i + 1, WISHES.filter((w) => w !== 'strength'))).filter((r) => r.won).length / 40;
+  assert.ok(plain > 0.3 && plain < slow, `newbie without strength ${plain}`);
 });
 
 test('Maximum Daily Dose cures the street, but only dents a boss', () => {

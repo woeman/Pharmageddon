@@ -11,6 +11,7 @@ export const RULES = {
   trickle: 2.6,        // spite a second, before any grudgewort
   maxSpite: 999,
   palings: 5,          // break-ins the fence can take
+  grudge: 30,          // spite each extra paling makes when somebody gets through
   stride: 2.1,         // turns a zombie's shared speed into cells a second
   strength: 5,         // turns a zombie's shared doses into doses here
   bite: 13,            // how fast a zombie grazes a herb, in health a second
@@ -60,7 +61,7 @@ export const HERBS = {
 export const SHED = {
   compost: { name: 'Better compost', max: 3, cost: [120, 260, 480], blurb: 'Start each night with 25 more spite.' },
   worms: { name: 'Worm farm', max: 3, cost: [150, 320, 560], blurb: 'Spite trickles in 12% faster.' },
-  paling: { name: 'Extra paling', max: 2, cost: [200, 450], blurb: 'The fence survives one more break-in.' },
+  paling: { name: 'Extra paling', max: 2, cost: [200, 450], blurb: 'The fence survives one more break-in, and every break-in makes 30 more spite.' },
   labels: { name: 'Plant labels', max: 2, cost: [180, 400], blurb: 'Good neighbours help each other a little more.' },
 };
 

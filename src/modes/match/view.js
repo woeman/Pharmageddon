@@ -242,7 +242,7 @@ export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
 
   // Long chain reactions gather pace, so nobody waits for one to finish.
   let chain = 1;
-  const speedy = () => 1 / (1 + 0.16 * (chain - 1));
+  const speedy = () => 1 / (1 + 0.42 * (chain - 1));
   /** Play one beat. Returns how long to wait before the next. */
   function act(e) {
     idle = 0; hint = null;

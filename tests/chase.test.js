@@ -126,6 +126,12 @@ test('close-ups: each attack has an answer, and the course waits', () => {
   assert.equal(face('gulp', (g) => toss(g)).s.fed, 1);
 });
 
+test('a decoy thrown while she lines up a gate still leaves the gate openable', () => {
+  const s = path([{ kind: 'gate', z: 30, timber: 1, open: -1 }]); let thrown = false;
+  const heard = types(run(s, 4, (g) => { steer(g, panelX(g, 1)); if (!thrown && g.strike) { g.charge = 1; thrown = decoy(g); } }));
+  assert.ok(thrown && heard.includes('smash') && heard.includes('through'));
+});
+
 test('a decoy cures everyone close and sends her away', () => {
   const s = path([zombie(10), zombie(20), zombie(80)]);
   assert.equal(decoy(s), false);
@@ -153,6 +159,17 @@ test('scenes open in order, and what is bought stays bought', () => {
   assert.equal(again.best, 400);
   box.set('pharmageddon.chase.v1', '{oops');
   assert.ok(openProgress(storage).open(SCENES, 0));
+});
+
+test('a damaged save is tidied, not believed', () => {
+  const p = openProgress({ getItem: () => '{"scenes":{"c1":"x","c2":9},"deli":{"lunch":"9","tongs":-1},"best":null}', setItem() {} });
+  assert.deepEqual([p.scene('c1'), p.scene('c2'), p.deli.lunch, p.deli.tongs, p.best], [0, 2, undefined, undefined, 0]);
+  assert.equal(createChase(SCENES[0], { deli: p.deli }).layers, RULES.layers);
+});
+
+test('no scene is a gold mine next to the others', () => {
+  const pay = SCENES.map((scene) => { const runs = Array.from({ length: 12 }, (_, i) => play(scene, SKILLS.fair, i * 31 + 7)); return runs.reduce((a, s) => a + s.till, 0) / runs.reduce((a, s) => a + s.time, 0); });
+  pay.forEach((p, i) => { if (i) assert.ok(p < pay[i - 1] * 3 && p < 26, `${SCENES[i].id}: $${p.toFixed(1)} a second`); });
 });
 
 test('all his looks and everyone else are painted', () => {

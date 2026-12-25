@@ -525,10 +525,13 @@ $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (tapped && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); tapped(); return; }
-  if (e.key === 'Escape' || e.key === 'p') { if ($('resume')) $('resume').click(); else pause(); }
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && panel.firstChild && (e.target === document.body || e.target === $('game'))) { e.preventDefault(); panel.querySelector('.go:not(.quiet)')?.click(); return; }
+  if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { if ($('resume')) $('resume').click(); else pause(); }
   if (!busy && b && panel.matches(':empty') && $('cutin').hidden) {
     const move = { 1: 'brash', 2: 'sly', 3: 'cute', 4: 'signature' }[e.key];
     if (move) turn(move);
+    if (e.key === '5') $('bag').click(); else if (e.key === '6') $('swap').click();
   }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); sound.hush(); } else if (!$('resume')) sound.unlock(); });

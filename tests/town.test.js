@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { START, PLACES, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, BUILDINGS, PROPS, seeded } from '../src/town/layout.js';
 import { buildGrid, scatterTrees, route, nearestFree } from '../src/town/walk.js';
+import { sampler } from '../src/town/terrain.js';
 import { createFolk } from '../src/town/folk.js';
 import { openTown, OUTFITS } from '../src/town/save.js';
 import { LOOKS, folder } from '../src/town/looks.js';
-import { openBusiness, jobRate, RENOVATIONS, HOURS_KEPT } from '../src/shared/economy.js';
+import { openBusiness, jobRate, GOOD_DAY, RENOVATIONS, HOURS_KEPT } from '../src/shared/economy.js';
 import { heroStage, reputation, staff, STAGES } from '../src/shared/progress.js';
 import { PAGES, pageFor, payLine } from '../src/shared/modes.js';
 import { openRoster } from '../src/shared/roster.js';
@@ -36,6 +37,13 @@ test('every door, person and sign in town can be walked to', () => {
   for (const [id, [x, y]] of Object.entries(RIVAL_SPOTS)) assert.ok(reaches(x, y + 14, 30), id);
   for (const [id, [x, y]] of Object.entries(INTERN_SPOTS)) assert.ok(reaches(x, y + 14, 30), id);
   SIGN_SPOTS.forEach(([x, y], i) => assert.ok(reaches(x, y + 10, 24), `sign ${i} at ${x},${y}`));
+});
+
+test('nothing but reeds stands in the river', () => {
+  const ground = sampler();
+  for (const [name, x, y] of [...PROPS, ...BUILDINGS.map((b) => [b.id, b.x, b.y]), ...SIGN_SPOTS.map(([a, b]) => ['sign', a, b])]) {
+    if (name !== 'reeds') assert.ok(ground.waterPast(x, y) > 4, `${name} at ${x},${y}`);
+  }
 });
 
 test('the town uses only art, words and people that exist', () => {
@@ -94,26 +102,27 @@ test('nobody wanders into the river or a wall', () => {
 test('every game adds to one income for the three pharmacies', () => {
   const box = storage(), shop = openBusiness(box), base = shop.income();
   assert.equal(shop.till(0), 0);
-  shop.bank('siege', { cash: 100, cures: 5, takings: 400 });
-  assert.equal(shop.income(), base + jobRate(400));
-  shop.bank('swipe', { cash: 50, cures: 5, takings: 100 });
-  const both = base + jobRate(400) + jobRate(100);
+  shop.bank('fling', { cash: 100, cures: 5, takings: 400 });
+  assert.equal(shop.income(), base + jobRate(400, 'fling'));
+  shop.bank('match', { cash: 50, cures: 5, takings: 100 });
+  const both = base + jobRate(400, 'fling') + jobRate(100, 'match');
   assert.equal(shop.income(), both);
-  shop.bank('swipe', { cash: 0, cures: 0, takings: 20 }); // a bad day doesn't undo a good one
+  shop.bank('match', { cash: 0, cures: 0, takings: 20 }); // a bad day doesn't undo a good one
   assert.equal(shop.income(), both);
-  shop.bank('swipe', { cash: 0, cures: 5, takings: 80 }); // and a fair one is worth a full hour
+  shop.bank('match', { cash: 0, cures: 5, takings: 80 }); // and a fair one is worth a full hour
   assert.equal(shop.income(2), both + 30);
   // Three good games are three hours' trade, on top of the hour that has passed.
-  // The bad day adds a third of one.
-  assert.equal(shop.till(HOUR), Math.floor((4 + 20 / 60) * both));
+  // The bad day adds a bit under a third of one.
+  assert.equal(shop.till(HOUR), Math.floor((4 + 20 / (400 / 6)) * both));
   assert.equal(shop.till(90 * HOUR), HOURS_KEPT * both);
   const got = shop.collect(HOUR);
   assert.equal(shop.cash, 150 + got);
   assert.equal(openBusiness(box).till(HOUR), 0);
   assert.equal(shop.till(0), 0); // a clock set back gives nothing
-  assert.ok(payLine(shop, 'siege').includes(`$${jobRate(400)} an hour`));
+  assert.ok(payLine(shop, 'fling').includes(`$${jobRate(400, 'fling')} an hour`));
   assert.equal(jobRate(0), 0);
-  assert.equal(jobRate(1e9), 250);
+  assert.equal(jobRate(1e9, 'siege'), 120);
+  for (const { id } of PAGES) assert.ok(GOOD_DAY[id] > 0, `${id} says what a good day takes`);
 });
 
 test('doing up the pharmacies gives every game a head start', () => {

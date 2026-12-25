@@ -1,6 +1,6 @@
 // Where people can stand, and how they get from one place to another.
 import { WORLD, BUILDINGS, PROPS, BRIDGES, seeded } from './layout.js';
-import { sampler, WATER, GRASS } from './terrain.js';
+import { quickSampler, WATER, GRASS } from './terrain.js';
 
 export const CELL = 8;
 const COLS = WORLD.w / CELL, ROWS = WORLD.h / CELL;
@@ -14,19 +14,20 @@ const FEET = {
 
 /** The trees that fill in the parks and edges. Kept off anything you'd want to see or walk on. */
 export function scatterTrees(size) {
-  const rng = seeded(1859), ground = sampler(), trees = [];
+  const rng = seeded(1859), ground = quickSampler(), trees = [];
   const clearOf = (x, y, w, h) => {
-    // Nothing important may be hidden behind it.
-    for (let dy = 0; dy <= h; dy += 12) for (const dx of [-w / 2, 0, w / 2]) {
-      if (ground.roadPast(x + dx * 0.8, y - dy) < 14 || ground.pathPast(x + dx * 0.8, y - dy) < 6) return false;
-    }
-    if (ground.waterPast(x, y) < 14 || ground.waterPast(x - w / 3, y) < 4 || ground.waterPast(x + w / 3, y) < 4) return false;
     for (const b of BUILDINGS) {
       const [bw, bh] = size(b.id);
       if (x + w / 2 > b.x - bw / 2 - 4 && x - w / 2 < b.x + bw / 2 + 4 && y > b.y - bh && y - h < b.y + 34) return false;
     }
     for (const [name, px, py] of PROPS) if (Math.abs(px - x) < 40 + (FEET[name]?.[0] ?? 10) && Math.abs(py - y) < 36) return false;
-    return trees.every(([, tx, ty, tw]) => Math.hypot(tx - x, (ty - y) * 1.7) > (tw + w) * 0.3);
+    if (!trees.every(([, tx, ty, tw]) => Math.hypot(tx - x, (ty - y) * 1.7) > (tw + w) * 0.3)) return false;
+    // Nothing important may be hidden behind it.
+    for (let dy = 0; dy <= h; dy += 12) for (const dx of [-w / 2, 0, w / 2]) {
+      if (ground.roadPast(x + dx * 0.8, y - dy) < 14 || ground.pathPast(x + dx * 0.8, y - dy) < 6) return false;
+    }
+    if (ground.waterPast(x, y) < 14 || ground.waterPast(x - w / 3, y) < 4 || ground.waterPast(x + w / 3, y) < 4) return false;
+    return true;
   };
   for (let i = 0; i < 9000; i++) {
     const x = 10 + rng() * (WORLD.w - 20), y = 60 + rng() * (WORLD.h - 60), r = rng();
@@ -48,7 +49,7 @@ export function scatterTrees(size) {
 /** A grid of what can be walked on. `size(name)` gives a sprite's width and height. */
 export function buildGrid(size, trees) {
   const open = new Uint8Array(COLS * ROWS), lawn = new Uint8Array(COLS * ROWS);
-  const ground = sampler();
+  const ground = quickSampler();
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const x = (c + 0.5) * CELL, y = (r + 0.5) * CELL, kind = ground.at(x, y);
     let ok = kind !== WATER && x > 14 && x < WORLD.w - 14 && y > 40 && y < WORLD.h - 6;

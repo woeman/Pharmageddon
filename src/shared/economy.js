@@ -8,13 +8,23 @@ const HOUR = 3600e3;
 export const HOURS_KEPT = 8; // the till stops filling here
 const FULL_HOUR = 60; // the least a game must take to count as an hour's trade
 
+// What a decent player takes on a good go late in each game, measured with the
+// balance tools. Some games are one long run and some are short rounds, so this
+// is what lets every job be worth about the same to the pharmacies.
+export const GOOD_DAY = {
+  siege: 10000, swipe: 6000, autochess: 2800, runner: 1500, garden: 1200, chase: 1000, glide: 700,
+  tower: 600, battle: 500, platform: 450, match: 400, stealth: 250, fling: 200,
+};
+const goodDay = (id) => GOOD_DAY[id] ?? 1000;
+
 // What each pharmacy level costs. The levels' effects are in perks().
 export const RENOVATIONS = [400, 1200, 3000];
 
 /** What a job adds to the pharmacies' income, in dollars an hour. Better takings
- *  are worth more, with a cap so no single game carries the business. */
-export function jobRate(best) {
-  return best > 0 ? Math.min(250, 10 + Math.round(Math.sqrt(best)) * 3) : 0;
+ *  are worth more, up to a good day in that game, so no single game carries the
+ *  business and none is a waste of time. */
+export function jobRate(best, id) {
+  return best > 0 ? 20 + Math.round(100 * Math.min(1, Math.sqrt(best / goodDay(id)))) : 0;
 }
 
 /** Every 5 cures in a row adds 10% to each sale, up to double. */
@@ -79,7 +89,7 @@ export function openBusiness(storage) {
      *  at least once, and the interns on staff, lifted by Wynnum's level. */
     income(staff = 0) {
       fresh();
-      const jobs = Object.values(data.best).reduce((sum, best) => sum + jobRate(best), 0);
+      const jobs = Object.entries(data.best).reduce((sum, [id, best]) => sum + jobRate(best, id), 0);
       return Math.round((40 + jobs + staff * 15) * (1 + (data.levels.wynnum ?? 0) * 0.25));
     },
     /** What is in the till now. Time fills it, and so does each finished game,
@@ -125,7 +135,7 @@ export function openBusiness(storage) {
       if (record) data.best[mode] = takings;
       // A full hour's trade for half his best takings or more, and a share of it
       // for less, so losing on purpose over and over doesn't fill the till.
-      const aim = Math.max(FULL_HOUR, (data.best[mode] ?? 0) / 2);
+      const aim = Math.max(FULL_HOUR, goodDay(mode) / 6, (data.best[mode] ?? 0) / 2);
       data.shifts = Math.min(HOURS_KEPT, data.shifts + Math.min(1, amount(takings) / aim));
       save();
       return record;

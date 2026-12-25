@@ -89,7 +89,7 @@ export function createRun(route, { rng = Math.random, shop = {}, juno = false, p
     crisp: 0, crisps: 0, crumples: 0, torn: 0, cures: 0, till: 0, longest: 0, high: 0,
     suburb: 0, got: false,
     // What the shop changes
-    lift: 1 - (shop.starch ?? 0) * 0.055, drop: 1 + (shop.buttons ?? 0) * 0.06,
+    stiff: shop.starch ?? 0, drop: 1 + (shop.buttons ?? 0) * 0.06,
     holds: 1 - (shop.stitching ?? 0) * 0.3, soak: 1 - (shop.wax ?? 0) * 0.18, draught: 1 + (shop.lining ?? 0) * 0.16,
   };
   s.legs = route.endless || route.long === Infinity ? 420 : route.long / route.suburbs.length;
@@ -109,8 +109,8 @@ export const progress = (s) => clamp(s.x / s.route.long, 0, 1);
 
 /** Move one body along the hills. Shared with the pretend player, which looks ahead with it. */
 export function glide(s, b, tuck, dt, load = 0) {
-  const g = tuck ? R.tucked * s.drop * (1 + load * R.heavyTucked) : R.open * s.lift * (1 + s.wet * R.soggy);
-  const drag = (tuck ? R.dragTucked : R.dragOpen) * (1 - load * R.heavyDrag);
+  const g = tuck ? R.tucked * s.drop * (1 + load * R.heavyTucked) : R.open * (1 + s.wet * R.soggy);
+  const drag = (tuck ? R.dragTucked : R.dragOpen * (1 - s.stiff * R.stiffDrag)) * (1 - load * R.heavyDrag);
   b.hit = 0; b.angle = 1; b.landed = false;
   b.vy -= g * dt;
   const v = Math.hypot(b.vx, b.vy), k = Math.max(0, 1 - drag * v * dt);
@@ -231,7 +231,7 @@ export function step(s, dt) {
 function land(s, load, airtime) {
   if (airtime < 0.22) return;
   const quick = speed(s);
-  if (s.hit > R.crumple - load * R.heavyCrumple && s.angle > 0.45) {
+  if (s.hit > R.crumple + s.stiff * R.stiffCrumple - load * R.heavyCrumple && s.angle > 0.45) {
     s.crumples++; s.crisp = 0;
     s.vx *= R.crumpleKeeps; s.vy *= R.crumpleKeeps;
     say(s, 'crumple', { x: s.x, y: s.y });

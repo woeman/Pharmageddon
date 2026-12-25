@@ -50,7 +50,8 @@ function show(html, actions = {}, dim = true) {
   for (const [id, run] of Object.entries(actions)) $(id).addEventListener('click', () => { if (performance.now() - shownAt < 300) return; sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; river.focus({ preventScroll: true }); }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); if (paused) sound.hush(); }
 const capsules = (n) => `<span class="marks" role="img" aria-label="${n} of 3 capsules">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -256,11 +257,13 @@ function release(e) {
   else if (was.forward && canLaunch(game)) banner('Pull back, away from the boats', 1800);
 }
 river.addEventListener('pointerup', release);
-river.addEventListener('pointercancel', release);
+for (const lost of ['pointercancel', 'lostpointercapture']) river.addEventListener(lost, release);
 
 addEventListener('keydown', (e) => {
   if (legend.busy) return;
   const key = e.key.toLowerCase(); // caps lock or not
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && panel.firstChild && (e.target === document.body || e.target === river)) { e.preventDefault(); panel.querySelector('.go:not(.quiet)')?.click(); return; }
   if (key === 'escape' || key === 'p') { if (paused) resume(); else pause(); return; }
   if (e.code === 'Space' && !e.repeat) hurry();
   if (!live()) return;
@@ -280,9 +283,12 @@ addEventListener('keydown', (e) => {
 });
 $('redo').addEventListener('click', () => { if (live()) redo(); });
 $('pause').addEventListener('click', () => { if (!legend.busy) pause(); });
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // nor does pressing one with the mouse take it
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { pause(); sound.hush(); } else if (game && !paused) sound.unlock();
 });
+// Leaving during the last splash still pays for a boat that is won.
+addEventListener('pagehide', () => { if (game?.phase === 'won' && panel.matches(':empty')) { wait = 0; endScreen(); } });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', view.resize);
 

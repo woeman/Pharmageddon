@@ -1,6 +1,6 @@
 /* Only what differs from siege.css, which the page loads first. */
 :root { --ink: #1b0d12; --plum: #7a1420; --pink: #e9327f; --gold: #f7b733; --teal: #2fd8c8; --paper: #f6e3bd; --shout: Shrikhand, "Bangers", serif; }
-#street { cursor: grab; outline: none; }
+#street { outline: none; }
 /* A well-loved print: worn cream edges and a little dust over everything. */
 #print { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px #e8cf9f, inset 0 0 7px 4px #e8cf9fcc, inset 0 0 90px 10px #3a061699; background-size: 220px; opacity: .8; }
 h1 { font-size: clamp(38px, 11.6vw, 58px); transform: rotate(-3deg); margin: 0 0 2px; color: var(--paper); letter-spacing: -.01em; }
@@ -43,7 +43,6 @@ h2 { font-size: 36px; text-wrap: balance; }
 .ware:disabled { background: #c9a08c; }
 dd { font-size: 21px; }
 @media (max-height: 640px) { h2 { font-size: 28px; } .go { min-height: 46px; font-size: 21px; } #slam { width: 68px; height: 68px; } #slam span { font-size: 15px; } }
-@media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: 26px; padding-right: 26px; } #slam { right: 26px; } #sub { padding: 0 110px; } .bar { max-width: 420px; margin-inline: auto; } }
 .calm #slam:not(:disabled) { animation: none; } .calm #banner, .calm #sub { transition: none; }
 
 /* Maximum Daily Dose. His flask hangs below the banner, clear of the path. */
@@ -61,3 +60,12 @@ body #legend-go .glass { fill: #3a0616b0; } body #legend-go .dose { fill: #2fd8c
 @keyframes legend-bands { from { transform: translateX(-100%); } }
 .calm #legend.legend-chase .slab i { animation: none; }
 @media (max-height: 480px) { #legend.legend-chase .name { font-size: clamp(36px, 7.4vw, 64px); } }
+@media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: max(26px, env(safe-area-inset-left)); padding-right: max(26px, env(safe-area-inset-right)); } #slam { right: max(26px, env(safe-area-inset-right)); } #sub { padding: 0 110px; } .bar { max-width: 420px; margin-inline: auto; } }
+/* A phone held sideways: use the width, so there is less to scroll. */
+@media (max-height: 480px) and (min-width: 640px) {
+  #panel.dim .card { width: min(100%, 780px); padding-inline: max(18px, env(safe-area-inset-left)); }
+  #panel.dim .card p { margin: 5px 0 8px; }
+  .wares, .keys, .reels { grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  #panel.dim dl { grid-template-columns: 1fr auto 1fr auto; margin: 8px 0; }
+  #panel.dim .go { margin-top: 9px; }
+}

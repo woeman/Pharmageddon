@@ -195,7 +195,8 @@ export function toss(s) {
 /** Lob a whole lunchbox into the bushes. She goes after it, and so does everyone else. */
 export function decoy(s) {
   if (s.phase !== 'run' || s.charge < 1) return false;
-  s.charge = 0; s.decoy = RULES.decoyTime; s.strike = null;
+  s.charge = 0; s.decoy = RULES.decoyTime;
+  if (!s.strike?.gate) s.strike = null; // a gate still needs her beak
   s.nextPeck = Math.max(s.nextPeck, 2.5);
   const near = s.things.filter((f) => f.kind === 'folk' && f.state === 'zombie' && f.z - s.z > -1 && f.z - s.z < 42);
   s.events.push({ type: 'decoy', n: near.length });

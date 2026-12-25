@@ -152,3 +152,15 @@ test('Maximum Daily Dose cures everyone in sight and holds off the storm, but wi
   legend(t); assert.equal(t.retreat.left, 1); assert.equal(t.phase, 'run');
   t.phase = 'won'; assert.equal(legend(t), false);
 });
+
+test('spray starch softens a landing and lets him keep more speed in the air', () => {
+  const crash = (shop) => { const s = empty({ shop }); load(s, 4); s.x = 22; s.y = height(s, 24) + 3; s.vx = 16; s.vy = -9; s.ground = false; s.air = 1; run(s, 0.4); return s.crumples; };
+  assert.equal(crash({}), 1); assert.equal(crash({ starch: 3 }), 0);
+  const sail = (shop) => { const s = empty({ shop }); fly(s, 30); run(s, 1); return s.vx; };
+  assert.ok(sail({ starch: 3 }) > sail({}));
+});
+
+test('a damaged save cannot hand out rounds or alterations that do not exist', () => {
+  const p = openProgress(memory({ 'pharmageddon.glide.v1': '{"rounds":{"g1":5,"g2":{"dry":true}},"shop":{"wax":99,"buttons":-4,"starch":"x","lining":2},"best":"far"}' }));
+  assert.equal(p.round('g1'), null); assert.ok(p.round('g2')); assert.deepEqual(p.shop, { lining: 2 }); assert.equal(p.best, 0);
+});

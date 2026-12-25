@@ -5,7 +5,7 @@ export function openProgress(storage) {
   let data = { nights: {}, gear: {}, met: [], bao: false, late: 0 };
   try {
     const saved = JSON.parse(storage?.getItem(KEY) ?? 'null');
-    if (saved && typeof saved === 'object') data = { ...data, ...saved, nights: { ...saved.nights }, gear: { ...saved.gear }, met: Array.isArray(saved.met) ? saved.met : [] };
+    if (saved && typeof saved === 'object') data = { ...data, ...saved, nights: { ...saved.nights }, gear: { ...saved.gear }, met: Array.isArray(saved.met) ? saved.met : [], late: Math.floor(saved.late) || 0 };
   } catch { /* unreadable save: start fresh */ }
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(data)); } catch { /* play on unsaved */ } };
   return {

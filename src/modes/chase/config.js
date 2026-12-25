@@ -62,9 +62,10 @@ export const SCENES = [
   { id: 'c5', title: 'By order of the council', place: 'fig lawn', speed: [12, 14], peck: 6.5, folk: ['scarf', 'hat', 'gardener'],
     tip: 'A shut gate only opens for a beak. Stand in line with the timber and let her at it.',
     parts: [{ secs: 9, pace: 1.35, rows: { gate: 1, folk: 1 }, first: 'gate' }, { secs: 17, pace: 1.35, rows: { gate: 2, folk: 3, hedge: 2, posts: 1 } }, { face: ['roar', 'stomp', 'stomp', 'peck', 'gulp', 'stomp'] }, { secs: 12, pace: 1.25, rows: { gate: 1, folk: 2, limb: 1, split: 2 } }] },
-  { id: 'c6', title: 'Golden hour', place: 'rose walk', speed: [12.5, 14.5], peck: 6, folk: ['lady', 'hat', 'jogger'],
+  // Joggers are on the list twice so that the lady, who spends the most, is rarer.
+  { id: 'c6', title: 'Golden hour', place: 'rose walk', speed: [12.5, 14.5], peck: 6, folk: ['scarf', 'lady', 'hat', 'jogger', 'jogger'],
     tip: 'A taller sandwich makes every sale bigger. It also makes her hungrier.',
-    parts: [{ secs: 20, pace: 1.3, rows: { crowd: 2, trail: 1, folk: 3, split: 2 } }, { face: ['roar', 'gulp', 'peck', 'wingHigh', 'stomp', 'gulp', 'wingLow'] }, { secs: 20, pace: 1.2, rows: { crowd: 1, folk: 3, hedge: 2, limb: 2, split: 2 } }] },
+    parts: [{ secs: 20, pace: 1.3, rows: { crowd: 1, trail: 1, folk: 3, split: 2 } }, { face: ['roar', 'gulp', 'peck', 'wingHigh', 'stomp', 'gulp', 'wingLow'] }, { secs: 20, pace: 1.2, rows: { crowd: 1, folk: 3, hedge: 2, limb: 2, split: 2 } }] },
   { id: 'c7', title: 'Night of the living lunch', place: 'boardwalk', speed: [13, 15], peck: 5.5, folk: ['jogger', 'lady', 'scarf'], half: 2.4, night: true,
     tip: 'Now showing after dark, for some reason.',
     parts: [{ secs: 20, pace: 1.25, rows: { gap: 3, folk: 3, crowd: 1, limb: 2 } }, { face: ['roar', 'wingLow', 'wingHigh', 'peck', 'gulp', 'stomp', 'peck', 'peck'] }, { secs: 22, pace: 1.15, rows: { gap: 3, folk: 3, posts: 2, limb: 2, trail: 1 } }] },

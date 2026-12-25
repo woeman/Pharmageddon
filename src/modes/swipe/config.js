@@ -13,6 +13,7 @@ export const RULES = {
   shelves: 5,          // raids survived before the stall closes
   gravity: 88,         // on packs, toads and tablets
   apex: [26, 54],      // how high packs fly
+  spread: 75,          // furthest from the stall a pack comes down, or a wide screen is all travel
   pitch: 7,            // gap between blisters in a pack
   popRadius: 5,        // how close a swipe must pass. Down the spine gets both rows.
   strokeLength: 130,   // how far one swipe goes before it runs dry. Lift and swipe again.
