@@ -46,7 +46,8 @@ function show(html, actions = {}, dim = true) {
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { if (performance.now() - shownAt < 300) return; sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; canvas.focus({ preventScroll: true }); }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); if (paused) sound.hush(); }
 function indoors() { $('hud').hidden = true; $('yard').hidden = true; tray.innerHTML = ''; arm(null); }
@@ -130,7 +131,7 @@ function startNight(i) {
 }
 
 function endScreen(won) {
-  const plan = planFor(index), clean = game.palings === game.maxPalings;
+  const plan = planFor(index), clean = game.palings === game.maxPalings, early = game.phase === 'night';
   const first = won && index < NIGHTS.length && !progress.night(plan.id);
   if (won && index < NIGHTS.length) progress.clear(plan.id, clean);
   if (won && index >= NIGHTS.length) progress.overtime = index - NIGHTS.length + 1;
@@ -141,8 +142,8 @@ function endScreen(won) {
   indoors();
   const last = index === NIGHTS.length - 1;
   show(`<div class="card">
-    <h2>${won ? (last ? 'Meeting adjourned' : 'Dawn over Wynnum') : 'The fence is down'}</h2>
-    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody touched the fence. He noticed, and nodded.' : 'The garden held.') : world.pick('game_over')}</p>
+    <h2>${won ? (last ? 'Meeting adjourned' : 'Dawn over Wynnum') : early ? 'Gone in for the night' : 'The fence is down'}</h2>
+    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody touched the fence. He noticed, and nodded.' : 'The garden held.') : early ? 'He told the mint to use its judgement. It hasn\'t any.' : world.pick('game_over')}</p>
     <dl>
       <dt>Zombies cured</dt><dd>${game.cures}</dd>
       <dt>Best run of cures</dt><dd>${game.bestCombo}</dd>
@@ -169,9 +170,11 @@ function pause() {
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the garden</button>
-  </div>`, { resume, sound: toggleSound, again: () => { paused = false; startNight(index); }, quit: () => { paused = false; game = backdropGame(); nightsScreen(); } });
+  </div>`, { resume, sound: toggleSound, again: () => { paused = false; startNight(index); }, quit: () => { if (game.cures) leave(); else { paused = false; game = backdropGame(); nightsScreen(); } } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
+/** Stop here, and keep what has been earned so far. */
+function leave() { paused = false; wait = 0; endScreen(game.phase === 'won'); game = backdropGame(); }
 
 /** A quiet garden to look at behind the menus. */
 function backdropGame() {
@@ -256,8 +259,11 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') view.cursor = armed ? view.pick(e.clientX, e.clientY) : null; });
 canvas.addEventListener('pointerleave', () => { view.cursor = null; });
 $('pause').addEventListener('click', pause);
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // nor does pressing one with the mouse take it
 addEventListener('keydown', (e) => {
   if (e.repeat && !e.key.startsWith('Arrow')) return;
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && panel.firstChild && (e.target === document.body || e.target === canvas)) { e.preventDefault(); panel.querySelector('.go:not(.quiet)')?.click(); return; }
   if (e.key === 'Escape' && armed) { arm(null); view.cursor = null; return; }
   const key = e.key.toLowerCase(); // caps lock or not
   if (key === 'escape' || key === 'p') { paused ? resume() : pause(); return; }
@@ -277,6 +283,7 @@ addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { pause(); sound.hush(); } else if (!demo && !paused) sound.unlock();
 });
+addEventListener('pagehide', () => { if (!demo && game.cures) leave(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 function layout() { view.resize(); const { left, right, yard } = view.board; Object.assign($('yard').style, { top: `${yard - $('yard').offsetHeight - 7}px`, left: `${left}px`, width: `${right - left}px` }); }
 addEventListener('resize', layout);
