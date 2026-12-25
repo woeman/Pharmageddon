@@ -75,7 +75,7 @@ function show(name, html, actions = {}, kind = '') {
   panel.className = kind;
   panel.innerHTML = html;
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => {
-    if (performance.now() - shownAt < 300) return; // a double tap must not buy twice
+    if (name !== 'title' && performance.now() - shownAt < 300) return; // a double tap must not buy twice
     sound.unlock(); run();
   });
   panel.scrollTop = 0;
