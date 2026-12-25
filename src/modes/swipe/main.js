@@ -34,6 +34,7 @@ const legend = createLegend({
   id: 'swipe', worth: 1 / 600, line: 'Everyone finishes the course.',
   image: () => new URL(`../../../assets/swipe/characters/hero-${heroStage(storage)}-throw.webp`, import.meta.url),
   live: () => Boolean(game) && !demo && !paused && game.phase === 'session' && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
   strike: () => { lift(); strike(game); },
 });
 

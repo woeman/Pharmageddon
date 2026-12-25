@@ -118,10 +118,11 @@ const FLASK = 'M18 4h12M20 4v13L7.5 38a4.5 4.5 0 0 0 4 6.5h25a4.5 4.5 0 0 0 4-6.
  *  image   () => the picture of the hero to show, as a URL
  *  line    what he says. He never jokes
  *  live    () => true while the player is playing: not paused, over or in a menu
+ *  can     () => true when it would do something, so it isn't wasted on an empty street
  *  strike  () => what it does in this mode. Called as the scene ends
  *
  *  In the frame loop call update(), and skip the frame while `busy`. */
-export function createLegend({ id, worth, image, line, live, strike }) {
+export function createLegend({ id, worth, image, line, live, can = () => true, strike }) {
   let state = flask(), spent = false, busy = false, dirty = false, picture = null, told = state.charge >= 1;
 
   const button = document.createElement('button');
@@ -140,19 +141,20 @@ export function createLegend({ id, worth, image, line, live, strike }) {
   const save = () => { if (dirty) { dirty = false; write(LEGEND, JSON.stringify(state)); } };
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-  const full = () => state.charge >= 1 && !spent;
+  const ready = () => state.charge >= 1 && !spent;
+  const full = () => ready() && can();
 
   let shown = '';
   function paint() {
-    const on = live(), key = `${on}${state.charge}${spent}`;
+    const on = live(), key = `${on}${state.charge}${spent}${on && full()}`;
     if (key === shown) return;
     shown = key;
     button.hidden = !on;
     button.disabled = !full();
     button.classList.toggle('full', full());
     dose.style.transform = `translateY(${(1 - state.charge) * 41}px)`;
-    button.setAttribute('aria-label', full() ? `${LEGEND_NAME} is ready. Press U` : `${LEGEND_NAME}: ${Math.floor(state.charge * 100)} percent${spent ? ', ready again next game' : ''}`);
-    if (full() && !picture) { picture = new Image(); picture.src = image(); } // so it is there when it is needed
+    button.setAttribute('aria-label', full() ? `${LEGEND_NAME} is ready. Press U` : `${LEGEND_NAME}: ${ready() ? 'nobody to cure yet' : `${Math.floor(state.charge * 100)} percent${spent ? ', ready again next game' : ''}`}`);
+    if (ready() && !picture) { picture = new Image(); picture.src = image(); } // so it is there when it is needed
   }
 
   async function use() {
@@ -204,7 +206,7 @@ export function createLegend({ id, worth, image, line, live, strike }) {
       state.charge = clamp(state.charge + worth * n);
       if (state.charge > 0.999) state.charge = 1;
       dirty = true;
-      if (full() && !told) { told = true; sound.play('epic-ready'); save(); }
+      if (ready() && !told) { told = true; sound.play('epic-ready'); save(); }
     },
     /** A mode's end screen: keep what was earned. */
     save,

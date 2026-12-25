@@ -32,6 +32,7 @@ const legend = createLegend({
   id: 'siege', worth: 1 / 280, line: 'This counter does not close.',
   image: () => new URL(`../../../assets/characters/hero-${heroStage(storage)}-swing.webp`, import.meta.url),
   live: () => game.phase === 'shift' && !paused && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
   strike: () => strike(game),
 });
 

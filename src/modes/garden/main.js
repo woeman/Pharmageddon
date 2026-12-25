@@ -37,6 +37,7 @@ const legend = createLegend({
   id: 'garden', worth: 1 / 66, line: 'Nothing grows here without a script.',
   image: () => new URL(`../../../assets/garden/hero-${heroStage(storage)}.webp`, import.meta.url),
   live: () => !demo && !paused && game?.phase === 'night' && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
   strike: () => { arm(null); strike(game); },
 });
 

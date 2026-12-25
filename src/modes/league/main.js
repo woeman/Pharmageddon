@@ -39,7 +39,7 @@ let hover = null;     // the tile under a drag
 let paused = false, fast = false, wait = 0, clock = 0, birdAt = Infinity;
 let streak = 0, counted = 0; // cures since one of ours last needed a sit down, and how many have been cheered
 const legend = createLegend({
-  id: 'autochess', worth: 1 / 440, line: 'I only need one bar.',
+  id: 'autochess', worth: 1 / 250, line: 'I only need one bar.',
   image: () => new URL(`../../../assets/league/poster-${heroStage(storage)}.webp`, import.meta.url),
   live: () => screen === 'night' && game.phase === 'night' && beats > 0 && !rest && !paused && panel.matches(':empty'),
   strike: () => { strike(game); drain(); score(); },

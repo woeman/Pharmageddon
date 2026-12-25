@@ -40,6 +40,7 @@ const legend = createLegend({
   id: 'tower', worth: 1 / 235, line: 'The hill is steep. So is the dose.',
   image: () => new URL(`../../../assets/tower/poster-${heroStage(storage)}.webp`, import.meta.url),
   live: () => Boolean(game) && !demo && !paused && game.phase === 'hill' && game.lot > 0 && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
   strike: () => strike(game),
 });
 
