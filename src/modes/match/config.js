@@ -14,7 +14,7 @@ export const RULES = {
   throwEvery: 3,     // moves between the Founder's bottles
   mostBottles: 5,    // on the shelf at once
   mostCones: 6,
-  loosePill: 1,      // dollars for a pill nobody on the steps needed
+  loosePill: 0.5,    // dollars for a pill nobody on the steps needed
   fergusCut: 1.1,    // takings with Fergus on the books
 };
 
@@ -90,7 +90,7 @@ export const SHIFTS = [
     send: [['shuffler', 0], ['council', 3], ['jogger', 5], ['shuffler', 4], ['council', 5], ['sunburnt', 5], ['jogger', 4], ['shuffler', 3]],
   },
   {
-    id: 's8', title: 'Good light', shape: PANES, meds: 5, bottles: 2,
+    id: 's8', title: 'Good light', shape: PANES, meds: 5, bottles: 1,
     send: [['shuffler', 0], ['influencer', 4], ['shuffler', 3], ['jogger', 6], ['tradie', 4], ['influencer', 7], ['shuffler', 3], ['jogger', 5]],
   },
   {
@@ -116,15 +116,18 @@ const SHAPES = [FULL, ARCH, PILLAR, CROSS, ROSE, PANES, HOUSE];
 export function lateNight(n) {
   const kinds = ['shuffler', 'jogger', 'tradie', 'shuffler', 'sunburnt', 'council', 'jogger', 'influencer'];
   const send = Array.from({ length: 8 + n }, (_, i) => [kinds[(i * 3 + n) % kinds.length], i ? Math.max(3, 5 - Math.floor(n / 4) + (i % 2)) : 0]);
-  if (n % 5 === 4) send.splice(4, 0, ['founder', 4]);
-  return { id: 'late', title: `Late night ${n + 1}`, shape: SHAPES[n % SHAPES.length], meds: 5, bottles: 1 + (n % 4), cones: n % 3, send };
+  // Nobody can rush the Founder, so the rest hang back while he is about.
+  if (n % 5 === 4) { for (const next of send.slice(4)) next[1] += 3; send.splice(4, 0, ['founder', 4]); }
+  // A shelf full of holes has no room to roll more than one bottle.
+  const shape = SHAPES[n % SHAPES.length];
+  return { id: 'late', title: `Late night ${n + 1}`, shape, meds: 5, bottles: shape === PANES ? 1 : 1 + (n % 4), cones: n % 3, send };
 }
 
 /** Things to buy between shifts. They stay bought. */
 export const STOCKROOM = {
   hinge: { name: 'Another hinge', blurb: 'The screen door takes one more zombie.', cost: [160, 380], max: 2 },
   pocket: { name: 'Deeper pockets', blurb: 'The golden pestle is ready 20% sooner.', cost: [140, 320], max: 2 },
-  wax: { name: 'Waxed steps', blurb: 'Runaway bottles bowl everyone one step further.', cost: [260], max: 1 },
+  wax: { name: 'Waxed steps', blurb: 'Runaway bottles bowl everyone one step further.', cost: [160], max: 1 },
   jar: { name: 'Jar on the counter', blurb: 'Every shift starts with a Shufflease tablet on the shelf.', cost: [220, 450], max: 2 },
 };
 

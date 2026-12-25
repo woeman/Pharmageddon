@@ -6,7 +6,7 @@ export function openProgress(storage) {
   let marks = {}, mack = false;
   try {
     const saved = JSON.parse(storage?.getItem(KEY) ?? 'null');
-    if (saved?.marks) { marks = { ...saved.marks }; mack = saved.mack === true; }
+    if (saved?.marks) { marks = Object.fromEntries(Object.entries(saved.marks).filter(([, n]) => n === 1 || n === 2 || n === 3)); mack = saved.mack === true; }
   } catch { /* unreadable save: start fresh */ }
   const save = () => { try { storage?.setItem(KEY, JSON.stringify({ marks, mack })); } catch { /* play on unsaved */ } };
   return {
