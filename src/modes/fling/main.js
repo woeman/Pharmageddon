@@ -33,21 +33,24 @@ let keyAim = null;     // the same launch, set with the arrow keys
 const aim = () => (drag?.ready ? drag : keyAim);
 
 // ---- Screens ------------------------------------------------------------
+// A double tap must not press whatever button the next screen puts there.
+let shownAt = 0;
 function show(html, actions = {}, dim = true) {
+  shownAt = performance.now();
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
-  for (const [id, run] of Object.entries(actions)) $(id).addEventListener('click', () => { sound.unlock(); run(); });
+  for (const [id, run] of Object.entries(actions)) $(id).addEventListener('click', () => { if (performance.now() - shownAt < 300) return; sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
-function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
+function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); if (paused) sound.hush(); }
 const capsules = (n) => `<span class="marks" role="img" aria-label="${n} of 3 capsules">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const nextUp = () => { const i = LEVELS.findIndex((l) => !progress.marks(l.id)); return i < 0 ? 0 : i; };
 
 function titleScreen() {
   loadArt('fling', heroStage(storage));
-  game = null;
+  game = null; paused = false;
   $('hud').hidden = true;
   const started = nextUp() > 0 || progress.marks(LEVELS[0].id) > 0;
   show(`<div class="title"><div class="card">
@@ -61,7 +64,7 @@ function titleScreen() {
 }
 
 function levelScreen() {
-  game = null;
+  game = null; paused = false;
   $('hud').hidden = true;
   show(`<div class="card">
     <h2>Choose a boat</h2>
@@ -131,7 +134,7 @@ function endScreen() {
 }
 
 function pause() {
-  if (!game || paused || !panel.matches(':empty')) return;
+  if (!live()) return; // a boat that's won must reach its results, and be paid
   paused = true; drag = null;
   sound.hush();
   show(`<div class="card">
@@ -201,7 +204,14 @@ function fling(v) {
   if (launch(game, v.vx, v.vy)) keyAim = null;
 }
 
+/** Once the last zombie is cured, a tap goes straight to the results. */
+function hurry() {
+  if (paused || game?.phase !== 'won' || !(wait > 0 && wait < 0.9)) return;
+  wait = 0;
+  endScreen();
+}
 river.addEventListener('pointerdown', (e) => {
+  hurry();
   if (!live() || e.button > 0 || drag) return;
   e.preventDefault();
   sound.unlock();
@@ -215,26 +225,32 @@ river.addEventListener('pointermove', (e) => {
   const reach = Math.min(190, Math.min(innerWidth, innerHeight) * 0.44);
   const dx = drag.x - e.clientX, dy = e.clientY - drag.y, k = maxSpeed(game) / reach;
   Object.assign(drag, clampLaunch(game, dx * k, dy * k));
-  drag.ready = Math.hypot(dx, dy) > 16 && canLaunch(game);
+  // Only a drag away from the boats counts: the other way just wastes a tablet.
+  drag.forward = dx < -16;
+  drag.ready = Math.hypot(dx, dy) > 16 && dx > 0 && canLaunch(game);
 });
 function release(e) {
   if (e.pointerId !== drag?.id) return;
   const was = drag;
   drag = null;
-  if (e.type === 'pointerup' && was.ready && live()) fling(was);
+  if (e.type !== 'pointerup' || !live()) return;
+  if (was.ready) fling(was);
+  else if (was.forward && canLaunch(game)) banner('Drag the other way, like a slingshot', 1800);
 }
 river.addEventListener('pointerup', release);
 river.addEventListener('pointercancel', release);
 
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' || e.key === 'p') { if (paused) resume(); else pause(); return; }
+  const key = e.key.toLowerCase(); // caps lock or not
+  if (key === 'escape' || key === 'p') { if (paused) resume(); else pause(); return; }
+  if (e.code === 'Space' && !e.repeat) hurry();
   if (!live()) return;
-  if (e.key === 'r') { redo(); return; }
+  if (key === 'r' && !e.ctrlKey && !e.metaKey) { redo(); return; }
   const turn = { ArrowUp: [0.04, 0], ArrowDown: [-0.04, 0], ArrowRight: [0, 0.35], ArrowLeft: [0, -0.35] }[e.key];
   if (turn && canLaunch(game)) {
     e.preventDefault();
     const now = keyAim ?? { vx: 5, vy: 3 };
-    const angle = Math.atan2(now.vy, now.vx) + turn[0], speed = Math.max(1, Math.hypot(now.vx, now.vy) + turn[1]);
+    const angle = Math.max(-1.5, Math.min(1.5, Math.atan2(now.vy, now.vx) + turn[0])), speed = Math.max(1, Math.hypot(now.vx, now.vy) + turn[1]);
     keyAim = clampLaunch(game, Math.cos(angle) * speed, Math.sin(angle) * speed);
   }
   if (e.code === 'Space' && !e.repeat && !e.target.closest('button')) {
@@ -245,7 +261,9 @@ addEventListener('keydown', (e) => {
 });
 $('redo').addEventListener('click', () => { if (live()) redo(); });
 $('pause').addEventListener('click', pause);
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { pause(); sound.hush(); } else if (game && !paused) sound.unlock();
+});
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', view.resize);
 

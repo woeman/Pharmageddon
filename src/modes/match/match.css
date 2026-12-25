@@ -46,7 +46,7 @@ h1 + h2 { font-size: 36px; }
   .title { background: var(--plum); }
   .title::before { content: ""; position: absolute; inset: 0 42% 0 0; background: var(--poster) 50% 8% / cover; -webkit-mask: linear-gradient(90deg, #000 78%, #0000); mask: linear-gradient(90deg, #000 78%, #0000); }
   .title .card { position: relative; margin: auto 5vw auto auto; background: #150a26d9; border: 3px solid #ffc93388; border-radius: 16px; padding: 24px; width: min(46%, 460px); }
-  h1 { font-size: clamp(48px, 5.6vw, 76px); }
+  h1 { font-size: clamp(48px, 4.6vw, 66px); }
 }
 
 .shifts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 4px; }
@@ -66,4 +66,11 @@ h1 + h2 { font-size: 36px; }
 .ware:disabled { background: #a795c4; }
 dd { font-size: 27px; }
 @media (max-height: 640px) { h2 { font-size: 32px; } .go { min-height: 48px; font-size: 25px; } #pestle { height: 52px; } .meet img { height: 60px; } }
+/* A phone on its side: all twelve shifts without scrolling, and messages clear of the count. */
+@media (max-height: 520px) {
+  .shifts { grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 8px 0 2px; }
+  .pane { aspect-ratio: 1.25; font-size: 27px; } .pane.long { min-height: 46px; font-size: 22px; }
+  .card p { margin: 5px 0 8px; } dl { margin: 6px 0; gap: 2px 16px; font-size: 16px; } dd { font-size: 23px; }
+  #banner { font-size: 27px; top: 84px; }
+}
 @media (prefers-reduced-motion: reduce) { #pestle:not(:disabled) { animation: none; } }

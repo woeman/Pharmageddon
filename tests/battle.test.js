@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { ATTITUDES, BEATS, RULES, PETS, RIVALS, FINAL, BAG, TRAINING, GRADES, TIMING, isOpen, rivalFor, gradeOf } from '../src/modes/battle/config.js';
-import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining } from '../src/modes/battle/sim.js';
+import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining, openOwed } from '../src/modes/battle/sim.js';
 import { openRoster } from '../src/shared/roster.js';
 import { readWorld } from '../src/shared/world.js';
 import { seeded } from '../tools/balance.js';
@@ -162,6 +162,21 @@ test('the roster remembers, starts with the parrot, and survives a bad save', ()
   assert.deepEqual(again.note('possum', 'sly0'), ['sly']);
   for (const junk of ['{', 'null', '[]', '{"active":"yeti","pets":5,"beaten":null}']) {
     assert.equal(openRoster({ getItem: () => junk, setItem() {} }).active, 'ponyo');
+  }
+});
+
+test('training that is owed survives closing the page, with the same offer', () => {
+  const store = shelf(), r = openRoster(store), owed = openOwed(store, r);
+  owed.add('ponyo', 1); owed.add('ponyo', 2);
+  const { offer } = owed.next(seeded(1));
+  const back = openOwed(store, r);
+  assert.deepEqual(back.next(seeded(2)).offer, offer);
+  back.settle(); r.train('ponyo', offer[0]);
+  assert.equal(back.next().grade, 2);
+  back.settle();
+  assert.equal(openOwed(store, r).next(), null);
+  for (const junk of ['{', 'null', '5', '[null,{"pet":"yeti","grade":1},{"pet":"ponyo","grade":99}]']) {
+    assert.equal(openOwed({ getItem: () => junk, setItem() {} }, r).next(), null);
   }
 });
 

@@ -8,7 +8,7 @@ import { modeLinks, payLine } from '../../shared/modes.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
 import { ATTITUDES, BEATS, RULES, RIVALS, FINAL, GRADES, TRAINING, BAG, PETS, isOpen, rivalFor, gradeOf } from './config.js';
-import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining } from './sim.js';
+import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining, openOwed } from './sim.js';
 import { createView, preload, wait, icon, mug, url, COLOURS } from './view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +19,7 @@ try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const roster = openRoster(storage);
+const owed = openOwed(storage, roster);
 sound.names = ['squawk', 'clash-win', 'clash-lose', 'clash-tie', 'perfect', 'blister', 'smoko', 'signature', 'cure', 'sale', 'buy', 'dose', 'pop', 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'battle-calm', 'battle-frantic', 'boss'];
 const world = await loadWorld();
 const text = world.battler;
@@ -37,6 +38,9 @@ let run = 0;          // goes up whenever a battle starts or ends, so old turns 
 let busy = false;
 let scratch = {};     // notes made since the rival's tells last changed
 let tapped = null;    // resolves the timing ring
+let hold = null;      // stops the timing ring, for a tea break
+let resumed = null;   // starts it again
+let rest = false;     // a tea break was asked for mid-turn
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const fill = (line, pet) => line.replaceAll('{PET}', petText[pet]?.name ?? '').replaceAll('{RIVAL}', b ? rivalText[b.rival.id].name : '');
@@ -44,12 +48,16 @@ const say = (group, pet) => fill(pickOne(text.lines[group]), pet);
 const heroLine = () => pickOne(text.lines.hero.filter((l) => roster.active === 'ponyo' || !/grams/.test(l)));
 
 // ---- Screens ------------------------------------------------------------
+let shownAt = 0;
 function show(html, actions = {}, look = 'dim') {
+  shownAt = performance.now();
   panel.className = look;
   panel.innerHTML = html;
   for (const [id, go] of Object.entries(actions)) $(id).addEventListener('click', () => { sound.unlock(); go(); });
   panel.scrollTop = 0;
 }
+// A double tap shouldn't press whatever turns up where the last button was.
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const townAddress = (result, rival) => `./?from=battle&rival=${rival}&result=${result}`;
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
@@ -105,7 +113,7 @@ function challengeScreen(id) {
   </div>`, { fight: () => start(id), ...(fromTown ? {} : { back: rivalsScreen }) });
   for (const el of panel.querySelectorAll('[data-lead]')) el.addEventListener('click', () => { roster.lead(el.dataset.lead); redraw(); });
   for (const el of panel.querySelectorAll('[data-call]')) el.addEventListener('click', () => { roster.standBy(roster.onCall === el.dataset.call ? null : el.dataset.call); redraw(); });
-  function redraw() { const y = panel.scrollTop; challengeScreen(id); panel.scrollTop = y; }
+  function redraw() { const y = panel.scrollTop; challengeScreen(id); panel.scrollTop = y; shownAt = 0; }
 }
 const versus = (id, frame) => `<div class="versus" style='background-image:${url(`place-${id}`)}'><div class="who" style='background-image:${url(`rival-${id}`)};background-position:${frame * 50}% 0'></div></div>`;
 const leaveLink = (result, id) => `<a class="go quiet" href="${townAddress(result, id)}">Back to town</a>`;
@@ -122,7 +130,8 @@ function mate(id) {
 async function start(id) {
   const token = ++run, r = rivalText[id], stage = heroStage(storage);
   const team = [roster.active, roster.onCall].filter(Boolean);
-  busy = true;
+  busy = true; tapped = hold = resumed = null;
+  restAfter(false);
   show('<div class="card"><h2>Warming up</h2><p>' + world.pick('loading') + '</p></div>');
   await preload([`rival-${id}`, `place-${id}`, `pet-${RIVALS[id].pet}`, ...team.map((p) => `pet-${p}`), `hero-${stage}`, 'queue', 'icons']);
   if (token !== run) return;
@@ -151,7 +160,9 @@ function ready() {
   busy = false;
   $('controls').classList.remove('wait');
   drawTell(); drawMoves(); drawHud(); soundtrack();
+  if (rest) { restAfter(false); pause(); }
 }
+function restAfter(on) { rest = on; $('pause').classList.toggle('on', on); }
 
 const notes = (tell) => (b.shift ? scratch[tell] ?? [] : roster.note(b.foe.id, tell));
 function tellLine(tell) {
@@ -209,15 +220,24 @@ function drawHud() {
 /** Wait for a tap as the ring closes. Hands-free players always do well. */
 async function timing(side, brace) {
   if (roster.handsFree) { await wait(250); return 'good'; }
-  const seconds = b.rival.ring, born = performance.now();
-  view.ring(side, seconds, brace);
-  const off = await new Promise((done) => {
-    tapped = () => { if (performance.now() - born > 160) done((performance.now() - born) / 1000 - seconds); };
-    setTimeout(() => done(9), seconds * 1000 + 260);
-  });
-  tapped = null;
-  view.ringOff();
-  return grade(b, off);
+  const seconds = b.rival.ring;
+  for (;;) {
+    const born = performance.now();
+    view.ring(side, seconds, brace);
+    const off = await new Promise((done) => {
+      tapped = () => { if (performance.now() - born > 160) done((performance.now() - born) / 1000 - seconds); };
+      hold = () => done(null);
+      setTimeout(() => done(9), seconds * 1000 + 260);
+    });
+    tapped = hold = null;
+    view.ringOff();
+    if (off !== null) return grade(b, off);
+    // Someone needed a tea break. The ring starts again when they are back.
+    await new Promise((done) => { resumed = done; });
+    resumed = null;
+    await wait(600);
+    if (roster.handsFree) return 'good'; // turned off during the break
+  }
 }
 
 async function turn(move) {
@@ -228,7 +248,7 @@ async function turn(move) {
   busy = true; sound.unlock(); $('shout').classList.remove('on');
   $('controls').classList.add('wait');
   const us = mine(b).id, them = b.foe.id;
-  $('tell').innerHTML = `<b>${petText[us].moves[clash.mine].name}</b><small>against ${petText[them].moves[clash.theirs].name}</small>`;
+  $('tell').innerHTML = `<b>${petText[us].moves[clash.mine].name}</b><small>against ${icon(clash.theirs)} ${petText[them].moves[clash.theirs].name}</small>`;
   if (/\d$/.test(clash.tell)) {
     if (b.shift) scratch[clash.tell] = [clash.theirs, ...(scratch[clash.tell] ?? [])].slice(0, 3);
     else roster.jot(them, clash.tell, clash.theirs);
@@ -246,6 +266,7 @@ async function turn(move) {
   if (token !== run) return;
   sound.play({ won: 'clash-win', lost: 'clash-lose', tie: 'clash-tie' }[clash.outcome]);
   const target = clash.outcome === 'lost' ? 'us' : 'them';
+  if (!roster.beaten('bulk') && !roster.handsFree) $('tell').lastChild.textContent = 'Tap when the dashed ring meets the white one.';
   const tap = await timing(target, clash.outcome === 'lost');
   if (token !== run) return;
   land(b, tap);
@@ -334,11 +355,10 @@ async function finish(token) {
   const id = b.rival.id, r = rivalText[id], won = b.phase === 'won', first = won && !roster.beaten(id);
   const pay = spoils(b), team = b.pets.map((p) => p.id);
   const record = business.bank('battle', { cash: pay.cash, cures: pay.cures, takings: pay.cash });
-  const ups = [];
   for (const p of team) {
     const was = gradeOf(roster.pet(p).xp);
     roster.earn(p, pay.xp);
-    for (let g = was + 1; g <= gradeOf(roster.pet(p).xp); g++) ups.push({ pet: p, grade: g });
+    for (let g = was + 1; g <= gradeOf(roster.pet(p).xp); g++) owed.add(p, g);
   }
   const recruit = first ? b.rival.pet : null;
   if (won) roster.win(id);
@@ -356,12 +376,12 @@ async function finish(token) {
   const lead = petText[mine(b).id];
   if (won && lead.win_line) await view.talk.pet(lead.id, lead.name, 'win', lead.win_line);
   if (token !== run) return;
-  resultScreen({ id, won, pay, record, ups, recruit });
+  resultScreen({ id, won, pay, record, recruit });
 }
 
 function resultScreen(done) {
-  const { id, won, pay, record, ups, recruit } = done;
-  const next = () => (recruit ? recruitScreen(done) : ups.length ? trainScreen(done) : overScreen(done));
+  const { id, won, pay, record, recruit } = done;
+  const next = () => (recruit ? recruitScreen(done) : trainScreen(() => overScreen(done)));
   show(`<div class="card">
     <div class="big" style="${mug(mine(b).id, won ? 'win' : 'tired')}"></div>
     <h2>${won ? say('won') : 'Out-dispensed'}</h2>
@@ -372,7 +392,7 @@ function resultScreen(done) {
       <dt>Experience</dt><dd>+${pay.xp}</dd>
       <dt>Banked for the business${record ? ', your best yet' : ''}</dt><dd>$${pay.cash}</dd></dl>
     ${payLine(business, 'battle')}
-    <button class="go" id="next">${recruit || ups.length ? 'Next' : won ? 'Carry on' : 'Right then'}</button>
+    <button class="go" id="next">${recruit || owed.next() ? 'Next' : won ? 'Carry on' : 'Right then'}</button>
   </div>`, { next: () => { sound.play('sale'); next(); } });
 }
 
@@ -385,21 +405,21 @@ function recruitScreen(done) {
       <p><b>Name:</b> ${p.name}. <b>Species:</b> ${p.species}.</p><p>${p.bio}</p>
       <p class="sign">${p.signing_line}</p></div>
     <button class="go" id="next">Welcome to ${world.chain.name}</button>
-  </div>`, { next: () => { sound.play('buy'); done.ups.length ? trainScreen(done) : overScreen(done); } });
+  </div>`, { next: () => { sound.play('buy'); trainScreen(() => overScreen(done)); } });
 }
 
-function trainScreen(done) {
-  const { pet, grade: g } = done.ups.shift(), offer = offerTraining(roster.pet(pet));
-  const onward = () => (done.ups.length ? trainScreen(done) : overScreen(done));
-  if (!offer.length) return onward();
+/** Hand out any training that is owed, then move on. */
+function trainScreen(onward) {
+  const up = owed.next();
+  if (!up) { onward(); return; }
+  const { pet, grade: g, offer } = up;
   sound.play('sting-cured');
   show(`<div class="card">
     <div class="big" style="${mug(pet, 'win')}"></div>
     <h2>${petText[pet].name} is now ${/^[AI]/.test(GRADES[g].title) ? 'an' : 'a'} ${GRADES[g].title.toLowerCase()}</h2>
     <p>That's 2 more puff. Pick some training, too.</p>
     <div class="pick">${offer.map((k) => `<button id="train-${k}">${icon(TRAINING[k].icon)}<b>${TRAINING[k].name}</b><span>${TRAINING[k].blurb}</span></button>`).join('')}</div>
-  </div>`, Object.fromEntries(offer.map((k) => [`train-${k}`, () => { roster.train(pet, k); sound.play('buy'); onward(); }])));
-  return undefined;
+  </div>`, Object.fromEntries(offer.map((k) => [`train-${k}`, () => { owed.settle(); roster.train(pet, k); sound.play('buy'); trainScreen(onward); }])));
 }
 
 function overScreen({ id, won }) {
@@ -415,12 +435,13 @@ function overScreen({ id, won }) {
 }
 
 function pause() {
-  if (!b || busy || !panel.matches(':empty')) return;
+  if (!b || !panel.matches(':empty')) return;
+  if (hold) hold(); else if (busy) { restAfter(true); return; } // as soon as this turn is over
   sound.hush();
   const id = b.rival.id;
-  const resume = () => { sound.unlock(); hide(); };
+  const resume = () => { sound.unlock(); hide(); resumed?.(); };
   show(`<div class="card"><h2>Tea break</h2>
-    <p>Brash beats cute. Cute beats sly. Sly beats brash. Watch their body language, then pick what beats it. Tap when the gold ring meets the white one.</p>
+    <p>Brash beats cute. Cute beats sly. Sly beats brash. Watch their body language, then pick what beats it. Tap when the dashed ring meets the white one.</p>
     <button class="go" id="resume">Back to work</button>
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="taps">${tapLabel()}</button>
@@ -445,7 +466,7 @@ function soundtrack() {
   sound.music(close ? 'battle-frantic' : 'battle-calm');
 }
 
-$('game').addEventListener('pointerdown', (e) => { if (tapped) { e.preventDefault(); tapped(); } });
+$('game').addEventListener('pointerdown', (e) => { if (tapped && e.target !== $('pause')) { e.preventDefault(); tapped(); } });
 $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
@@ -456,12 +477,13 @@ addEventListener('keydown', (e) => {
     if (move) turn(move);
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!busy) pause(); sound.hush(); } else if (!$('resume')) sound.unlock(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); sound.hush(); } else if (!$('resume')) sound.unlock(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', view.resize);
 
 const wanted = asked.get('rival');
-if (wanted in RIVALS) challengeScreen(wanted); else titleScreen();
+// Training that was owed when the page last closed comes first.
+trainScreen(() => { if (Object.hasOwn(RIVALS, wanted ?? '')) challengeScreen(wanted); else titleScreen(); });
 
 // For the browser test and for poking at in the console.
 window.battleGame = { get b() { return b; }, get busy() { return busy; }, get waiting() { return !!tapped; }, roster, business, beatenBy };
