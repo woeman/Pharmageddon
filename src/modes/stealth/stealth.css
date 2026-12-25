@@ -76,7 +76,7 @@ h1 + h2 { font-size: 30px; color: var(--teal); }
 .earned { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; } .earned li { display: flex; gap: 10px; align-items: center; opacity: .5; } .earned li.on { opacity: 1; font-weight: 700; } .earned li i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ffffff90; flex: none; } .earned li.on i { background: var(--gold); border-color: var(--gold); }
 #panel .needs { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; } .needs li { padding: 4px 9px 5px; background: var(--teal); color: var(--ink); font-weight: 700; font-size: 15px; }
 @media (max-width: 360px) { #do { width: 96px; height: 96px; font-size: 18px; } }
-@media (max-height: 520px) { #hint { bottom: 20px; } .coins { grid-template-columns: repeat(6, 54px); } }
+@media (max-height: 520px) { #hint { bottom: 84px; } .coins { grid-template-columns: repeat(6, 54px); } }
 .calm #list li.go, .calm #counter.shake { animation: none; }
 
 /* ---- Maximum Daily Dose ---- */
