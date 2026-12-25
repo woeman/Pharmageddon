@@ -3,6 +3,7 @@
 // Skip to leave at once.
 import { feel } from '../shared/epic.js';
 import { sound } from '../shared/sound.js';
+import { voice } from '../shared/voice.js';
 import { backdrop, portrait, CARDS } from './cast.js';
 
 const LETTER = 18; // ms a letter
@@ -100,7 +101,7 @@ export function playScene(beats, { cast, stage = 1, heading = null, holds = () =
     big.style.animation = 'none'; void big.offsetWidth; big.style.animation = '';
   }
   function next() {
-    clearInterval(timer);
+    clearInterval(timer); voice.stop();
     ready = false; since = performance.now();
     big.hidden = true;
     ask.replaceChildren();
@@ -127,6 +128,7 @@ export function playScene(beats, { cast, stage = 1, heading = null, holds = () =
     name.hidden = !l.who;
     // The whole line is there from the start, unseen, so the box never jumps.
     text.innerHTML = '<span></span><span class="rest"></span>';
+    if (l.who) voice.say(l.who, l.text, { loud: l.pose === 1 });
     show(l.who, l.pose);
     timer = setInterval(type, LETTER);
     type();
@@ -135,7 +137,6 @@ export function playScene(beats, { cast, stage = 1, heading = null, holds = () =
     shown = Math.min(line.text.length, shown + 1);
     text.firstChild.textContent = line.text.slice(0, shown);
     text.lastChild.textContent = line.text.slice(shown);
-    if (line.who && shown % 4 === 1 && shown < line.text.length) sound.play('pop', { hero: -9, repeat: 8, founder: -14, ibis: -5 }[line.who] ?? 0);
     if (shown === line.text.length) spoken();
   }
   function spoken() {
@@ -168,7 +169,7 @@ export function playScene(beats, { cast, stage = 1, heading = null, holds = () =
   function finish(how) {
     if (!playing) return;
     playing = null;
-    clearInterval(timer); cancelAnimationFrame(raf);
+    clearInterval(timer); voice.stop(); cancelAnimationFrame(raf);
     removeEventListener('keydown', key, true);
     music(null);
     el.classList.add('out');
