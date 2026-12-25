@@ -1,0 +1,78 @@
+{
+ "boss": {
+  "file": "boss.mp3",
+  "seconds": 42.0,
+  "loopStart": 0.25,
+  "loopEnd": 42.25,
+  "bpm": 320,
+  "beatsPerBar": 7
+ },
+ "buy": {
+  "file": "buy.mp3",
+  "seconds": 0.7
+ },
+ "cure": {
+  "file": "cure.mp3",
+  "seconds": 1.25
+ },
+ "dose": {
+  "file": "dose.mp3",
+  "seconds": 0.2
+ },
+ "groan-1": {
+  "file": "groan-1.mp3",
+  "seconds": 1.3
+ },
+ "groan-2": {
+  "file": "groan-2.mp3",
+  "seconds": 1.5
+ },
+ "groan-3": {
+  "file": "groan-3.mp3",
+  "seconds": 1.1
+ },
+ "groan-hungry": {
+  "file": "groan-hungry.mp3",
+  "seconds": 1.4
+ },
+ "raid": {
+  "file": "raid.mp3",
+  "seconds": 0.95
+ },
+ "sale": {
+  "file": "sale.mp3",
+  "seconds": 0.8
+ },
+ "siege-calm": {
+  "file": "siege-calm.mp3",
+  "seconds": 25.6,
+  "loopStart": 0.25,
+  "loopEnd": 25.85,
+  "bpm": 150,
+  "beatsPerBar": 4
+ },
+ "siege-frantic": {
+  "file": "siege-frantic.mp3",
+  "seconds": 25.6,
+  "loopStart": 0.25,
+  "loopEnd": 25.85,
+  "bpm": 150,
+  "beatsPerBar": 4
+ },
+ "slam": {
+  "file": "slam.mp3",
+  "seconds": 0.45
+ },
+ "sting-cured": {
+  "file": "sting-cured.mp3",
+  "seconds": 2.894
+ },
+ "sting-game-over": {
+  "file": "sting-game-over.mp3",
+  "seconds": 11.382
+ },
+ "sting-wave-clear": {
+  "file": "sting-wave-clear.mp3",
+  "seconds": 5.433
+ }
+}

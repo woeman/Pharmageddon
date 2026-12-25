@@ -1,8 +1,26 @@
-// Placeholder sprites, drawn in code: thick ink outlines and flat colour in the
-// "Retro sunset leap" palette. Every mode can use them. To swap in real art,
-// replace the body of drawFolk; nothing else knows how a zombie is drawn.
+// Characters for every mode. Painted art comes from assets/characters; anyone
+// without a painting yet (or whose image hasn't loaded) is drawn in code.
 //
-// Sprites stand on (0, 0), face the player and are about 100 units tall.
+// Sprites stand on (0, 0) and are about 100 units tall.
+
+const art = {};
+function load(name) {
+  const img = new Image();
+  img.onload = () => { art[name] = img; };
+  img.src = new URL(`../../assets/characters/${name}.webp`, import.meta.url);
+}
+/** Start loading the paintings. Safe to draw before they arrive. */
+export function loadArt() {
+  for (const who of ['bowls', 'gym', 'tradie', 'tourist']) { load(`zombie-${who}`); load(`cured-${who}`); }
+  for (const pose of ['stand', 'throw', 'swing', 'cheer']) load(`hero-${pose}`);
+  load('vial');
+}
+/** Draw a painting `tall` units high, standing on (0, 0). */
+function paint(c, img, tall) {
+  c.imageSmoothingQuality = 'high';
+  const wide = (tall * img.width) / img.height;
+  c.drawImage(img, -wide / 2, -tall, wide, tall);
+}
 
 export const INK = '#1d1026';
 const SICK = '#8dbb4c', SICK_DARK = '#5f8f3a', EYE = '#ffe45c';
@@ -26,13 +44,19 @@ function limb(c, colour, width, ...pts) {
   }
 }
 
-/** `cured` 0 = zombie, 1 = customer. `hit` 0..1 is a fading flash. */
-export function drawFolk(c, look, { time = 0, phase = 0, cured = false, skin = '#f0c39a', hit = 0 } = {}) {
+/** `cured` 0 = zombie, 1 = customer. `hit` 0..1 is a fading
+ *  squash. Paintings walk to the left unless `flip` is set. */
+export function drawFolk(c, look, { time = 0, phase = 0, cured = false, skin = '#f0c39a', hit = 0, flip = false } = {}) {
   c.save();
   const t = time * (cured ? 11 : 4.5) + phase;
   c.rotate(Math.sin(t) * (cured ? 0.04 : 0.1));
   c.scale(1 + hit * 0.14, 1 - hit * 0.12);
-  (look.body === 'ibis' ? ibis : person)(c, look, { t, cured, skin });
+  const img = art[`${cured ? 'cured' : 'zombie'}-${look.art}`];
+  if (img) {
+    c.translate(0, -Math.abs(Math.sin(t)) * (cured ? 6 : 3));
+    if (flip) c.scale(-1, 1);
+    paint(c, img, 112);
+  } else (look.body === 'ibis' ? ibis : person)(c, look, { t, cured, skin });
   c.restore();
 }
 
@@ -108,44 +132,23 @@ function ibis(c, _look, { t, cured }) {
   if (cured) shape(c, '#e8347c', (p) => { p.moveTo(0, -64); p.lineTo(-10, -70); p.lineTo(-10, -58); p.lineTo(10, -70); p.lineTo(10, -58); p.closePath(); }, 2.5);
 }
 
-/** The hero from behind, at his counter. `throwing` 0..1, `side` -1 or 1. */
-export function drawHeroBack(c, { time = 0, throwing = 0, side = 1 } = {}) {
+/** The hero, 100 units tall. `pose` is stand, throw, swing or cheer. He faces
+ *  right unless `flip` is set. */
+export function drawHero(c, pose, { time = 0, flip = false } = {}) {
+  const img = art[`hero-${pose}`];
+  if (!img) return;
   c.save();
-  c.rotate(Math.sin(time * 1.6) * 0.012);
-  const flap = Math.sin(time * 3) * 5;
-  shape(c, '#e9def5', (p) => { // coat tails, always in the wind
-    p.moveTo(-30, -58); p.quadraticCurveTo(-60, -30, -74 - flap, 6); p.lineTo(-20, 12); p.lineTo(24, 12);
-    p.lineTo(66 + flap, 2); p.quadraticCurveTo(56, -34, 30, -58); p.closePath();
-  });
-  shape(c, '#fff', (p) => {
-    p.moveTo(-34, 14); p.lineTo(-38, -56); p.quadraticCurveTo(-30, -74, 0, -76); p.quadraticCurveTo(30, -74, 38, -56); p.lineTo(34, 14); p.closePath();
-  });
-  c.beginPath(); c.moveTo(0, -60); c.lineTo(0, 14); c.moveTo(-22, -52); c.lineTo(-16, -20); c.moveTo(22, -52); c.lineTo(16, -20);
-  c.lineWidth = 2.5; c.strokeStyle = '#b9a4d6'; c.stroke();
-  const up = -50 - throwing * 58;
-  limb(c, '#fff', 17, [side * 33, -56], [side * (50 + throwing * 4), -40 - throwing * 22], [side * (44 + throwing * 16), up]);
-  shape(c, '#c98d5e', oval(side * (44 + throwing * 16), up - 9, 8, 8));
-  limb(c, '#fff', 17, [-side * 33, -56], [-side * 48, -34], [-side * 38, -16]);
-  shape(c, '#c98d5e', box(-10, -88, 20, 18, 4));
-  shape(c, '#1b1522', (p) => {
-    p.moveTo(-20, -84); p.lineTo(-27, -102); p.lineTo(-20, -104); p.lineTo(-22, -120); p.lineTo(-9, -117); p.lineTo(-2, -127);
-    p.lineTo(8, -118); p.lineTo(22, -121); p.lineTo(20, -106); p.lineTo(28, -101); p.lineTo(20, -84); p.lineTo(8, -78); p.lineTo(-8, -78); p.closePath();
-  });
-  shape(c, '#f1ecff', (p) => { p.moveTo(5, -119); p.quadraticCurveTo(16, -108, 11, -90); p.quadraticCurveTo(9, -106, 1, -114); p.closePath(); }, 0);
+  if (flip) c.scale(-1, 1);
+  c.rotate(Math.sin(time * 1.6) * 0.008);
+  paint(c, img, { stand: 100, throw: 92, swing: 116, cheer: 113 }[pose]); // same-sized head in each
   c.restore();
 }
 
-export function drawPestle(c) {
-  const gold = c.createLinearGradient(-12, 0, 12, 0);
-  gold.addColorStop(0, '#a8620c'); gold.addColorStop(0.4, '#ffe27a'); gold.addColorStop(1, '#c07a12');
-  shape(c, gold, (p) => {
-    p.moveTo(-6, -60); p.quadraticCurveTo(0, -66, 6, -60); p.lineTo(9, 10); p.quadraticCurveTo(20, 40, 0, 44); p.quadraticCurveTo(-20, 40, -9, 10); p.closePath();
-  });
-}
-
-export function drawPill(c, spin, colour = '#ff3d7f') {
-  c.save(); c.rotate(spin);
-  shape(c, colour, box(-13, -6, 26, 12, 6), 3);
-  shape(c, '#fff', (p) => { p.roundRect(0, -6, 13, 12, [0, 6, 6, 0]); }, 3);
-  c.restore();
+/** The thrown medicine. Teal always means healing. */
+export function drawVial(c, spin) {
+  const glow = c.createRadialGradient(0, 0, 2, 0, 0, 30);
+  glow.addColorStop(0, 'rgba(94,255,226,.9)'); glow.addColorStop(1, 'rgba(94,255,226,0)');
+  c.fillStyle = glow; c.fillRect(-30, -30, 60, 60);
+  if (!art.vial) return;
+  c.save(); c.rotate(spin); c.drawImage(art.vial, -17, -13.5, 34, 27); c.restore();
 }

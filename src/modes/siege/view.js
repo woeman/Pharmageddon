@@ -1,6 +1,6 @@
 // Draws a siege on a canvas, and works out what a tap landed on.
 import { ZOMBIES } from '../../shared/zombies.js';
-import { INK, drawFolk, drawHeroBack, drawPestle, drawPill } from '../../shared/sprites.js';
+import { INK, drawFolk, drawHero, drawVial } from '../../shared/sprites.js';
 import { RULES } from './config.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -21,7 +21,9 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     return { x: W / 2 + x * mix(0.215, 0.43, p) * stage, y: mix(skyline() + H * 0.015, counter(), p), h: mix(0.07, 0.185, p) * H };
   }
   const spot = (z) => { const at = place(z.x, z.y); at.h *= ZOMBIES[z.type].size; return at; };
-  const heroHand = () => ({ x: W / 2 + side * H * 0.075, y: H * 0.83 });
+  const HERO = 0.47; // his height as a share of the screen; the counter hides his legs
+  const heroFeet = () => H * 1.2;
+  const heroHand = () => ({ x: W / 2 + side * H * HERO * 0.2, y: heroFeet() - H * HERO * 0.76 });
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -105,7 +107,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
   function draw(s, dt) {
     clock += dt;
     const fade = (v, rate) => Math.max(0, v - dt * rate);
-    shake = fade(shake, 2.6); flash = fade(flash, 2.4); slamTime = fade(slamTime, 1.1); throwing = fade(throwing, 6);
+    shake = fade(shake, 2.6); flash = fade(flash, 2.4); slamTime = fade(slamTime, 1.1); throwing = fade(throwing, 3.5);
 
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.drawImage(backdrop, 0, 0, W, H);
@@ -135,7 +137,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     c.fillStyle = 'rgba(29,16,38,.35)';
     c.beginPath(); c.ellipse(at.x, at.y, at.h * 0.26, at.h * 0.06, 0, 0, 7); c.fill();
     c.save(); c.translate(at.x, at.y); c.scale(k, k);
-    drawFolk(c, kind.look, { time: clock, phase: z.phase, cured, skin: z.skin, hit: calm ? 0 : hits.get(z.id) ?? 0 });
+    drawFolk(c, kind.look, { time: clock, phase: z.phase, cured, skin: z.skin, flip: z.x < 0, hit: calm ? 0 : hits.get(z.id) ?? 0 });
     c.restore();
     if (cured) {
       if (!z.upsold && !kind.joins) coin(at.x, at.y - at.h * 1.14 + Math.sin(clock * 9) * 3, Math.max(8, at.h * 0.1));
@@ -186,11 +188,11 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
       c.globalAlpha = 1 - beat; c.fillStyle = '#ff3d7f'; c.font = `${22 * k}px sans-serif`; c.textAlign = 'center';
       c.fillText('♥', at.x + (W / 2 - at.x) * beat * 0.5, at.y - (45 + beat * 30) * k); c.globalAlpha = 1;
     });
-    if (slamTime < 0.3) {
-      c.save(); c.translate(W / 2, H * 0.985); c.scale(k * 1.15, k * 1.15);
-      drawHeroBack(c, { time: clock, throwing, side });
-      c.restore();
-    }
+    const pose = throwing ? 'throw' : s.phase === 'shop' || s.phase === 'won' ? 'cheer' : 'stand';
+    if (slamTime) return; // he's busy, see drawSlam
+    c.save(); c.translate(W / 2, heroFeet()); c.scale((H * HERO) / 100, (H * HERO) / 100);
+    drawHero(c, pose, { time: clock, flip: side < 0 });
+    c.restore();
   }
 
   function drawPills(dt) {
@@ -198,7 +200,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
       p.age += dt * 8;
       const at = spot(p.z), t = Math.min(1, p.age);
       const x = mix(p.from.x, at.x, t), y = mix(p.from.y, at.y - at.h * 0.55, t) - Math.sin(t * Math.PI) * 26;
-      c.save(); c.translate(x, y); const k = mix(1.3, Math.max(0.5, at.h / 150), t); c.scale(k, k); drawPill(c, p.age * 9); c.restore();
+      c.save(); c.translate(x, y); const k = mix(1.4, Math.max(0.6, at.h / 130), t); c.scale(k, k); drawVial(c, p.age * 9); c.restore();
     }
     prune(pills, (p) => p.age < 1);
   }
@@ -232,15 +234,17 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     }
   }
   function drawSlam() {
-    // The pestle comes down like judgement
-    const t = 1 - slamTime, fall = Math.min(1, t * 4), k = H / 190;
-    const y = mix(-H * 0.4, H * 0.5, fall * fall);
-    c.save(); c.globalAlpha = Math.min(1, slamTime * 2.5);
+    // He comes down on the whole street like judgement
+    const t = 1 - slamTime, fall = Math.min(1, t * 4);
+    c.save(); c.globalAlpha = Math.min(1, slamTime * 3);
     if (fall === 1) for (let i = 1; i <= 3; i++) {
-      c.beginPath(); c.ellipse(W / 2, H * 0.68, (t - 0.25) * stage * i * 0.6, (t - 0.25) * stage * i * 0.2, 0, 0, 7);
-      c.lineWidth = 8; c.strokeStyle = '#ffe45c'; c.stroke();
+      c.beginPath(); c.ellipse(W / 2, H * 0.72, (t - 0.25) * stage * i * 0.6, (t - 0.25) * stage * i * 0.2, 0, 0, 7);
+      c.lineWidth = 8; c.strokeStyle = '#5effe2'; c.stroke();
     }
-    c.translate(W / 2, y); c.scale(k, k); drawPestle(c); c.restore();
+    const big = (Math.min(H * 0.62, stage * 1.15)) / 116;
+    c.translate(W / 2, mix(-H * 0.1, H * 0.78, fall * fall)); c.scale(big, big);
+    drawHero(c, 'swing', { flip: side < 0 });
+    c.restore();
   }
   const prune = (list, keep) => { for (let i = list.length - 1; i >= 0; i--) if (!keep(list[i])) list.splice(i, 1); };
 

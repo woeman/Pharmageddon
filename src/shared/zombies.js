@@ -11,19 +11,19 @@
 export const ZOMBIES = {
   shuffler: {
     doses: 2, speed: 0.075, spend: 12, damage: 1, size: 1,
-    look: { body: 'person', shirt: '#d8542f', hair: '#7a3b1d' },
+    look: { art: 'bowls', shirt: '#d8542f', hair: '#7a3b1d' },
   },
   jogger: {
     doses: 1, speed: 0.15, spend: 10, damage: 1, size: 0.92,
-    look: { body: 'person', shirt: '#ff4f9a', hair: '#2b1b3d', hat: 'sweatband' },
+    look: { art: 'gym', shirt: '#ff4f9a', hair: '#2b1b3d', hat: 'sweatband' },
   },
   tradie: {
     doses: 5, speed: 0.055, spend: 34, damage: 1, size: 1.15,
-    look: { body: 'person', shirt: '#ffb21a', hair: '#3a2415', hat: 'hardhat', vest: true },
+    look: { art: 'tradie', shirt: '#ffb21a', hair: '#3a2415', hat: 'hardhat', vest: true },
   },
-  bruncher: {
+  sunburnt: {
     doses: 2, speed: 0.085, spend: 25, damage: 1, size: 1, weave: 0.18,
-    look: { body: 'person', shirt: '#2fd0c0', hair: '#c9762b', hat: 'sunnies' },
+    look: { art: 'tourist', shirt: '#2fd0c0', hair: '#c9762b', hat: 'sunnies' },
   },
   // Not a zombie and can't be cured. A dose just shoos it; miss it and it
   // steals from the till.
@@ -33,11 +33,11 @@ export const ZOMBIES = {
   },
   intern: {
     doses: 4, speed: 0.06, spend: 0, damage: 1, size: 1, joins: true,
-    look: { body: 'person', shirt: '#f4efff', hair: '#5b2a86', lanyard: true },
+    look: { shirt: '#f4efff', hair: '#5b2a86', lanyard: true },
   },
   bodycorp: {
     doses: 32, speed: 0.034, spend: 220, damage: 3, size: 1.75, boss: true,
-    look: { body: 'person', shirt: '#4b2a7b', hair: '#c9c2d8', suit: true },
+    look: { shirt: '#4b2a7b', hair: '#c9c2d8', suit: true },
   },
 };
 

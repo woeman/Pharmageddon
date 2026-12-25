@@ -1,19 +1,111 @@
-// Placeholder sound effects made with Web Audio, until real ones exist.
-let ctx = null;
+// Sound for every mode. Effects and music are MP3s listed in
+// assets/audio/audio.json; until one has loaded, or if there are none, effects
+// fall back to simple Web Audio beeps.
+const BASE = new URL('../../assets/audio/', import.meta.url);
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1 };
+const MUSIC_GAIN = 0.4;
+
+let ctx = null, out = null;
 let muted = false;
+let list = null;
+const buffers = {};
+let playing = null; // { name, source, gain, startedAt }
+let wanted = null;
+
+async function load(name) {
+  const res = await fetch(new URL(list[name].file, BASE));
+  if (res.ok) buffers[name] = await ctx.decodeAudioData(await res.arrayBuffer());
+}
+async function loadAll(names) {
+  try {
+    const res = await fetch(new URL('audio.json', BASE));
+    if (!res.ok) return;
+    list = await res.json();
+  } catch { return; }
+  // Small effects first, so the first taps sound right on a slow phone.
+  const order = names.filter((n) => list[n]).sort((a, b) => list[a].seconds - list[b].seconds);
+  for (const name of order) {
+    try { await load(name); } catch { continue; }
+    if (name === wanted) startMusic(name);
+  }
+}
 
 export const sound = {
+  /** What this mode wants loaded. Set before the first unlock(). */
+  names: [],
   get muted() { return muted; },
-  set muted(v) { muted = v; },
+  set muted(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; },
   /** Browsers only allow sound after a tap, so call this from one. */
   unlock() {
     try {
-      ctx ??= new AudioContext();
+      if (!ctx) {
+        ctx = new AudioContext();
+        out = ctx.createGain();
+        out.gain.value = muted ? 0 : 1;
+        out.connect(ctx.destination);
+        loadAll(this.names);
+      }
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     } catch { /* no audio here */ }
   },
-  play(name, pitch = 0) { if (ctx && !muted) SOUNDS[name]?.(pitch); },
+  /** Silence everything while paused. unlock() brings it back. */
+  hush() { ctx?.suspend().catch(() => {}); },
+  /** `pitch` is in semitones. */
+  play(name, pitch = 0) {
+    if (!ctx || muted) return;
+    if (buffers[name]) shot(name, pitch);
+    else BEEPS[name]?.(pitch);
+  },
+  /** Loop a track, or stop with null. Calling it every frame is fine. */
+  music(name) {
+    if (name === wanted) return;
+    wanted = name;
+    if (!ctx) return;
+    if (!name) stopMusic(ctx.currentTime, 0.5);
+    else if (buffers[name]) startMusic(name);
+  },
 };
+
+function shot(name, pitch) {
+  const source = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  source.buffer = buffers[name];
+  source.playbackRate.value = 2 ** (pitch / 12);
+  gain.gain.value = GAIN[name] ?? 0.6;
+  source.connect(gain).connect(out);
+  source.start();
+}
+
+function stopMusic(at, fade) {
+  if (!playing) return;
+  playing.gain.gain.setValueAtTime(MUSIC_GAIN, at);
+  playing.gain.gain.linearRampToValueAtTime(0, at + fade);
+  playing.source.stop(at + fade);
+  playing = null;
+}
+
+function startMusic(name) {
+  const track = list[name], from = playing && list[playing.name];
+  let at = ctx.currentTime + 0.02, offset = 0;
+  // Two versions of one song (same tempo and length) swap on a bar line.
+  if (from && from.bpm === track.bpm && from.seconds === track.seconds) {
+    const bar = (60 / track.bpm) * track.beatsPerBar;
+    const bars = Math.ceil((at - playing.startedAt) / bar);
+    at = Math.max(at, playing.startedAt + bars * bar);
+    offset = (bars * bar) % track.seconds;
+  }
+  stopMusic(at, 0.04);
+  const source = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  source.buffer = buffers[name];
+  source.loop = true;
+  source.loopStart = track.loopStart;
+  source.loopEnd = track.loopEnd;
+  gain.gain.value = MUSIC_GAIN;
+  source.connect(gain).connect(out);
+  source.start(at, track.loopStart + offset);
+  playing = { name, source, gain, startedAt: at - offset };
+}
 
 function note(type, from, to, at, length, volume) {
   const start = ctx.currentTime + at;
@@ -24,24 +116,24 @@ function note(type, from, to, at, length, volume) {
   osc.frequency.exponentialRampToValueAtTime(to, start + length);
   gain.gain.setValueAtTime(volume, start);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(out);
   osc.start(start);
   osc.stop(start + length);
 }
 
-const SOUNDS = {
+const BEEPS = {
   dose: () => note('triangle', 520, 240, 0, 0.07, 0.16),
-  cure: (combo) => { // climbs as the streak grows
-    const f = 440 * 2 ** (Math.min(combo, 24) / 12);
+  cure: (pitch) => {
+    const f = 440 * 2 ** (pitch / 12);
     note('square', f, f, 0, 0.08, 0.05); note('square', f * 1.5, f * 1.5, 0.07, 0.13, 0.05);
   },
   sale: () => { note('sine', 1568, 1568, 0, 0.07, 0.1); note('sine', 2093, 2093, 0.06, 0.2, 0.1); },
   upsell: () => { note('sine', 1175, 1568, 0, 0.1, 0.1); note('sine', 2349, 2349, 0.09, 0.2, 0.1); },
   shoo: () => note('sawtooth', 700, 320, 0, 0.16, 0.08),
   raid: () => { note('sawtooth', 190, 50, 0, 0.45, 0.2); note('square', 90, 40, 0.05, 0.4, 0.12); },
-  boss: () => { note('sawtooth', 70, 110, 0, 0.7, 0.18); note('sawtooth', 74, 60, 0.5, 0.8, 0.18); },
   slam: () => { note('sawtooth', 900, 60, 0, 0.35, 0.18); note('square', 120, 30, 0.3, 0.6, 0.25); },
   buy: () => { note('square', 660, 660, 0, 0.07, 0.06); note('square', 990, 990, 0.08, 0.14, 0.06); },
-  win: () => [523, 659, 784, 1047].forEach((f, i) => note('square', f, f, i * 0.13, 0.22, 0.06)),
-  closed: () => [392, 330, 262, 196].forEach((f, i) => note('triangle', f, f * 0.97, i * 0.2, 0.32, 0.14)),
+  'sting-cured': () => [523, 784].forEach((f, i) => note('square', f, f, i * 0.13, 0.22, 0.06)),
+  'sting-wave-clear': () => [523, 659, 784, 1047].forEach((f, i) => note('square', f, f, i * 0.13, 0.22, 0.06)),
+  'sting-game-over': () => [392, 330, 262, 196].forEach((f, i) => note('triangle', f, f * 0.97, i * 0.2, 0.32, 0.14)),
 };

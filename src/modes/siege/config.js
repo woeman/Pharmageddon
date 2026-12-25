@@ -18,12 +18,12 @@ export const RULES = {
 export const SHIFTS = [
   { title: 'Doors open', over: 15, pace: 1, tough: 1, send: { shuffler: 9 } },
   { title: 'The river path', over: 20, pace: 1.05, tough: 1, send: { shuffler: 11, jogger: 8 } },
-  { title: 'Work experience', over: 24, pace: 1.1, tough: 1, send: { shuffler: 15, jogger: 8, intern: 1, ibis: 4, bruncher: 3 } },
+  { title: 'Work experience', over: 24, pace: 1.1, tough: 1, send: { shuffler: 15, jogger: 8, intern: 1, ibis: 4, sunburnt: 3 } },
   { title: 'Annual general meeting', over: 28, pace: 1.1, tough: 1.3, send: { shuffler: 17, jogger: 10, bodycorp: 1 } },
-  { title: 'Smoko', over: 32, pace: 1.15, tough: 1.8, send: { shuffler: 12, bruncher: 8, tradie: 9, jogger: 9 } },
-  { title: 'Bin night', over: 34, pace: 1.2, tough: 2.2, send: { shuffler: 12, bruncher: 10, ibis: 20, tradie: 7, intern: 1 } },
+  { title: 'Smoko', over: 32, pace: 1.15, tough: 1.8, send: { shuffler: 12, sunburnt: 8, tradie: 9, jogger: 9 } },
+  { title: 'Bin night', over: 34, pace: 1.2, tough: 2.2, send: { shuffler: 12, sunburnt: 10, ibis: 20, tradie: 7, intern: 1 } },
   { title: 'Fun run', over: 36, pace: 1.2, tough: 2.8, send: { jogger: 40, tradie: 12, ibis: 8 } },
-  { title: 'Extraordinary general meeting', over: 44, pace: 1.25, tough: 2.8, send: { shuffler: 16, bruncher: 12, tradie: 12, jogger: 18, ibis: 10, bodycorp: 2 } },
+  { title: 'Extraordinary general meeting', over: 44, pace: 1.25, tough: 2.8, send: { shuffler: 16, sunburnt: 12, tradie: 12, jogger: 18, ibis: 10, bodycorp: 2 } },
 ];
 
 /** Shifts past the last one: the final night again, a bit busier each time. */

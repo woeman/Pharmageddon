@@ -1,5 +1,7 @@
 // Runs siege defence in the page: input, screens and the frame loop.
 import { openBusiness, comboMultiplier } from '../../shared/economy.js';
+import { ZOMBIES } from '../../shared/zombies.js';
+import { loadArt } from '../../shared/sprites.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
@@ -13,6 +15,9 @@ let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
+loadArt();
+const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'siege-calm', 'siege-frantic', 'boss'];
 const world = await loadWorld();
 const mode = world.mode('siege');
 const view = createView($('street'), { calm, curedLine: world.curedLine });
@@ -118,6 +123,7 @@ function wonScreen() {
 function pause() {
   if (paused || game.phase !== 'shift' || !$('panel').matches(':empty')) return;
   paused = true;
+  sound.hush();
   show(`<div class="card">
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
@@ -126,7 +132,7 @@ function pause() {
     <button class="go quiet" id="quit">Close up and bank the till</button>
   </div>`, { resume, sound: toggleSound, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
 }
-function resume() { paused = false; hide(); }
+function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- HUD ----------------------------------------------------------------
 let bannerTimer = 0;
@@ -155,15 +161,15 @@ function drawHud() {
 function handle(e) {
   view.react(e, game);
   if (e.type === 'shift') banner(game.shift === SHIFTS.length ? world.lines.hero_last_wave[0] : e.title);
-  if (e.type === 'boss') { banner(world.zombieName(e.z.type)); sound.play('boss'); }
+  if (e.type === 'boss') { banner(world.zombieName(e.z.type)); sound.play('groan-hungry', -7); }
   if (e.type === 'internJoins') { const i = world.interns[(game.interns.length - 1) % world.interns.length];
-    banner(`${i.name}, ${i.age}, joins. Smitten by: ${i.smitten_by}`, 3600); sound.play('win'); }
+    banner(`${i.name}, ${i.age}, joins. Smitten by: ${i.smitten_by}`, 3600); sound.play('sting-cured'); }
   if (e.type === 'slam') banner('Pharmageddon!', 900);
-  if (e.type === 'cure') sound.play('cure', game.combo);
+  if (e.type === 'cure') sound.play('cure', Math.min(game.combo, 24) / 3);
   if (['dose', 'sale', 'upsell', 'raid', 'slam', 'shoo'].includes(e.type)) sound.play(e.type);
   if (e.type === 'stolen') sound.play('raid');
-  if (e.type === 'closed') { sound.play('closed'); wait = 1.3; }
-  if (e.type === 'shiftEnd') { sound.play('win'); wait = 0.9; }
+  if (e.type === 'closed') { sound.play('sting-game-over'); wait = 1.3; }
+  if (e.type === 'shiftEnd') { sound.play('sting-wave-clear'); wait = 0.9; }
 }
 
 // ---- Input --------------------------------------------------------------
@@ -188,6 +194,22 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', view.resize);
 
+// ---- Music and groans ---------------------------------------------------
+let groanIn = 3;
+function soundtrack(dt) {
+  if (game.phase !== 'shift') { sound.music(null); return; }
+  const zombies = game.folk.filter((z) => z.kind === 'zombie');
+  const boss = zombies.some((z) => ZOMBIES[z.type].boss);
+  const close = zombies.some((z) => z.y > 0.62);
+  if (boss) sound.music('boss');
+  else if (close || zombies.length > 9) sound.music('siege-frantic');
+  else if (zombies.length < 5) sound.music('siege-calm');
+  if (zombies.length && (groanIn -= dt) <= 0) {
+    groanIn = 2.5 + Math.random() * 4;
+    sound.play(GROANS[Math.floor(Math.random() * GROANS.length)], Math.random() * 4 - 2);
+  }
+}
+
 // ---- Loop ---------------------------------------------------------------
 let last = performance.now();
 function frame(now) {
@@ -201,6 +223,7 @@ function frame(now) {
       else if (game.phase === 'won') wonScreen();
       else shopScreen();
     }
+    soundtrack(dt);
     view.draw(game, dt);
     drawHud();
   }
