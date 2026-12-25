@@ -237,22 +237,40 @@
  },
  "stealth-coin": {
   "file": "stealth-coin.mp3",
-  "seconds": 2.142
+  "seconds": 2.091
  },
  "stealth-pay": {
   "file": "stealth-pay.mp3",
-  "seconds": 1.045
+  "seconds": 1.0
  },
  "stealth-spotted": {
   "file": "stealth-spotted.mp3",
-  "seconds": 1.28
+  "seconds": 1.25
  },
  "stealth-step-wet": {
   "file": "stealth-step-wet.mp3",
-  "seconds": 0.209
+  "seconds": 0.17
  },
  "stealth-alarm": {
   "file": "stealth-alarm.mp3",
-  "seconds": 2.09
+  "seconds": 2.05
+ },
+ "stealth-calm": {
+  "file": "stealth-calm.mp3",
+  "seconds": 43.636,
+  "loopStart": 0.25,
+  "loopEnd": 43.88636,
+  "bpm": 132,
+  "beatsPerBar": 4,
+  "swapBeats": 2
+ },
+ "stealth-frantic": {
+  "file": "stealth-frantic.mp3",
+  "seconds": 43.636,
+  "loopStart": 0.25,
+  "loopEnd": 43.88636,
+  "bpm": 132,
+  "beatsPerBar": 4,
+  "swapBeats": 2
  }
 }

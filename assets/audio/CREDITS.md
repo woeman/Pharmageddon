@@ -1,6 +1,6 @@
 # Music and sound credits
 
-The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). The zombie voices and game effects (`groan-*`, `horde-loop`, `dose`, `cure`, `sale`, `buy`, `raid`, `slam`, `squawk`, `clash-*`, `perfect`, `blister`, `smoko`, `signature`, `match-clear`, `match-roll`, `match-bottle` and `stealth-*`) are made from maths in `effects.py` and the `effects_*.py` files beside it and use no recordings.
+The music is original, written for Pharmageddon and played by [Cadence](https://github.com/woeman/cadence). The zombie voices and game effects (`groan-*`, `horde-loop`, `dose`, `cure`, `sale`, `buy`, `raid`, `slam`, `squawk`, `clash-*`, `perfect`, `blister`, `smoko`, `signature`, `match-clear`, `match-roll`, `match-bottle` and `stealth-*` except its two music loops) are made from maths in `effects.py` and the `effects_*.py` files beside it and use no recordings.
 
 The music files are finished recordings that use these instrument libraries:
 
@@ -15,6 +15,8 @@ The music files are finished recordings that use these instrument libraries:
 | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar) | Karoryfer Lecolds | CC0 1.0 | Chorused archtop guitar |
 | [Black and Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Lecolds | CC0 1.0 | Twangy hollowbody guitar, club guitar |
 | [Ethan Winer Collection](https://github.com/sfzinstruments/EthanWiner.Soundfonts) | Ethan Winer | Public domain | Temple blocks |
+
+`stealth-calm` and `stealth-frantic` use only the CC0 libraries above. Their electric guitars are clean recordings; the distortion, speaker sound, echo and reverb are made from maths.
 
 The pluck, saw lead, square lead, melodica, celesta and poly synth are synthesised by Cadence.
 

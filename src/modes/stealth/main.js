@@ -24,9 +24,7 @@ const zombieLines = world.lines.zombie;
 const view = createView(canvas, { calm, look: heroStage(storage), curedLine: (t) => (t === 'intern' ? 'You validated my parking.' : world.curedLine(t)), groan: () => zombieLines[Math.floor(Math.random() * zombieLines.length)] });
 const called = (type) => ({ intern: 'Bao', camera: 'Security camera', ibis: 'Bin chicken' })[type] ?? world.zombieName(type);
 
-// Its own tracks once they exist; until then, another game's.
-const tracks = await fetch('assets/audio/audio.json').then((r) => r.json()).catch(() => ({}));
-const CALM = tracks['stealth-calm'] ? 'stealth-calm' : 'match-calm', FRANTIC = tracks['stealth-frantic'] ? 'stealth-frantic' : 'match-frantic';
+const CALM = 'stealth-calm', FRANTIC = 'stealth-frantic';
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 sound.names = ['stealth-coin', 'stealth-pay', 'stealth-spotted', 'stealth-step-wet', 'stealth-alarm', 'squawk', 'dose', 'cure', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
 
