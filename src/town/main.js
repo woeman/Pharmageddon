@@ -68,17 +68,21 @@ addEventListener('pagehide', remember);
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
 // ---- Screens ------------------------------------------------------------
-let screen = null;
+let screen = null, shownAt = 0;
 function show(name, html, actions = {}, kind = '') {
+  shownAt = performance.now();
   screen = name;
   panel.className = kind;
   panel.innerHTML = html;
-  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => {
+    if (performance.now() - shownAt < 300) return; // a double tap must not buy twice
+    sound.unlock(); run();
+  });
   panel.scrollTop = 0;
   (panel.querySelector('.close') ?? panel.querySelector('button'))?.focus({ preventScroll: true });
 }
 function hide() { screen = null; panel.innerHTML = ''; panel.className = ''; $('town').focus({ preventScroll: true }); }
-const card = (title, body, wide = '') => `<div class="card ${wide}"><h2>${title}</h2><button class="chip close" id="close">Close</button>${body}</div>`;
+const card = (title, body, wide = '') => `<div class="card ${wide}"><button class="chip close" id="close">Close</button><h2>${title}</h2>${body}</div>`;
 const dollars = (n) => `$${Math.floor(n).toLocaleString('en-AU')}`;
 
 function titleScreen() {
