@@ -28,6 +28,7 @@
 <link rel="modulepreload" href="src/shared/diary.js">
 <link rel="modulepreload" href="src/shared/economy.js">
 <link rel="modulepreload" href="src/shared/epic.js">
+<link rel="modulepreload" href="src/shared/gesture.js">
 <link rel="modulepreload" href="src/shared/gifts.js">
 <link rel="modulepreload" href="src/shared/howto-text.js">
 <link rel="modulepreload" href="src/shared/howto.js">
@@ -43,12 +44,14 @@
 <link rel="modulepreload" href="src/shared/world.js">
 <link rel="modulepreload" href="src/shared/zombies.js">
 <link rel="modulepreload" href="src/story/cast.js">
+<link rel="modulepreload" href="src/story/figure.js">
 <link rel="modulepreload" href="src/story/scene.js">
 <link rel="modulepreload" href="src/town/collection.js">
 <link rel="modulepreload" href="src/town/folk.js">
 <link rel="modulepreload" href="src/town/ground.js">
 <link rel="modulepreload" href="src/town/layout.js">
 <link rel="modulepreload" href="src/town/looks.js">
+<link rel="modulepreload" href="src/town/manners.js">
 <link rel="modulepreload" href="src/town/save.js">
 <link rel="modulepreload" href="src/town/story.js">
 <link rel="modulepreload" href="src/town/talk.js">
@@ -75,9 +78,10 @@
 </div>
 
 <section id="talk" hidden aria-live="polite">
+  <div class="figure" hidden><i></i><span class="mark"></span></div>
   <canvas width="72" height="72"></canvas>
   <div><b></b><p></p><div class="choices"></div></div>
-  <i aria-hidden="true"></i>
+  <i class="more" aria-hidden="true"></i>
 </section>
 
 <main id="panel"></main>

@@ -29,13 +29,13 @@ export function createTownStory(t) {
   const scene = (beats, heading = null) => {
     sound.also([...new Set(beats.flatMap((b) => (b.sfx ? [b.sfx] : [])))]);
     return playScene(beats, {
-      cast: names(), stage: t.heroStage(), heading, answers: story.flags, faces: t.faces(), spots: t.spots,
+      cast: names(), stage: t.heroStage(), heading, answers: story.flags,
       holds: (w) => story.holds(w), choose: (flag, value) => story.choose(flag, value), music: (name) => { tune = name; },
     });
   };
   const heading = (c) => ({ title: c.title, sub: `Chapter ${data.chapters.indexOf(c) + 1}`, paper: c.headline });
   /** Small scenes happen in the town's own talking box. */
-  const lines = (beats) => beats.map(readLine).map(({ who, text }) => ({ who: names()[who], text, face: who in RIVAL_SPOTS ? `r-${who}` : who === 'repeat' ? 'repeat-shout' : who }));
+  const lines = (beats) => beats.map(readLine).map(({ who, gesture, text }) => ({ who: names()[who], text, gesture, face: who in RIVAL_SPOTS ? `r-${who}` : who === 'repeat' ? 'repeat-shout' : who }));
 
   /** Tell whatever part of the chapter is waiting. */
   async function tell() {
@@ -100,11 +100,11 @@ export function createTownStory(t) {
   // ---- Rivals and their favours ---------------------------------------------
   const errand = (id) => data.errands[id];
   const step = (id) => { const n = story.errand(id); return n === undefined ? null : errand(id).steps[n] ?? null; };
-  /** What a rival says in the street now, or undefined for their usual line. */
-  const rivalLine = (id) => { const said = data.rivals[id]?.filter(([after, , when]) => story.done.includes(after) && (!when || story.holds(when))).at(-1); return said?.[1]; };
+  /** What a rival says in the street now, as { text, gesture }, or null for their usual line. */
+  const rivalLine = (id) => { const said = data.rivals[id]?.filter(([after, , , when]) => story.done.includes(after) && (!when || story.holds(when))).at(-1); return said ? { text: said[1], gesture: said[2] } : null; };
   function ask(id) {
     const e = errand(id);
-    t.talk.say([{ who: names()[id], face: `r-${id}`, text: e.start, choices: [
+    t.talk.say([{ who: names()[id], face: `r-${id}`, text: e.start, gesture: e.gesture, choices: [
       [`"${e.accept}"`, () => { story.startErrand(id); sound.play('buy'); t.talk.say([{ text: `New favour: ${e.title}. ${step(id).goal}.` }]); }], ['Another time', null]] }]);
   }
   async function thank(id) {
