@@ -121,7 +121,37 @@ function note(type, from, to, at, length, volume) {
   osc.stop(start + length);
 }
 
+/** Filtered hiss that sweeps from one pitch to another: fizz, splashes, breakage. */
+function hiss(from, to, at, length, volume) {
+  const start = ctx.currentTime + at;
+  if (!hiss.buffer) {
+    hiss.buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = hiss.buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+  source.buffer = hiss.buffer;
+  source.loop = true;
+  filter.type = 'bandpass';
+  filter.Q.value = 0.8;
+  filter.frequency.setValueAtTime(from, start);
+  filter.frequency.exponentialRampToValueAtTime(to, start + length);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  source.connect(filter).connect(gain).connect(out);
+  source.start(start);
+  source.stop(start + length);
+}
+
 const BEEPS = {
+  whack: () => { hiss(300, 1400, 0, 0.14, 0.3); note('triangle', 330, 90, 0.06, 0.16, 0.35); note('sine', 1760, 1700, 0.06, 0.5, 0.05); },
+  fizz: () => { hiss(900, 6000, 0, 0.9, 0.35); note('sine', 180, 620, 0, 0.14, 0.12); },
+  splash: () => hiss(1600, 300, 0, 0.45, 0.35),
+  smash: () => { hiss(700, 200, 0, 0.2, 0.5); note('square', 160, 60, 0, 0.12, 0.08); },
+  clink: () => { hiss(5000, 7000, 0, 0.18, 0.2); note('sine', 2600, 2100, 0, 0.2, 0.06); note('sine', 3300, 2900, 0.05, 0.2, 0.05); },
+  thud: () => note('sine', 150, 55, 0, 0.12, 0.25),
+  boing: (pitch) => note('sine', 240 * 2 ** (pitch / 12), 520 * 2 ** (pitch / 12), 0, 0.16, 0.18),
+  eruption: () => { note('sawtooth', 70, 240, 0, 0.3, 0.16); hiss(400, 5000, 0.05, 1.1, 0.5); },
   dose: () => note('triangle', 520, 240, 0, 0.07, 0.16),
   cure: (pitch) => {
     const f = 440 * 2 ** (pitch / 12);
