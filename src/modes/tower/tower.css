@@ -28,6 +28,7 @@ h2 { font-size: 33px; }
 #tools { display: flex; gap: 8px; height: 94px; max-width: 700px; margin: auto; align-items: stretch; }
 #tip { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 7px); margin: 0 auto; max-width: 520px; padding: 8px 13px; background: var(--paper); color: var(--ink); border-radius: var(--lump); box-shadow: var(--clay); font-size: 15.5px; line-height: 1.25; pointer-events: none; display: grid; grid-template-columns: auto 1fr; gap: 9px; align-items: center; }
 #tip[hidden] { display: none; }
+#tip.high { position: fixed; bottom: auto; top: calc(64px + env(safe-area-inset-top)); }
 #tip b { font: 18px/1.05 var(--shout); font-weight: 400; } #tip span { grid-column: 2; }
 #tip:not(:has(.pic)) { display: block; }
 .pic { display: block; background-repeat: no-repeat; background-position: 0 0; }
@@ -104,7 +105,7 @@ dl dd { font-weight: 400; }
   #tray { inset: 0 0 0 auto; width: calc(250px + env(safe-area-inset-right)); height: auto; border-radius: 0; padding: 70px calc(10px + env(safe-area-inset-right)) 10px 10px; }
   #tools { height: auto; flex-wrap: wrap; } #next { order: -1; flex: 1 0 100%; min-height: 92px; } #pestle, #speed { height: 84px; flex: 1; }
   .gear { flex: 0 0 68px; height: 76px; } .gear .pic { height: 52px; } .card2, .back { flex: 1 0 100%; min-height: 62px; } .card2 .pic { height: 50px; }
-  #tip { right: calc(100% + 8px); left: auto; bottom: 10px; width: 290px; }
+  #tip { right: calc(100% + 8px); left: auto; bottom: 10px; width: 290px; } #tip.high { position: absolute; bottom: auto; top: 10px; }
   #hud { margin: 0; max-width: none; right: 0; z-index: 2; padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
   .row { grid-template-columns: 1fr 1fr 46px; }
   .shift { text-align: right; } #stilts { justify-content: end; }

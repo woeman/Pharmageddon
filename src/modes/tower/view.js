@@ -397,6 +397,8 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
 
   return {
     resize, draw, react, pickYard, pickBird, pickRoad,
+    /** Fetch a street's picture ahead of time, so a shift doesn't open on bare sky. */
+    fetchStreet: (id) => load(`street-${id}`),
     set look(n) { if (n !== look) { look = n; load(`hero-${n}`); } },
     clear() { drops.length = marks.length = floats.length = 0; hits.clear(); kicks.clear(); shake = flash = knock = 0; pose('stand', 0); },
     /** Where a board point is on the screen, for the browser test. */

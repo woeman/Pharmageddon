@@ -126,6 +126,7 @@ function shedScreen() {
 
 function introScreen(s) {
   indoors();
+  view.fetchStreet(s.street);
   const i = indexOf(s), gear = s.gear && GEAR[s.gear], med = world.medicines[(i * 3 + 2) % world.medicines.length];
   show(`<div class="card">
     <h2>${s.title}</h2>
@@ -153,7 +154,7 @@ function startShift(s) {
 }
 /** The first shift explains itself, one thing at a time. */
 function coach() {
-  if (game.lot === 0) say(shift.id === 't1' ? `<b>${game.yards.some((y) => y.gear) ? 'Good spot' : 'Tap a yard'}</b> <span>${game.yards.some((y) => y.gear) ? 'You can afford another. When you\'re ready, bring them up.' : 'The neighbours owe him favours. Spend them on gear.'}</span>` : '<b>Set up first</b> <span>Nobody comes up until you say so.</span>', 0);
+  if (game.lot === 0) say(shift.id === 't1' ? `<b>${game.yards.some((y) => y.gear) ? 'Good spot' : 'Tap a yard'}</b> <span>${game.yards.some((y) => y.gear) ? 'You can afford another. When you\'re ready, bring them up.' : 'The neighbours owe him favours. Spend them on gear.'}</span>` : '<b>Set up first</b> <span>Nobody comes up until you say so.</span>', shift.id === 't1' ? 0 : 4200);
 }
 
 /** Put the shift's till in the business, once. Returns true for a record. */
@@ -229,6 +230,7 @@ let tipTimer = 0;
 function say(html, ms = 4200) {
   clearTimeout(tipTimer);
   tip.innerHTML = html; tip.hidden = !html;
+  tip.classList.toggle('high', selected !== null && game.yards[selected].y > 11.8); // not over the yard it's about
   if (html && ms) tipTimer = setTimeout(() => { tip.hidden = true; if (selected !== null) explain(); }, ms);
 }
 
