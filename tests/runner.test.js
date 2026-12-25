@@ -44,6 +44,14 @@ test('low things are jumped, high things are knelt under, and neither the other 
   }
 });
 
+test('a jump pressed just before he lands happens as he lands, and an old one is forgotten', () => {
+  const jumps = (when) => { const s = empty(); jump(s); let asked = false; return run(s, 1.3, () => { if (!asked && s.vy < 0 && s.y < when) { asked = true; jump(s); } }).filter((e) => e.type === 'jump').length; };
+  assert.equal(jumps(0.4), 2); assert.equal(jumps(1.29), 1);
+  const s = empty(); jump(s); let asked = false;
+  run(s, 1, () => { if (!asked && s.vy < 0 && s.y < 0.4) { asked = true; jump(s); kneel(s); } });
+  assert.equal(s.y, 0, 'kneeling instead calls it off');
+});
+
 test('a crash costs time, speed and some of the line, and never touches him twice at once', () => {
   const s = empty(); load(s, 12); s.gear = 3;
   put(s, 'cones', [0]); put(s, 'cones', [0], { z: s.z + 10 });
