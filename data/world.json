@@ -381,6 +381,28 @@
    "best_medicine": "undeadine",
    "behaviour": "Arrives as four in matching sashes. Cure one and the others stop to check on her",
    "cured_line": "Where are my shoes? Where's Shelley?"
+  },
+  {
+   "id": "nightshift",
+   "name": "Night Shift",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 14,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Fell asleep on The Big Bridge in March. Snores a bubble big enough to bounce on",
+   "cured_line": "Is it knock-off yet?"
+  },
+  {
+   "id": "sleepwalker",
+   "name": "Sleepwalker",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 22,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Strolls across thin air as long as somebody has drawn a line there",
+   "cured_line": "Why am I in my pyjamas? Why am I up here?"
   }
  ],
  "bosses": [
@@ -395,6 +417,18 @@
    "name": "The Founder",
    "behaviour": "Creator of VivaGlug. Heals by drinking it, so dose the bottle first",
    "cured_line": "In hindsight, the font was small."
+  },
+  {
+   "id": "evader",
+   "name": "Fare evader",
+   "behaviour": "Climbs up the line from the back without paying. Swerve twice to shake one off",
+   "cured_line": "I was going to tap on. I was looking for my card."
+  },
+  {
+   "id": "busdriver",
+   "name": "Bus driver",
+   "behaviour": "Still at the wheel, 47 minutes late, with no idea which route this is",
+   "cured_line": "Sorry about the wait. All fifty years of it."
   },
   {
    "id": "piano",
@@ -413,6 +447,12 @@
    "name": "The Headliner",
    "behaviour": "Has been playing the same set since the outbreak. Changes the track whenever anyone starts to enjoy it",
    "cured_line": "Was that my set? Was I any good?"
+  },
+  {
+   "id": "draughtsman",
+   "name": "The Draughtsman",
+   "behaviour": "Asleep at the top of The Big Bridge and still drawing it. Every dose starts a new revision, and the old one gets rubbed out",
+   "cured_line": "Who approved this bridge? Oh. I did."
   }
  ],
  "ibis": "Not a zombie. Steals loose change in every mode and can't be cured.",

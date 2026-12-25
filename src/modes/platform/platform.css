@@ -1,0 +1,62 @@
+/* A Bridge Too Pharm: white line on blue, teal for medicine, gold for money. */
+:root { --ink: #0a1033; --plum: #0d2f96; --gold: #ffc83c; --teal: #16e0cc; --paper: #f2f7ff; --shout: "Saira Stencil One", Impact, sans-serif; }
+#street { cursor: default; outline: none; }
+#hud { max-width: 900px; z-index: 2; }
+.row { grid-template-columns: 1fr auto 1fr; }
+.row > :last-child { justify-self: end; }
+.money { font-size: 27px; letter-spacing: 0; }
+.money small { margin-top: 8px; min-height: 0; display: flex; gap: 5px; }
+.money small i { width: 13px; height: 18px; border: 3.5px solid var(--gold); border-radius: 7px; filter: drop-shadow(0 0 1px var(--ink)); }
+.money small i.gone { border-color: #ffffff40; }
+.count { display: flex; align-items: center; gap: 10px; padding: 5px 12px 6px; background: #0a1a5ecc; border: 2px solid #ffffff; }
+#tally { display: grid; justify-items: center; line-height: 1; font: 700 13px/1 Barlow, sans-serif; } #tally b { font: 23px/1 var(--shout); } #tally small { font-size: 16px; color: #bcd8ff; }
+#scripts { display: flex; gap: 4px; } #scripts i { width: 14px; height: 19px; border: 2px dashed #9fc3ff; } #scripts i.on { background: var(--gold); border: 2px solid #fff; }
+.round { border-radius: 0; border: 2px solid var(--ink); font-size: 17px; }
+#banner { top: 19%; font-size: clamp(26px, 4.2vh, 46px); transform: none; } #banner.on { transform: none; }
+#hint { position: absolute; left: 12px; right: 12px; top: calc(86px + env(safe-area-inset-top)); margin: 0 auto; width: fit-content; max-width: 400px; padding: 8px 12px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 16px; line-height: 1.25; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .2s; }
+#hint.on { opacity: 1; }
+
+#pad { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); pointer-events: none; touch-action: none; }
+#pad button { pointer-events: auto; touch-action: none; padding: 0; border: 2.5px solid #ffffff; background: #0a1a5eb8; color: #ffffff; font: 20px/1 var(--shout); }
+#run { display: flex; } #run button { width: 74px; height: 92px; } #run button + button { border-left-width: 0; }
+#run svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; }
+.hits { display: grid; grid-template-columns: 84px 96px; align-items: end; gap: 6px; }
+#jump { width: 96px; height: 96px; border-radius: 50%; margin-bottom: 26px; } #slam { position: static; width: 84px; height: 84px; border-radius: 50%; animation: none; overflow: visible; }
+#pad #slam:not(:disabled) { animation: none; } #pad #slam { border-color: var(--gold); color: var(--gold); font-size: 18px; }
+#pad button.on { background: #ffffff; color: var(--ink); } #pad #slam.on { background: var(--gold); color: var(--ink); }
+
+#panel { z-index: 4; } #panel.dim { background: linear-gradient(#ffffff14 1px, #0000 1px) 0 0 / 22px 22px, linear-gradient(90deg, #ffffff14 1px, #0000 1px) 0 0 / 22px 22px, #0d2f96f2; }
+h1, h2 { text-shadow: none; } h2 { font-size: 33px; line-height: 1.05; text-wrap: balance; }
+.title { background: linear-gradient(#0a1f7000 34%, #0a1f70c9 60%, #0a1f70f7 78%), var(--plum) var(--poster) 50% 0 / cover no-repeat; }
+.look-1 { --poster: url(../../../assets/platform/poster-1.webp); }
+.look-2 { --poster: url(../../../assets/platform/poster-2.webp); }
+.look-3 { --poster: url(../../../assets/platform/poster-3.webp); }
+.look-4 { --poster: url(../../../assets/platform/poster-4.webp); }
+.title .card { text-shadow: 0 0 8px #0a1f70, 0 0 3px #0a1f70; }
+h1 { transform: none; font-size: clamp(32px, 10.4vw, 62px); color: #ffffff; margin-bottom: 4px; }
+h1 + h2 { font-size: 28px; color: var(--teal); }
+.no { font-weight: 700; color: var(--teal); } .card .no { margin-bottom: 2px; }
+.go { border: 0; border-radius: 0; box-shadow: none; background: #ffffff; font-size: 25px; letter-spacing: 0; }
+.go:active { transform: none; box-shadow: none; background: var(--teal); }
+.go.quiet { background: #0a1a5ecc; color: var(--paper); border: 2px solid #ffffffb0; font-size: 20px; }
+.sheets { display: grid; gap: 7px; margin: 14px 0; }
+.sheet { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left; min-height: 50px; padding: 6px 12px; border: 2px solid #ffffffb0; background: #0a1a5ecc; font: 19px/1.1 var(--shout); }
+.sheet small { display: block; font: 500 14px/1.2 Barlow, sans-serif; color: #c9dcff; margin-top: 2px; }
+.sheet em { font-style: normal; color: var(--teal); }
+.sheet:disabled { opacity: .5; border-style: dashed; cursor: default; }
+.badges { display: flex; gap: 4px; }
+.badges i { width: 14px; height: 14px; border: 2px dashed #9fc3ff; } .badges i.on { background: var(--teal); border: 2px solid #fff; }
+.ware { border: 0; border-radius: 0; } .ware em { color: #0b6b62; } .ware:disabled { background: #8da4d6; }
+.meet { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 8px 12px 8px 8px; background: #1a55cf; border: 2px solid #ffffff; }
+.meet canvas { width: 84px; height: 104px; flex: none; }
+.meet.look { background: #0a1a5e; }
+.meet b { font: 21px/1.1 var(--shout); } .card .meet p { margin: 3px 0 0; font-size: 15px; line-height: 1.3; }
+.earned { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; } .earned li { display: flex; gap: 10px; align-items: center; opacity: .65; } .earned li.on { opacity: 1; font-weight: 700; } .earned li i { width: 18px; height: 18px; border: 2px dashed #9fc3ff; flex: none; } .earned li.on i { background: var(--teal); border: 2px solid #fff; }
+@media (max-width: 350px) { #run button { width: 62px; } .hits { grid-template-columns: 74px 84px; } #jump { width: 84px; height: 84px; } #slam { width: 74px; height: 74px; } }
+@media (max-height: 480px) { #hint { top: 62px; } #run button { height: 78px; } #jump { width: 84px; height: 84px; margin-bottom: 18px; } .hits { grid-template-columns: 78px 84px; } #slam { width: 76px; height: 76px; } }
+@media (max-height: 480px) and (orientation: landscape) {
+  .title { background: linear-gradient(90deg, #0a1f70f7 44%, #0a1f7000 66%), var(--poster) 100% 0 / 52% auto no-repeat, #0a1f70; }
+  .title .card { margin-left: 20px; margin-right: auto; width: min(400px, 48vw); } .title h1 { font-size: 44px; }
+}
+/* With a mouse and keyboard, the buttons only get in the way. */
+@media (hover: hover) and (pointer: fine) { body:not(.touch) #pad { display: none; } }
