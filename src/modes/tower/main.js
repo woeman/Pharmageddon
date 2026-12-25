@@ -34,6 +34,8 @@ let selected = null;  // the yard being looked at
 let ghost = null;     // gear being considered for it
 let choice = null;    // the upgrade being considered
 let wait = 0;         // a beat between the end of a shift and its results
+let banked = true;    // whether this shift's till has gone to the business
+let keys = false;     // playing by keyboard, so screens start on their main button
 
 /** Everything unlocked by the time a shift starts, plus whatever came since. */
 const gearFor = (i) => SHIFTS.filter((s, k) => s.gear && (k <= Math.max(0, i) || progress.shift(SHIFTS[k - 1].id) > 0)).map((s) => s.gear);
@@ -136,7 +138,7 @@ function introScreen(s) {
 
 function startShift(s) {
   shift = s;
-  demo = false; paused = false; wait = 0;
+  demo = false; paused = false; wait = 0; banked = false;
   view.clear();
   game = createHill(s, { gear: s.endless ? undefined : gearFor(indexOf(s)), shed: progress.shed, noor: progress.noor, perks: business.perks() });
   hide();
@@ -154,18 +156,32 @@ function coach() {
 }
 
 function endScreen(won) {
-  const clean = game.stilts === game.maxStilts, i = indexOf(shift);
+/** Put the shift's till in the business, once. Returns true for a record. */
+function bank() {
+  if (banked) return false;
+  banked = true;
+  return game.cures > 0 && business.bank('tower', { cash: game.till, cures: game.cures, takings: game.takings });
+}
+/** Stop part way: he keeps whatever he has taken. */
+function knockOff() {
+  const won = game.phase === 'won';
+  paused = false; wait = 0;
+  if (game.cures) endScreen(won); else shiftsScreen();
+  game = backdropGame(); view.clear();
+}
+
+  const early = game.phase === 'hill', clean = game.stilts === game.maxStilts, i = indexOf(shift);
   const first = won && !progress.shift(shift.id);
   if (won) progress.clear(shift.id, clean);
   if (shift.endless) progress.closure = Math.max(0, game.lot - 1);
   const before = heroStage(storage);
-  const record = business.bank('tower', { cash: game.till, cures: game.cures, takings: game.takings });
+  const record = bank();
   const look = heroStage(storage), last = i === SHIFTS.length - 1;
   view.look = look;
   indoors();
   show(`<div class="card">
-    <h2>${won ? (last ? 'Return to sender' : 'Still standing') : shift.endless ? `${Math.max(0, game.lot - 1)} lots cured` : 'It was the stilts'}</h2>
-    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got past the letterbox.' : 'It leans a bit now. He says it always did.') : world.pick('game_over')}</p>
+    <h2>${won ? (last ? 'Return to sender' : 'Still standing') : shift.endless ? `${Math.max(0, game.lot - 1)} lots cured` : early ? 'Knocked off early' : 'It was the stilts'}</h2>
+    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got past the letterbox.' : 'It leans a bit now. He says it always did.') : early ? 'The rest of them can wait at the bottom of the hill.' : world.pick('game_over')}</p>
     <dl>
       <dt>Zombies cured</dt><dd>${game.cures}</dd>
       <dt>Sent back down the hill</dt><dd>${game.tumbles}</dd>
@@ -195,7 +211,7 @@ function pause() {
     <button class="go quiet" id="quit">Leave the hill</button>
   </div>`, {
     resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); },
-    again: () => startShift(shift), quit: () => { paused = false; game = backdropGame(); shiftsScreen(); },
+    again: () => { bank(); startShift(shift); }, quit: knockOff,
   });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
@@ -319,6 +335,8 @@ function banner(text, ms = 1800) {
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => $('banner').classList.remove('on'), ms);
 }
+// Leaving the page closes up like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => { if (!banked && game.cures) knockOff(); });
 const shown = {};
 function set(key, value, apply) { if (shown[key] !== value) { shown[key] = value; apply(value); } }
 function whoIsNext() {
