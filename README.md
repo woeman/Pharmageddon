@@ -18,6 +18,8 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Every game is a job. Finishing one adds to what the three pharmacies earn, and a good game adds an hour's trade to the till they share. Empty it at any of them.
 - Spend it on doing up the pharmacies, or on clothes. The more of the game you play, the more epic he looks.
 
+**Every game has a How to play card.** It opens by itself the first time, and again from the title screen, the pause screen, the Games list and any door in town. It shows the controls for the device you're on. A game that isn't nice on that device says so before it opens.
+
 **Last Counter Standing** is at <http://localhost:8000/siege.html>.
 
 - Tap or click zombies to dose them before they reach the counter.
@@ -153,7 +155,7 @@ This needs a secure (https) address, or `localhost` on your own computer.
 
 After adding or changing game files, run `npm run offline` to update the list that installed copies save. A new mode's page also needs the manifest, icon and font links from `index.html`.
 
-To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. That opens its door on the map, lists it under Games and adds it to the shared income.
+To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. Give it a card in `src/shared/howto-text.js` with a picture in `assets/howto`, then use `modeLinks()`, `howToButton()` and `firstTime()` as the other games do. That opens its door on the map, lists it under Games and adds it to the shared income.
 
 ## Where things are
 
@@ -171,6 +173,8 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |
+| `src/shared/howto-text.js`, `assets/howto` | How each game is played, and how nice it is on each device. Change this when a game's controls change |
+| `src/shared/howto.js`, `howto.css` | The How to play card and its moving pictures of the controls |
 | `src/shared/install.js`, `sw.js`, `manifest.webmanifest` | Installing the game and playing it offline |
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |

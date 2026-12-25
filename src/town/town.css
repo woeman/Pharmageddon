@@ -47,7 +47,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-
 .choices { display: flex; flex-wrap: wrap; gap: 14px; }
 .choices:not(:empty) { margin-top: 12px; }
 .choices button { background: var(--gold); padding: 10px 14px; min-height: 46px; }
-.choices button:last-child:not(:first-child) { background: #ead2b4; }
+.choices button:not(:first-child) { background: #ead2b4; }
 
 #panel { position: fixed; inset: 0; display: grid; overflow-y: auto; background: #1d0d33e0; }
 #panel:empty { display: none; }
@@ -110,3 +110,7 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; margin: 12px
 .job { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 13px; min-height: 62px; text-align: left; background: #f6dfbd; }
 .job:hover { background: var(--gold); }
 .job b { font-size: 25px; } .job em { font-style: normal; color: var(--rust); } .job span { grid-column: 1 / -1; font-size: 19px; }
+.job-row { display: grid; gap: 9px; }
+.job-row:has(.how) { grid-template-columns: 1fr auto; } .job-row .caution { grid-column: 1 / -1; margin: 0; }
+.how { padding: 6px 10px; min-height: 44px; border: 0; background: #ead2b4; font-size: 19px; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
+.job-row .how { width: 74px; margin-left: 3px; } .card p .how { display: block; margin: 8px 3px 3px; }

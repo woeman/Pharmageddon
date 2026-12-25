@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -72,7 +73,7 @@ function titleScreen() {
     ${saved ? `<button class="go" id="on">Back to night ${saved.night}</button>` : ''}
     <button class="go ${saved ? 'quiet' : ''}" id="start">${saved ? 'New season' : 'Join the league'}</button>
     ${progress.best(0) ? '<button class="go quiet" id="cloak">The cloakroom</button>' : ''}
-    ${modeLinks(world, 'autochess')}
+    ${modeLinks('autochess')}
   </div></div>`, { on: resumeSeason, start: () => (progress.won(0) || saved ? gradeScreen() : newSeason(0)), cloak: cloakScreen }, false);
   offerInstall($('start').parentElement);
 }
@@ -188,6 +189,7 @@ function pause() {
   sound.hush();
   show(`<div class="card"><h2>Smoke machine break</h2><p class="quote">“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to it</button>
+    ${howToButton('autochess')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="soft">${softLabel()}</button>
     ${screen === 'night' ? '<p>If you leave now, tonight starts again from the queue.</p>' : ''}
@@ -488,6 +490,7 @@ function frame(now) {
 }
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('autochess');
 
 // For the browser test and for poking at in the console.
 if (new URLSearchParams(location.search).has('debug')) window.league = { get run() { return run; }, set run(r) { run = r; }, get game() { return game; }, get screen() { return screen; }, tick, view, planNight, openNight, nightIntro, refresh, prizeScreen, seasonOver };

@@ -6,6 +6,7 @@ import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
@@ -58,7 +59,7 @@ function titleScreen() {
     <p>Tap zombies to dose them. Cured zombies become paying customers. Tap those too, and sell them some sunscreen.</p>
     ${saved}
     <button class="go" id="start">Open the pharmacy</button>
-    ${modeLinks(world, 'siege')}
+    ${modeLinks('siege')}
   </div></div>`, { start: newGame }, false);
   offerInstall($('start').parentElement);
 }
@@ -145,6 +146,7 @@ function pause() {
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
+    ${howToButton('siege')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="quit">Close up and bank the till</button>
   </div>`, { resume, sound: toggleSound, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
@@ -259,6 +261,7 @@ function frame(now) {
 view.resize();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('siege');
 
 // For the browser test and for poking at in the console.
 window.siege = { get game() { return game; }, view };

@@ -19,8 +19,8 @@ html[data-look="neon"] #act, html[data-look="neon"] #talk, html[data-look="neon"
 }
 html[data-look="neon"] :is(button, .button) { font-size: 18px; font-weight: 700; }
 html[data-look="neon"] #act, html[data-look="neon"] .button, html[data-look="neon"] .choices button, html[data-look="neon"] .title .go { --tube: #ff2ec8; --halo: #ff2ec870; background: #2a0a34ee; }
-html[data-look="neon"] .chip, html[data-look="neon"] .button.quiet, html[data-look="neon"] .choices button:last-child:not(:first-child), html[data-look="neon"] .title .go.quiet { --tube: #9e54ff; --halo: #9e54ff60; }
-html[data-look="neon"] .button.quiet, html[data-look="neon"] .choices button:last-child:not(:first-child), html[data-look="neon"] .title .go.quiet { background: #140b2eee; }
+html[data-look="neon"] .chip, html[data-look="neon"] .button.quiet, html[data-look="neon"] .choices button:not(:first-child), html[data-look="neon"] .title .go.quiet { --tube: #9e54ff; --halo: #9e54ff60; }
+html[data-look="neon"] .button.quiet, html[data-look="neon"] .choices button:not(:first-child), html[data-look="neon"] .title .go.quiet { background: #140b2eee; }
 html[data-look="neon"] .chip.gold, html[data-look="neon"] #cash { --tube: #ffb02e; --halo: #ffb02e55; color: #ffe9b0; }
 html[data-look="neon"] #cash { font-size: 21px; }
 html[data-look="neon"] #act { border-radius: 18px; font: 400 26px/1.1 var(--logo); color: #fff; text-shadow: 0 0 8px var(--tube); }

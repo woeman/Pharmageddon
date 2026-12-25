@@ -2,6 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
+import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -53,7 +54,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>He has a sandwich. She is the size of a building, and she knows.</p>
     <button class="go" id="start">${begun ? 'Back on set' : 'Run'}</button>
-    ${modeLinks()}
+    ${modeLinks('chase')}
   </div></div>`, { start: begun ? scenesScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -165,6 +166,7 @@ function pause() {
     <h2>Lunch break</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Keep running</button>
+    ${howToButton('chase')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this scene again</button>
     <button class="go quiet" id="quit">Leave the set</button>
@@ -337,3 +339,4 @@ window.chaseGame = { held: false, step: (dt) => { step(game, dt); for (const e o
 rehearsal();
 titleScreen();
 requestAnimationFrame(frame);
+firstTime('chase');

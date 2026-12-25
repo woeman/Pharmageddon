@@ -25,7 +25,7 @@ html[data-look="woodblock"] #cash { font-size: 20px; }
 html[data-look="woodblock"] #act, html[data-look="woodblock"] :is(.chip.gold, .button, .choices button, .go) { background: var(--gold); color: var(--key); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 3px var(--gold), inset 0 0 0 4px #0b142855; }
 html[data-look="woodblock"] #act { border-radius: 3px; font-size: 22px; }
 html[data-look="woodblock"] #act.cure { background: var(--teal); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 3px var(--teal), inset 0 0 0 4px #0b142855; }
-html[data-look="woodblock"] :is(.button.quiet, .choices button:last-child:not(:first-child), .go.quiet) { background: #2b4d66; color: var(--ink); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 1px var(--line); }
+html[data-look="woodblock"] :is(.button.quiet, .choices button:not(:first-child), .go.quiet) { background: #2b4d66; color: var(--ink); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 1px var(--line); }
 html[data-look="woodblock"] :is(.button, .button.quiet):disabled { background: #223c53; color: #a9bcc0; box-shadow: 0 0 0 2px var(--key); }
 html[data-look="woodblock"] #area { font-size: 40px; color: var(--ink); text-shadow: 0 0 3px var(--key), 0 1px 3px var(--key), 0 2px 8px var(--key), 0 0 18px var(--key); }
 html[data-look="woodblock"] #stick { border: 2px solid #e9e6d088; background: #0b142855; }
