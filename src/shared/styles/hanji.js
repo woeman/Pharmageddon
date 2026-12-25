@@ -102,6 +102,8 @@ const FINAL = NEAR + `void main(){ vec2 px=gl_FragCoord.xy/uPx; vec4 sh=texture(
   col=mix(col,min(col,stroke*(1.+(sh.r-.5)*.3)),e*mix(.95,.72,al.g)*(1.-.85*med));
   // Fine marks - eyes, lettering, stitches - straight from a small brush; pale ones on a dark ground turn to ink as well.
   float sm=luma(texture(uSmooth,uv).rgb), la=luma(a.rgb); float fine=smoothstep(.09,.28,sm-la)*(1.-smoothstep(.35,.6,la)); vec3 ha=hsv(a.rgb); fine=max(fine,smoothstep(.55,.68,texture(mood,vec2(.5)).r)*(1.-smoothstep(.10,.22,ha.y*ha.z))*smoothstep(.09,.20,la-sm)*(1.-smoothstep(.22,.42,luma(texture(wide,uv).rgb))));
+  // On a dark face the drawing is only a little darker than the skin: judge it by proportion.
+  vec3 hz=hsv(texture(uSmooth,uv).rgb); fine=max(fine,smoothstep(.55,.68,texture(mood,vec2(.5)).r)*smoothstep(.30,.62,(sm-la)/(sm+.02))*smoothstep(.10,.22,hz.y*hz.z)*smoothstep(.06,.12,sm));
   col=mix(col,vec3(.13,.12,.125),fine*.9*(1.-a.a)*(1.-med));
   o=vec4(col,1); }`;
 // ---- Buttons and panels: paper labels, a brushed edge and a seal-red accent. ----

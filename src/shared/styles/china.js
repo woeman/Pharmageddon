@@ -124,7 +124,7 @@ const CSS = `
 @ body { background: #f5f3eb; color: #16306e; }
 
 /* A white tile: cobalt rim, a second fine line, a dot in every corner */
-@ :is(.chip, .button.quiet, .go.quiet, .round, #pause, .job, .rack, .look, .choices button, .bubble, .how, .pin, .ware, .card2, .gear, .back, .lump, .seed, .night, .pane, .level, .reel, .route, .round-card, .sheet, .coin, .person, .seat, .choice, .mate, .pick button, .meet, .newlook, .reveal, .him:has(> canvas), .keys div, .count, .board, #speed, #do, #tip:not(:empty), #hint, #talk, #next, .side, #tell, #info, .row:has(> .face), .paper, #cutin blockquote, .habit, .sum li, #wet, .loot) {
+@ :is(.chip, .button.quiet, .go.quiet, .round, #pause, .job, .rack, .look, .choices button, .bubble, .how, .pin, .ware, .card2, .gear, .back:not(:where(#scene *)), .lump, .seed, .night, .pane, .level, .reel, .route, .round-card, .sheet, .coin, .person, .seat, .choice, .mate, .pick button, .meet, .newlook, .reveal, .him:has(> canvas), .keys div, .count, .board, #speed, #do, #tip:not(:empty), #hint, #talk, #next, .side, #tell, #info, .row:has(> .face), .paper, #cutin blockquote, .habit, .sum li, #wet, .loot) {
   background: var(--glaze), #fbf9f2 !important; color: #16306e !important; border: 2px solid #2c56ad !important; outline: 0 !important; border-radius: 7px; clip-path: none !important; text-shadow: none !important; -webkit-text-stroke: 0 !important;
   box-shadow: inset 0 0 0 2.5px #fbf9f2, inset 0 0 0 3.5px #8fb0dc, 0 2px 5px #16306e33 !important; }
 @ :is(.chip, .button.quiet, .go.quiet, .ware, .meet, .seed, .job) :is(b, em, small, span):not(.pic) { text-shadow: none !important; }

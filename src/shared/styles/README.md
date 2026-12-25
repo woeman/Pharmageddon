@@ -14,6 +14,7 @@ It exports `{ id, name, ground, css, textures, passes, fps? }`.
 - `textures`: functions that return a tiling canvas, painted once.
 - `ground`: the colour laid behind see-through pictures while they are painted. It sets how pale things stand out.
 - `css`: scoped to `html[data-restyle="<id>"]`. `data-game` on `<html>` is the page's name (`index` for the town).
+- `shared-css.js` turns a handful of colours into the CSS for the story's scenes, the last boss and the mirror. Each style calls it with its own `PAINTS`.
 - `fps`: only for a look that wants stop-motion.
 
 ## Rules

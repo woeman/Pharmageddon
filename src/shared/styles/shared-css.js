@@ -35,7 +35,7 @@ html[data-restyle="${id}"] {
 
   &[data-game="finale"] {
     & :is(.patience, .boss b) { font: ${p.weight} 22px/1 ${p.font}; color: ${p.red}; letter-spacing: 0; }
-    & .patience { font-size: 27px; } & .boss b { color: ${p.ink}; } & .patience i { color: ${p.line}77; }
+    & .patience { font-size: 27px; } & .boss b { color: ${p.ink}; font-size: 18px; white-space: nowrap; } & .patience i { color: ${p.line}77; }
     & :is(.patience, .boss) { background: ${p.paper}; border: 2px solid ${p.line}; border-radius: ${p.round}; padding: 5px 8px 4px; } & .patience { align-self: start; }
     & :is(.patience, .boss) :is(b, i, small), & .patience { text-shadow: none; } & :is(.patience, .boss) small { color: ${p.ink}; }
     & .boss .bar i { background: ${p.red} !important; } & .boss .bar.label i { background: ${p.glow} !important; } & .boss .bar.rinse i { background: ${p.teal} !important; }
@@ -46,7 +46,7 @@ html[data-restyle="${id}"] {
     & #big { background: linear-gradient(90deg, ${p.glow} var(--held, 100%), ${p.paper} var(--held, 100%)); color: ${p.onGlow}; border-color: ${p.line}; border-radius: ${p.round}; box-shadow: ${p.shade}; font: ${p.weight} 38px/1 ${p.font}; letter-spacing: 0; }
     & #arrival { border-color: ${p.line}; background: linear-gradient(100deg, ${p.glow}, ${p.soft}); }
     & #arrival :is(b, span, em) { color: ${p.ink}; font-family: ${p.font}; font-weight: ${p.weight}; text-shadow: 0 0 3px ${p.paper}, 0 0 3px ${p.paper}, 0 0 6px ${p.paper}; } & #arrival b { color: ${p.red}; }
-    & .title { background: linear-gradient(#0000 28%, ${p.paper} 52%) !important; } & .title::before, & .title::after { content: none !important; }
+    & .title:not(#_ #_ #_ #_) { background: linear-gradient(#0000 28%, ${p.paper} 52%) !important; } & .title::before, & .title::after { content: none !important; }
     & .title .card { background: none !important; border: 0 !important; box-shadow: none !important; padding-top: 34vh; }
     & .last, & .turn { color: ${p.red}; }
   }
