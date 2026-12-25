@@ -4,7 +4,7 @@ import { openBusiness } from '../../shared/economy.js';
 import { openRoster } from '../../shared/roster.js';
 import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
-import * as modes from '../../shared/modes.js';
+import { modeLinks, payLine } from '../../shared/modes.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
 import { ATTITUDES, BEATS, RULES, RIVALS, FINAL, GRADES, TRAINING, BAG, PETS, isOpen, rivalFor, gradeOf } from './config.js';
@@ -64,7 +64,7 @@ function titleScreen() {
     <div class="card foot">
       <p>Rival pharmacy owners want your customers. Send in a pet intern to out-attitude theirs, and cure the queue outside.</p>
       <button class="go" id="start">${next === 'bulk' && !roster.beaten('bulk') ? 'Send in the parrot' : 'Choose a rival'}</button>
-      ${modes.modeLinks(world, 'battle')}
+      ${modeLinks()}
     </div>
   </div>`, { start: () => (next === 'bulk' && !roster.beaten('bulk') ? challengeScreen('bulk') : rivalsScreen()) }, '');
   offerInstall($('start').parentElement);
@@ -126,7 +126,7 @@ async function start(id) {
   show('<div class="card"><h2>Warming up</h2><p>' + world.pick('loading') + '</p></div>');
   await preload([`rival-${id}`, `place-${id}`, `pet-${RIVALS[id].pet}`, ...team.map((p) => `pet-${p}`), `hero-${stage}`, 'queue', 'icons']);
   if (token !== run) return;
-  b = createBattle({ rival: id, beaten: roster.beaten(id), pets: team.map((p) => makePet(p, roster.pet(p))), perks: business.perks?.() });
+  b = createBattle({ rival: id, beaten: roster.beaten(id), pets: team.map((p) => makePet(p, roster.pet(p))), perks: business.perks() });
   scratch = {};
   view.setStage({ rival: id, us: team[0], them: b.foe.id, queue: b.rival.queue, stage });
   hide();
@@ -371,7 +371,7 @@ function resultScreen(done) {
       <dt>Perfect taps</dt><dd>${b.perfects}</dd>
       <dt>Experience</dt><dd>+${pay.xp}</dd>
       <dt>Banked for the business${record ? ', your best yet' : ''}</dt><dd>$${pay.cash}</dd></dl>
-    ${modes.payLine?.(business, 'battle') ?? ''}
+    ${payLine(business, 'battle')}
     <button class="go" id="next">${recruit || ups.length ? 'Next' : won ? 'Carry on' : 'Right then'}</button>
   </div>`, { next: () => { sound.play('sale'); next(); } });
 }
@@ -409,7 +409,7 @@ function overScreen({ id, won }) {
     ${won ? `<p class="quote">${r.name}: “${r.lines.after}”</p>` : ''}
     ${won ? '' : '<p>Your notes on their body language are saved, so the next go will be easier.</p>'}
     ${won ? '' : '<button class="go" id="again">Try again</button>'}
-    ${fromTown ? leaveLink(won ? 'won' : 'lost', id) : ''}
+    ${leaveLink(won ? 'won' : 'lost', id)}
     <button class="go ${won && !fromTown ? '' : 'quiet'}" id="rivals">${won && !all ? `Next up: ${rivalText[next].name}` : 'See all the rivals'}</button>
   </div>`, { ...(won ? {} : { again: () => challengeScreen(id) }), rivals: () => (won && !all ? challengeScreen(next) : rivalsScreen()) });
 }

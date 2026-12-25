@@ -2,7 +2,7 @@
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
 import { ZOMBIES } from '../../shared/zombies.js';
-import { modeLinks } from '../../shared/modes.js';
+import { modeLinks, payLine } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -147,6 +147,7 @@ function endScreen(won) {
       <dt>Palings standing</dt><dd>${game.palings} of ${game.maxPalings}</dd>
       <dt>Banked for the business${record ? ', a record' : ''}</dt><dd>$${game.till}</dd>
     </dl>
+    ${payLine(business, 'garden')}
     ${last && first ? '<p>Overtime is open. They will keep coming for as long as you like.</p>' : ''}
     ${look > before ? `<div class="meet look"><img src="assets/garden/hero-${look}.webp" alt=""><div><b>${LOOKS[look].name}</b><p>${LOOKS[look].line}</p></div></div>` : ''}
     <button class="go" id="next">${won ? 'Next night' : 'Try that again'}</button>

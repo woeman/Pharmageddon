@@ -153,8 +153,7 @@ test('progress saves, unlocks in order, and survives a broken save', () => {
   assert.equal(openProgress(undefined).mack, false);
 });
 
-test('title screens link to every other mode', () => {
+test('every mode has a name and a way back to town', () => {
   for (const { id } of PAGES) assert.ok(world.mode(id), id);
-  assert.match(modeLinks(world, 'siege'), /fling\.html/);
-  assert.doesNotMatch(modeLinks(world, 'fling'), /fling\.html/);
+  assert.match(modeLinks(), /href="\.\/"/);
 });

@@ -87,9 +87,10 @@ function stopMusic(at, fade) {
 function startMusic(name) {
   const track = list[name], from = playing && list[playing.name];
   let at = ctx.currentTime + 0.02, offset = 0;
-  // Two versions of one song (same tempo and length) swap on a bar line.
+  // Two versions of one song (same tempo and length) swap on a bar line,
+  // or sooner if the track says so.
   if (from && from.bpm === track.bpm && from.seconds === track.seconds) {
-    const bar = (60 / track.bpm) * track.beatsPerBar;
+    const bar = (60 / track.bpm) * (track.swapBeats ?? track.beatsPerBar);
     const bars = Math.ceil((at - playing.startedAt) / bar);
     at = Math.max(at, playing.startedAt + bars * bar);
     offset = (bars * bar) % track.seconds;
