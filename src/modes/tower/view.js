@@ -60,7 +60,8 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     const beside = W > H && H < 560; // a phone on its side: the tray stands to the right
     const room = beside ? W - (tray.width || 250) : W;
     floor = beside ? H : H - (tray.height || 120);
-    const head = beside ? 8 : 52;
+    // Clear of the money, wherever a notch has pushed it.
+    const head = beside ? 8 : 42 + (parseFloat(getComputedStyle(document.getElementById('hud')).paddingTop) || 10);
     u = Math.min(room / 9.05, (floor - head) / 14.75);
     ox = (room - WIDE * u) / 2;
     oy = Math.max(head + 0.62 * u, floor - (TALL + 0.1) * u - Math.max(0, floor - head - 14.75 * u) * 0.25);
