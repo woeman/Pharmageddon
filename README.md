@@ -2,13 +2,22 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-Four modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game) and Herbs & Spite (garden defence). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Four are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game) and Herbs & Spite (garden defence).
 
 ## Play it
 
 Run `npm start`, then open <http://localhost:8000>. There is nothing to install or build, but it needs Python 3 for the local server.
 
-**Last Counter Standing** is the front page.
+**The town** is the front page.
+
+- Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD.
+- The big button (or space) does whatever it says: cure, talk, read, go in or play.
+- Games (or G) starts any open game from wherever you are. Map (or M) walks you to a place.
+- Cure the zombies around an intern to rescue them. Six rival pharmacy owners are about town.
+- Every game is a job. Finishing one adds to what the three pharmacies earn, and an hour's trade to the till they share. Empty it at any of them.
+- Spend it on doing up the pharmacies, or on clothes. The more of the game you play, the more epic he looks.
+
+**Last Counter Standing** is at <http://localhost:8000/siege.html>.
 
 - Tap or click zombies to dose them before they reach the counter.
 - Tap cured customers once to sell them something extra.
@@ -48,19 +57,26 @@ Open the game in a browser and it can be installed like an app, with its own ico
 
 This needs a secure (https) address, or `localhost` on your own computer.
 
-After adding or changing game files, run `npm run offline` to update the list that installed copies save. A new mode's page also needs the manifest, icon and font links from `index.html`, and `offerInstall()` from `src/shared/install.js`.
+After adding or changing game files, run `npm run offline` to update the list that installed copies save. A new mode's page also needs the manifest, icon and font links from `index.html`.
+
+To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. That opens its door on the map, lists it under Games and adds it to the shared income.
 
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
 | `src/shared/zombies.js` | The zombie roster and how dosing works, for every mode |
-| `src/shared/economy.js` | Sale prices, streaks and the saved business, for every mode |
+| `src/town/layout.js` | The map: buildings, doors, people and signs |
+| `src/town/terrain.js`, `walk.js`, `folk.js`, `save.js` | Ground, routes, zombies about town and the town's save, with no drawing |
+| `src/town/ground.js`, `view.js`, `talk.js`, `main.js` | Drawing, conversations, screens and input |
+| `assets/town` | Its pixel art |
+| `src/shared/progress.js` | How far the player has come, and which of the hero's four looks to draw |
+| `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |
 | `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
 | `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
-| `src/shared/modes.js` | The page each mode lives on, and the links between them |
+| `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |
 | `src/shared/install.js`, `sw.js`, `manifest.webmanifest` | Installing the game and playing it offline |
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |

@@ -3,7 +3,7 @@ import { openBusiness, comboMultiplier } from '../../shared/economy.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { heroReveal, loadArt } from '../../shared/sprites.js';
 import { heroStage } from '../../shared/progress.js';
-import { modeLinks } from '../../shared/modes.js';
+import { modeLinks, payLine } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { createSwipe, startSession, step, swipe, strokeSpent, takeSample } from './sim.js';
@@ -120,6 +120,7 @@ function endScreen(won) {
       <dt>Toads offended</dt><dd>${game.licked}</dd>
       <dt>Banked for the business</dt><dd>$${game.till}</dd>
     </dl>
+    ${payLine(business, 'swipe')}
     ${heroReveal('swipe', look, heroStage(storage))}
     <button class="go" id="again">Play again</button>
     <button class="go quiet" id="home">Back to the title</button>

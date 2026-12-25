@@ -4,7 +4,7 @@ import { heroReveal, loadArt } from '../../shared/sprites.js';
 import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
-import { modeLinks } from '../../shared/modes.js';
+import { modeLinks, payLine } from '../../shared/modes.js';
 import { offerInstall } from '../../shared/install.js';
 import { STEP, createFling, launch, tap, step, patients, canLaunch, clampLaunch, maxSpeed } from './sim.js';
 import { LEVELS, MEDICINES } from './config.js';
@@ -122,6 +122,7 @@ function endScreen() {
       ${game.stolen ? `<dt>Taken by bin chickens</dt><dd>-$${game.stolen}</dd>` : ''}
       <dt>Banked${record ? ', your best boat yet' : ''}</dt><dd>$${game.till}</dd>
     </dl>
+    ${payLine(business, 'fling')}
     ${heroReveal('fling', look, heroStage(storage))}
     ${last ? '' : `<button class="go" id="next">Next: ${LEVELS[index + 1].title}</button>`}
     <button class="go quiet" id="again">${game.marks < 3 ? `Again, in ${level.par === 1 ? 'one fling' : `${level.par} flings`}` : 'Play it again'}</button>
