@@ -144,6 +144,19 @@ export function sendHero(s, x, y) {
   const spot = nearest(s.street, x, y);
   s.hero.to = { x: spot.x, y: spot.y };
 }
+/** One step from where he is, for the keys: the closest bit of road that way.
+ *  Up from a bend is the next bend, so he can cut across the yards. */
+export function strideHero(s, dx, dy) {
+  let best = null;
+  for (const route of s.street.routes) for (const [x, y] of route.path) {
+    const along = (x - s.hero.x) * dx + (y - s.hero.y) * dy, off = Math.abs((x - s.hero.x) * dy) + Math.abs((y - s.hero.y) * dx);
+    if (along < 1.2 || y > TALL) continue;
+    const far = along + off * 1.6;
+    if (!best || far < best.far) best = { far, x, y };
+  }
+  if (best) s.hero.to = { x: best.x, y: best.y };
+  return Boolean(best);
+}
 export function slam(s) {
   if (s.charge < 1 || s.phase !== 'hill') return false;
   s.charge = 0;

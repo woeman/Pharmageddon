@@ -87,7 +87,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Tap the road to send the pharmacist there. He throws medicine at whoever is close.
 - Tap the big button to bring the next lot up. Going early earns favours.
 - Cure zombies to charge the pestle, which knocks everyone near him down the hill.
-- On a keyboard, the arrow keys pick a yard, the number keys pick gear, N brings up the next lot, C clears a cone or a bin chicken, and space is the pestle.
+- On a keyboard, the arrow keys pick a yard, the number keys pick gear (twice to put it there), X gives it back, WASD walks him along the road, N brings up the next lot, F is double speed, C clears a cone or a bin chicken, and space is the pestle.
 
 **Exact Change** is at <http://localhost:8000/stealth.html>.
 

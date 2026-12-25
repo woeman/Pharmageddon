@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createHill, step, place, upgrade, giveBack, refundFor, priceOf, specs, working, height, readLot, sendLot, sendHero, slam, tapCone, tapBird, zombies } from '../src/modes/tower/sim.js';
+import { createHill, step, place, upgrade, giveBack, refundFor, priceOf, specs, working, height, readLot, sendLot, sendHero, strideHero, slam, tapCone, tapBird, zombies } from '../src/modes/tower/sim.js';
 import { SHIFTS, STREETS, GEAR, FOLK, MEET, RULES, WIDE, TALL, closure } from '../src/modes/tower/config.js';
 import { streetFor } from '../src/modes/tower/street.js';
 import { framesOf } from '../src/modes/tower/view.js';
@@ -169,6 +169,24 @@ test('a closed road always ends', () => {
   const s = play('keen', closure('stilt'), 5, { noor: true });
   assert.equal(s.phase, 'closed');
   assert.ok(s.lot > 8, `${s.lot} lots`);
+});
+
+test('the keys walk him to the road, and never off the bottom of it', () => {
+  for (const id of Object.keys(STREETS)) {
+    const s = hill('s1', {}, id), road = streetFor(id).routes.flatMap((r) => r.path);
+    for (let i = 0; i < 30 && strideHero(s, 0, 1); i++) Object.assign(s.hero, s.hero.to);
+    assert.ok(s.hero.y > TALL - 2 && s.hero.y <= TALL, `${id} ${s.hero.y}`);
+    assert.ok(road.some(([x, y]) => x === s.hero.x && y === s.hero.y));
+    for (let i = 0; i < 30 && strideHero(s, 0, -1); i++) Object.assign(s.hero, s.hero.to);
+    assert.ok(s.hero.y < 3.5, `${id} ${s.hero.y}`);
+  }
+});
+
+test('nonsense in the shed is thrown out', () => {
+  const p = openProgress({ getItem: () => '{"shifts":{"t1":1},"shed":{"stilt":99,"boots":"x","grip":-3,"cheese":4},"closure":"far"}' });
+  assert.deepEqual(p.shed, { stilt: 2, baking: 0, boots: 0, grip: 0 });
+  assert.equal(p.closure, 0);
+  assert.equal(p.shift('t1'), 1);
 });
 
 test('progress is kept, and a broken save starts afresh', () => {
