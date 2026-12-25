@@ -105,7 +105,7 @@ export const LEVELS = [
   {
     id: 'twoboats', title: 'Two-boat policy', par: 3,
     tip: 'Small boats tip. Aim for the gap.',
-    tray: ['shufflease', 'rigormortisnt', 'nozombitol', 'nozombitol'],
+    tray: ['shufflease', 'rigormortisnt', 'nozombitol', 'nozombitol', 'nozombitol'],
     boats: [
       { x: 4.9, w: 2.9, name: 'Yours', load: [post(-0.9, 0), post(0.9, 0), roof(0, 1.7, 2.2), ['keg', 0, 1.82]], folk: [['shuffler', -0.35, 0], ['jogger', 0.35, 0]] },
       { x: 8.2, w: 2.9, name: 'Mine', load: [post(-0.9, 0), post(0.9, 0), plank(0, 1.7, 2.2)], folk: [['tradie', 0, 0], ['sunburnt', 0, 1.9]] },

@@ -8,6 +8,7 @@ import { openTown, OUTFITS } from '../src/town/save.js';
 import { openBusiness, jobRate, RENOVATIONS, HOURS_KEPT } from '../src/shared/economy.js';
 import { heroStage, reputation, staff, STAGES } from '../src/shared/progress.js';
 import { PAGES, pageFor, payLine } from '../src/shared/modes.js';
+import { openRoster } from '../src/shared/roster.js';
 import { readWorld } from '../src/shared/world.js';
 import { createSiege } from '../src/modes/siege/sim.js';
 
@@ -79,9 +80,11 @@ test('every game adds to one income for the three pharmacies', () => {
   assert.equal(shop.income(), both);
   shop.bank('swipe', { cash: 0, cures: 0, takings: 20 }); // a bad day doesn't undo a good one
   assert.equal(shop.income(), both);
+  shop.bank('swipe', { cash: 0, cures: 5, takings: 80 }); // and a fair one is worth a full hour
   assert.equal(shop.income(2), both + 30);
-  // Three games are three hours' trade, on top of the hour that has passed.
-  assert.equal(shop.till(HOUR), 4 * both);
+  // Three good games are three hours' trade, on top of the hour that has passed.
+  // The bad day adds a third of one.
+  assert.equal(shop.till(HOUR), Math.floor((4 + 20 / 60) * both));
   assert.equal(shop.till(90 * HOUR), HOURS_KEPT * both);
   const got = shop.collect(HOUR);
   assert.equal(shop.cash, 150 + got);
@@ -121,12 +124,12 @@ test('the hero gets more epic the more of the game is played', () => {
 });
 
 test('interns count as staff whichever game rescued them', () => {
-  const box = storage({ 'pharmageddon.fling.v1': { mack: true }, 'pharmageddon.garden.v1': { sione: true } });
+  const box = storage({ 'pharmageddon.fling.v1': { mack: true }, 'pharmageddon.garden.v1': { sione: true }, 'pharmageddon.match.v1': { fergus: true } });
   const town = openTown(box);
-  assert.deepEqual(staff(box), ['Mack', 'Sione']);
+  assert.deepEqual(staff(box), ['Mack', 'Sione', 'Fergus']);
   town.rescue('Priya');
   town.rescue('Mack');
-  assert.deepEqual(staff(box).sort(), ['Mack', 'Priya', 'Sione']);
+  assert.deepEqual(staff(box).sort(), ['Fergus', 'Mack', 'Priya', 'Sione']);
   assert.equal(town.chat('Priya'), 1);
 });
 
@@ -140,4 +143,38 @@ test('outfits are bought once and kept', () => {
   town.wear('runner'); // not his yet
   assert.equal(openTown(box).data.wearing, 'town');
   assert.ok(openTown(box).owns('siege'));
+});
+
+test('losing on purpose does not fill the till', () => {
+  const shop = openBusiness(storage());
+  shop.bank('siege', { cash: 0, cures: 40, takings: 900 });
+  const good = shop.till(0);
+  for (let i = 0; i < 20; i++) shop.bank('siege', { cash: 0, cures: 0, takings: 0 });
+  assert.equal(shop.till(0), good);
+});
+
+test('a page left open does not undo what another page saved', () => {
+  const box = storage(), town = openBusiness(box);
+  town.earn(10);
+  openBusiness(box).bank('siege', { cash: 500, cures: 9, takings: 500 });
+  assert.equal(town.cash, 510);
+  town.earn(5, 1);
+  assert.equal(openBusiness(box).cash, 515);
+  assert.equal(openBusiness(box).best('siege'), 500);
+});
+
+test('damaged saves are mended, not played on', () => {
+  const box = storage({
+    'pharmageddon.business.v1': { cash: 50, cures: 2, shifts: 'q', tillFrom: 'x', best: { siege: 'zz', swipe: 90 }, levels: { city: 99, wynnum: -4 } },
+    'pharmageddon.town.v1': { interns: { Priya: null }, outfits: 'all', wearing: 'toString', x: 'left', stage: null },
+    'pharmageddon.battle.v1': { active: 'yeti', onCall: 'toString', pets: { yeti: {}, possum: { xp: 3 } }, notes: { possum: { shrug: 'sly', hop: ['sly', 'loud'] } } },
+  });
+  const shop = openBusiness(box), town = openTown(box), roster = openRoster(box);
+  assert.deepEqual([shop.till(0), shop.best('siege'), shop.best('swipe'), shop.level('city'), shop.level('wynnum')], [0, 0, 90, 3, 0]);
+  assert.equal(shop.renovate('city'), false);
+  assert.deepEqual([town.data.wearing, town.data.outfits, town.data.x, town.chat('Priya')], ['town', ['town'], null, 1]);
+  assert.ok(!roster.has('yeti') && roster.has('possum') && roster.has(roster.active));
+  assert.equal(roster.onCall, null);
+  assert.deepEqual([roster.note('possum', 'shrug'), roster.note('possum', 'hop')], [[], ['sly']]);
+  for (const junk of [5, 'hello', [1]]) assert.ok(reputation(storage({ 'pharmageddon.battle.v1': junk, 'pharmageddon.town.v1': junk })).total >= 0);
 });

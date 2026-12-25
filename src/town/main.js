@@ -48,12 +48,12 @@ await dress();
 
 const battle = () => readSave(storage, 'pharmageddon.battle.v1');
 const beaten = (id) => battle().beaten?.[id] ?? 0;
-const petId = battle().active ?? 'ponyo';
+const petId = battle().active ?? 'repeat';
 const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.pets[0];
-const pet = { id: petInfo.id, flies: ['ponyo', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
+const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town', 'town-indoors'];
-const talk = createTalk($('talk'), { faces, spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('ponyo') ? 8 : 0); } });
+const talk = createTalk($('talk'), { faces, spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 const isOpen = (place) => place.kind !== 'mode' || place.modes.some(pageFor);
 const franchiseOut = () => Object.keys(RIVAL_SPOTS).every((id) => id === 'franchise' || beaten(id));
@@ -63,19 +63,26 @@ const rivalOut = (id) => id !== 'franchise' || franchiseOut();
 function remember() { town.data.x = Math.round(hero.x); town.data.y = Math.round(hero.y); town.save(); }
 function go(page) { remember(); sound.hush(); location.href = page; }
 addEventListener('pagehide', remember);
+// The Back button can bring back this page as it was left. Start it again, so it
+// shows what the game in between earned.
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
 // ---- Screens ------------------------------------------------------------
-let screen = null;
+let screen = null, shownAt = 0;
 function show(name, html, actions = {}, kind = '') {
+  shownAt = performance.now();
   screen = name;
   panel.className = kind;
   panel.innerHTML = html;
-  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => {
+    if (name !== 'title' && performance.now() - shownAt < 300) return; // a double tap must not buy twice
+    sound.unlock(); run();
+  });
   panel.scrollTop = 0;
   (panel.querySelector('.close') ?? panel.querySelector('button'))?.focus({ preventScroll: true });
 }
 function hide() { screen = null; panel.innerHTML = ''; panel.className = ''; $('town').focus({ preventScroll: true }); }
-const card = (title, body, wide = '') => `<div class="card ${wide}"><h2>${title}</h2><button class="chip close" id="close">Close</button>${body}</div>`;
+const card = (title, body, wide = '') => `<div class="card ${wide}"><button class="chip close" id="close">Close</button><h2>${title}</h2>${body}</div>`;
 const dollars = (n) => `$${Math.floor(n).toLocaleString('en-AU')}`;
 
 function titleScreen() {
@@ -96,7 +103,7 @@ function start() {
     talk.say([
       { text: 'A tonic called VivaGlug has hit the shelves. It may cause mild undeath.' },
       { who: 'The pharmacist', face: 'hero', text: world.lines.hero[0] },
-      { who: petInfo.name, face: 'ponyo-shout', text: petInfo.enter_line },
+      { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line },
       { text: touch ? 'Drag anywhere to walk, or tap where you want to go. The big button does whatever it says.' : 'Walk with the arrow keys or WASD, or click where you want to go. Space does whatever the button says.' },
       { text: 'In a hurry? The Games button starts any open game from wherever you are.' },
     ]);
@@ -117,7 +124,7 @@ function welcome() {
     town.data.stage = stage; town.save();
     sound.play('sting-wave-clear');
     view.burst(hero.x, hero.y - 30, ['#ffd23c', '#fff6e6', '#5effe2'], 60);
-    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: 'ponyo-shout', text: 'TALLER.' });
+    lines.push({ text: `Word is getting around. He is now, officially, ${STAGE_NAMES[stage - 1]}.` }, { who: petInfo.name, face: 'repeat-shout', text: 'TALLER.' });
   }
   if (lines.length) talk.say(lines);
 }
@@ -125,8 +132,8 @@ const STAGE_NAMES = ['a Pharmacist', 'a Pharmacist of Note', 'a Local Hero', 'a 
 
 // ---- Places -------------------------------------------------------------
 const PERKS = {
-  city: { name: 'Stronger stock', does: (n) => `The pestle starts Last Counter Standing and Bitter Pill ${n * 30}% charged.` },
-  paddington: { name: 'Shelf braces', does: (n) => `The first ${n === 1 ? 'raid' : `${n} raids`} in Last Counter Standing and Bitter Pill ${n === 1 ? 'does' : 'do'} no harm.` },
+  city: { name: 'Stronger stock', does: (n) => `The pestle starts ${n * 30}% charged in Last Counter Standing, Bitter Pill and Steep Dose.` },
+  paddington: { name: 'Shelf braces', does: (n) => `The first ${n === 1 ? 'raid' : `${n} raids`} in Last Counter Standing, Bitter Pill and Steep Dose ${n === 1 ? 'does' : 'do'} no harm.` },
   wynnum: { name: 'Longer opening hours', does: (n) => `All three pharmacies earn ${n * 25}% more.` },
 };
 const door = (id) => {
@@ -143,7 +150,7 @@ function pharmacyScreen(place) {
     <p>${shop.character}.</p>
     <img class="room" src="assets/town/room-${id}.webp" alt="Inside the ${world.placeName(id)} pharmacy">
     ${place.modes.map(door).join('')}
-    <div class="upgrade"><div><h3>The till, all three shops</h3><p>${dollars(business.income(crew))} an hour from the shops, your jobs and your interns. Every game you finish adds an hour's trade. It holds ${HOURS_KEPT} hours.</p></div><button class="button" id="till" ${till ? '' : 'disabled'}>${till ? `Take ${dollars(till)}` : 'Empty'}</button></div>
+    <div class="upgrade"><div><h3>The till, all three shops</h3><p>${dollars(business.income(crew))} an hour from the shops, your jobs and your interns. A good game adds an hour's trade. It holds ${HOURS_KEPT} hours.</p></div><button class="button" id="till" ${till ? '' : 'disabled'}>${till ? `Take ${dollars(till)}` : 'Empty'}</button></div>
     <div class="upgrade"><div><h3>${perk.name} <span class="pips" aria-label="Level ${level} of 3">${[1, 2, 3].map((n) => `<i class="${n <= level ? 'on' : ''}"></i>`).join('')}</span></h3>
     <p>${cost ? `Next: ${perk.does(level + 1)}` : perk.does(level)}</p></div>${buy}</div>
     <p>You have ${dollars(business.cash)}. ${shop.regular_problem}.</p>`), {
@@ -258,7 +265,7 @@ function meetRival(id) {
   const animal = world.battler.pets.find((p) => p.id === r.pet);
   const lines = [{ who: `${r.name}, ${r.shop}`, face, text: wins ? r.lines.after : r.lines.greeting }];
   if (page) lines.push({ who: r.name, face, text: wins ? r.lines.rematch : r.lines.challenge, choices: [[`Send in ${petInfo.name}`, () => go(`${page}?rival=${id}&from=town`)], ['Not today', null]] });
-  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: 'ponyo-shout', text: petInfo.enter_line });
+  else lines.push({ text: `${animal.name} the ${animal.species} is limbering up. Battles open soon.` }, { who: petInfo.name, face: 'repeat-shout', text: petInfo.enter_line });
   talk.say(lines);
 }
 

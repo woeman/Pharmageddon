@@ -3,7 +3,7 @@
 import { ZOMBIES } from '../../shared/zombies.js';
 import { drawFolk, drawHero } from '../../shared/sprites.js';
 import { WORLD, RULES, height } from './config.js';
-import { folkX } from './sim.js';
+import { folkX, floorLife } from './sim.js';
 
 // Black ink on cream paper, with vermilion as the only loud colour. Teal means medicine.
 const INK = '#1a1716', RED = '#d23a22';
@@ -65,6 +65,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
 
   // ---- Reactions --------------------------------------------------------
   function float(text, x, y, { colour = '#fff', size = 5, life = 0.9, chat = false } = {}) {
+    size = Math.max(size, 14 / k); // still legible on a phone held sideways
     c.font = `${size}px ${FONT}`;
     const half = Math.min(width / 2, c.measureText(text).width / 2 + 2);
     floats.push({ text, x: Math.max(half - width / 2, Math.min(width / 2 - half, x)), y: Math.max(26, y), colour, size, life, chat, age: 0 });
@@ -148,7 +149,7 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     drawStaff(s);
     for (const z of [...s.folk].sort((a, b) => a.row - b.row || a.id - b.id)) drawOne(z);
     drawStall(s);
-    for (const t of s.tablets) if (t.floor) drawTablet(t);
+    for (const t of s.tablets) if (t.floor) drawTablet(t, floorLife(s));
     for (const t of s.toads) if (t.state === 'soon' || t.state === 'sit') drawToad(t);
     drawTongues(dt);
     drawScraps(dt);
@@ -274,8 +275,8 @@ export function createView(canvas, { calm = false, curedLine = () => '' } = {}) 
     c.restore();
   }
 
-  function drawTablet(t) {
-    const look = LOOKS[t.med], old = t.floor ? RULES.floorSeconds - t.age : 9;
+  function drawTablet(t, life = RULES.floorSeconds) {
+    const look = LOOKS[t.med], old = t.floor ? life - t.age : 9;
     if (t.floor && old < 1.5 && Math.sin(t.age * 18) > 0.3) return; // about to go off
     c.save(); c.translate(t.x, t.y);
     if (t.med !== 'placebolol' && !t.floor) {

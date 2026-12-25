@@ -18,7 +18,7 @@ export const BONUS = { perfect: 2, good: 1, miss: 0 };
 
 // puff: how much a pet can take. The rest is damage for each attitude.
 export const PETS = {
-  ponyo: { puff: 20, brash: 5, sly: 4, cute: 3, signature: 9, faces: 1 },
+  repeat: { puff: 20, brash: 5, sly: 4, cute: 3, signature: 9, faces: 1 },
   possum: { puff: 18, brash: 3, sly: 5, cute: 4, signature: 9, faces: -1 },
   alpaca: { puff: 22, brash: 3, sly: 4, cute: 4, signature: 8, faces: -1 },
   guineapig: { puff: 17, brash: 6, sly: 3, cute: 4, signature: 10, faces: -1 },
