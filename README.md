@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-Three modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher) and Pop Goes the Blister (a swipe game). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
+Four modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game) and Herbs & Spite (garden defence). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
 
 ## Play it
 
@@ -28,6 +28,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Finish a pack for a bonus and a strong capsule. Finish it in one swipe for a bigger bonus and two capsules.
 - Don't touch the cane toads. Do shoo the bin chickens.
 - After 22 cures he throws a golden capsule. Pop it to dose everyone.
+
+**Herbs & Spite** is at <http://localhost:8000/garden.html>.
+
+- Tap a herb, then a spot in the garden, or drag it there. Each herb costs spite, which trickles in by itself.
+- Zombies come down five rows. Herbs work faster beside different neighbours: gold dots show how many a spot has.
+- A trampled herb gives back half its price in spite.
+- Rampant Mint plants itself. Tap the extras to weed them for spite.
+- Tap cones and bin chickens to get rid of them, and cured customers to sell them something extra.
+- After 25 cures, tap the golden capsule to dose everyone.
+- On a keyboard, 1 to 8 pick a herb, the arrow keys and Enter place it, 0 pulls one out and G uses the capsule.
 
 ## Install it
 
@@ -62,6 +72,10 @@ After adding or changing game files, run `npm run offline` to update the list th
 | `src/modes/fling/config.js` | Boats, medicines and every number worth tuning |
 | `src/modes/fling/sim.js` | Fling rules: floating, fizzing, foam and curing, with no drawing |
 | `src/modes/fling/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which boats are cleared |
+| `src/modes/garden/config.js` | Herbs, nights, the shed and every number worth tuning |
+| `src/modes/garden/sim.js` | Garden rules, with no drawing |
+| `src/modes/garden/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which nights are done |
+| `assets/garden` | Its woodblock paintings |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

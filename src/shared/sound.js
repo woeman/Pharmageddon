@@ -9,7 +9,7 @@ let ctx = null, out = null;
 let muted = false;
 let list = null;
 const buffers = {};
-let playing = null; // { name, source, gain, startedAt }
+let playing = null; // { name, source, gain, level, startedAt }
 let wanted = null;
 
 async function load(name) {
@@ -78,7 +78,7 @@ function shot(name, pitch) {
 
 function stopMusic(at, fade) {
   if (!playing) return;
-  playing.gain.gain.setValueAtTime(MUSIC_GAIN, at);
+  playing.gain.gain.setValueAtTime(playing.level, at);
   playing.gain.gain.linearRampToValueAtTime(0, at + fade);
   playing.source.stop(at + fade);
   playing = null;
@@ -101,10 +101,11 @@ function startMusic(name) {
   source.loop = true;
   source.loopStart = track.loopStart;
   source.loopEnd = track.loopEnd;
-  gain.gain.value = MUSIC_GAIN;
+  const level = MUSIC_GAIN * (track.gain ?? 1); // a track can ask to be quieter
+  gain.gain.value = level;
   source.connect(gain).connect(out);
   source.start(at, track.loopStart + offset);
-  playing = { name, source, gain, startedAt: at - offset };
+  playing = { name, source, gain, level, startedAt: at - offset };
 }
 
 function note(type, from, to, at, length, volume) {

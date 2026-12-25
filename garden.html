@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: Herbs & Spite</title>
+<meta name="claude:search" content="Herbs and Spite, a mode of Pharmageddon, a cheeky zombie arcade game. By moonlight a pharmacist plants medicinal herbs in five rows behind his seaside pharmacy, and they cure the zombies who wander in off the mudflats. A garden defence game drawn as a Japanese woodblock print.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12304a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/garden/garden.css">
+</head>
+<body>
+<canvas id="street" tabindex="0" aria-label="The garden bed. Pick a herb, then a spot."></canvas>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="money"><span id="spite" aria-label="Spite">0</span><small>spite</small></div>
+    <div class="shift"><span id="night">Night 1</span><div class="bar"><i id="progress"></i></div><small id="till">$0</small></div>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="banner" role="status"></p>
+</div>
+<div id="yard" hidden>
+  <button id="sione" hidden><img src="assets/garden/cured-sione.webp" alt=""><span>Sione</span><i></i></button>
+  <button id="golden" aria-label="Golden capsule"><i></i><img src="assets/garden/capsule.webp" alt=""></button>
+</div>
+<div id="tray" role="toolbar" aria-label="Herbs"></div>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/garden/main.js"></script>
+</body>
+</html>
