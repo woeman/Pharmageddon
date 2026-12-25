@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { START, PLACES, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, BUILDINGS, PROPS, seeded } from '../src/town/layout.js';
-import { buildGrid, scatterTrees, route, nearestFree } from '../src/town/walk.js';
-import { sampler } from '../src/town/terrain.js';
+import { START, PLACES, RIVAL_SPOTS, INTERN_SPOTS, SIGN_SPOTS, BUILDINGS, PROPS, BRIDGES, seeded } from '../src/town/layout.js';
+import { buildGrid, scatterTrees, route, nearestFree, move } from '../src/town/walk.js';
+import { sampler, ROAD } from '../src/town/terrain.js';
 import { createFolk } from '../src/town/folk.js';
 import { openTown, OUTFITS } from '../src/town/save.js';
 import { LOOKS, folder } from '../src/town/looks.js';
@@ -43,6 +43,28 @@ test('nothing but reeds stands in the river', () => {
   const ground = sampler();
   for (const [name, x, y] of [...PROPS, ...BUILDINGS.map((b) => [b.id, b.x, b.y]), ...SIGN_SPOTS.map(([a, b]) => ['sign', a, b])]) {
     if (name !== 'reeds') assert.ok(ground.waterPast(x, y) > 4, `${name} at ${x},${y}`);
+  }
+});
+
+test('nothing hides the big bridge, and the street runs straight onto it', () => {
+  const b = BRIDGES.find((q) => q.across), ground = sampler();
+  for (const [name, x, y] of [...BUILDINGS.map((q) => [q.id, q.x, q.y]), ...PROPS, ...trees]) {
+    const [w, h] = size(name);
+    assert.ok(y <= b.y0 || y - h >= b.y1 || x + w / 2 <= b.x0 || x - w / 2 >= b.x1, `${name} at ${x},${y} covers the bridge`);
+  }
+  // The far girder starts where the deck does, so no street may run under it.
+  for (let x = b.x0 + 1; x < b.x1; x++) assert.notEqual(ground.at(x, b.y0 - 6), ROAD, `the street is cut by the railing at ${x}`);
+  const hero = { x: b.x0 - 20, y: (b.y0 + b.y1) / 2 };
+  for (let i = 0; i < 200; i++) move(grid, hero, 3.4, 0);
+  assert.ok(hero.x > b.x1, `stuck on the bridge at ${hero.x}`);
+});
+
+test('nobody sprints through a railing, even when a frame is slow', () => {
+  const b = BRIDGES.find((q) => q.across), middle = (b.y0 + b.y1) / 2;
+  for (const way of [-1, 1]) for (const stride of [2, 10.25, 40]) {
+    const hero = { x: (b.x0 + b.x1) / 2, y: middle };
+    for (let i = 0; i < 30; i++) move(grid, hero, 0, way * stride);
+    assert.ok(hero.y > b.y0 && hero.y < b.y1, `over the side at ${hero.y}`);
   }
 });
 

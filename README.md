@@ -10,7 +10,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 **The town** is the front page.
 
-- Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD.
+- Drag anywhere to walk, or tap where you want to go. On a keyboard, use the arrow keys or WASD, and hold Shift to sprint.
 - The big button (or space) does whatever it says: cure, talk, read, go in or play.
 - Games (or G) starts any open game from wherever you are. Map (or M) walks you to a place.
 - Style (or L) repaints the whole town. Golden Hour and Neon After Dark are the epic ones. Watercolour Morning, Moonlit Woodblock and Paper Cut-Outs are calmer.
