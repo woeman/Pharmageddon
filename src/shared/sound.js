@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 1, 'league-hire': 0.6, 'league-handover': 0.6, 'league-tired': 0.5 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 0.9, 'league-hire': 0.45, 'league-handover': 0.45, 'league-tired': 0.5 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
