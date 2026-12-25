@@ -1,0 +1,532 @@
+{
+ "version": 1,
+ "note": "Text and starting numbers for every mode. Replace {HERO} with the hero's name once chosen. Speeds, doses and payouts are first guesses to tune. The doc 'Pharmageddon world and jokes' is the readable version.",
+ "chain": {
+  "name": "Dose & Sons",
+  "tagline": "There are no sons."
+ },
+ "outbreak": {
+  "product": "VivaGlug",
+  "warning": "may cause mild undeath",
+  "groan": "bruuuunch"
+ },
+ "map_view": {
+  "width": 760,
+  "height": 700,
+  "note": "x/y match the map in the doc; north is up"
+ },
+ "locations": [
+  {
+   "id": "coot-tha",
+   "name": "Mt Coot-tha",
+   "x": 95,
+   "y": 195,
+   "type": "mode"
+  },
+  {
+   "id": "paddington",
+   "name": "Paddington",
+   "x": 235,
+   "y": 140,
+   "type": "pharmacy"
+  },
+  {
+   "id": "city",
+   "name": "City",
+   "x": 345,
+   "y": 232,
+   "type": "pharmacy"
+  },
+  {
+   "id": "gardens",
+   "name": "Botanic Gardens",
+   "x": 378,
+   "y": 340,
+   "type": "mode"
+  },
+  {
+   "id": "valley",
+   "name": "Fortitude Valley",
+   "x": 440,
+   "y": 120,
+   "type": "mode"
+  },
+  {
+   "id": "bridge",
+   "name": "The Big Bridge",
+   "x": 515,
+   "y": 226,
+   "type": "mode"
+  },
+  {
+   "id": "new-farm",
+   "name": "New Farm",
+   "x": 575,
+   "y": 170,
+   "type": "feature"
+  },
+  {
+   "id": "kangaroo-point",
+   "name": "Kangaroo Point cliffs",
+   "x": 550,
+   "y": 350,
+   "type": "mode"
+  },
+  {
+   "id": "south-bank",
+   "name": "South Bank",
+   "x": 270,
+   "y": 425,
+   "type": "mode"
+  },
+  {
+   "id": "west-end",
+   "name": "West End",
+   "x": 125,
+   "y": 425,
+   "type": "feature"
+  },
+  {
+   "id": "busway",
+   "name": "The Busway",
+   "x": 425,
+   "y": 515,
+   "type": "mode"
+  },
+  {
+   "id": "carpark",
+   "name": "Mount Carpark Plaza",
+   "x": 425,
+   "y": 610,
+   "type": "mode"
+  },
+  {
+   "id": "wynnum",
+   "name": "Wynnum",
+   "x": 672,
+   "y": 420,
+   "type": "pharmacy"
+  }
+ ],
+ "features": [
+  {
+   "location": "west-end",
+   "name": "Secondhand Scrubs",
+   "does": "outfits"
+  },
+  {
+   "location": "new-farm",
+   "name": "Jacaranda bench",
+   "does": "brooding and scoreboard"
+  }
+ ],
+ "pharmacies": [
+  {
+   "location": "city",
+   "upgrades": "medicine strength",
+   "character": "The flagship, in an old arcade with a brass counter",
+   "regular_problem": "Office workers who \"just need to grab something\""
+  },
+  {
+   "location": "paddington",
+   "upgrades": "defences",
+   "character": "A timber house on stilts, on a street so steep the stock rolls",
+   "regular_problem": "Anything round ends up at the bottom of the hill"
+  },
+  {
+   "location": "wynnum",
+   "upgrades": "income between games",
+   "character": "By the mudflats, open 24 hours, and nobody recalls agreeing to that",
+   "regular_problem": "A pelican who believes he is on staff"
+  }
+ ],
+ "modes": [
+  {
+   "id": "siege",
+   "name": "Last Counter Standing",
+   "location": "city",
+   "genre": "siege defence",
+   "setup": "Tap to dose the queue before it reaches the counter"
+  },
+  {
+   "id": "tower",
+   "name": "Steep Dose",
+   "location": "paddington",
+   "genre": "tower defence",
+   "setup": "Zombies climb the hill past sprinklers and clothesline sprayers"
+  },
+  {
+   "id": "match",
+   "name": "Bitter Pill",
+   "location": "paddington",
+   "genre": "match three",
+   "setup": "The stock has rolled together and must be sorted"
+  },
+  {
+   "id": "garden",
+   "name": "Herbs & Spite",
+   "location": "wynnum",
+   "genre": "lane garden defence",
+   "setup": "A medicinal garden holds the back fence"
+  },
+  {
+   "id": "glide",
+   "name": "Coat Tails",
+   "location": "coot-tha",
+   "genre": "hill glider",
+   "setup": "He glides from hill to hill on his own coat"
+  },
+  {
+   "id": "fling",
+   "name": "Take Two and Fling",
+   "location": "kangaroo-point",
+   "genre": "physics launcher",
+   "setup": "Giant fizzy tablets are launched off the cliffs at zombie barges"
+  },
+  {
+   "id": "swipe",
+   "name": "Pop Goes the Blister",
+   "location": "south-bank",
+   "genre": "swipe",
+   "setup": "Swipe flying blister packs, spare the cane toads"
+  },
+  {
+   "id": "chase",
+   "name": "The Ibis Has Landed",
+   "location": "gardens",
+   "genre": "chase runner",
+   "setup": "He has a sandwich, and a building-sized bin chicken knows"
+  },
+  {
+   "id": "platform",
+   "name": "A Bridge Too Pharm",
+   "location": "bridge",
+   "genre": "platformer",
+   "setup": "A climb across the girders to rescue an intern"
+  },
+  {
+   "id": "runner",
+   "name": "Replacement Bus Service",
+   "location": "busway",
+   "genre": "lane runner",
+   "setup": "No bus is coming, so he runs the route himself"
+  },
+  {
+   "id": "autochess",
+   "name": "Locum League",
+   "location": "valley",
+   "genre": "auto chess",
+   "setup": "A shut nightclub is now a pharmacist fight club, with no fighting"
+  },
+  {
+   "id": "stealth",
+   "name": "Exact Change",
+   "location": "carpark",
+   "genre": "stealth",
+   "setup": "He sneaks in for supplies and leaves the right money"
+  }
+ ],
+ "zombies": [
+  {
+   "id": "shuffler",
+   "name": "Shuffler",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 10,
+   "count": 1,
+   "best_medicine": "nozombitol",
+   "behaviour": "Walks at you wearing one thong",
+   "cured_line": "Has anyone seen my other thong?"
+  },
+  {
+   "id": "jogger",
+   "name": "Jogger",
+   "speed": "fast",
+   "doses": 1,
+   "pays": 15,
+   "count": 1,
+   "best_medicine": "calmadownadol",
+   "behaviour": "Sprints the river loop, never stops the watch",
+   "cured_line": "That still counts as a personal best."
+  },
+  {
+   "id": "bruncher",
+   "name": "Bruncher",
+   "speed": "medium",
+   "doses": 2,
+   "pays": 25,
+   "count": 1,
+   "best_medicine": "grrrglex",
+   "behaviour": "Stops dead at any table, then moves twice as fast",
+   "cured_line": "Is the kitchen still open?"
+  },
+  {
+   "id": "tradie",
+   "name": "Tradie",
+   "speed": "medium",
+   "doses": 3,
+   "pays": 30,
+   "count": 1,
+   "best_medicine": "rigormortisnt",
+   "behaviour": "Hard hat blocks the first dose",
+   "cured_line": "I can fit you in. March."
+  },
+  {
+   "id": "backpacker",
+   "name": "Backpacker",
+   "speed": "slow",
+   "doses": 3,
+   "pays": 20,
+   "count": 1,
+   "best_medicine": "undeadine",
+   "behaviour": "Huge pack blocks anything from behind",
+   "cured_line": "Do you do a hostel discount?"
+  },
+  {
+   "id": "influencer",
+   "name": "Influencer",
+   "speed": "medium",
+   "doses": 2,
+   "pays": 35,
+   "count": 1,
+   "best_medicine": "placebolol",
+   "behaviour": "Ring light speeds up everyone nearby",
+   "cured_line": "Can we do the cure again, but in better light?"
+  },
+  {
+   "id": "peloton",
+   "name": "Peloton",
+   "speed": "fast",
+   "doses": 1,
+   "pays": 50,
+   "count": 5,
+   "best_medicine": "undeadine",
+   "behaviour": "Five cyclists who arrive as one; doses are per rider, pay is for all five",
+   "cured_line": "We're actually allowed to ride two abreast."
+  },
+  {
+   "id": "sunburnt",
+   "name": "Sunburnt Tourist",
+   "speed": "medium",
+   "doses": 2,
+   "pays": 30,
+   "count": 1,
+   "best_medicine": "factor5000",
+   "behaviour": "Glows, and melts slow bubbles before they land",
+   "cured_line": "It was overcast."
+  },
+  {
+   "id": "council",
+   "name": "Council Bloke",
+   "speed": "slow",
+   "doses": 2,
+   "pays": 40,
+   "count": 1,
+   "best_medicine": "shufflease",
+   "behaviour": "Drops traffic cones that close a lane",
+   "cured_line": "Lane reopens in eighteen months."
+  },
+  {
+   "id": "frontrower",
+   "name": "Front Rower",
+   "speed": "very_fast",
+   "doses": 4,
+   "pays": 45,
+   "count": 1,
+   "best_medicine": "rigormortisnt",
+   "behaviour": "Lowers his head and charges in a straight line",
+   "cured_line": "Did we win?"
+  }
+ ],
+ "bosses": [
+  {
+   "id": "bodycorp",
+   "name": "The Body Corporate",
+   "behaviour": "A fused apartment committee. Can't attack until a motion is seconded; cure the heads that keep seconding",
+   "cured_line": "All those in favour of never speaking of this?"
+  },
+  {
+   "id": "founder",
+   "name": "The Founder",
+   "behaviour": "Creator of VivaGlug. Heals by drinking it, so dose the bottle first",
+   "cured_line": "In hindsight, the font was small."
+  }
+ ],
+ "ibis": "Not a zombie. Steals loose change in every mode and can't be cured.",
+ "medicines": [
+  {
+   "id": "nozombitol",
+   "name": "Nozombitol",
+   "form": "tablet",
+   "effect": "Cures one basic zombie",
+   "label": "Take with food. Food does not mean people."
+  },
+  {
+   "id": "calmadownadol",
+   "name": "Calmadownadol",
+   "form": "syrup",
+   "effect": "Slows fast zombies to a stroll",
+   "label": "May cause you to let someone merge."
+  },
+  {
+   "id": "grrrglex",
+   "name": "Grrrglex",
+   "form": "throat spray",
+   "effect": "Hits a short cone, silences groaning",
+   "label": "Do not use before karaoke."
+  },
+  {
+   "id": "shufflease",
+   "name": "Shufflease",
+   "form": "fizzy tablet",
+   "effect": "Leaves a bubbling patch that slows a crowd",
+   "label": "Fizzing is normal. Singing is not."
+  },
+  {
+   "id": "rigormortisnt",
+   "name": "Rigormortisn't",
+   "form": "cream",
+   "effect": "Strips armour and hard hats",
+   "label": "Apply to whatever still bends."
+  },
+  {
+   "id": "undeadine",
+   "name": "Undeadine",
+   "form": "antiseptic splash",
+   "effect": "Doses everyone in a circle",
+   "label": "Stains clothing, floors and reputations."
+  },
+  {
+   "id": "factor5000",
+   "name": "Factor 5000",
+   "form": "sunscreen",
+   "effect": "Cools glowing zombies, shields the hero",
+   "label": "Reapply every four minutes. It's Queensland."
+  },
+  {
+   "id": "placebolol",
+   "name": "Placebolol",
+   "form": "sugar pill",
+   "effect": "Contains nothing, cures one in three anyway",
+   "label": "You'll feel better if you think so."
+  },
+  {
+   "id": "resurrectalol",
+   "name": "Resurrectalol",
+   "form": "golden capsule",
+   "effect": "Clears the screen, charges up after 25 cures",
+   "label": "One per apocalypse."
+  }
+ ],
+ "interns": [
+  {
+   "name": "Priya",
+   "age": 26,
+   "rescued_from": "bridge",
+   "ability": "Basic doses fire themselves",
+   "smitten_by": "How he said \"with food\"",
+   "cured_by": "He laminated the lunch roster"
+  },
+  {
+   "name": "Mack",
+   "age": 24,
+   "rescued_from": "kangaroo-point",
+   "ability": "Longer throws",
+   "smitten_by": "His coat flew, and there was no wind",
+   "cured_by": "He owns a fan. It's in the van"
+  },
+  {
+   "name": "Bao",
+   "age": 29,
+   "rescued_from": "carpark",
+   "ability": "Extra supplies",
+   "smitten_by": "He validated the parking",
+   "cured_by": "He explained the parking for an hour"
+  },
+  {
+   "name": "Tilly",
+   "age": 23,
+   "rescued_from": "valley",
+   "ability": "Holds back crowds",
+   "smitten_by": "He walked straight past the bouncer",
+   "cured_by": "He was there to check the fire exits"
+  },
+  {
+   "name": "Sione",
+   "age": 31,
+   "rescued_from": "wynnum",
+   "ability": "Blocks a whole lane",
+   "smitten_by": "He alphabetised the vitamins mid-battle",
+   "cured_by": "He then did it by colour, and asked for feedback"
+  },
+  {
+   "name": "Fergus",
+   "age": 52,
+   "rescued_from": "paddington",
+   "ability": "+10% income",
+   "smitten_by": "His receipts were immaculate",
+   "cured_by": "They were all for pestles"
+  }
+ ],
+ "intern_rules": [
+  "All interns are adults",
+  "The joke is always on the hero",
+  "He never flirts, notices or benefits",
+  "Smitten becomes Mild Professional Respect after three shifts"
+ ],
+ "lines": {
+  "hero": [
+   "I read the label. Nobody else read the label.",
+   "Take a number. Take a tablet. Take your life back.",
+   "I don't bury my customers. I bill them.",
+   "You're not dead. You're between doses.",
+   "The generic is just as good. So am I.",
+   "This city has a fever. I have a loyalty card.",
+   "Do not operate heavy machinery. That includes me.",
+   "Side effects may include Tuesday.",
+   "My father was a pharmacist. His father was a plumber. It skips a generation.",
+   "There are three pharmacies between you and oblivion. I own all of them."
+  ],
+  "hero_win": [
+   "Finish the course."
+  ],
+  "hero_last_wave": [
+   "We close at six."
+  ],
+  "hero_to_smitten_intern": [
+   "Elevated heart rate. Flushed cheeks. You need electrolytes."
+  ],
+  "zombie": [
+   "Bruuuunch.",
+   "Smaaaashed aaaavo.",
+   "Paaaarking.",
+   "It's not the heeeeat, it's the humiiiidity.",
+   "Just browwwwsing.",
+   "Do you take caaaard?"
+  ],
+  "speaker": [
+   "Could the owner of a detached left arm please come to the counter.",
+   "Clean-up in aisle three. And two. Aisle one is gone.",
+   "Today's special: consciousness.",
+   "The four-hundredth customer has arrived with three hundred and ninety-nine friends.",
+   "If you are a zombie, please let staff know before your consultation."
+  ],
+  "signs": [
+   "Dose & Sons. There are no sons.",
+   "No thongs, no shirt, no pulse, no worries.",
+   "Your call is important to us. Please hold your jaw.",
+   "Ferry replaced by swimming.",
+   "Mount Carpark Plaza: now 94% car park.",
+   "Days since last bin chicken incident: 0"
+  ],
+  "loading": [
+   "Shaking the bottle well.",
+   "Asking if you've had this medicine before.",
+   "Your script will be ready in ten to fifteen apocalypses."
+  ],
+  "game_over": [
+   "You were overrun. They left a two-star review.",
+   "The pharmacy has fallen. The loyalty points remain valid."
+  ]
+ }
+}

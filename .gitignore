@@ -1,0 +1,5 @@
+# Music stays out of this public repository until its instrument credits are
+# included. The game runs without it.
+assets/audio/boss.mp3
+assets/audio/siege-*.mp3
+assets/audio/sting-*.mp3
