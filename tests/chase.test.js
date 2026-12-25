@@ -155,6 +155,12 @@ test('scenes open in order, and what is bought stays bought', () => {
   assert.ok(openProgress(storage).open(SCENES, 0));
 });
 
+test('a damaged save is tidied, not believed', () => {
+  const p = openProgress({ getItem: () => '{"scenes":{"c1":"x","c2":9},"deli":{"lunch":"9","tongs":-1},"best":null}', setItem() {} });
+  assert.deepEqual([p.scene('c1'), p.scene('c2'), p.deli.lunch, p.deli.tongs, p.best], [0, 2, undefined, undefined, 0]);
+  assert.equal(createChase(SCENES[0], { deli: p.deli }).layers, RULES.layers);
+});
+
 test('all his looks and everyone else are painted', () => {
   const need = ['back', 'front', 'legA', 'legB', 'lining'].flatMap((n) => [1, 2, 3, 4].map((k) => `hero-${k}-${n}`));
   for (const who of Object.keys(FOLK)) need.push(`zombie-${who}`, `cured-${who}`);

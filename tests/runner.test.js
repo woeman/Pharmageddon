@@ -138,6 +138,12 @@ test('the last bus does end', () => {
   assert.equal(s.phase, 'lost'); assert.ok(s.passed >= 4);
 });
 
+test('a damaged save is tidied, not believed', () => {
+  const p = openProgress({ getItem: () => '{"routes":{"r1":"x","r2":-3,"r3":9},"depot":{"shoes":"x","rope":77},"best":"lots"}', setItem() {} });
+  assert.deepEqual([p.route('r1'), p.route('r2'), p.route('r3'), p.depot.shoes, p.depot.rope, p.best], [0, 0, 2, undefined, 3, 0]);
+  assert.ok(Number.isFinite(createRun(ROUTES[0], { depot: p.depot }).clock));
+});
+
 test('progress is kept and Gus joins the staff', () => {
   const saved = {}, storage = { getItem: (k) => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } }, p = openProgress(storage);
   assert.ok(!p.open(ROUTES, 1)); p.clear('r1', true); p.clear('r1', false); p.hireGus(); p.buy('shoes'); p.best = 7; p.best = 3;
