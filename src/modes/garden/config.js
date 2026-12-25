@@ -98,3 +98,10 @@ export function overtime(n) {
     send: { shuffler: many(14), jogger: many(9), tradie: many(6), council: many(3), sunburnt: many(5), ibis: 3, ...(n % 3 === 2 && { bodycorp: 1 }) },
   };
 }
+
+/** What the results say when the hero gets a grander look. He starts in look 1. */
+export const LOOKS = {
+  2: { name: 'He dressed for the garden', line: 'Gumboots, a good jacket and a hat he will not discuss.' },
+  3: { name: 'The coat got longer', line: 'Nobody ordered it. It was simply on the hook one morning.' },
+  4: { name: 'He has become the garden', line: 'The flames are teal. The dry cleaner has stopped asking.' },
+};

@@ -1,12 +1,13 @@
 // Runs Herbs & Spite in the page: input, screens and the frame loop.
 import { openBusiness } from '../../shared/economy.js';
+import { heroStage } from '../../shared/progress.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { modeLinks } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
 import { createGarden, step, plant, pull, whyNot, golden, sendSione, tapBird, tapCone, tapCustomer, cellAt, colsOf } from './sim.js';
-import { NIGHTS, HERBS, SHED, RULES, COLS, ROWS, overtime } from './config.js';
+import { NIGHTS, HERBS, LOOKS, SHED, RULES, COLS, ROWS, overtime } from './config.js';
 import { openProgress } from './progress.js';
 import { createView } from './view.js';
 
@@ -22,7 +23,7 @@ const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 sound.names = ['pop', 'foil', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'shoo', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'garden-calm', 'garden-frantic', 'boss'];
 const world = await loadWorld();
 const mode = world.mode('garden');
-const view = createView(canvas, { calm, curedLine: world.curedLine });
+const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
 
 let game = null;
 let index = 0;       // which night; NIGHTS.length and up is overtime
@@ -50,7 +51,7 @@ function indoors() { $('hud').hidden = true; $('yard').hidden = true; tray.inner
 function titleScreen() {
   indoors();
   const begun = progress.night('n1') > 0;
-  show(`<div class="title"><div class="card">
+  show(`<div class="title look-${heroStage(storage)}"><div class="card">
     <h1>Pharmageddon</h1>
     <h2>${mode.name}</h2>
     <p>Behind the Wynnum pharmacy there is a garden, and tonight it's all that stands between the mudflats and the back fence. Plant herbs. Cure whoever wanders in.</p>
@@ -130,7 +131,10 @@ function endScreen(won) {
   const first = won && index < NIGHTS.length && !progress.night(plan.id);
   if (won && index < NIGHTS.length) progress.clear(plan.id, clean);
   if (won && index >= NIGHTS.length) progress.overtime = index - NIGHTS.length + 1;
+  const before = heroStage(storage);
   const record = business.bank('garden', { cash: game.till, cures: game.cures, takings: game.takings });
+  const look = heroStage(storage);
+  view.look = look;
   indoors();
   const last = index === NIGHTS.length - 1;
   show(`<div class="card">
@@ -144,6 +148,7 @@ function endScreen(won) {
       <dt>Banked for the business${record ? ', a record' : ''}</dt><dd>$${game.till}</dd>
     </dl>
     ${last && first ? '<p>Overtime is open. They will keep coming for as long as you like.</p>' : ''}
+    ${look > before ? `<div class="meet look"><img src="assets/garden/hero-${look}.webp" alt=""><div><b>${LOOKS[look].name}</b><p>${LOOKS[look].line}</p></div></div>` : ''}
     <button class="go" id="next">${won ? 'Next night' : 'Try that again'}</button>
     <button class="go quiet" id="nights">All nights, and the shed</button>
   </div>`, { next: () => introScreen(won ? index + 1 : index), nights: nightsScreen });

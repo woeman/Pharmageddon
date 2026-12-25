@@ -15,16 +15,17 @@ const NAMES = [
 // How tall each herb stands, as a share of its cell.
 const TALL = { feverphew: 1.12, grudgewort: 1.08, aloe: 0.98, chamomild: 0.9, teatree: 1.12, mint: 0.72, hurtle: 1.1, thyme: 1 };
 
-/** `hero` is his painting in assets/garden, so he can change as the player gets on. */
-export function createView(canvas, { calm = false, hero = 'hero', curedLine = () => '' } = {}) {
+/** `look` is which of the hero's four paintings to draw. Set view.look to change it. */
+export function createView(canvas, { calm = false, look = 1, curedLine = () => '' } = {}) {
   const c = canvas.getContext('2d');
   const art = {};
   let repaint = 0;
-  for (const name of [...NAMES, hero]) {
+  function load(name) {
     const img = new Image();
     img.onload = () => { art[name] = img; if (/^(sky|bed|herb-)/.test(name)) { clearTimeout(repaint); repaint = setTimeout(resize, 30); } };
     img.src = new URL(`../../../assets/garden/${name}.webp`, import.meta.url);
   }
+  for (const name of [...NAMES, `hero-${look}`]) load(name);
   let W = 0, H = 0, dpr = 1, clock = 0, shake = 0, flash = 0, backdrop = null, scales = null;
   let cell = { w: 0, h: 0 }, from = 0, left = 0, top = 0, trayTop = 0;
   let cursor = null; // where the finger, mouse or keyboard is
@@ -394,6 +395,7 @@ export function createView(canvas, { calm = false, hero = 'hero', curedLine = ()
       c.strokeStyle = INK; c.lineWidth = 2.5;
     }
     // He watches over the fence, from the hips up.
+    const hero = `hero-${look}`;
     if (!art[hero]) return;
     const height = Math.min((trayTop - y) * 2.6, 300);
     c.save(); c.beginPath(); c.rect(0, 0, W, trayTop); c.clip();
@@ -440,6 +442,7 @@ export function createView(canvas, { calm = false, hero = 'hero', curedLine = ()
     resize, draw, react, pick, pickBird, pickCustomer,
     get cursor() { return cursor; },
     set cursor(v) { cursor = v; },
+    set look(n) { if (n !== look) { look = n; load(`hero-${n}`); } },
     clear() { bits.length = floats.length = marks.length = 0; hits.clear(); swings.clear(); shake = flash = 0; },
     /** Where a cell is on the screen, for the browser test. */
     spot: (col, r) => at(col, r + 0.5),
