@@ -1,19 +1,40 @@
-// Characters for every mode. Painted art comes from assets/characters; anyone
-// without a painting yet (or whose image hasn't loaded) is drawn in code.
+// Characters for every mode. Each mode has its own art style, so its paintings
+// live in its own folder: assets/<mode>/characters. Siege's are the originals,
+// in assets/characters. Anyone whose painting hasn't loaded is drawn in code.
 //
 // Sprites stand on (0, 0) and are about 100 units tall.
 
 const art = {};
-function load(name) {
+let loaded = null; // the style whose people are loading, or have loaded
+let look = 0;      // the hero's look, likewise
+function load(style, file, name = file) {
   const img = new Image();
   img.onload = () => { art[name] = img; };
-  img.src = new URL(`../../assets/characters/${name}.webp`, import.meta.url);
+  img.src = new URL(`../../assets/${style ? `${style}/` : ''}characters/${file}.webp`, import.meta.url);
 }
-/** Start loading the paintings. Safe to draw before they arrive. */
-export function loadArt() {
-  for (const who of ['bowls', 'gym', 'tradie', 'tourist']) { load(`zombie-${who}`); load(`cured-${who}`); }
-  for (const pose of ['stand', 'throw', 'swing', 'cheer']) load(`hero-${pose}`);
-  load('vial');
+/** Start loading the paintings. Safe to draw before they arrive.
+ *  `style` is the mode's art folder, or '' for the originals. `stage` is which
+ *  of the hero's four looks to use, from heroStage(). Call it again whenever
+ *  his look may have changed; it only fetches what is new. */
+export function loadArt(style = '', stage = 1) {
+  if (loaded !== style) {
+    loaded = style; look = 0;
+    for (const who of ['bowls', 'gym', 'tradie', 'tourist', 'intern', 'chairman']) { load(style, `zombie-${who}`); load(style, `cured-${who}`); }
+    load(style, 'zombie-ibis');
+    load('', 'vial');
+  }
+  if (look !== stage) {
+    look = stage;
+    for (const pose of ['stand', 'throw', 'swing', 'cheer']) load(style, `hero-${stage}-${pose}`, `hero-${pose}`);
+  }
+}
+/** For a results screen: show him off when a game's takings have earned him a
+ *  grander look. Empty when nothing changed. */
+export function heroReveal(style, before, now) {
+  if (now <= before) return '';
+  const lines = { 2: 'He has found his good coat.', 3: 'The coat now has gold on it. Nobody asked how.', 4: 'He has become the final dose.' };
+  const src = new URL(`../../assets/${style ? `${style}/` : ''}characters/hero-${now}-cheer.webp`, import.meta.url);
+  return `<div class="reveal"><img src="${src}" alt=""><div><b>${now === 4 ? 'His final look' : 'A new look'}</b><p>${lines[now]}</p></div></div>`;
 }
 /** Draw a painting `tall` units high, standing on (0, 0). */
 function paint(c, img, tall) {
@@ -51,7 +72,7 @@ export function drawFolk(c, look, { time = 0, phase = 0, cured = false, skin = '
   const t = time * (cured ? 11 : 4.5) + phase;
   c.rotate(Math.sin(t) * (cured ? 0.04 : 0.1));
   c.scale(1 + hit * 0.14, 1 - hit * 0.12);
-  const img = art[`${cured ? 'cured' : 'zombie'}-${look.art}`];
+  const img = (cured && art[`cured-${look.art}`]) || art[`zombie-${look.art}`];
   if (img) {
     c.translate(0, -Math.abs(Math.sin(t)) * (cured ? 6 : 3));
     if (flip) c.scale(-1, 1);
@@ -132,6 +153,7 @@ function ibis(c, _look, { t, cured }) {
   if (cured) shape(c, '#e8347c', (p) => { p.moveTo(0, -64); p.lineTo(-10, -70); p.lineTo(-10, -58); p.lineTo(10, -70); p.lineTo(10, -58); p.closePath(); }, 2.5);
 }
 
+const HERO_PIXELS = 6.4; // his paintings are all sized so that he stands 640 pixels tall
 /** The hero, 100 units tall. `pose` is stand, throw, swing or cheer. He faces
  *  right unless `flip` is set. */
 export function drawHero(c, pose, { time = 0, flip = false } = {}) {
@@ -140,7 +162,7 @@ export function drawHero(c, pose, { time = 0, flip = false } = {}) {
   c.save();
   if (flip) c.scale(-1, 1);
   c.rotate(Math.sin(time * 1.6) * 0.008);
-  paint(c, img, { stand: 100, throw: 92, swing: 116, cheer: 113 }[pose]); // same-sized head in each
+  paint(c, img, img.height / HERO_PIXELS); // same-sized man in every pose and look
   c.restore();
 }
 

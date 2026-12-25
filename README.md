@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Five are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence) and Bitter Pill (match three). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Six are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler) and Bitter Pill (match three).
 
 ## Play it
 
@@ -48,6 +48,15 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - After 25 cures, tap the golden capsule to dose everyone.
 - On a keyboard, 1 to 8 pick a herb, the arrow keys and Enter place it, 0 pulls one out and G uses the capsule.
 
+**Pecking Order** is at <http://localhost:8000/battle.html>. The town opens it with `?rival=<id>&from=town`.
+
+- Read the rival pet's body language, then pick the attitude that beats it. Brash beats cute, cute beats sly, sly beats brash.
+- The game keeps notes on what each bit of body language meant last time. Some pets bluff, and two change their habits mid-battle.
+- Tap when the gold ring meets the white one to hit harder, or to brace. Timed taps can be turned off from the pause screen.
+- Repeating an attitude weakens it. Full grit unlocks the pet's signature move.
+- Beat a rival to hire their pet. The last rival opens once the other five are beaten.
+- On a keyboard, 1 to 4 pick a move and space times the tap.
+
 **Bitter Pill** is at <http://localhost:8000/match.html>.
 
 - Swipe a pill to swap it with the one beside it. Three or more in a line cures whoever on the steps needs that medicine.
@@ -80,9 +89,9 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/town/terrain.js`, `walk.js`, `folk.js`, `save.js` | Ground, routes, zombies about town and the town's save, with no drawing |
 | `src/town/ground.js`, `view.js`, `talk.js`, `main.js` | Drawing, conversations, screens and input |
 | `assets/town` | Its pixel art |
-| `src/shared/progress.js` | How far the player has come, and which of the hero's four looks to draw |
 | `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |
-| `src/shared/sprites.js` | Character drawing: paintings from `assets/characters`, with drawn stand-ins |
+| `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
+| `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |
@@ -101,12 +110,14 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/garden/config.js` | Herbs, nights, the shed and every number worth tuning |
 | `src/modes/garden/sim.js` | Garden rules, with no drawing |
 | `src/modes/garden/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which nights are done |
+| `src/shared/roster.js` | The pet interns, their training, and which rivals are beaten |
+| `src/shared/progress.js` | How far the player has come, and which of the hero's looks to draw |
+| `src/modes/battle` | Pecking Order: numbers in `config.js`, rules in `sim.js`, stage in `view.js`, screens in `main.js` |
 | `assets/garden` | Its woodblock paintings |
 | `src/modes/match/config.js` | Shifts, zombies' needs, the stockroom and every number worth tuning |
 | `src/modes/match/sim.js` | Match rules, with no drawing. A move returns the beats for the view to act out |
 | `src/modes/match/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which shifts are done |
 | `assets/match` | Its stained glass paintings |
-| `src/shared/progress.js` | How far the player has come, and which of the hero's four looks to draw |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
 `npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

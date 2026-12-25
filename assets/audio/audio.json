@@ -169,6 +169,54 @@
   "file": "match-bottle.mp3",
   "seconds": 1.1
  },
+ "battle-calm": {
+  "file": "battle-calm.mp3",
+  "seconds": 33.103,
+  "loopStart": 0.25,
+  "loopEnd": 33.35345,
+  "bpm": 116,
+  "beatsPerBar": 4
+ },
+ "battle-frantic": {
+  "file": "battle-frantic.mp3",
+  "seconds": 33.103,
+  "loopStart": 0.25,
+  "loopEnd": 33.35345,
+  "bpm": 116,
+  "beatsPerBar": 4
+ },
+ "squawk": {
+  "file": "squawk.mp3",
+  "seconds": 0.5
+ },
+ "clash-win": {
+  "file": "clash-win.mp3",
+  "seconds": 0.9
+ },
+ "clash-lose": {
+  "file": "clash-lose.mp3",
+  "seconds": 0.8
+ },
+ "clash-tie": {
+  "file": "clash-tie.mp3",
+  "seconds": 0.55
+ },
+ "perfect": {
+  "file": "perfect.mp3",
+  "seconds": 1.2
+ },
+ "blister": {
+  "file": "blister.mp3",
+  "seconds": 0.2
+ },
+ "smoko": {
+  "file": "smoko.mp3",
+  "seconds": 1.5
+ },
+ "signature": {
+  "file": "signature.mp3",
+  "seconds": 1.62
+  },
  "town": {
   "file": "town.mp3",
   "seconds": 87.273,
