@@ -101,7 +101,7 @@ export function createMirror(ctx) {
   }
   function dye(key, title, list) {
     const value = get(mode === 'face' ? closet.face : clothes, key), own = value !== 'none' && !list.includes(value);
-    return `<fieldset><legend>${title}</legend><div class="dyes">${list.map((c) => `<button data-key="${key}" data-value="${c}" aria-pressed="${c === value}" aria-label="${title}: ${colourName(c)}" class="${c === 'none' ? 'nil' : ''}" style="--c:${c === 'none' ? 'transparent' : c}"></button>`).join('')}<label class="own ${own ? 'on' : ''}" style="--c:${own ? value : 'transparent'}"><input type="color" data-own="${key}" value="${value === 'none' ? '#888888' : value}" aria-label="${title}: mix your own colour"></label></div></fieldset>`;
+    return `<fieldset><legend>${title}</legend><div class="dyes">${list.map((c, i) => `<button data-key="${key}" data-value="${c}" aria-pressed="${c === value}" aria-label="${title}: ${key === 'skin' && i < 10 ? `shade ${i + 1} of 10, light to dark` : colourName(c)}" class="${c === 'none' ? 'nil' : ''}" style="--c:${c === 'none' ? 'transparent' : c}"></button>`).join('')}<label class="own ${own ? 'on' : ''}" style="--c:${own ? value : 'transparent'}"><input type="color" data-own="${key}" value="${value === 'none' ? '#888888' : value}" aria-label="${title}: mix your own colour"></label></div></fieldset>`;
   }
   function cloth(key, title) {
     const v = clothes[key], n = PATTERNS[v.print].n;
