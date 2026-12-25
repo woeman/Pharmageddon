@@ -19,8 +19,7 @@ try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage), progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-const has = (await fetch('assets/audio/audio.json').then((r) => r.json()).catch(() => ({})));
-const TRACK = has['chase-calm'] ? ['chase-calm', 'chase-frantic'] : ['swipe-calm', 'swipe-frantic'];
+const TRACK = ['chase-calm', 'chase-frantic'];
 sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'squawk', 'chase-honk', 'chase-peck', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK];
 const world = await loadWorld();
 const mode = world.mode('chase');
