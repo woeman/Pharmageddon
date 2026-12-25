@@ -39,6 +39,15 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - After 25 cures, tap the golden capsule to dose everyone.
 - On a keyboard, 1 to 8 pick a herb, the arrow keys and Enter place it, 0 pulls one out and G uses the capsule.
 
+**Pecking Order** is at <http://localhost:8000/battle.html>. The town opens it with `?rival=<id>&from=town`.
+
+- Read the rival pet's body language, then pick the attitude that beats it. Brash beats cute, cute beats sly, sly beats brash.
+- The game keeps notes on what each bit of body language meant last time. Some pets bluff, and two change their habits mid-battle.
+- Tap when the gold ring meets the white one to hit harder, or to brace. Timed taps can be turned off from the pause screen.
+- Repeating an attitude weakens it. Full grit unlocks the pet's signature move.
+- Beat a rival to hire their pet. The last rival opens once the other five are beaten.
+- On a keyboard, 1 to 4 pick a move and space times the tap.
+
 ## Install it
 
 Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
@@ -75,6 +84,9 @@ After adding or changing game files, run `npm run offline` to update the list th
 | `src/modes/garden/config.js` | Herbs, nights, the shed and every number worth tuning |
 | `src/modes/garden/sim.js` | Garden rules, with no drawing |
 | `src/modes/garden/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which nights are done |
+| `src/shared/roster.js` | The pet interns, their training, and which rivals are beaten |
+| `src/shared/progress.js` | How far the player has come, and which of the hero's looks to draw |
+| `src/modes/battle` | Pecking Order: numbers in `config.js`, rules in `sim.js`, stage in `view.js`, screens in `main.js` |
 | `assets/garden` | Its woodblock paintings |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 

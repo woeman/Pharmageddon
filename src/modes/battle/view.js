@@ -153,7 +153,7 @@ export function createView({ calm }) {
   }
   function burst(side, kind, n) { const p = spot(side); spray(p.x, p.y, THREADS[kind] ?? THREADS.gold, n); }
   function resize() {
-    const r = game.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    const r = $('stage').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     canvas.width = r.width * d; canvas.height = r.height * d;
   }
 
@@ -188,10 +188,10 @@ export function createView({ calm }) {
   let closing = null;
   /** Close the ring on a pet over `seconds`. The perfect moment is the end. */
   function ring(side, seconds, brace) {
-    const el = $('ring'), p = spot(side);
-    el.style.left = `${p.x}%`; el.style.bottom = `${100 - p.y}%`;
+    const el = $('ring'); // the pets have met in the middle by now
+    el.style.left = side === 'us' ? '39%' : '61%'; el.style.bottom = '48%';
     el.className = brace ? 'on brace' : 'on';
-    closing = el.lastElementChild.animate([{ transform: 'scale(2.7) rotate(0)' }, { transform: 'scale(1) rotate(60deg)', offset: 0.8 }, { transform: 'scale(.75) rotate(75deg)' }], { duration: seconds * 1250, fill: 'forwards' });
+    closing = el.lastElementChild.animate([{ transform: 'scale(2.2) rotate(0)' }, { transform: 'scale(1) rotate(60deg)', offset: 0.8 }, { transform: 'scale(.75) rotate(75deg)' }], { duration: seconds * 1250, fill: 'forwards' });
   }
   function ringOff() { $('ring').className = ''; closing?.cancel(); closing = null; }
 

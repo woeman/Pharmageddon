@@ -95,12 +95,12 @@ function challengeScreen(id) {
       <button class="go" id="others">See the other rivals</button>${leaveLink('left', id)}</div>`, { others: rivalsScreen });
     return;
   }
-  const team = roster.pets.length > 1 ? `<p><b>Your team.</b> The one on call steps in at half puff.</p><div class="team">${roster.pets.map(mate).join('')}</div>` : '';
+  const team = roster.pets.length > 1 ? `<p><b>Your team.</b> The one on call steps in at half puff.</p><div class="team">${[...new Set([roster.active, roster.onCall, ...roster.pets])].filter(Boolean).map(mate).join('')}</div>` : '';
   show(`<div class="card">${versus(id, wins ? 1 : 0)}
     <h2>${r.name}</h2><p>${r.shop}</p>
     <p class="quote">“${wins ? r.lines.rematch : r.lines.greeting}”</p>
     ${team}
-    <button class="go" id="fight">${wins ? 'Give them a rematch' : 'Accept the challenge'}</button>
+    <div class="stuck"><button class="go" id="fight">${wins ? 'Give them a rematch' : 'Accept the challenge'}</button></div>
     ${fromTown ? leaveLink('left', id) : '<button class="go quiet" id="back">Someone else</button>'}
   </div>`, { fight: () => start(id), ...(fromTown ? {} : { back: rivalsScreen }) });
   for (const el of panel.querySelectorAll('[data-lead]')) el.addEventListener('click', () => { roster.lead(el.dataset.lead); redraw(); });
@@ -191,12 +191,11 @@ const drawn = {};
 function drawHud() {
   for (const [slot, f] of [['ours', mine(b)], ['theirs', b.foe]]) {
     const el = $(slot), was = drawn[slot]?.f === f ? drawn[slot].puff : f.puff;
-    const packs = Math.max(1, Math.ceil(f.puff / 20)), low = (packs - 1) * 20;
-    const size = Math.min(20, f.max - low);
-    const cells = Array.from({ length: Math.ceil(size / 10) * 10 }, (_, i) => {
-      const n = low + i;
-      return `<i class="${i >= size ? 'none' : n < f.puff ? '' : `gone ${n < was ? 'pop' : ''}`}"></i>`;
-    }).join('');
+    // Puff comes in blister packs of 20. The top one empties first.
+    const all = Math.ceil(f.max / 20), lost = f.max - f.puff;
+    const at = Math.min(all - 1, Math.floor(lost / 20)), packs = all - at;
+    const size = Math.min(20, f.max - at * 20), left = size - (lost - at * 20);
+    const cells = Array.from({ length: 20 }, (_, i) => `<i class="${i >= size ? 'none' : i < left ? '' : `gone ${i < left + was - f.puff ? 'pop' : ''}`}"></i>`).join('');
     el.innerHTML = `<header><span>${petText[f.id].name}</span><em aria-label="${f.puff} puff left">${f.puff}</em></header>
       <div class="blisters ${['', '', 'two', 'three', 'four'][Math.min(4, packs)]}">${cells}</div>
       <div class="grit ${f.grit >= RULES.grit ? 'full' : ''}" title="Grit">${Array.from({ length: RULES.grit }, (_, i) => `<i class="${i < f.grit ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -226,7 +225,7 @@ async function turn(move) {
   const clash = choose(b, move);
   if (!clash) return;
   const token = run;
-  busy = true; sound.unlock();
+  busy = true; sound.unlock(); $('shout').classList.remove('on');
   $('controls').classList.add('wait');
   const us = mine(b).id, them = b.foe.id;
   $('tell').innerHTML = `<b>${petText[us].moves[clash.mine].name}</b><small>against ${petText[them].moves[clash.theirs].name}</small>`;
@@ -407,7 +406,7 @@ function overScreen({ id, won }) {
   const r = rivalText[id], next = nextRival(), all = Object.keys(RIVALS).every((x) => roster.beaten(x));
   show(`<div class="card">${versus(id, won ? 2 : 0)}
     <h2>${won ? (all && id === FINAL ? 'Top of the pecking order' : 'Your customers now') : 'They\'ll keep'}</h2>
-    <p class="quote">${r.name}: “${won ? r.lines.after : r.lines.win}”</p>
+    ${won ? `<p class="quote">${r.name}: “${r.lines.after}”</p>` : ''}
     ${won ? '' : '<p>Your notes on their body language are saved, so the next go will be easier.</p>'}
     ${won ? '' : '<button class="go" id="again">Try again</button>'}
     ${fromTown ? leaveLink(won ? 'won' : 'lost', id) : ''}

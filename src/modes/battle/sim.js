@@ -187,7 +187,7 @@ export function cured(b) {
 /** What a finished battle is worth. Losing still pays for the few you cured. */
 export function spoils(b) {
   const won = b.phase === 'won', cures = cured(b);
-  const cash = won ? b.rival.prize + b.perfects * 5 : Math.round((b.rival.prize / b.rival.queue) * cures * 0.4);
+  const cash = won ? b.rival.prize + b.perfects * 5 : Math.round((b.rival.prize / b.rival.queue) * cures * 0.25);
   return { won, cures, cash, xp: won ? b.rival.xp : 1 };
 }
 

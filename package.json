@@ -9,6 +9,7 @@
     "balance:swipe": "node tools/balance-swipe.js",
     "balance:fling": "node tools/fling.js",
     "balance:garden": "node tools/garden.js",
+    "balance:battle": "node tools/balance-battle.js",
     "offline": "node tools/offline-files.js"
   }
 }
