@@ -14,6 +14,7 @@ export const RULES = {
   prices: [2, 3, 4, 5, 6, 7],           // by place in the queue
   wave: 1,
   licence: 10,
+  pay: 3,                               // dollars into the till for each one taken, as a season is a long shift
   levels: 6, perLevel: 0.6,             // each handover adds this much of the first level
   stamina: 9,
   dropCures: 9,                         // cures to charge the pestle

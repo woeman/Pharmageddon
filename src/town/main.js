@@ -240,7 +240,7 @@ function mapScreen() {
 function jobsScreen() {
   const rival = world.battler.rivals.find((r) => rivalOut(r.id) && !beaten(r.id)) ?? world.battler.rivals[0];
   const row = ({ id, page }) => {
-    const mode = world.mode(id), rate = jobRate(business.best(id));
+    const mode = world.mode(id), rate = jobRate(business.best(id), id);
     return `<div class="job-row"><button class="job" data-page="${id === 'battle' ? `${page}?rival=${rival.id}&from=town` : page}"><b>${mode.name}</b><span>${mode.setup}.</span><em>${rate ? `${dollars(rate)} an hour` : 'New job'}</em></button>${howToButton(id, 'how')}${sticker(id)}</div>`;
   };
   show('jobs', card('Pick a job', `<p>Start any game from right here. Each one adds to what the three pharmacies earn: ${dollars(business.income(staff(storage).length))} an hour so far.</p><div class="jobs">${PAGES.map(row).join('')}</div>`), { close: hide }, 'jobs-open');

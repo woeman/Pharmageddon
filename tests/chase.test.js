@@ -126,6 +126,12 @@ test('close-ups: each attack has an answer, and the course waits', () => {
   assert.equal(face('gulp', (g) => toss(g)).s.fed, 1);
 });
 
+test('a decoy thrown while she lines up a gate still leaves the gate openable', () => {
+  const s = path([{ kind: 'gate', z: 30, timber: 1, open: -1 }]); let thrown = false;
+  const heard = types(run(s, 4, (g) => { steer(g, panelX(g, 1)); if (!thrown && g.strike) { g.charge = 1; thrown = decoy(g); } }));
+  assert.ok(thrown && heard.includes('smash') && heard.includes('through'));
+});
+
 test('a decoy cures everyone close and sends her away', () => {
   const s = path([zombie(10), zombie(20), zombie(80)]);
   assert.equal(decoy(s), false);
