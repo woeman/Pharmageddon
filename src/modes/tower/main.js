@@ -84,7 +84,7 @@ function shiftsScreen() {
     <h2>Pick a street</h2>
     <p>Gold shifts are done. Teal means nobody got in.</p>
     <div class="streets">${rows}</div>
-    <button class="go" id="closure" ${done ? '' : 'disabled'}>${done ? `Until further notice${progress.closure ? `, best ${progress.closure}` : ''}` : 'Finish all ten for one more'}</button>
+    <button class="go" id="closure" ${done ? '' : 'disabled'}>${done ? `Until further notice${progress.closure ? `, best ${progress.closure}` : ''}` : 'Finish all ten first'}</button>
     <button class="go quiet" id="shed">The shed, <span>$${business.cash}</span> to spend</button>
     <button class="go quiet" id="home">Back to the title</button>
   </div>`, { ...actions, closure: closureScreen, shed: shedScreen, home: titleScreen });
@@ -414,7 +414,8 @@ function tick(dt) {
   for (const e of game.events.splice(0)) handle(e);
   if (wait > 0 && (wait -= dt) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); view.clear(); }
   soundtrack(dt);
-  const suggest = !demo && shift?.id === 't1' && game.lot === 0 && !game.yards.some((y) => y.gear) ? 3 : null;
+  // The inside of a bend, where a sprinkler reaches the most road.
+  const suggest = !demo && shift?.id === 't1' && game.lot === 0 && !game.yards.some((y) => y.gear) ? 4 : null;
   view.draw(game, dt, { selected: demo ? null : selected, ghost, demo, suggest });
   if (!demo) drawHud();
 }

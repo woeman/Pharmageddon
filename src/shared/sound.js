@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'tower-spray': 0.16, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;

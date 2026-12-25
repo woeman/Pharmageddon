@@ -1,5 +1,5 @@
 // Made by `npm run offline`. Do not edit by hand.
-// Fingerprint: f620190d30ae2008
+// Fingerprint: 5288bc483e4a4c96
 self.OFFLINE_FILES = [
   "./",
   "assets/audio/audio.json",
@@ -43,6 +43,13 @@ self.OFFLINE_FILES = [
   "assets/audio/swipe-calm.mp3",
   "assets/audio/swipe-frantic.mp3",
   "assets/audio/toad.mp3",
+  "assets/audio/tower-bin.mp3",
+  "assets/audio/tower-calm.mp3",
+  "assets/audio/tower-frantic.mp3",
+  "assets/audio/tower-piano.mp3",
+  "assets/audio/tower-place.mp3",
+  "assets/audio/tower-spray.mp3",
+  "assets/audio/tower-tumble.mp3",
   "assets/audio/town-indoors.mp3",
   "assets/audio/town.mp3",
   "assets/battle/hero-1.webp",
@@ -326,6 +333,10 @@ self.OFFLINE_FILES = [
   "assets/tower/roll-bin.webp",
   "assets/tower/roll-green.webp",
   "assets/tower/roll-piano.webp",
+  "assets/tower/street-drop.webp",
+  "assets/tower/street-gutter.webp",
+  "assets/tower/street-mower.webp",
+  "assets/tower/street-park.webp",
   "assets/tower/street-stilt.webp",
   "assets/town/atlas.json",
   "assets/town/faces.webp",
