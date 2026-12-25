@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 1, 'league-hire': 0.6, 'league-handover': 0.6, 'league-tired': 0.5 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 1, 'league-hire': 0.6, 'league-handover': 0.6, 'league-tired': 0.5, 'platform-clang': 0.45, 'platform-bubble': 0.4, 'platform-stamp': 0.7, 'platform-rub': 0.4, 'platform-snore': 0.35 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
@@ -173,6 +173,11 @@ const BEEPS = {
   'tower-tumble': (pitch) => [0, 0.14, 0.27, 0.42].forEach((t, i) => note('triangle', (230 - i * 30) * 2 ** (pitch / 12), 90, t, 0.1, 0.1)),
   'tower-bin': () => { hiss(180, 420, 0, 1, 0.2); [0, 0.2, 0.42, 0.7].forEach((t) => note('square', 95, 60, t, 0.07, 0.06)); },
   'tower-piano': () => { hiss(140, 320, 0, 2, 0.3); [0, 0.25, 0.5, 0.8, 1.15, 1.5, 2].forEach((t, i) => { for (const k of [1, 1.19, 1.41]) note('triangle', (330 - i * 28) * k, (320 - i * 28) * k, t, 0.5, 0.06); }); hiss(700, 120, 2, 0.6, 0.5); },
+  'platform-clang': (pitch) => { const f = 294 * 2 ** (pitch / 12); [1, 2.76, 5.4].forEach((k, i) => note('triangle', f * k, f * k * 0.995, 0, 1.8 / (1 + i), 0.16 / (1 + i))); hiss(1400, 500, 0, 0.08, 0.3); },
+  'platform-bubble': (pitch) => note('sine', 180 * 2 ** (pitch / 12), 620 * 2 ** (pitch / 12), 0, 0.22, 0.2),
+  'platform-stamp': () => { note('sine', 130, 45, 0, 0.2, 0.4); hiss(700, 200, 0, 0.09, 0.3); },
+  'platform-rub': () => [0, 0.18, 0.36, 0.54].forEach((t, i) => hiss(i % 2 ? 900 : 1300, i % 2 ? 1300 : 900, t, 0.16, 0.14)),
+  'platform-snore': () => { note('sawtooth', 70, 95, 0, 0.6, 0.04); hiss(500, 260, 0.6, 0.6, 0.05); },
   'stealth-coin': (pitch) => { const f = 2300 * 2 ** (pitch / 12); [0, 0.16, 0.28, 0.37, 0.43, 0.48].forEach((t, i) => { note('sine', f, f * 0.99, t, 0.22, 0.12 / (1 + i * 0.6)); note('sine', f * 1.52, f * 1.5, t, 0.12, 0.05 / (1 + i)); }); },
   'stealth-pay': () => { [0, 0.09, 0.18].forEach((t, i) => note('sine', 1900 + i * 260, 1880 + i * 260, t, 0.12, 0.1)); note('sine', 3136, 3136, 0.3, 0.5, 0.09); },
   'stealth-spotted': () => { note('sawtooth', 110, 74, 0, 0.7, 0.2); note('sawtooth', 165, 110, 0, 0.7, 0.12); note('square', 880, 830, 0, 0.18, 0.06); },

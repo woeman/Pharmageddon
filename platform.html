@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Pharmageddon: A Bridge Too Pharm</title>
+<meta name="claude:search" content="A Bridge Too Pharm, a mode of Pharmageddon, a cheeky zombie arcade game. A platform game drawn as a blueprint: a hero pharmacist climbs the girders of The Big Bridge, bounces on snore bubbles, and slams a golden pestle on the steel so it rings and cures every sleeping zombie on it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2f96">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/shared/fonts.css">
+<link rel="stylesheet" href="src/modes/siege/siege.css">
+<link rel="stylesheet" href="src/modes/platform/platform.css">
+</head>
+<body>
+<canvas id="street" tabindex="0" aria-label="The bridge. Arrow keys run, space jumps, and the down arrow slams the pestle."></canvas>
+
+<div id="hud" hidden>
+  <div class="row">
+    <div class="money"><span id="till">$0</span><small id="clips" role="img"></small></div>
+    <div class="count"><span id="tally"></span><span id="scripts" role="img" aria-label="Stray scripts found"></span></div>
+    <button id="pause" class="round" aria-label="Pause">II</button>
+  </div>
+  <p id="banner" role="status"></p>
+  <p id="hint" role="status"></p>
+</div>
+<div id="pad" hidden>
+  <div id="run">
+    <button id="left" aria-label="Run left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button>
+    <button id="right" aria-label="Run right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button>
+  </div>
+  <div class="hits"><button id="slam">Pestle</button><button id="jump">Jump</button></div>
+</div>
+
+<main id="panel"></main>
+<script type="module" src="src/modes/platform/main.js"></script>
+</body>
+</html>
