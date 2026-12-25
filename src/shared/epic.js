@@ -2,6 +2,7 @@
 // kicks, streak milestones, the calmer setting, and the hero's super move,
 // Maximum Daily Dose. Drawing stays with each mode, so each keeps its own style.
 import { sound } from './sound.js';
+import { voice } from './voice.js';
 
 let storage = null;
 try { storage = globalThis.localStorage ?? null; } catch { /* blocked: this visit only */ }
@@ -178,13 +179,14 @@ export function createLegend({ id, worth, image, line, live, can = () => true, s
     scene.innerHTML = `<div class="veil"></div><div class="slab"><i></i><img alt=""></div><p class="line"></p><p class="name"></p>`;
     scene.querySelector('img').src = image();
     scene.querySelector('.line').textContent = line;
+    voice.say('hero', line, { loud: true, most: 4 }); // there's only a second
     scene.querySelector('.name').innerHTML = LEGEND_NAME.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ');
     scene.classList.remove('out');
     scene.hidden = false;
     return new Promise((done) => {
       const began = now();
       let over = false;
-      const end = () => { if (over) return; over = true; clearTimeout(timer); scene.classList.add('out'); setTimeout(() => { scene.hidden = true; scene.innerHTML = ''; }, 200); scene.onpointerdown = null; done(); };
+      const end = () => { if (over) return; over = true; clearTimeout(timer); voice.stop(); scene.classList.add('out'); setTimeout(() => { scene.hidden = true; scene.innerHTML = ''; }, 200); scene.onpointerdown = null; done(); };
       const timer = setTimeout(end, 1100);
       scene.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); if (now() - began > 0.35) end(); };
     });
