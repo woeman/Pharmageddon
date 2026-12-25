@@ -8,6 +8,7 @@ import { createSwipe, startSession, step, swipe, strokeSpent, takeSample } from 
 import { SESSIONS, SAMPLES, sessionPlan } from './config.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
+import { offerInstall } from '../../shared/install.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -57,6 +58,7 @@ function titleScreen() {
     <button class="go" id="start">Start popping</button>
     <p class="modes">Also open: <a href="./">${world.mode('siege').name}</a></p>
   </div></div>`, { start: newGame }, false);
+  offerInstall($('start').parentElement);
 }
 
 function newGame() {
