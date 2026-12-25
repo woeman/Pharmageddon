@@ -10,6 +10,8 @@ export const PAGES = [
   { id: 'garden', page: 'garden.html' },
   { id: 'battle', page: 'battle.html' },
   { id: 'match', page: 'match.html' },
+  { id: 'chase', page: 'chase.html' },
+  { id: 'tower', page: 'tower.html' },
   { id: 'stealth', page: 'stealth.html' },
 ];
 

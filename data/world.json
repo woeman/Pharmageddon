@@ -386,6 +386,12 @@
    "cured_line": "In hindsight, the font was small."
   },
   {
+   "id": "piano",
+   "name": "The Removalists",
+   "behaviour": "Four of them, one piano, and the wrong address. Cure them and the piano goes back down the hill by itself",
+   "cured_line": "So it's not Level One, then."
+  },
+  {
    "id": "manager",
    "name": "The Centre Manager",
    "behaviour": "Runs Mount Carpark Plaza. Takes three doses from behind, and moves to another office after each",
