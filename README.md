@@ -20,7 +20,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 | `src/shared/zombies.js` | The zombie roster and how dosing works, for every mode |
 | `src/shared/economy.js` | Sale prices, streaks and the saved business, for every mode |
 | `src/shared/sprites.js` | Character drawing: paintings from `assets/characters`, with drawn stand-ins |
-| `src/shared/sound.js`, `assets/audio` | Effects and music. The music files are not in the repository yet, because their credits need adding first |
+| `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |
