@@ -20,6 +20,10 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 **Every game has a How to play card.** It opens by itself the first time, and again from the title screen, the pause screen, the Games list and any door in town. It shows the controls for the device you're on. A game that isn't nice on that device says so before it opens.
 
+**Every game shares one super move, Maximum Daily Dose.** Cures in any game fill the same flask, about three games' worth. Tap the flask when it's full, or press U. It cures every ordinary zombie in sight and takes a big bite out of a boss, once per game.
+
+**Effects can be calm.** The switch is on every pause screen and in the town menu. It takes out the shaking, zooming and flashing, and it starts on if your device asks for less motion.
+
 **Last Counter Standing** is at <http://localhost:8000/siege.html>.
 
 - Tap or click zombies to dose them before they reach the counter.
@@ -170,6 +174,7 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/shared/economy.js` | Sale prices, streaks, the shared income and the saved business, for every mode |
 | `src/shared/sprites.js` | Character drawing. `loadArt(style, stage)` picks a mode's own paintings and which of the hero's four looks to show |
 | `assets/characters`, `assets/<mode>/characters` | Those paintings: `hero-<look>-<pose>`, `zombie-<who>` and `cured-<who>`. The first folder is siege's |
+| `src/shared/epic.js`, `epic.css` | Big hits for every mode: pauses, camera kicks, streaks, the super move and the calm setting. Draw flashes through `impact`, which allows two a second at most |
 | `src/shared/sound.js`, `assets/audio` | Effects and music, with credits in `assets/audio/CREDITS.md` |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, the way back to town, and what a job pays |

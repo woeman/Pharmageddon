@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { WORLD, RULES, MEDS, SESSIONS, SAMPLES, sessionPlan } from '../src/modes/swipe/config.js';
-import { createSwipe, startSession, step, swipe, throwPack, blisterAt, takeSample, folkX } from '../src/modes/swipe/sim.js';
+import { createSwipe, startSession, step, swipe, throwPack, blisterAt, takeSample, legend, folkX } from '../src/modes/swipe/sim.js';
 import { ZOMBIES, makeZombie } from '../src/shared/zombies.js';
 import { seeded } from '../tools/balance.js';
 import { PLAYERS, play } from '../tools/balance-swipe.js';
@@ -236,4 +236,23 @@ test('there is always a sample to take, even once he has the lot', () => {
   assert.equal(s.offer.length, 1);
   assert.equal(takeSample(s, s.offer[0]), true);
   assert.equal(s.shelves, RULES.shelves);
+});
+
+test('Maximum Daily Dose cures everyone on screen, but only dents a boss', () => {
+  for (const strength of [0, 3]) {
+    const s = quiet();
+    s.samples.strength = strength;
+    const crowd = [add(s, 'shuffler', 20), add(s, 'tradie', -20)], hidden = add(s, 'jogger', 30);
+    hidden.y = -0.2;
+    const boss = add(s, 'bodycorp', 24);
+    boss.brolly = true;
+    assert.equal(legend(s), true);
+    assert.ok(crowd.every((z) => z.kind === 'customer' && z.pays > 0));
+    assert.equal(hidden.kind, 'zombie');
+    assert.equal(s.combo, 2);
+    assert.ok(Math.abs(boss.doses - (boss.maxDoses - Math.ceil(boss.maxDoses * 0.4))) < 1e-9);
+    assert.equal(boss.brolly, false);
+    s.phase = 'samples';
+    assert.equal(legend(s), false);
+  }
 });

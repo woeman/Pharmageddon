@@ -418,3 +418,20 @@ function closeUp(s, dt) {
   f.drops = f.drops.filter((d) => d.t < d.secs + 0.5);
   s.events.push({ type: 'move', move: f.move });
 }
+
+/** Maximum Daily Dose: cures everybody he can see up the path, and feeds her a
+ *  double, so she forgets what she was doing. The scene still runs its length. */
+export function legend(s) {
+  if (s.phase !== 'run') return false;
+  s.events.push({ type: 'legend' });
+  for (const f of s.things) if (f.kind === 'folk' && f.state === 'zombie' && !f.done && f.z - s.z > -1 && f.z - s.z < 60) cure(s, f, false);
+  s.mercy = Math.max(s.mercy, 1); // a moment to find his feet
+  if (s.face) {
+    if (s.face.move) { s.face.move = null; s.face.wait = 1.7; }
+    s.bites.push({ what: 'egg', bird: true, t: 0, secs: 0.5 });
+  } else {
+    if (!s.strike?.gate) s.strike = null; // a gate still needs her beak
+    s.nextPeck = Math.max(s.nextPeck, RULES.decoyTime);
+  }
+  return true;
+}

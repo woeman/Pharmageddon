@@ -5,8 +5,9 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createSheet, step, marks, pay } from './sim.js';
+import { createSheet, step, marks, pay, legend as strike } from './sim.js';
 import { SHEETS, MEET, CAST, SHED, RULES, variation } from './config.js';
 import { LOOKS, createHero } from './hero.js';
 import { drawFolk, drawBird, drawBoss } from './folk.js';
@@ -15,20 +16,26 @@ import { createView } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), pad = $('pad');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage), progress = openProgress(storage), world = await loadWorld();
 const mode = world.mode('platform'), priya = world.interns.find((p) => p.name === 'Priya');
 const any = (list) => list[Math.floor(Math.random() * list.length)];
-const view = createView(canvas, { calm, look: heroStage(storage), line: (t) => (t === 'priya' ? 'Was that my break?' : world.curedLine(t)), groan: () => any(world.lines.zombie) });
+const view = createView(canvas, { look: heroStage(storage), line: (t) => (t === 'priya' ? 'Was that my break?' : world.curedLine(t)), groan: () => any(world.lines.zombie) });
 const called = (type) => ({ priya: 'Priya', ibis: 'Bin chicken', rubber: 'The rubber' })[type] ?? world.zombieName(type);
 
 const CALM = 'platform-calm', FRANTIC = 'platform-frantic', GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['platform-clang', 'platform-bubble', 'platform-stamp', 'platform-rub', 'platform-snore', 'blister', 'squawk', 'dose', 'cure', 'sale', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
+sound.names = ['platform-clang', 'platform-bubble', 'platform-stamp', 'platform-rub', 'platform-snore', 'blister', 'squawk', 'dose', 'cure', 'sale', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC, ...EPIC_SOUNDS];
 
 let game = null, index = 0, paused = false, live = false, tense = 0, over = 0, spare = 0, snoreAt = 0;
+let row = 0; // cures since he last lost a clip
+const legend = createLegend({
+  id: 'platform', worth: 1 / 24, line: 'This bridge will hold.',
+  image: () => new URL(`../../../assets/platform/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => climbing() && !(game.turning > 0),
+  strike: () => strike(game),
+});
 const planFor = (i) => ({ ...(SHEETS[i] ?? variation(i - SHEETS.length)), no: i + 1 });
 
 // ---- Screens ----------------------------------------------------------------
@@ -131,6 +138,8 @@ function startSheet(i) {
   hud();
   layout();
   view.reset(game);
+  legend.fresh();
+  row = 0;
   banner(game.plan.title);
   if (i === 0) hint(touchy ? 'Hold an arrow to run. Jump is on the right.' : 'Arrow keys to run, space to jump.', 5);
 }
@@ -152,6 +161,7 @@ addEventListener('pagehide', () => { if (live) settle(); });
 addEventListener('pageshow', (e) => { if (e.persisted && live && settled === game) location.reload(); });
 
 function endScreen(won) {
+  legend.save();
   const done = game, m = marks(game), total = pay(game), extra = index >= SHEETS.length, last = index === SHEETS.length - 1;
   const first = won && last && !progress.sheet('s10'), hired = game.hired && !progress.priya;
   const before = heroStage(storage), record = settle(), look = heroStage(storage);
@@ -187,16 +197,18 @@ function pause() {
     <button class="go" id="resume">Carry on</button>
     ${howToButton('platform')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this sheet again</button>
     <button class="go quiet" id="quit">Climb down</button>
-  </div>`, { resume, sound: toggleSound, again: () => { settle(); startSheet(index); }, quit: () => { settle(); paused = false; sheetsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { settle(); startSheet(index); }, quit: () => { settle(); paused = false; sheetsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Moving about -----------------------------------------------------------------
 const keys = new Set(), touches = new Map();
 let touchy = matchMedia('(pointer: coarse)').matches;
-const playing = () => live && !paused && game?.phase === 'climbing' && panel.matches(':empty');
+const climbing = () => live && !paused && game?.phase === 'climbing' && panel.matches(':empty');
+const playing = () => climbing() && !legend.busy;
 function letGo() { keys.clear(); touches.clear(); lamps(); }
 /** Which control a thumb is on. The two arrows are one strip, so a thumb can slide between them. */
 function spot(e, was) {
@@ -209,7 +221,7 @@ function spot(e, was) {
 }
 function lamps() { for (const id of ['left', 'right', 'jump', 'slam']) $(id).classList.toggle('on', [...touches.values()].includes(id)); }
 document.addEventListener('pointerdown', (e) => {
-  if (!playing() || e.target.closest?.('#pause') || e.button > 0) return;
+  if (!playing() || e.target.closest?.('#pause, #legend-go') || e.button > 0) return;
   if (e.pointerType === 'mouse' && !e.target.closest?.('#pad button')) { canvas.focus?.(); return; }
   e.preventDefault(); sound.unlock(); touchy = true; document.body.classList.add('touch');
   touches.set(e.pointerId, spot(e)); lamps();
@@ -224,9 +236,9 @@ const keyOf = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
   const k = keyOf(e);
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
+  if (k === 'Escape' || k === 'p') { if (!e.repeat && !legend.busy) paused ? resume() : pause(); return; }
   if (k === 'r' && playing() && !e.repeat) { settle(); startSheet(index); return; }
-  if (!playing() || !KEYS[k]) return;
+  if (!climbing() || !KEYS[k]) return; // keys pressed or held during the big scene count once it is over
   e.preventDefault(); sound.unlock(); if (!e.repeat) keys.add(k);
 });
 addEventListener('keyup', (e) => keys.delete(keyOf(e)));
@@ -257,6 +269,8 @@ function once(key, text, until = 4) { if (index > until || hints.has(key)) retur
 
 let rubbed = 0, clanged = 0;
 function react(e) {
+  if (e.type === 'cured') { legend.cure(); e.row = ++row; e.tier = impact.streak(row); }
+  if (e.type === 'grabbed' || (e.type === 'caught' && !(game.turning > 0))) row = 0;
   view.hear(e);
   if (e.type === 'jump') sound.play('dose', -9);
   if (e.type === 'rebound') sound.play('platform-bubble', -5);
@@ -268,7 +282,7 @@ function react(e) {
   if (e.type === 'woke' || e.type === 'winding') sound.play(any(GROANS));
   if (e.type === 'charge') { sound.play('raid', -3); banner('Jump', 700); }
   if (e.type === 'dosed') sound.play('dose');
-  if (e.type === 'cured') { setTimeout(() => sound.play('cure', Math.min(12, e.count * 2 + 1)), e.count * 45); if (e.z === 'draughtsman' || e.z === 'priya') { sound.play('sting-cured'); banner(e.z === 'priya' ? 'Priya is awake' : 'Pencils down'); } if (e.count >= 3) banner(`${e.count} on one ring`, 1100); }
+  if (e.type === 'cured') { setTimeout(() => sound.play('cure', Math.min(12, e.count * 2 + 1)), e.count * 45); if (e.z === 'draughtsman' || e.z === 'priya') { sound.play('sting-cured'); if (e.z === 'priya') banner('Priya is awake'); } }
   if (e.type === 'approved') sound.play('platform-stamp', 3);
   if (e.type === 'script') { sound.play('sale', 5); if (!e.left) banner('All three scripts', 1200); }
   if (e.type === 'flask') sound.play('buy');
@@ -276,9 +290,10 @@ function react(e) {
   if (e.type === 'rub' && game.time - rubbed > 0.9) { rubbed = game.time; sound.play('platform-rub'); }
   if (e.type === 'grabbed') { sound.play('raid'); once('grab', 'That cost a harness clip. Awake ones grab. Asleep ones only snore.', 9); }
   if (e.type === 'caught' && e.left >= 0) { sound.play('shoo'); once('fell', 'The harness caught him. Each catch uses up a clip.', 9); }
-  if (e.type === 'boss' && e.left) { sound.play('raid', -5); hint('He is turning over a new sheet. Hold on.', 3); }
+  if (e.type === 'boss' && e.left) { sound.play('epic-boss'); hint('He is turning over a new sheet. Hold on.', 3); }
+  if (e.type === 'boss' && !e.left) sound.play('epic-boss', 2);
   if (e.type === 'revised') { sound.play('platform-rub'); banner(`Revision ${'ABC'[e.n]}`); }
-  if (e.type === 'signed') { over = calm ? 1.4 : 2.7; setTimeout(() => { sound.play('platform-stamp'); if (live) view.build(); }, 330); setTimeout(() => sound.play('sting-wave-clear'), 700); hush(); }
+  if (e.type === 'signed') { over = feel.calm ? 1.4 : 2.7; setTimeout(() => { sound.play('platform-stamp'); if (live) view.build(); }, 330); setTimeout(() => sound.play('sting-wave-clear'), 700); hush(); }
   if (e.type === 'lost') { over = 1.3; sound.play('sting-game-over'); banner('Out of clips'); hush(); }
 }
 function hush() { letGo(); pad.hidden = true; $('hint').classList.remove('on'); }
@@ -294,7 +309,10 @@ addEventListener('resize', layout);
 const TICK = 1 / 60;
 let before = performance.now();
 function frame(now) {
-  const dt = Math.min(0.1, (now - before) / 1000); before = now;
+  const real = Math.min(0.1, (now - before) / 1000); before = now;
+  legend.update();
+  if (legend.busy) { view.warm(); requestAnimationFrame(frame); return; }
+  const dt = live && !paused ? impact.time(real) : real;
   if (live && !paused && game) {
     // The rules run at a steady sixty a second whatever the screen does.
     spare = Math.min(spare + dt, 0.1);
@@ -311,7 +329,7 @@ function frame(now) {
     if (game.folk.some((z) => ['awake', 'winding', 'charging'].includes(z.state) && Math.abs(z.x - h.x) < 9 && Math.abs(z.y - h.y) < 5) || game.boss?.doses) tense = 2; else tense = Math.max(0, tense - dt);
     if (playing() && game.time > snoreAt && game.folk.some((z) => z.state === 'asleep' && Math.abs(z.x - h.x) < 6 && Math.abs(z.y - h.y) < 4)) { sound.play('platform-snore'); snoreAt = game.time + 7; }
     hud();
-    if (over > 0 && (over -= dt) <= 0) { view.draw(dt); endScreen(game.phase === 'signed'); }
+    if (over > 0 && (over -= real) <= 0) { view.draw(dt); endScreen(game.phase === 'signed'); }
   }
   if (live && game) view.draw(paused ? 0 : dt);
   sound.music(paused ? null : tense > 0 && live ? FRANTIC : CALM);
@@ -324,4 +342,4 @@ requestAnimationFrame(frame);
 firstTime('platform');
 
 /** For tests and screenshots. */
-if (new URLSearchParams(location.search).has('debug')) window.bridge = { get game() { return game; }, view, start: startSheet, progress, business };
+if (new URLSearchParams(location.search).has('debug')) window.bridge = { get game() { return game; }, view, legend, start: startSheet, progress, business };

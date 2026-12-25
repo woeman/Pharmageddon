@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { COLS, ROWS, RULES, HERBS, NIGHTS, SHED, overtime } from '../src/modes/garden/config.js';
-import { createGarden, step, plant, pull, whyNot, golden, sendSione, tapCone, tapBird, tapCustomer, cellAt } from '../src/modes/garden/sim.js';
+import { createGarden, step, plant, pull, whyNot, golden, legend, sendSione, tapCone, tapBird, tapCustomer, cellAt } from '../src/modes/garden/sim.js';
 import { openProgress } from '../src/modes/garden/progress.js';
 import { ZOMBIES, makeZombie } from '../src/shared/zombies.js';
 import { readWorld } from '../src/shared/world.js';
@@ -240,4 +240,20 @@ test('every night can be won without the shed, and never by doing nothing', () =
     const wins = [1, 2, 3, 4, 5].filter((seed) => play('sharp', night, seed, options).phase === 'won').length;
     assert.ok(wins >= 3, `${night.title}: ${wins} of 5`);
   });
+});
+
+test('Maximum Daily Dose cures the garden and the mud, but only dents the committee', () => {
+  const s = quiet();
+  add(s, 'shuffler', 0, -0.9); add(s, 'tradie', 1, 2, { hat: RULES.hat }); add(s, 'council', 4, 5);
+  const boss = add(s, 'bodycorp', 2, 1);
+  s.cones.push({ c: 3, r: 3, health: RULES.cone });
+  assert.equal(legend(s), true);
+  assert.deepEqual(s.folk.filter((z) => z.kind === 'zombie'), [boss]);
+  assert.equal(boss.doses, boss.maxDoses - Math.ceil(boss.maxDoses * 0.4));
+  assert.deepEqual([s.cures, s.combo, s.cones.length, s.phase], [3, 3, 0, 'night']);
+  assert.equal(saw(s, 'cure').length, 3);
+  legend(s); legend(s);
+  assert.equal(boss.kind, 'customer');
+  s.phase = 'closed';
+  assert.equal(legend(s), false);
 });

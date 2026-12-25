@@ -1,5 +1,6 @@
 // The how-to-play card: what to do in a game, for the device in hand. It opens
 // by itself the first time each game is opened, and from any How to play button.
+import { LEGEND_NAME } from './epic.js';
 import { HOWTO, warning } from './howto-text.js';
 
 const KEY = 'pharmageddon.howto.v1';
@@ -58,7 +59,7 @@ export function openHowTo(id) {
     <footer><button type="button" class="got">Got it</button></footer>
   </div>`;
   const pick = (device) => {
-    card.querySelector('ul').innerHTML = controls(how[device]);
+    card.querySelector('ul').innerHTML = controls([...how[device], [device === 'touch' ? 'tap' : 'keys U', `<b>${LEGEND_NAME}</b>, once a game, when the flask is full. Cures in any game fill it. ${how.dose}`]]);
     for (const b of card.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === device);
   };
   pick(here);

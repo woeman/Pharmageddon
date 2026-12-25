@@ -5,6 +5,7 @@
 // spots        what to look at in assets/howto/<id>.webp: [% across, % down, what it is]
 // touch, mouse the controls: [pictures, what they do]. Pictures are listed in howto.js.
 //              A list of keys starts with "keys", such as "keys ← →".
+// dose         what the super move, Maximum Daily Dose, does here
 // tip          the one thing worth knowing before a first go
 // fit          upright, sideways and computer: 'great', 'fine' or 'rough'. Anything
 //              rough has a `why`, shown before the game opens. Judge it by playing.
@@ -17,6 +18,7 @@ export const HOWTO = {
     touch: [['tap', 'Tap a zombie to dose it. Tough ones need a few.'], ['tap', 'Tap a cured customer once to sell them something extra.'], ['tap', 'Press Slam when it glows gold.']],
     mouse: [['click', 'Click a zombie to dose it. Tough ones need a few.'], ['click', 'Click a cured customer once to sell them something extra.'], ['keys Space', 'Slam, when the button glows gold.']],
     tip: 'Dose whoever is closest first. Cures fill the slam.',
+    dose: 'Everyone on the street is cured, and a boss loses a big share.',
     fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   fling: {
@@ -26,6 +28,7 @@ export const HOWTO = {
     touch: [['pull', 'Drag back anywhere, then let go to fling. Further is harder.'], ['tap', 'Tap while it flies to make it fizz early.']],
     mouse: [['m-pull', 'Hold the button, drag back, then let go to fling.'], ['click', 'Click while it flies to make it fizz early.'], ['keys ↑ ↓ ← →', 'Or aim with the arrows: up and down for angle, left and right for power.'], ['keys Space', 'Fling, then again to fizz.']],
     tip: 'A tablet that lands in the river still fizzes, and tips the boats.',
+    dose: 'Foam rolls over the boat and gives everyone aboard half their course.',
     fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
   swipe: {
@@ -35,6 +38,7 @@ export const HOWTO = {
     touch: [['swipe', 'Swipe along the middle of a pack to pop both rows.'], ['swipe', 'Tablets fly the way you swipe, so swipe towards the zombies.']],
     mouse: [['m-swipe', 'Hold the button and swipe along the middle of a pack.'], ['m-swipe', 'Tablets fly the way you swipe, so swipe towards the zombies.']],
     tip: 'Never touch a cane toad, or he has to stop and wash his hands.',
+    dose: 'Everyone on screen is cured, and a boss loses a big share.',
     fit: { upright: 'great', sideways: 'fine', computer: 'rough', why: { computer: 'It needs fast swipes, which are hard work on a trackpad.' } },
   },
   garden: {
@@ -44,6 +48,7 @@ export const HOWTO = {
     touch: [['tap', 'Tap a herb, then a spot. Or drag it there.'], ['tap', 'Tap cured customers to sell to them, and bin chickens to shoo them.'], ['tap', 'Tap the golden capsule when it is full.']],
     mouse: [['click', 'Click a herb, then a spot.'], ['click', 'Click cured customers to sell to them, and bin chickens to shoo them.'], ['keys 1 – 8', 'Pick a herb. Arrows move it and Enter plants it.'], ['keys G', 'Golden capsule, when it is full.']],
     tip: 'Herbs work faster beside different neighbours. Gold dots show how good a spot is.',
+    dose: 'A wave cures everyone in the garden, and the committee loses a big share.',
     fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
   battle: {
@@ -53,6 +58,7 @@ export const HOWTO = {
     touch: [['tap', 'Read the clue, then tap a move.'], ['ring', 'Tap when the closing ring meets the dashed one, to hit harder.']],
     mouse: [['click', 'Read the clue, then click a move.'], ['keys 1 2 3', 'Or press a number. 4 is the signature move.'], ['keys Space', 'Press when the closing ring meets the dashed one, to hit harder.']],
     tip: 'Brash beats cute. Cute beats sly. Sly beats brash.',
+    dose: 'He steps in himself: their pet tires a lot, and you still get your turn.',
     fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
   match: {
@@ -62,6 +68,7 @@ export const HOWTO = {
     touch: [['swipe', 'Swipe a pill to swap it with the one beside it.'], ['tap', 'When the pestle is ready, tap it, then tap a pill to clear every one like it.']],
     mouse: [['m-swipe', 'Drag a pill onto the one beside it. Or click one, then the other.'], ['keys ← ↑ ↓ →', 'Or move with the arrows. Enter picks a pill up and an arrow swaps it.'], ['keys G', 'Pestle, then pick a pill to clear every one like it.']],
     tip: 'The shop leans the way you swipe. Lean left to roll bottles down the steps.',
+    dose: 'Everyone on the steps is cured. It doesn\'t use up a move.',
     fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
   chase: {
@@ -71,6 +78,7 @@ export const HOWTO = {
     touch: [['sideways', 'Drag left and right to steer.'], ['up', 'Swipe up to jump.'], ['down', 'Swipe down to slide.'], ['tap', 'Tap to throw a bite at the nearest zombie. It costs a filling.']],
     mouse: [['keys ← →', 'Steer.'], ['keys ↑ ↓', 'Jump and slide.'], ['keys Space', 'Throw a bite at the nearest zombie. It costs a filling.'], ['keys G', 'Throw the decoy lunch, when it is full.']],
     tip: 'Her shadow follows you, then stops. Be somewhere else when the beak lands.',
+    dose: 'Everyone ahead is cured, and the ibis leaves you alone for a while.',
     fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
   tower: {
@@ -80,6 +88,7 @@ export const HOWTO = {
     touch: [['tap', 'Tap a yard, tap some gear, then tap the gear again to put it there.'], ['tap', 'Tap the road to send the pharmacist there.'], ['tap', 'Tap the big green button to bring the next lot up.']],
     mouse: [['click', 'Click a yard, click some gear, then click the gear again to put it there.'], ['click', 'Click the road to send the pharmacist there.'], ['keys N', 'Bring the next lot up.'], ['keys Space', 'Pestle, when it is full. It knocks everyone near him down the hill.']],
     tip: 'Low yards work faster. High yards reach further. Spills run downhill and keep curing.',
+    dose: 'A wave cures everyone on the road. It only dents the removalists.',
     fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   stealth: {
@@ -89,6 +98,7 @@ export const HOWTO = {
     touch: [['drag', 'Drag a little to sneak, further to walk. Walking is louder.'], ['tap', 'Tap a coin, then the floor. They go to look at the noise.'], ['tap', 'The big button does what it says: pay, dose or pose.']],
     mouse: [['keys ← ↑ ↓ →', 'Walk. Hold Shift to sneak.'], ['keys 1 – 6', 'Pick a coin, then click the floor to throw it. They go to look.'], ['keys Space', 'The big button: pay, dose or pose.']],
     tip: 'Come up behind a zombie to dose it.',
+    dose: 'Everyone close by is cured without a sound, and nobody sees you.',
     fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   autochess: {
@@ -98,6 +108,7 @@ export const HOWTO = {
     touch: [['drag', 'Drag someone from the queue to your side of the floor.'], ['drag', 'Drag one onto another to hand over their notes and level them up.'], ['tap', 'Tap Open the doors when you are ready. Then all you do is the pestle.']],
     mouse: [['m-drag', 'Drag someone from the queue to your side of the floor.'], ['m-drag', 'Drag one onto another to hand over their notes and level them up.'], ['keys O', 'Open the doors, when you are ready.'], ['keys Space', 'Pestle, when it is full.']],
     tip: 'Two or more with the same habit make each other better. The front of the queue is cheapest.',
+    dose: 'Up to a quarter of the crowd is cured while everyone dances for a bar.',
     fit: { upright: 'great', sideways: 'great', computer: 'great' },
   },
   runner: {
@@ -107,6 +118,7 @@ export const HOWTO = {
     touch: [['sideways', 'Swipe left or right to change lanes.'], ['up', 'Swipe up to jump.'], ['down', 'Swipe down to kneel.'], ['tap', 'Tap Express when it is full.']],
     mouse: [['keys ← →', 'Change lanes.'], ['keys ↑ ↓', 'Jump and kneel.'], ['keys Space', 'Go express, when it is full.']],
     tip: 'Be in the left lane at a stop, or nobody gets off and pays.',
+    dose: 'Everyone in sight up the road gets aboard at once.',
     fit: { upright: 'great', sideways: 'fine', computer: 'great' },
   },
   platform: {
@@ -116,6 +128,7 @@ export const HOWTO = {
     touch: [['pad', 'Left thumb on the arrows to run.'], ['hold', 'Right thumb on Jump. Hold it to go higher.'], ['tap', 'Tap Pestle to slam. It cures everybody on that piece of steel.']],
     mouse: [['keys ← →', 'Run.'], ['keys Space', 'Jump. Hold it to go higher.'], ['keys X', 'Slam the pestle. It cures everybody on that piece of steel.']],
     tip: 'Jump straight after a slam on steel to go much higher.',
+    dose: 'A ring crosses gaps and cures sleepers. Some still have to be seen in person.',
     fit: { upright: 'fine', sideways: 'great', computer: 'great' },
   },
   glide: {
@@ -125,6 +138,7 @@ export const HOWTO = {
     touch: [['hold', 'Hold anywhere going down a hill, to dive.'], ['lift', 'Let go going up, to sail off the top.'], ['tap', 'Tap Fold when it is full.']],
     mouse: [['keys Space', 'Hold going down a hill to dive. Let go going up to sail off the top.'], ['m-hold', 'Or hold the mouse button.'], ['keys F', 'Fold, when it is full.']],
     tip: 'Land along a slope, not into it. The faster he goes, the further the cure reaches.',
+    dose: 'One beat of giant wings cures everyone close and blows the storm back.',
     fit: { upright: 'fine', sideways: 'great', computer: 'great' },
   },
 };

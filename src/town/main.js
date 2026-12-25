@@ -2,6 +2,7 @@
 import { HOURS_KEPT, jobRate, openBusiness, RENOVATIONS } from '../shared/economy.js';
 import { heroStage, readSave, reputation, staff, STAGES } from '../shared/progress.js';
 import { loadWorld } from '../shared/world.js';
+import { feel } from '../shared/epic.js';
 import { sound } from '../shared/sound.js';
 import { PAGES, pageFor } from '../shared/modes.js';
 import { caution, howToButton, openHowTo, sticker } from '../shared/howto.js';
@@ -17,7 +18,6 @@ import { LOOKS, lookFor, loadLook, folder, picture } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null, visit = null;
 try { storage = window.localStorage; visit = window.sessionStorage; } catch { /* blocked: play unsaved */ }
 
@@ -28,7 +28,7 @@ const [world, atlas] = await Promise.all([loadWorld(), fetch(new URL('../../asse
 
 const size = (name) => atlas.things[name].slice(2);
 const trees = scatterTrees(size), grid = buildGrid(size, trees);
-const view = createView($('town'), { atlas, trees, calm });
+const view = createView($('town'), { atlas, trees });
 const rescued = (name) => staff(storage).includes(name);
 const folk = createFolk(grid, { rescued });
 
@@ -42,7 +42,7 @@ const petInfo = world.battler.pets.find((p) => p.id === petId) ?? world.battler.
 const pet = { id: petInfo.id, flies: ['repeat', 'frogmouth'].includes(petInfo.id), x: hero.x - 22, y: hero.y - 2, left: false, going: false, shout: 0 };
 
 sound.names = ['dose', 'cure', 'sale', 'buy', 'shoo', 'pop', 'groan-1', 'groan-2', 'groan-3', 'groan-hungry', 'sting-cured', 'sting-wave-clear', 'town', 'town-indoors'];
-const talk = createTalk($('talk'), { spots: atlas.faces, calm, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
+const talk = createTalk($('talk'), { spots: atlas.faces, onLetter: (l) => { if (l.face) sound.play('pop', l.face === 'hero' ? -9 : l.face.startsWith('repeat') ? 8 : 0); } });
 
 // ---- Art styles ---------------------------------------------------------
 let look = null, ground = null, mapPicture = null;
@@ -51,7 +51,7 @@ const clothes = (id) => `${folder(look.id)}/hero-${id === 'town' ? `stage${heroS
 async function dress() { hero.sheet = await picture(clothes(town.data.wearing)); }
 /** Repaint the town. Nothing changes until every picture is here. */
 async function wearLook(id) {
-  const next = await loadLook(id, { atlas, trees, calm }), old = look;
+  const next = await loadLook(id, { atlas, trees, calm: feel.calm }), old = look;
   look = next;
   try { await dress(); } catch (e) { look = old; throw e; }
   ground = createGround(look.paint);
@@ -258,8 +258,8 @@ function looksScreen(back = hide) {
 
 function menuScreen() {
   show('menu', card('Gone to lunch', `<p>“${world.pick('speaker')}”</p>
-    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button><button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
-    close: hide, resume: hide, looks: () => looksScreen(), sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
+    <button class="button" id="resume">Back to work</button><button class="button quiet" id="sound">${sound.muted ? 'Sound is off' : 'Sound is on'}</button>${feel.button('button quiet')}<button class="button quiet" id="looks">Art style: ${lookFor(look.id).name}</button><button class="button quiet" id="quit">Title screen</button>`), {
+    close: hide, resume: hide, looks: () => looksScreen(), feel: () => { feel.toggle(); wearLook(look.id).catch(() => {}); }, sound: () => { sound.muted = !sound.muted; $('sound').textContent = sound.muted ? 'Sound is off' : 'Sound is on'; }, quit: () => { remember(); titleScreen(); },
   });
 }
 

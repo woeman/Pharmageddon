@@ -5,25 +5,25 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createShop, swipe, pestle, moves, beside, WAYS } from './sim.js';
+import { createShop, swipe, pestle, legend as strike, moves, beside, WAYS } from './sim.js';
 import { SHIFTS, MEET, LOOKS, STOCKROOM, RULES, FOLK, lateNight } from './config.js';
 import { openProgress } from './progress.js';
 import { createView, portrait } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), tray = $('tray');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['match-clear', 'match-roll', 'match-bottle', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'match-calm', 'match-frantic', 'boss'];
+sound.names = ['match-clear', 'match-roll', 'match-bottle', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'match-calm', 'match-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('match');
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
+const view = createView(canvas, { look: heroStage(storage), curedLine: world.curedLine });
 const called = (type) => (type === 'intern' ? 'Fergus' : world.zombieName(type));
 
 let game = null;
@@ -33,6 +33,22 @@ let paused = false;
 let armed = false;  // the pestle is out and waiting for a pill
 let beats = [], wait = 0, now = null;
 const planFor = (i) => SHIFTS[i] ?? lateNight(i - SHIFTS.length);
+const playing = () => !demo && !paused && game?.phase === 'open' && panel.matches(':empty');
+let dosing = false; // the super move was asked for while the shelf was still moving
+// It only goes off once the shelf has settled, so an early press waits its turn.
+// This has to listen before the flask does.
+const hold = (e) => {
+  const asked = e.type === 'click' ? e.target.closest?.('#legend-go') : !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'u';
+  if (asked && playing() && !ready()) { e.stopImmediatePropagation(); dosing = legend.full; }
+};
+addEventListener('click', hold, true);
+addEventListener('keydown', hold, true);
+const legend = createLegend({
+  id: 'match', worth: 1 / 21, line: 'The pills roll. I do not.',
+  image: () => new URL(`../../../assets/match/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: playing,
+  strike: () => { arm(false); drag = null; next = null; view.held = null; view.drag = null; play(strike(game)); },
+});
 
 // ---- Screens ----------------------------------------------------------------
 let shownAt = 0;
@@ -120,6 +136,8 @@ function startShift(i) {
   index = i;
   demo = false; paused = false;
   arm(false);
+  dosing = false;
+  legend.fresh();
   game = createShop(planFor(i), { stock: progress.stock, perks: business.perks(), fergus: progress.fergus });
   open();
   hide();
@@ -144,6 +162,7 @@ function backdropGame() {
 }
 
 function endScreen(won) {
+  legend.save();
   const plan = planFor(index), clean = game.hinges === game.maxHinges, done = game;
   const late = index >= SHIFTS.length, last = index === SHIFTS.length - 1;
   const first = won && !late && !progress.shift(plan.id);
@@ -185,18 +204,19 @@ function pause() {
     <button class="go" id="resume">Back to work</button>
     ${howToButton('match')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this shift again</button>
     <button class="go quiet" id="quit">Leave the shop</button>
-  </div>`, { resume, sound: toggleSound, again: () => { paused = false; startShift(index); }, quit: () => { paused = false; shiftsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { paused = false; startShift(index); }, quit: () => { paused = false; shiftsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Playing -------------------------------------------------------------------
-const ready = () => !paused && !demo && game?.phase === 'open' && !beats.length && wait <= 0;
+const ready = () => !paused && !legend.busy && !demo && game?.phase === 'open' && !beats.length && wait <= 0;
 function play(list) { beats.push(...list); view.hint = null; }
 /** The rules are done and the last pills are rolling to a stop, so a quick
  *  player can already start the next swipe. */
-const settled = () => !paused && !demo && game?.phase === 'open' && beats.every((b) => b.type === 'climb');
+const settled = () => !paused && !legend.busy && !demo && game?.phase === 'open' && beats.every((b) => b.type === 'climb');
 let next = null; // a swipe made while things settle
 function go(a, way) {
   view.held = null; drag = null; view.drag = null;
@@ -219,7 +239,7 @@ function suggest() {
 
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
-  if (paused || demo || !game || e.button > 0) return;
+  if (paused || legend.busy || demo || !game || e.button > 0) return;
   e.preventDefault();
   sound.unlock();
   view.cursor = null;
@@ -244,6 +264,7 @@ for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type,
 $('pestle').addEventListener('click', () => { sound.unlock(); if (game.charge < 1) return; arm(!armed); if (armed) banner('Tap a pill. Every one like it goes.', 2600); });
 $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
+  if (legend.busy) return;
   if (e.key === 'Escape' && armed) { arm(false); return; }
   if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
   if (paused || demo || !game || !panel.matches(':empty') || e.target.closest?.('button')) return;
@@ -269,7 +290,15 @@ function layout() {
   view.resize();
   const { left, right, bottom, tray: h } = view.board;
   Object.assign(tray.style, { left: `${left}px`, width: `${right - left}px`, top: `${bottom + 10}px`, height: `${h - 14}px` });
+  placeFlask();
   $('hud').style.right = view.board.wide ? `${innerWidth - view.board.scene.w}px` : '0';
+}
+/** The flask stands between the door and the pestle, or in the garden under the steps if that is full. */
+function placeFlask() {
+  const { scene } = view.board, door = $('hinges').lastElementChild?.getBoundingClientRect().right ?? 0, bench = $('pestle').getBoundingClientRect();
+  const room = bench.left - Math.max(door, tray.firstElementChild.getBoundingClientRect().right) > 70, root = document.documentElement.style;
+  root.setProperty('--l-left', room ? `${bench.left - 70}px` : `${scene.w - 76}px`);
+  root.setProperty('--l-top', room ? `${bench.bottom - 65}px` : `${scene.h - 122}px`);
 }
 addEventListener('resize', layout);
 
@@ -292,16 +321,25 @@ function drawHud() {
   set('door', `${now.hinges},${now.braces}`, () => {
     $('hinges').innerHTML = `${'<i class="brace"></i>'.repeat(now.braces)}${'<i></i>'.repeat(now.hinges)}${'<i class="gone"></i>'.repeat(Math.max(0, game.maxHinges - now.hinges))}`;
     $('hinges').setAttribute('aria-label', `Can take ${now.hinges + now.braces} more`);
+    placeFlask();
   });
 }
 
 // ---- Beats from the rules ------------------------------------------------------------------
 const NOTES = [0, 2, 5, 7, 9, 12, 14, 17, 19, 21, 24]; // each link in a chain goes up a note
+function cheer(q) {
+  sound.play('cure', Math.min(q.streak, 12) / 2); sound.play('sale');
+  if (q.tier) $('banner').classList.remove('on'); // the streak goes up in the same bit of sky
+  if (FOLK[q.type].throws) sound.play('epic-boss');
+  if (q.type === 'intern' && !progress.fergus) banner('Fergus is himself again!', 2400);
+}
 let tips = {};
 function once(key, text) { if (tips[key]) return; tips[key] = true; banner(text, 3000); }
 function act(e) {
   const wasReady = now.charge >= 1;
   now = e.now;
+  // Several can be cured at once, and each has its own place in the streak.
+  if (!demo) e.cured?.forEach((q, k) => { legend.cure(); q.streak = now.combo - e.cured.length + k + 1; q.tier = impact.streak(q.streak); q.last = now.left === 0 && k === e.cured.length - 1; });
   wait = view.act(e);
   if (demo) return;
   switch (e.type) {
@@ -309,19 +347,18 @@ function act(e) {
     case 'whack': sound.play('slam'); break;
     case 'clear':
       sound.play('match-clear', NOTES[Math.min(e.chain - 1, NOTES.length - 1)]);
+      if (e.chain >= 3) sound.play('epic-combo', Math.min(12, (e.chain - 3) * 2));
       if (e.lines.length) sound.play('fizz');
       if (e.bursts.length) sound.play('splash');
       if (e.sugar) sound.play('sting-cured');
       if (e.given.length) sound.play('dose', 4);
       else if (index === 0 && e.chain === 1) once('bubble', 'Match the pill in their bubble to cure them');
-      for (const q of e.cured) {
-        sound.play('cure', Math.min(now.combo, 12) / 2); sound.play('sale');
-        if (q.type === 'intern' && !progress.fergus) banner('Fergus is himself again!', 2400);
-      }
+      e.cured.forEach(cheer);
       if (e.made.some((m) => m.power === 'fizz')) once('fizz', 'Shufflease! Swipe it any way you like.');
       if (e.made.some((m) => m.power === 'splash')) once('splash', 'Undeadine! Swipe it to set it off.');
       if (e.made.some((m) => m.power === 'sugar')) once('sugar', 'Placebolol! It goes with anything.');
       break;
+    case 'legend': e.cured.forEach(cheer); break;
     case 'roll': if (e.moves.length + e.fresh.length > 2) sound.play('match-roll', Math.random() * 3 - 1); break;
     case 'out': sound.play('match-bottle'); banner(e.bottles.length > 1 ? 'Strike!' : 'Down the hill it goes', 1400); break;
     case 'climb':
@@ -353,8 +390,10 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------------
 let last = performance.now();
-function tick(dt) {
-  if (wait > 0) wait -= dt;
+function tick(real) {
+  const dt = impact.time(real);
+  if (wait > 0) wait -= game.phase === 'open' ? dt : real;
+  if (dosing && ready()) { dosing = false; next = null; legend.use(); return; }
   if (next && ready()) go(next.a, next.way);
   if (wait <= 0 && beats.length) { act(beats.shift()); if (!beats.length && game.phase === 'open') suggest(); }
   else if (wait <= 0 && game.phase !== 'open') {
@@ -365,14 +404,15 @@ function tick(dt) {
     if (m) play(swipe(game, m.a, m.way));
     wait = 1.2;
   }
-  soundtrack(dt);
+  soundtrack(real);
   view.draw(dt, { armed, quiet: false });
   if (!demo) drawHud();
 }
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000);
   last = t;
-  if (!paused) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy) tick(dt);
   requestAnimationFrame(frame);
 }
 backdropGame();
@@ -382,4 +422,4 @@ requestAnimationFrame(frame);
 firstTime('match');
 
 // For the browser test and for poking at in the console.
-window.matchGame = { get beats() { return beats.length; }, get game() { return game; }, get ready() { return ready(); }, view, tick, go, whack, startShift, endScreen, moves: () => moves(game) };
+window.matchGame = { get beats() { return beats.length; }, get game() { return game; }, get ready() { return ready(); }, view, legend, tick, go, whack, startShift, endScreen, moves: () => moves(game) };

@@ -5,15 +5,15 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createNight, step, act, context, throwCoin, putCoin, takeBack, stopCounting, leaveNote, countForMe, canPay, listDone, marks, pay } from './sim.js';
+import { createNight, step, act, context, throwCoin, putCoin, takeBack, stopCounting, leaveNote, countForMe, canPay, listDone, marks, pay, legend as strike } from './sim.js';
 import { NIGHTS, MEET, LOOKS, STAFFROOM, COINS, LOUD, CHANGE, RULES, FOLK, money, lateNight } from './config.js';
 import { openProgress } from './progress.js';
 import { createView, drawCoin } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), pocket = $('pocket'), counter = $('counter');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
@@ -22,14 +22,21 @@ const progress = openProgress(storage);
 const world = await loadWorld();
 const mode = world.mode('stealth');
 const zombieLines = world.lines.zombie;
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: (t) => (t === 'intern' ? 'You validated my parking.' : world.curedLine(t)), groan: () => zombieLines[Math.floor(Math.random() * zombieLines.length)] });
+const view = createView(canvas, { look: heroStage(storage), curedLine: (t) => (t === 'intern' ? 'You validated my parking.' : world.curedLine(t)), groan: () => zombieLines[Math.floor(Math.random() * zombieLines.length)] });
 const called = (type) => ({ intern: 'Bao', camera: 'Security camera', ibis: 'Bin chicken' })[type] ?? world.zombieName(type);
 
 const CALM = 'stealth-calm', FRANTIC = 'stealth-frantic';
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['stealth-coin', 'stealth-pay', 'stealth-spotted', 'stealth-step-wet', 'stealth-alarm', 'squawk', 'dose', 'cure', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC];
+sound.names = ['stealth-coin', 'stealth-pay', 'stealth-spotted', 'stealth-step-wet', 'stealth-alarm', 'squawk', 'dose', 'cure', 'buy', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', CALM, FRANTIC, ...EPIC_SOUNDS];
 
 let game = null, index = 0, paused = false, live = false, tense = 0, over = 0;
+let row = 0; // people cured in a row, over any number of nights, until somebody grabs him
+const legend = createLegend({
+  id: 'stealth', worth: 1 / 8, line: 'I was never here.',
+  image: () => new URL(`../../../assets/stealth/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => playing() && !game.counting && game.folk.some((z) => z.type !== 'camera' && z.state !== 'cured'),
+  strike: () => strike(game),
+});
 const planFor = (i) => NIGHTS[i] ?? lateNight(i - NIGHTS.length);
 
 // ---- Screens ----------------------------------------------------------------
@@ -117,6 +124,7 @@ async function startNight(i) {
   starting = false; index = i; paused = false; over = 0; tense = 0; hints.clear();
   game = createNight(plan, { gear: progress.gear, perks: business.perks(), bao: progress.bao });
   hide();
+  legend.fresh();
   $('hud').hidden = pocket.hidden = false;
   live = true;
   for (const k of Object.keys(shown)) delete shown[k];
@@ -133,6 +141,7 @@ let settled = null;
 function settle() {
   if (!game || settled === game) return false;
   settled = game;
+  legend.save();
   const won = game.phase === 'won', total = pay(game);
   if (won && index < NIGHTS.length) progress.clear(planFor(index).id, marks(game));
   if (won && index >= NIGHTS.length) progress.late = index - NIGHTS.length + 1;
@@ -179,15 +188,16 @@ function pause() {
     <button class="go" id="resume">Carry on</button>
     ${howToButton('stealth')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this night again</button>
     <button class="go quiet" id="quit">Leave the plaza</button>
-  </div>`, { resume, sound: toggleSound, again: () => { settle(); paused = false; startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => { settle(); paused = false; startNight(index); }, quit: () => { settle(); paused = false; nightsScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Moving about -----------------------------------------------------------------
 let drag = null, armed = null;
-const keys = new Set(), playing = () => live && !paused && game?.phase === 'sneaking' && panel.matches(':empty');
+const keys = new Set(), playing = () => live && !paused && !legend.busy && game?.phase === 'sneaking' && panel.matches(':empty');
 function arm(d) {
   if (!playing() || !game.purse.includes(d) || game.hero.posing) return;
   if (armed === d) { disarm(); return; }
@@ -229,6 +239,7 @@ const keyOf = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
   const k = keyOf(e);
   if (k === 'Shift') keys.add(k);
+  if (legend.busy) return;
   if (k === 'Escape' && game?.counting && live) { stopCounting(game); return; }
   if (k === 'Escape' && armed) { disarm(); return; }
   if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
@@ -311,6 +322,8 @@ function hint(text, seconds = 5) { $('hint').textContent = text; $('hint').class
 function once(key, text) { if (index > 3 || hints.has(key)) return; hints.add(key); hint(text); }
 
 function react(e) {
+  if (e.type === 'cured') { legend.cure(); e.row = ++row; e.tier = impact.streak(row); }
+  if (e.type === 'grabbed' || e.type === 'braced') row = 0;
   view.hear(e);
   if (e.type === 'noise') { if (e.kind === 'coin') sound.play('stealth-coin', { 5: 7, 10: 5, 20: 2, 50: -4, 100: 0, 200: 3 }[game.coins.findLast((c) => c.thrown)?.d] ?? 0); if (e.kind === 'squeak') sound.play('stealth-step-wet', Math.random() * 4); if (e.kind === 'machine') sound.play('buy', -5); }
   if (e.type === 'alarm') sound.play('stealth-alarm');
@@ -322,7 +335,8 @@ function react(e) {
   if (e.type === 'over') { counter.classList.remove('shake'); void counter.offsetWidth; counter.classList.add('shake'); }
   if (e.type === 'bagged') { sound.play('stealth-pay'); if (e.last) banner('Now get out'); else if (index === 0) once('next', 'Paid. One more to go, and lighter pockets are quieter.'); }
   if (e.type === 'picked') sound.play('sale', 5);
-  if (e.type === 'cured') { sound.play('dose'); sound.play('cure', Math.min(12, game.cures * 2)); if (e.z.type === 'manager') sound.play('sting-cured'); }
+  if (e.type === 'cured') { sound.play('dose'); sound.play('cure', Math.min(12, game.cures * 2)); if (e.z.type === 'manager') { sound.play('sting-cured'); sound.play('epic-boss'); } }
+  if (e.type === 'lost') sound.play('dose', -7);
   if (e.type === 'halfway') { sound.play('dose'); sound.play('stealth-spotted', 4); banner(`${e.left} to go`); }
   if (e.type === 'spat') { sound.play('dose', -5); once('spat', 'Face to face, they spit it out. It buys you two seconds.'); }
   if (e.type === 'grabbed' || e.type === 'braced') { sound.play('raid'); disarm(); once('grab', 'He straightened his collar. Run while they are dizzy.'); }
@@ -345,15 +359,18 @@ addEventListener('resize', layout);
 
 let before = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - before) / 1000); before = now;
-  if (live && !paused && game) {
+  let dt = Math.min(0.05, (now - before) / 1000); before = now;
+  legend.update();
+  if (live && !paused && game && !legend.busy) {
+    const real = dt;
+    dt = impact.time(dt);
     step(game, dt, playing() ? heading() : { x: 0, y: 0 });
     for (const e of game.events.splice(0)) react(e);
-    tense = game.folk.some((z) => z.state === 'chase') ? 2.5 : Math.max(0, tense - dt);
+    tense = game.folk.some((z) => z.state === 'chase') ? 2.5 : Math.max(0, tense - real);
     hud();
-    if (over > 0 && (over -= dt) <= 0) { view.draw(dt); endScreen(game.phase === 'won'); }
+    if (over > 0 && (over -= real) <= 0) { view.draw(dt); endScreen(game.phase === 'won'); }
   }
-  if (live && view.ready) view.draw(paused ? 0 : dt);
+  if (live && view.ready && !legend.busy) view.draw(paused ? 0 : dt);
   sound.music(paused ? null : tense > 0 && live ? FRANTIC : CALM);
   requestAnimationFrame(frame);
 }
@@ -364,4 +381,4 @@ requestAnimationFrame(frame);
 firstTime('stealth');
 
 /** For tests and screenshots. */
-if (new URLSearchParams(location.search).has('debug')) window.exact = { get game() { return game; }, view, start: startNight, progress, business, FOLK };
+if (new URLSearchParams(location.search).has('debug')) window.exact = { get game() { return game; }, view, start: startNight, progress, business, FOLK, legend };

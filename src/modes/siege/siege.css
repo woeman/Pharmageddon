@@ -84,4 +84,4 @@ dd { margin: 0; font: 24px/1 var(--shout); color: var(--gold); text-align: right
   .roomy #panel.dim dl { grid-template-columns: 1fr auto 1fr auto; margin: 8px 0; }
   .roomy #panel.dim .go { min-height: 48px; margin-top: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { #slam:not(:disabled) { animation: none; } #banner { transition: none; } }
+.calm #slam:not(:disabled) { animation: none; } .calm #banner { transition: none; }

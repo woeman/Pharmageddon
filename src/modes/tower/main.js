@@ -6,25 +6,25 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, STREAKS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createHill, step, place, upgrade, upgrades, giveBack, refundFor, sendHero, slam, tapCone, tapBird, sendLot, lotPlan, readLot, zombies, priceOf, inReach } from './sim.js';
+import { createHill, step, place, upgrade, upgrades, giveBack, refundFor, sendHero, slam, legend as strike, tapCone, tapBird, sendLot, lotPlan, readLot, zombies, priceOf, inReach } from './sim.js';
 import { SHIFTS, STREETS, GEAR, MEET, NOOR, SHED, LOOKS, RULES, closure } from './config.js';
 import { openProgress } from './progress.js';
 import { createView, gearArt, framesOf } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street'), tools = $('tools'), tip = $('tip');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['tower-spray', 'tower-place', 'tower-tumble', 'tower-bin', 'tower-piano', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'tower-calm', 'tower-frantic', 'boss'];
+sound.names = ['tower-spray', 'tower-place', 'tower-tumble', 'tower-bin', 'tower-piano', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'tower-calm', 'tower-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('tower');
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
+const view = createView(canvas, { look: heroStage(storage), curedLine: world.curedLine });
 
 let game = null;
 let shift = null;     // which shift is on, or the road closure
@@ -35,6 +35,14 @@ let selected = null;  // the yard being looked at
 let ghost = null;     // gear being considered for it
 let choice = null;    // the upgrade being considered
 let wait = 0;         // a beat between the end of a shift and its results
+let counted = 0;      // how much of the run of cures has been cheered
+const legend = createLegend({
+  id: 'tower', worth: 1 / 235, line: 'The hill is steep. So is the dose.',
+  image: () => new URL(`../../../assets/tower/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => Boolean(game) && !demo && !paused && game.phase === 'hill' && game.lot > 0 && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
+  strike: () => strike(game),
+});
 
 /** Everything unlocked by the time a shift starts, plus whatever came since. */
 const gearFor = (i) => SHIFTS.filter((s, k) => s.gear && (k <= Math.max(0, i) || progress.shift(SHIFTS[k - 1].id) > 0)).map((s) => s.gear);
@@ -137,8 +145,9 @@ function introScreen(s) {
 
 function startShift(s) {
   shift = s;
-  demo = false; paused = false; wait = 0;
+  demo = false; paused = false; wait = 0; counted = 0;
   view.clear();
+  legend.fresh();
   game = createHill(s, { gear: s.endless ? undefined : gearFor(indexOf(s)), shed: progress.shed, noor: progress.noor, perks: business.perks() });
   hide();
   for (const key of Object.keys(shown)) delete shown[key];
@@ -155,6 +164,7 @@ function coach() {
 }
 
 function endScreen(won) {
+  legend.save();
   const clean = game.stilts === game.maxStilts, i = indexOf(shift);
   const first = won && !progress.shift(shift.id);
   if (won) progress.clear(shift.id, clean);
@@ -193,10 +203,11 @@ function pause() {
     <button class="go" id="resume">Back to work</button>
     ${howToButton('tower')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this shift again</button>
     <button class="go quiet" id="quit">Leave the hill</button>
   </div>`, {
-    resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); },
+    resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }, feel: feel.toggle,
     again: () => startShift(shift), quit: () => { paused = false; game = backdropGame(); shiftsScreen(); },
   });
 }
@@ -267,7 +278,7 @@ function pickUpgrade(fork) {
 }
 tools.addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b || paused || demo || !game) return;
+  if (!b || paused || legend.busy || demo || !game) return;
   sound.unlock();
   if (b.dataset.gear) pickGear(b.dataset.gear);
   else if (b.dataset.up !== undefined) pickUpgrade(b.dataset.up);
@@ -278,7 +289,7 @@ tools.addEventListener('click', (e) => {
 
 // ---- The street -----------------------------------------------------------------
 canvas.addEventListener('pointerdown', (e) => {
-  if (paused || demo || !game || e.button > 0 || !panel.matches(':empty')) return;
+  if (paused || legend.busy || demo || !game || e.button > 0 || !panel.matches(':empty')) return;
   e.preventDefault();
   sound.unlock();
   const bird = view.pickBird(game, e.clientX, e.clientY);
@@ -292,7 +303,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
-  if (e.repeat && !e.key.startsWith('Arrow')) return;
+  if (legend.busy || e.repeat && !e.key.startsWith('Arrow')) return;
   if (e.key === 'Escape' && selected !== null) { choose(null); return; }
   if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
   if (paused || demo || !game || !panel.matches(':empty')) return;
@@ -356,7 +367,14 @@ function drawHud() {
 const lastPlayed = {};
 /** Play a sound, but not on top of itself. */
 function play(name, gap, pitch = 0) { if (clock - (lastPlayed[name] ?? -9) < gap) return; lastPlayed[name] = clock; sound.play(name, pitch); }
+/** Cheer a run of cures. Several can land at once, so look for the biggest step passed. */
+function streak() {
+  const step = STREAKS.filter((n) => n > counted && n <= game.combo).at(-1);
+  counted = game.combo;
+  if (step) view.streak(step, impact.streak(step));
+}
 function handle(e) {
+  if (e.type === 'cure') e.last = !demo && game.lot >= game.lots && !game.queue.length && !zombies(game).length;
   view.react(e, game);
   if (demo) return;
   switch (e.type) {
@@ -370,7 +388,7 @@ function handle(e) {
     case 'throw': play('dose', 0.1); break;
     case 'clonk': play('clink', 0.25); break;
     case 'hatOff': sound.play('clink', 3); break;
-    case 'cure': play('cure', 0.05, Math.min(game.combo, 24) / 3); break;
+    case 'cure': legend.cure(); play('cure', 0.05, Math.min(game.combo, 24) / 3); if (ZOMBIES[e.z.type].boss) sound.play('epic-boss'); break;
     case 'sale': play('sale', 0.08); break;
     case 'tumble': play('tower-tumble', 0.25, Math.random() * 4 - 2); break;
     case 'bin': sound.play('tower-bin'); break;
@@ -378,7 +396,7 @@ function handle(e) {
     case 'crash': if (e.kind === 'bin') play('thud', 0.2); break;
     case 'slam': sound.play('slam'); break;
     case 'charge': play('groan-hungry', 1, -5); break;
-    case 'raid': sound.play('raid'); navigator.vibrate?.(60); break;
+    case 'raid': sound.play('raid'); break;
     case 'braced': sound.play('thud'); banner('The brace held'); break;
     case 'cone': play('thud', 0.2); if (progress.meet('cone')) say('<b>A cone!</b> <span>Your gear has stopped. Tap the cone to get rid of it.</span>', 5000); break;
     case 'coneGone': sound.play('pop', -10); break;
@@ -414,12 +432,14 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------------
 let clock = 0, last = performance.now();
-function tick(dt) {
-  clock += dt;
+function tick(real) {
+  const dt = impact.time(real);
+  clock += real;
   for (let i = 0; i < (fast && !demo ? 2 : 1); i++) step(game, dt);
   for (const e of game.events.splice(0)) handle(e);
-  if (wait > 0 && (wait -= dt) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); view.clear(); }
-  soundtrack(dt);
+  if (!demo) streak();
+  if (wait > 0 && (wait -= real) <= 0) { const won = game.phase === 'won'; endScreen(won); game = backdropGame(); view.clear(); }
+  soundtrack(real);
   // The inside of a bend, where a sprinkler reaches the most road.
   const suggest = !demo && shift?.id === 't1' && game.lot === 0 && !game.yards.some((y) => y.gear) ? 4 : null;
   view.draw(game, dt, { selected: demo ? null : selected, ghost, demo, suggest });
@@ -428,7 +448,8 @@ function tick(dt) {
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy) tick(dt);
   requestAnimationFrame(frame);
 }
 game = backdropGame();
@@ -438,4 +459,4 @@ requestAnimationFrame(frame);
 firstTime('tower');
 
 // For the browser test and for poking at in the console.
-window.towerGame = { get game() { return game; }, view, tick, startShift, SHIFTS, closure, choose };
+window.towerGame = { get game() { return game; }, view, tick, startShift, SHIFTS, closure, choose, legend };

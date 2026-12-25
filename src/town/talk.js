@@ -1,5 +1,7 @@
 // The talking box: one line at a time, with a face and sometimes a choice.
-export function createTalk(box, { faces, spots, onLetter = () => {}, calm = false }) {
+import { feel } from '../shared/epic.js';
+
+export function createTalk(box, { faces, spots, onLetter = () => {} }) {
   const face = box.querySelector('canvas'), who = box.querySelector('b'), text = box.querySelector('p'), choices = box.querySelector('.choices'), more = box.querySelector('i');
   // Every look lays its faces out the same way, some of them larger.
   const sheetWidth = () => Math.max(...Object.values(spots).map(([x, , w]) => x + w)) + 1;
@@ -16,7 +18,7 @@ export function createTalk(box, { faces, spots, onLetter = () => {}, calm = fals
     text.textContent = '';
     choices.replaceChildren();
     more.hidden = true;
-    shown = calm ? line.text.length : 0;
+    shown = feel.calm ? line.text.length : 0;
     clearInterval(timer);
     timer = setInterval(type, 22);
     type();

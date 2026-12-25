@@ -11,7 +11,7 @@ const SCREENS = ['upright', 'sideways', 'computer'];
 test('every game has a how-to-play card with controls for a phone and a computer', () => {
   assert.deepEqual(Object.keys(HOWTO).sort(), PAGES.map((p) => p.id).sort());
   for (const [id, how] of Object.entries(HOWTO)) {
-    assert.ok(how.goal && how.lose && how.tip, id);
+    assert.ok(how.goal && how.lose && how.tip && how.dose, id);
     assert.ok(existsSync(file(`assets/howto/${id}.webp`)), `${id} has a picture`);
     for (const [x, y, text] of how.spots) assert.ok(x > 0 && x < 100 && y > 0 && y < 100 && text, `${id}: ${text}`);
     for (const row of [...how.touch, ...how.mouse]) assert.ok(pictured(row[0]) && row[1], `${id}: ${row}`);

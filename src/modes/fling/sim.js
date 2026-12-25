@@ -409,3 +409,13 @@ function finish(s, won) {
   }
   s.events.push({ type: won ? 'won' : 'lost' });
 }
+
+/** Maximum Daily Dose: foam bursts over everyone still to cure, and gives each
+ *  of them half their course, or 40% of a boss's. So anyone fresh still needs
+ *  a fling, and anyone half done is cured. */
+export function legend(s) {
+  if (s.phase !== 'play') return false;
+  s.events.push({ type: 'legend' });
+  for (const f of patients(s)) give(s, f, f.z.maxDoses * (ZOMBIES[f.z.type].boss ? 0.4 : 0.5));
+  return true;
+}

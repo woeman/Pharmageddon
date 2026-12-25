@@ -5,30 +5,40 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
 import { SCENES, ENDLESS, DELI, LOOKS, RULES, SUBTITLES, stackBonus } from './config.js';
-import { createChase, step, steer, jump, slide, toss, decoy, target, progress as share } from './sim.js';
+import { createChase, step, steer, jump, slide, toss, decoy, legend as strike, target, progress as share } from './sim.js';
 import { openProgress } from './progress.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage), progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 const TRACK = ['chase-calm', 'chase-frantic'];
-sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'squawk', 'chase-honk', 'chase-peck', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK];
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'squawk', 'chase-honk', 'chase-peck', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK, ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('chase');
-const view = createView(canvas, { calm, look: heroStage(storage), curedLine: world.curedLine });
+const view = createView(canvas, { look: heroStage(storage), curedLine: world.curedLine });
 
 let game = null, index = 0, demo = false, paused = false, ending = 0, autopilot = null;
 const endless = () => index >= SCENES.length;
 const sceneFor = (i) => SCENES[i] ?? ENDLESS;
+const legend = createLegend({
+  id: 'chase', worth: 1 / 45, line: 'Take this with food.',
+  image: () => { // he is made of parts, so put him together first
+    const o = document.createElement('canvas'); o.width = 560; o.height = 1032;
+    view.portrait(o, ['lettuce', 'tomato', 'egg', 'cheese']);
+    return o.toDataURL('image/webp', 0.9);
+  },
+  live: () => Boolean(live()),
+  strike: () => strike(game),
+});
 
 // ---- Screens ----------------------------------------------------------------
 let shownAt = 0;
@@ -108,7 +118,8 @@ function introScreen(i) {
 }
 
 function begin(i) {
-  index = i; demo = false; paused = false; ending = 0; autopilot = null; hold = 0;
+  index = i; demo = false; paused = false; ending = 0; autopilot = null; hold = 0; streak = 0;
+  legend.fresh();
   game = createChase(sceneFor(i), { deli: progress.deli, perks: business.perks() });
   view.reset(game);
   $('banner').classList.remove('high');
@@ -127,6 +138,7 @@ function rehearsal() {
 }
 
 function endScreen() {
+  legend.save();
   const s = game, won = s.phase === 'won', scene = sceneFor(index), metres = Math.round(s.run), clean = s.pecked === 0;
   const last = index === SCENES.length - 1, first = won && last && !progress.scene(scene.id), further = endless() && metres > progress.best;
   if (won) progress.clear(scene.id, clean);
@@ -168,14 +180,15 @@ function pause() {
     <button class="go" id="resume">Keep running</button>
     ${howToButton('chase')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this scene again</button>
     <button class="go quiet" id="quit">Leave the set</button>
-  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else scenesScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else scenesScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Playing -------------------------------------------------------------------
-const live = () => game && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+const live = () => game && !legend.busy && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
 let warned = 0;
 function bite() {
   if (toss(game)) return;
@@ -191,7 +204,8 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
-  if (!f || !live()) return;
+  if (!f) return;
+  if (!live()) { f.x = f.ax = e.clientX; f.y = f.ay = e.clientY; return; }
   // A phone can bundle several moves into one event, so look at each.
   for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
     const dx = p.clientX - f.x; f.x = p.clientX; f.y = p.clientY;
@@ -205,6 +219,11 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 canvas.addEventListener('pointerup', (e) => { const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f && live() && !f.flicked && f.moved < 12 && e.timeStamp - f.from < 280) bite(); });
+// A finger put down during the hero's big scene steers as soon as it is over.
+addEventListener('pointerdown', (e) => {
+  if (legend.busy && e.button <= 0) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, at: e.timeStamp, from: 0, moved: 99, lead: ![...fingers.values()].some((f) => f.lead) });
+}, true);
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => fingers.delete(e.pointerId));
 canvas.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId));
 const throwDecoy = () => { sound.unlock(); if (live()) decoy(game); };
 $('slam').addEventListener('click', throwDecoy);
@@ -215,6 +234,7 @@ const WAY = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
 const held = new Set();
 addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (legend.busy) { if (WAY[k]) { held.add(k); hold = WAY[k]; } return; }
   if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
   if (!live() || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
   if (WAY[k]) { held.add(k); hold = WAY[k]; } else if (e.repeat) return;
@@ -258,16 +278,22 @@ function drawHud() {
 // ---- What the rules say happened ---------------------------------------------------------
 const NAMED = { pecked: 'pecked', bitten: 'bitten', wing: 'wing', stomp: 'stomped', gate: 'gate' };
 let taught = {};
-let lotAt = -99;
+let lotAt = -99, streak = 0;
 function once(key, text) { if (taught[key] || progress.scene('c3') > 1) return; taught[key] = true; banner(text, 1900); }
 function hear(e) {
-  view.react(e, game);
+  if (e.type === 'cure' && !demo) {
+    legend.cure();
+    e.streak = ++streak; e.tier = impact.streak(streak);
+    if (e.tier) $('banner').classList.remove('on');
+  }
+  if (e.type === 'hurt' || e.type === 'lost') streak = 0;
+  view.react(e, game, { hush: demo });
   if (demo) return;
   switch (e.type) {
     case 'jump': sound.play('dose', -5); break;
     case 'slide': sound.play('shoo', -8); break;
     case 'toss': sound.play('dose', 5); break;
-    case 'cure': sound.play('cure', Math.min(game.combo, 12) / 2); sound.play('sale'); if (game.combo && game.combo % 10 === 0) banner(`${game.combo} in a row`, 1000); break;
+    case 'cure': sound.play('cure', Math.min(streak, 12) / 2); sound.play('sale'); break;
     case 'filling': sound.play('pop', Math.min(e.layers, 12)); break;
     case 'lot': if (game.time < lotAt) lotAt = -99; if (game.time - lotAt > 14) { lotAt = game.time; banner('The lot!', 1300); sub('lot'); } sound.play('sting-cured'); break;
     case 'near': sound.play('sale', 5); break;
@@ -292,7 +318,7 @@ function hear(e) {
       if (e.move === 'wingHigh') once('high', 'Slide under it');
       if (e.move === 'stomp') once('stomp', 'Jump the ripple');
       break;
-    case 'won': sound.play('sting-wave-clear'); if (e.amount) banner(`Leftovers: $${e.amount}`, 1800); break;
+    case 'won': sound.play('sting-wave-clear'); if (game.scene.finale) sound.play('epic-boss'); if (e.amount) banner(`Leftovers: $${e.amount}`, 1800); break;
     case 'lost': sound.play('sting-game-over'); banner('She has the sandwich', 2200); break;
   }
 }
@@ -307,24 +333,26 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------
 let last = performance.now(), typical = 16;
-function tick(dt) {
+function tick(real) {
+  const dt = impact.time(real);
   if (autopilot && demo) autopilot(game, dt);
   if (hold && live()) steer(game, game.x + hold * 1.3);
   // Small steps, so nothing is missed on a slow phone
   for (let left = dt; left > 1e-6;) { const d = Math.min(left, 1 / 60); step(game, d); left -= d; }
   for (const e of game.events.splice(0)) hear(e);
-  if (game.phase !== 'run') { ending += dt; if (ending > (demo ? 0.5 : 1.9)) { if (demo) rehearsal(); else endScreen(); } }
-  soundtrack(dt);
+  if (game.phase !== 'run') { ending += real; if (ending > (demo ? 0.5 : 1.9)) { if (demo) rehearsal(); else endScreen(); } }
+  soundtrack(real);
   view.draw(game, dt, { menu: demo });
   if (!demo) drawHud();
 }
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000);
-  // If frames keep coming late, draw fewer pixels
+  // If frames keep coming late, draw fewer pixels. Not on a still picture, as it wipes the canvas
   if (t - last < 200) typical += (t - last - typical) * 0.02;
-  if (typical > 27) { view.lighten(); typical = 16; }
+  if (typical > 27 && !paused && !legend.busy) { view.lighten(); typical = 16; }
   last = t;
-  if (!paused && !window.chaseGame.held) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy && !window.chaseGame.held) tick(dt);
   requestAnimationFrame(frame);
 }
 
@@ -335,7 +363,7 @@ function frame(t) {
   $('print').style.backgroundImage = `url(${o.toDataURL()})`;
 }
 // For the browser test and for poking at in the console.
-window.chaseGame = { held: false, step: (dt) => { step(game, dt); for (const e of game.events.splice(0)) hear(e); }, get game() { return game; }, view, tick, begin, endScreen, show: (i) => introScreen(i) };
+window.chaseGame = { held: false, step: (dt) => { step(game, dt); for (const e of game.events.splice(0)) hear(e); }, get game() { return game; }, view, legend, tick, begin, endScreen, show: (i) => introScreen(i) };
 rehearsal();
 titleScreen();
 requestAnimationFrame(frame);

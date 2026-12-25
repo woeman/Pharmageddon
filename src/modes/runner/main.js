@@ -5,27 +5,33 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
 import { ROUTES, ENDLESS, DEPOT, LOOKS, LINES, GUS, RULES, fareBonus } from './config.js';
-import { createRun, step, change, jump, kneel, goExpress, nextStop, progress as share } from './sim.js';
+import { createRun, step, change, jump, kneel, goExpress, nextStop, legend as strike, progress as share } from './sim.js';
 import { openProgress } from './progress.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('street');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage), progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
 const TRACK = ['runner-calm', 'runner-frantic'];
-sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'shoo', 'runner-bell', 'runner-kneel', 'runner-horn', 'runner-glass', 'runner-crash', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK];
-const [world, view] = await Promise.all([loadWorld(), createView(canvas, $('over'), { calm, look: heroStage(storage) })]);
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'slam', 'pop', 'shoo', 'runner-bell', 'runner-kneel', 'runner-horn', 'runner-glass', 'runner-crash', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', ...TRACK, ...EPIC_SOUNDS];
+const [world, view] = await Promise.all([loadWorld(), createView(canvas, $('over'), { look: heroStage(storage) })]);
 const mode = world.mode('runner');
 
 let game = null, index = 0, demo = false, paused = false, ending = 0, autopilot = null;
+const legend = createLegend({
+  id: 'runner', worth: 1 / 170, line: 'Nobody waits any longer.',
+  image: () => new URL(`../../../assets/runner/face-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => live(),
+  strike: () => strike(game),
+});
 const endless = () => index >= ROUTES.length;
 const routeFor = (i) => ROUTES[i] ?? ENDLESS;
 
@@ -111,6 +117,7 @@ function begin(i) {
   index = i; demo = false; paused = false; ending = 0; autopilot = null; warned = 99;
   game = createRun(routeFor(i), { depot: progress.depot, gus: progress.gus, perks: business.perks() });
   view.reset(game);
+  legend.fresh();
   hide();
   $('hud').hidden = false;
   for (const key of Object.keys(shown)) delete shown[key];
@@ -127,6 +134,7 @@ function outForARun() {
 }
 
 function endScreen() {
+  legend.save();
   const s = game, won = s.phase === 'won', route = routeFor(index), perfect = won && !s.skipped && !s.lost;
   const last = index === ROUTES.length - 1, first = won && last && !progress.route(route.id), further = endless() && s.passed > progress.best;
   if (won) progress.clear(route.id, perfect);
@@ -172,19 +180,21 @@ function pause() {
     <button class="go" id="resume">Keep running</button>
     ${howToButton('runner')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="again">Start this route again</button>
     <button class="go quiet" id="quit">End the service</button>
-  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else routesScreen(); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else routesScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
 // ---- Playing ----------------------------------------------------------------------
-const live = () => game && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+const live = () => Boolean(game) && !paused && !demo && game.phase === 'run' && panel.matches(':empty');
+const playing = () => live() && !legend.busy;
 // Each stretch of a finger's path that is long enough counts, so one long wiggle
 // can change lanes twice without lifting.
 const fingers = new Map();
 canvas.addEventListener('pointerdown', (e) => {
-  if (!live() || e.button > 0) return;
+  if (!playing() || e.button > 0) return;
   e.preventDefault();
   sound.unlock();
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, at: e.timeStamp, way: '' });
@@ -193,6 +203,8 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
   if (!f || !live()) return;
+  // A finger held down through the hero's big scene carries on from wherever it is after
+  if (legend.busy) { f.x = e.clientX; f.y = e.clientY; f.at = e.timeStamp; f.way = ''; return; }
   for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
     const dx = p.clientX - f.x, dy = p.clientY - f.y, far = Math.max(Math.abs(dx), Math.abs(dy));
     if (p.timeStamp - f.at > 260 && far < 22) { f.x = p.clientX; f.y = p.clientY; f.at = p.timeStamp; f.way = ''; continue; }
@@ -207,7 +219,7 @@ for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, (
 function move(way) {
   if (way === 'left') change(game, -1); else if (way === 'right') change(game, 1); else if (way === 'up') jump(game); else kneel(game);
 }
-const express = () => { sound.unlock(); if (live()) goExpress(game); };
+const express = () => { sound.unlock(); if (playing()) goExpress(game); };
 // On the way down, because a tap straight after a swipe may never become a click
 for (const kind of ['pointerdown', 'click']) $('slam').addEventListener(kind, express);
 $('pause').addEventListener('click', pause);
@@ -215,8 +227,8 @@ $('pause').addEventListener('click', pause);
 const WAY = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
-  if (!live() || e.repeat || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
+  if (k === 'Escape' || k === 'p') { if (!e.repeat && !legend.busy) paused ? resume() : pause(); return; }
+  if (!playing() || e.repeat || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
   if (WAY[k]) move(WAY[k]); else if (k === ' ' || k === 'g') express(); else return;
   e.preventDefault(); sound.unlock();
 });
@@ -259,8 +271,11 @@ function drawHud() {
 
 // ---- What the rules say happened ---------------------------------------------------------
 const taught = {};
+let struck = 0; // how many the strike has cured so far, so they chime one after the other
 function once(key, text) { if (taught[key]) return false; taught[key] = true; banner(text, 1900); return true; }
 function hear(e) {
+  if (e.type === 'shaken' && !demo) legend.cure(); // he pays, so he counts
+  if (e.type === 'cure' && !demo) { legend.cure(); e.tier = impact.streak(e.aboard); }
   view.react(e, game);
   if (demo) return;
   switch (e.type) {
@@ -268,11 +283,12 @@ function hear(e) {
     case 'jump': sound.play('dose', -5); break;
     case 'kneel': sound.play('runner-kneel'); break;
     case 'bump': sound.play('runner-crash', 7); break;
-    case 'cure': sound.play('cure', Math.min(e.aboard, 16) / 2); if (e.aboard % 10 === 0) banner(`${e.aboard} aboard`, 1000); if (e.one.stop && Math.random() < 0.4) sub(`“${world.curedLine(e.one.type)}”`); break;
-    case 'heavy': sound.play('slam'); sub('heavy'); break;
+    case 'legend': struck = 1; break;
+    case 'cure': if (struck) { setTimeout(() => sound.play('cure', Math.min(e.aboard, 16) / 2), 60 * struck++); break; } sound.play('cure', Math.min(e.aboard, 16) / 2); if (e.one.stop && Math.random() < 0.4) sub(`“${world.curedLine(e.one.type)}”`); break;
+    case 'heavy': sound.play('epic-boss'); sub('heavy'); break;
     case 'gus': sub(`${GUS.name}, ${GUS.age}, thirty years behind the wheel, is aboard.`, 3200); sound.play('sting-cured'); break;
     case 'ready': sound.play('buy', 4); once('ready', 'Express is ready'); break;
-    case 'express': sound.play('runner-horn'); sound.play('slam'); banner('Express!'); sub('express'); break;
+    case 'express': sound.play('runner-horn'); sound.play('slam'); sub('express'); break;
     case 'expressEnds': sound.play('runner-crash', -4); break;
     case 'smash': sound.play('runner-crash', Math.random() * 6 - 3); break;
     case 'crash': sound.play('runner-crash'); sound.play('raid', 2); sub(e.how === 'forward' ? 'bowled' : 'crash'); break;
@@ -301,13 +317,15 @@ function soundtrack(dt) {
 
 // ---- Loop -----------------------------------------------------------------------------------
 let last = performance.now(), typical = 16;
-function tick(dt) {
+function tick(real) {
+  const dt = demo ? real : impact.time(real);
   if (autopilot && demo) { autopilot(game, dt); game.clock = 60; }
   // Small steps, so nothing is missed on a slow phone
   for (let left = dt; left > 1e-6;) { const d = Math.min(left, 1 / 60); step(game, d); left -= d; }
+  struck = 0;
   for (const e of game.events.splice(0)) hear(e);
-  if (game.phase !== 'run') { ending += dt; if (ending > (demo ? 0.5 : 2.4)) { if (demo) outForARun(); else endScreen(); } }
-  soundtrack(dt);
+  if (game.phase !== 'run') { ending += real; if (ending > (demo ? 0.5 : 2.4)) { if (demo) outForARun(); else endScreen(); } }
+  soundtrack(real);
   view.draw(game, dt, { menu: demo });
   if (!demo) drawHud();
 }
@@ -317,12 +335,13 @@ function frame(now) {
   if (now - last < 200) typical += (now - last - typical) * 0.02;
   if (typical > 27) { view.lighten(); typical = 16; }
   last = now;
-  if (!paused && !window.busGame.held) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy && !window.busGame.held) tick(dt);
   requestAnimationFrame(frame);
 }
 
 // For the browser test and for poking at in the console.
-window.busGame = { held: false, get game() { return game; }, set game(g) { game = g; }, view, tick, begin, endScreen, show: (i) => introScreen(i) };
+window.busGame = { held: false, get game() { return game; }, set game(g) { game = g; }, view, legend, tick, begin, endScreen, show: (i) => introScreen(i) };
 if (view) {
   outForARun();
   titleScreen();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createHill, step, place, upgrade, giveBack, refundFor, priceOf, specs, working, height, readLot, sendLot, sendHero, slam, tapCone, tapBird, zombies } from '../src/modes/tower/sim.js';
+import { createHill, step, place, upgrade, giveBack, refundFor, priceOf, specs, working, height, readLot, sendLot, sendHero, slam, legend, tapCone, tapBird, zombies } from '../src/modes/tower/sim.js';
 import { SHIFTS, STREETS, GEAR, FOLK, MEET, RULES, WIDE, TALL, closure } from '../src/modes/tower/config.js';
 import { streetFor } from '../src/modes/tower/street.js';
 import { framesOf } from '../src/modes/tower/view.js';
@@ -182,4 +182,18 @@ test('progress is kept, and a broken save starts afresh', () => {
   assert.ok(again.open(SHIFTS, 1) && again.noor);
   assert.equal(again.shed.boots, 1);
   assert.equal(openProgress({ getItem: () => '{oh no' }).shift('t1'), 0);
+});
+
+test('Maximum Daily Dose cures the whole road, hats and all, but only dents a boss', () => {
+  const s = hill('s2 t2 P1');
+  sendLot(s); run(s, 14);
+  const all = zombies(s), boss = all.find((z) => z.type === 'piano'), before = s.cures;
+  assert.ok(all.some((z) => z.hat > 0) && all.length > 3 && boss.doses === boss.maxDoses);
+  assert.ok(legend(s));
+  assert.deepEqual(zombies(s), [boss]);
+  assert.ok(Math.abs(boss.doses - boss.maxDoses * 0.6) < 1e-6);
+  assert.equal(s.cures, before + all.length - 1);
+  assert.equal(s.stilts, s.maxStilts);
+  s.phase = 'closed';
+  assert.equal(legend(s), false);
 });

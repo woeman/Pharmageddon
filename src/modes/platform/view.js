@@ -2,6 +2,7 @@
 // like once it is built. The rules are in sim.js; this only watches them.
 import { AIR, STEEL, TIMBER, PIER, COLUMN, PROPOSED, DIMENSION, bubble, bubbleAt, isPost } from './sim.js';
 import { FOLK, RULES } from './config.js';
+import { feel, impact } from '../../shared/epic.js';
 import { createHero } from './hero.js';
 import { drawFolk, drawBird, drawBoss } from './folk.js';
 
@@ -17,11 +18,11 @@ const INKS = {
     fill: '#8fa3b5', deep: '#5d7189', line: '#27304a', top: '#f4f8ff', soft: '#6f849b', stone: '#d8b993', plank: '#c98e4d', plankLine: '#5b3515', note: '#8a4f4a',
   },
 };
-const TEAL = '#16e0cc', GOLD = '#ffc83c', CHUNK = 8;
+const TEAL = '#16e0cc', GOLD = '#ffc83c', RED = '#ff5a4a', CHUNK = 8, MOST = 200;
 
-export function createView(canvas, { calm = false, look = 1, line = () => '', groan = () => '', label = (s) => s } = {}) {
+export function createView(canvas, { look = 1, line = () => '', groan = () => '', label = (s) => s } = {}) {
   const ctx = canvas.getContext('2d'), hero = createHero(look);
-  let W = 0, H = 0, dpr = 1, T = 40, game = null, time = 0, shake = 0, reveal = -1, revealAt = [0, 0], far = {}, chunks = new Map(), stamped = 0, ended = 0;
+  let W = 0, H = 0, dpr = 1, T = 40, game = null, time = 0, hurt = 0, flash = 0, stamp = null, real = null, reveal = -1, revealAt = [0, 0], far = {}, chunks = new Map(), stamped = 0, ended = 0;
   const cam = { x: 0, y: 0, ready: false }, insets = { top: 60, bottom: 0 };
   let fx = [], prev = { x: 0, y: 0 }, now = { x: 0, y: 0 };
 
@@ -33,7 +34,7 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
   }
 
   function reset(s) {
-    game = s; chunks.clear(); fx = []; reveal = -1; stamped = 0; ended = 0; shake = 0; cam.ready = false;
+    game = s; chunks.clear(); fx = []; reveal = -1; stamped = 0; ended = 0; hurt = flash = 0; stamp = real = null; cam.ready = false;
     hero.reset(); prev = now = { x: s.hero.x, y: s.hero.y };
   }
 
@@ -193,11 +194,14 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
   }
 
   // ---- One frame ------------------------------------------------------------------------------
-  function scene(c, kind, s) {
-    const p = INKS[kind], built = kind === 'built';
+  function scene(c, kind, s) { ground(c, kind, s); cast(c, kind, s); }
+  function ground(c, kind, s) {
     backdrop(c, kind);
-    c.save(); world(c); notes(c, s, p); c.restore();
+    c.save(); world(c); notes(c, s, INKS[kind]); c.restore();
     platforms(c, kind);
+  }
+  function cast(c, kind, s) {
+    const p = INKS[kind], built = kind === 'built';
     c.save(); world(c); c.lineCap = 'round';
     ringing(c, s);
     if (!built) for (const f of fx) if (f.type === 'ink') drawInk(c, f, s);
@@ -233,10 +237,13 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
   function ringing(c, s) {
     for (const w of s.waves) for (const cell of w.cells) {
       const k = w.at - cell.d; if (k < 0 || k > 5) continue;
-      const a = (1 - k / 5) * (1 - cell.d / (w.max + 6)), post_ = tile(cell.x, cell.y) === COLUMN, j = Math.sin(time * 70 + cell.d) * 0.05 * a;
+      const a = (1 - k / 5) * (1 - cell.d / (w.max + 6)), post_ = tile(cell.x, cell.y) === COLUMN, soft = feel.calm;
+      // The steel jumps as the ring goes under it, then trembles
+      const j = soft ? 0 : Math.sin(time * 70 + cell.d) * 0.06 * a - (k < 1.4 && !post_ ? (1 - k / 1.4) * (w.all ? 0.34 : 0.24) : 0);
       c.globalAlpha = a; c.fillStyle = TEAL;
       if (post_) c.fillRect(cell.x + 0.2 + j, cell.y, 0.6, 1); else { c.fillRect(cell.x, cell.y - 0.02 + j, 1, 0.56); c.fillStyle = '#e6fffb'; c.fillRect(cell.x, cell.y - 0.06 + j, 1, 0.13); }
-      if (k < 1.2 && !post_) { c.fillStyle = '#bffff6'; for (let i = 0; i < 3; i++) { const h = 0.35 + rand(cell.x * 3 + i) * 0.5; c.fillRect(cell.x + 0.15 + i * 0.32, cell.y - h, 0.05, h * 0.7); } }
+      // How loud it is, plotted along the top
+      if (k < 2.6 && !post_) { c.fillStyle = '#bffff6'; const loud = (soft ? 0.5 : w.all ? 1.7 : 1.25) * (1 - k / 2.6) * (1 - cell.d / (w.max + 5)); for (let i = 0; i < 4; i++) { const h = loud * (0.45 + rand(cell.x * 4 + i) * 0.55); c.fillRect(cell.x + 0.08 + i * 0.25, cell.y - 0.1 - h + j, 0.07, h); } }
       c.globalAlpha = 1;
     }
   }
@@ -270,7 +277,7 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
   function pickups(c, s) {
     s.scripts.forEach((q, i) => {
       if (q.got || !onScreen(q.x, q.y)) return;
-      const f = calm ? 0 : Math.sin(time * 2.6 + i * 2) * 0.09;
+      const f = feel.calm ? 0 : Math.sin(time * 2.6 + i * 2) * 0.09;
       c.save(); c.translate(q.x, q.y + f); c.rotate(-0.12 + f); { const g = c.createRadialGradient(0, 0, 0.2, 0, 0, 0.85); g.addColorStop(0, '#fff3b0dd'); g.addColorStop(1, '#ffc83c00'); c.fillStyle = g; c.fillRect(-0.9, -0.9, 1.8, 1.8); }
       c.fillStyle = '#fffdf4'; c.fillRect(-0.28, -0.37, 0.56, 0.74); c.lineWidth = 0.045; c.strokeStyle = '#0a1033'; c.strokeRect(-0.28, -0.37, 0.56, 0.74);
       text(c, 'Rx', -0.07, -0.18, 0.28, '#0a9c8f', SHOUT); rule(c, 0.03, '#7f8bb5', -0.18, 0.03, 0.18, 0.03, -0.18, 0.13, 0.14, 0.13, -0.18, 0.23, 0.06, 0.23); c.restore();
@@ -299,13 +306,13 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
     if (z.state === 'winding') text(c, '!', z.x, z.y - 1.9 + Math.sin(time * 40) * 0.05, 0.9, GOLD, SHOUT);
   }
   function eraser(c, r) {
-    const j = calm ? 0 : Math.sin(time * 38) * 0.07;
+    const j = feel.calm ? 0 : Math.sin(time * 38) * 0.07;
     c.save(); c.translate(r.x + j, r.y - 0.2); c.rotate(-0.12 + j * 0.3);
     c.lineWidth = 0.06; c.strokeStyle = '#0a1033'; c.lineJoin = 'round';
     c.fillStyle = '#ff9fb8'; c.beginPath(); c.roundRect(-1, -0.45, 2, 0.95, 0.2); c.fill(); c.stroke();
     c.fillStyle = '#f4f8ff'; c.beginPath(); c.rect(-0.95, -1.1, 1.9, 0.95); c.fill(); c.stroke(); c.fillStyle = '#0c2f96'; c.fillRect(-0.95, -0.78, 1.9, 0.3); text(c, 'SORRY', 0, -0.62, 0.3, '#ffffff', SHOUT);
     c.restore();
-    if (!calm && Math.random() < 0.5) fx.push({ type: 'crumb', x: r.x + (Math.random() - 0.5) * 1.8, y: r.y + 0.3, vx: (Math.random() - 0.5) * 3, vy: -1, t: 0, life: 0.8 });
+    if (!feel.calm && fx.length < MOST && Math.random() < 0.5) fx.push({ type: 'crumb', x: r.x + (Math.random() - 0.5) * 1.8, y: r.y + 0.3, vx: (Math.random() - 0.5) * 3, vy: -1, t: 0, life: 0.8 });
   }
   function heroOn(c, s) {
     const h = s.hero, k = view.blend, x = prev.x + (now.x - prev.x) * k, y = prev.y + (now.y - prev.y) * k;
@@ -318,15 +325,92 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
   function effects(c, s, p) {
     for (const f of fx) {
       const k = f.t / f.life;
-      if (f.type === 'word') { const q = Math.min(1, f.t * 9), e = q < 1 ? 1.7 - q * 0.7 : 1; c.save(); c.translate(f.x, f.y - k * 0.7); c.rotate(f.turn); c.scale(e, e); c.globalAlpha = Math.min(1, (1 - k) * 3); c.lineJoin = 'round'; c.scale(f.size / 20, f.size / 20); c.font = `20px ${SHOUT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = '#0a1033'; c.strokeText(f.text, 0, 0); c.fillStyle = f.colour; c.fillText(f.text, 0, 0); c.restore(); c.globalAlpha = 1; }
+      if (f.type === 'word') { const q = Math.min(1, f.t * 9), e = q < 1 ? 1.7 - q * 0.7 : 1; c.save(); c.translate(f.x, f.y - k * (f.rise ?? 0.7)); c.rotate(f.turn); c.scale(e, e); c.globalAlpha = Math.min(1, (1 - k) * 3); c.lineJoin = 'round'; c.scale(f.size / 20, f.size / 20); c.font = `20px ${SHOUT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = '#0a1033'; c.strokeText(f.text, 0, 0); c.fillStyle = f.colour; c.fillText(f.text, 0, 0); c.restore(); c.globalAlpha = 1; }
       if (f.type === 'say') { c.save(); const size = 0.32, lines = f.lines, w = f.wide * size * 0.53 + 0.5, h = lines.length * size * 1.15 + 0.34, x = Math.max(cam.x + w / 2 + 0.15, Math.min(cam.x + W / T - w / 2 - 0.15, f.x)), y = f.y; c.globalAlpha = Math.min(1, (1 - k) * 4, f.t * 8); c.fillStyle = '#ffffff'; c.strokeStyle = '#0a1033'; c.lineWidth = 0.05; c.beginPath(); c.roundRect(x - w / 2, y - h, w, h, 0.18); c.fill(); c.stroke(); c.beginPath(); c.moveTo(f.x - 0.12, y - 0.03); c.lineTo(f.x, y + 0.24); c.lineTo(f.x + 0.12, y - 0.03); c.fill(); lines.forEach((t, i) => text(c, t, x, y - h + 0.34 + i * size * 1.15, size, '#0a1033')); c.restore(); }
+      if (f.type === 'compass') compass(c, f, k);
+      if (f.type === 'cloud') cloud(c, f, k);
+      if (f.type === 'stamp') { const q = feel.calm ? 1 : 1 + Math.max(0, 1 - f.t / 0.13) * 1.3; c.save(); c.globalAlpha = Math.min(1, f.t * 10, (1 - k) * 4); c.translate(f.x, f.y); c.scale(f.size * q, f.size * q); rubberStamp(c, f.text, f.colour, 1 - k); c.restore(); }
+      if (f.type === 'wrong') wrong(c, f, k);
+      if (f.type === 'axes') { c.globalAlpha = (1 - k) * 0.9; c.setLineDash([0.9, 0.18, 0.18, 0.18]); rule(c, 0.05, '#ffffff', f.x - 30, f.y, f.x + 30, f.y, f.x, f.y - 30, f.x, f.y + 30); c.setLineDash([]); c.globalAlpha = 1; }
       if (f.type === 'burst') { c.globalAlpha = 1 - k; c.lineWidth = 0.12 * (1 - k) + 0.02; c.strokeStyle = f.colour; c.beginPath(); c.ellipse(f.x, f.y, f.size * (0.3 + k), f.size * (0.3 + k) * (f.flat ?? 1), 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
       if (f.type === 'crumb' || f.type === 'bit') { c.globalAlpha = 1 - k; c.fillStyle = f.colour ?? '#ff9fb8'; c.save(); c.translate(f.x, f.y); c.rotate(f.t * 9 + f.vx); const q = f.size ?? 0.1; c.fillRect(-q, -q * 0.4, q * 2, q * 0.8); c.restore(); c.globalAlpha = 1; }
       if (f.type === 'puff') { c.globalAlpha = 0.5 * (1 - k); c.fillStyle = '#eaf4ff'; c.beginPath(); c.arc(f.x + f.vx * f.t, f.y - f.t * 0.3, f.size * (0.5 + k), 0, 7); c.fill(); c.globalAlpha = 1; }
     }
   }
-  const word = (text_, x, y, colour, size = 0.8, life = 0.9) => fx.push({ type: 'word', text: text_, x, y, colour, size, life, t: 0, turn: calm ? 0 : (Math.random() - 0.5) * 0.24 });
-  const bits = (n, x, y, colour, speed = 6, size = 0.09) => { for (let i = 0; i < (calm ? n / 3 : n); i++) { const a = Math.random() * 6.28, v = speed * (0.4 + Math.random() * 0.6); fx.push({ type: 'bit', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, colour, size: size * (0.6 + Math.random() * 0.8), t: 0, life: 0.5 + Math.random() * 0.4 }); } };
+  // ---- The draughtsman's own marks: what a hit looks like on a drawing --------------------
+  /** A circle set out with a compass, with its radius written on. */
+  function compass(c, f, k) {
+    const soft = feel.calm, r = f.size * (soft ? 1 : 1 - (1 - Math.min(1, k * 1.7)) ** 3), a = f.turn, x = Math.cos(a), y = Math.sin(a);
+    c.globalAlpha = Math.min(1, (1 - k) * 1.8) * (soft ? 0.5 : 1);
+    c.lineWidth = f.wide ?? 0.07; c.strokeStyle = f.colour; c.beginPath(); c.arc(f.x, f.y, r, 0, 7); c.stroke();
+    c.lineWidth = 0.03; c.strokeStyle = '#ffffff'; c.beginPath();
+    for (let i = 0; i < 48; i++) { const q = (i / 48) * Math.PI * 2, u = Math.cos(q), v = Math.sin(q), l = i % 4 ? 0.14 : 0.32; c.moveTo(f.x + u * (r - l), f.y + v * (r - l)); c.lineTo(f.x + u * r, f.y + v * r); }
+    for (const [u, v] of [[1, 0], [0, 1]]) { c.moveTo(f.x - u * 0.4, f.y - v * 0.4); c.lineTo(f.x + u * 0.4, f.y + v * 0.4); }
+    c.moveTo(f.x, f.y); c.lineTo(f.x + x * r, f.y + y * r); c.stroke();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(f.x + x * r, f.y + y * r); c.lineTo(f.x + x * (r - 0.4) - y * 0.12, f.y + y * (r - 0.4) + x * 0.12); c.lineTo(f.x + x * (r - 0.4) + y * 0.12, f.y + y * (r - 0.4) - x * 0.12); c.fill();
+    if (f.label && r > 1.6) { c.save(); c.translate(f.x + x * r * 0.62, f.y + y * r * 0.62); c.rotate(Math.cos(a) < 0 ? a + Math.PI : a); text(c, f.label, 0, -0.24, 0.36, '#ffffff'); c.restore(); }
+    c.globalAlpha = 1;
+  }
+  /** A revision cloud, the wobbly outline that says something here has changed for the better. */
+  function cloud(c, f, k) {
+    const soft = feel.calm, n = 9, r = f.size * (soft ? 0.8 : 0.45 + 0.55 * (1 - (1 - k) ** 3)), bump = r * 0.36;
+    c.globalAlpha = Math.min(1, (1 - k) * 2) * (soft ? 0.6 : 1); c.beginPath();
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + f.turn, x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r; c.arc(x, y, bump, a - 1.35, a + 1.35); }
+    c.closePath(); c.lineJoin = 'round'; c.lineWidth = 0.17; c.strokeStyle = '#0a1a5e'; c.stroke(); c.lineWidth = 0.09; c.strokeStyle = f.colour; c.stroke();
+    const q = f.size * 0.2, y = f.y - f.size * (0.5 + k * 0.9);
+    c.fillStyle = f.colour; c.fillRect(f.x - q * 0.36, y - q, q * 0.72, q * 2); c.fillRect(f.x - q, y - q * 0.36, q * 2, q * 0.72);
+    c.globalAlpha = 1;
+  }
+  /** Words in a box, thumped on at an angle. One unit is the height of the letters. */
+  function rubberStamp(c, words, colour) {
+    c.font = `20px ${SHOUT}`; const w = c.measureText(words).width / 20 + 0.9;
+    c.rotate(-0.09); c.lineJoin = 'miter';
+    c.fillStyle = '#0a1a5ee0'; c.fillRect(-w / 2, -0.82, w, 1.64);
+    c.strokeStyle = colour; c.lineWidth = 0.13; c.strokeRect(-w / 2, -0.82, w, 1.64); c.lineWidth = 0.05; c.strokeRect(-w / 2 + 0.16, -0.66, w - 0.32, 1.32);
+    text(c, words, 0, 0.06, 1, colour, SHOUT);
+  }
+  /** Red pencil: crossed out, and gone over twice. */
+  function wrong(c, f, k) {
+    const q = feel.calm ? 1 : Math.min(1, f.t * 9), s = f.size;
+    c.globalAlpha = Math.min(1, (1 - k) * 2.5); c.lineCap = 'round';
+    for (const [w, colour] of [[0.3, '#0a1033'], [0.17, RED]]) {
+      c.lineWidth = w; c.strokeStyle = colour; c.beginPath();
+      c.moveTo(f.x - s, f.y - s * 0.9); c.lineTo(f.x - s + 2 * s * q, f.y - s * 0.9 + 1.8 * s * q); c.moveTo(f.x + s * 0.95, f.y - s); c.lineTo(f.x + s * 0.95 - 1.9 * s * q, f.y - s + 1.9 * s * q);
+      c.stroke();
+    }
+    c.lineWidth = 0.06; c.beginPath(); for (let i = 0; i <= 26 * q; i++) { const a = i * 0.5, r = s * (1.35 + 0.1 * Math.sin(i * 2.3)); c[i ? 'lineTo' : 'moveTo'](f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * 0.92); } c.stroke();
+    c.globalAlpha = 1;
+  }
+  /** Marks on the glass and not on the drawing: a stamp for a milestone, and red pencil round the edges. */
+  function overlay(c, dt) {
+    if (hurt > 0) {
+      hurt = Math.max(0, hurt - dt * 1.8);
+      c.globalAlpha = Math.min(1, hurt * 1.4); c.strokeStyle = RED; c.lineWidth = 3; c.beginPath();
+      const deep = Math.min(W, H) * 0.1;
+      for (let x = -deep; x < W + deep; x += 13) { const l = deep * (0.6 + rand(x) * 0.5); c.moveTo(x, 0); c.lineTo(x + l * 0.7, l); c.moveTo(x, H); c.lineTo(x + l * 0.7, H - l); }
+      for (let y = 0; y < H; y += 13) { const l = deep * (0.5 + rand(y + 7) * 0.5); c.moveTo(0, y); c.lineTo(l, y + l * 0.7); c.moveTo(W, y); c.lineTo(W - l, y + l * 0.7); }
+      c.stroke(); c.globalAlpha = 1;
+    }
+    if (flash > 0) { flash = Math.max(0, flash - dt * 2.6); c.fillStyle = `rgba(214,255,250,${flash * 0.7})`; c.fillRect(0, 0, W, H); }
+    if (stamp) {
+      stamp.t += dt;
+      const k = stamp.t / stamp.life, big = Math.min(W * 0.075, H * 0.075, 46) * stamp.size, q = feel.calm ? 1 : 1 + Math.max(0, 1 - stamp.t / 0.13) * 1.4;
+      if (k >= 1) { stamp = null; return; }
+      c.save(); c.globalAlpha = Math.min(1, stamp.t * 10, (1 - k) * 5); c.translate(W / 2, Math.max(insets.top + big * 1.6, H * (H > W ? 0.235 : 0.27))); c.scale(big * q, big * q); rubberStamp(c, stamp.text, stamp.colour); c.restore();
+    }
+  }
+  const announce = (text_, colour = TEAL, size = 1, life = 1.2) => { if (stamp && stamp.size > size && stamp.t < 0.4) return; stamp = { text: text_, colour, size, life, t: 0 }; };
+  const at = (x, y) => ({ x: (x - cam.x) * T, y: (y - cam.y) * T });
+  const add = (type, x, y, more) => { if (fx.length < MOST) fx.push({ type, x, y, t: 0, life: 0.5, turn: 0, ...more }); };
+  function ouch(x, y, weight) {
+    impact.hit(weight, { at: at(x, y) }); hurt = impact.flash(1);
+    add('wrong', x, y, { size: 1.1, life: 0.8 });
+    fx.push({ type: 'word', text: 'CLIP LOST', x, y: y - 1.5, colour: RED, size: 0.8, life: 1.1, t: 0, turn: 0.1, rise: -1.8 });
+    bits(14, x, y, RED, 7, 0.12);
+  }
+
+  const word = (text_, x, y, colour, size = 0.8, life = 0.9) => fx.push({ type: 'word', text: text_, x, y, colour, size, life, t: 0, turn: feel.calm ? 0 : (Math.random() - 0.5) * 0.24 });
+  const bits = (n, x, y, colour, speed = 6, size = 0.09) => { n = Math.min(feel.calm ? n / 3 : n, MOST - fx.length); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = speed * (0.4 + Math.random() * 0.6); fx.push({ type: 'bit', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, colour, size: size * (0.6 + Math.random() * 0.8), t: 0, life: 0.5 + Math.random() * 0.4 }); } };
   function say(x, y, words) {
     if (!words) return;
     const lines = ['']; for (const w of words.split(' ')) { if ((lines.at(-1) + w).length > 21) lines.push(w); else lines[lines.length - 1] = `${lines.at(-1)} ${w}`.trim(); }
@@ -337,30 +421,67 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
   /** Turn something the rules said into something to look at. */
   function hear(e) {
     const s = game;
-    if (e.type === 'ring') { if (!calm) shake = Math.max(shake, 0.3); word(['BONNNG', 'KLANG', 'DONNNG'][s.rings % 3], e.x + (e.x > s.hero.x ? 0.6 : -0.6), e.y - 2.2, TEAL, 0.95, 0.8); fx.push({ type: 'burst', x: e.x, y: e.y, size: 1.6, flat: 0.35, colour: '#e6fffb', t: 0, life: 0.35 }); bits(10, e.x, e.y, '#fff3b0', 7); }
-    if (e.type === 'slam' && !e.steel) { if (!calm) shake = Math.max(shake, 0.18); word('TOK', e.x, e.y - 2, '#ffe9bd', 0.7, 0.6); }
-    if (e.type === 'snap') { bits(18, e.x + e.w / 2, e.y, '#ffe9bd', 7, 0.16); word('CRACK', e.x + e.w / 2, e.y - 1, '#ffe9bd', 0.9); dirty(e.x, e.y, e.x + e.w, e.y); }
+    if (e.type === 'ring') {
+      impact.hit(0.45, { at: at(e.x, e.y) });
+      add('compass', e.x, e.y, { size: Math.min(4.2, 1.6 + e.reach * 0.3), life: 0.7, turn: e.x > s.hero.x ? -2.5 : -0.62, colour: TEAL, label: `R ${e.reach * 1000}` });
+      word(['BONNNG', 'KLANG', 'DONNNG'][s.rings % 3], e.x, e.y + 1.35, TEAL, 1, 0.55); fx.at(-1).rise = -0.4; // under the steel, clear of whoever it cures
+      fx.push({ type: 'burst', x: e.x, y: e.y, size: 2.3, flat: 0.3, colour: '#e6fffb', t: 0, life: 0.35 }); bits(18, e.x, e.y, '#fff3b0', 10);
+    }
+    if (e.type === 'slam' && !e.steel) { impact.hit(0.25, { at: at(e.x, e.y) }); word('TOK', e.x, e.y - 2, '#ffe9bd', 0.7, 0.6); }
+    if (e.type === 'snap') { impact.hit(0.35, { at: at(e.x + e.w / 2, e.y), still: false }); bits(26, e.x + e.w / 2, e.y, '#ffe9bd', 7, 0.16); word('CRACK', e.x + e.w / 2, e.y - 1, '#ffe9bd', 0.9); dirty(e.x, e.y, e.x + e.w, e.y); }
     if (e.type === 'land') for (const d of [-1, 1]) fx.push({ type: 'puff', x: e.x + d * 0.2, y: e.y - 0.05, vx: d * 1.6, size: 0.16, t: 0, life: 0.35 });
     if (e.type === 'rebound') { fx.push({ type: 'burst', x: s.hero.x, y: s.hero.y, size: 1.1, flat: 0.3, colour: TEAL, t: 0, life: 0.4 }); }
     if (e.type === 'bounce' || e.type === 'pop') { bits(12, e.x, e.y, '#d6fffa', 5, 0.06); fx.push({ type: 'burst', x: e.x, y: e.y, size: 1, colour: '#d6fffa', t: 0, life: 0.3 }); word('POP', e.x, e.y - 0.4, '#eaf4ff', 0.6, 0.5); }
     if (e.type === 'woke') say(e.x, e.y - 1.7, groan());
-    if (e.type === 'cured') { bits(16, e.x, e.y - 0.7, TEAL, 6); if (e.pay) word(`$${e.pay}${e.count > 1 ? ` ×${e.count}` : ''}`, e.x, e.y - 2, GOLD, 0.6 + Math.min(4, e.count) * 0.08, 1.1); if (e.count < 3 || e.z === 'draughtsman' || e.z === 'priya') say(e.x, e.y - (e.z === 'draughtsman' ? 3.9 : 2.5), line(e.z)); }
+    if (e.type === 'cured') {
+      const boss = e.z === 'draughtsman', many = Math.min(6, e.count);
+      add('cloud', e.x, e.y - (boss ? 1.6 : 0.75), { size: boss ? 4 : 1.15 + many * 0.17, life: boss ? 1.1 : 0.55 + many * 0.04, turn: e.x, colour: many > 2 && !boss ? GOLD : TEAL });
+      if (!boss) impact.hit(e.tier || many > 2 ? 0.55 : 0.18 + many * 0.05, { at: at(e.x, e.y - 1), still: !e.struck });
+      if (e.tier) announce(`${e.row} IN A ROW`, e.tier > 1 ? GOLD : TEAL, 1.2 + e.tier * 0.08);
+      else if (many > 2) announce(`${e.count} ON ONE RING`, TEAL, 0.9 + many * 0.05);
+    }
+    if (e.type === 'cured') { bits(8 + Math.min(6, e.count) * 3, e.x, e.y - 0.7, TEAL, 6 + Math.min(6, e.count)); if (e.pay) word(`$${e.pay}${e.count > 1 ? ` ×${e.count}` : ''}`, e.x, e.y - 2, GOLD, 0.6 + Math.min(4, e.count) * 0.08, 1.1); if (e.count < 3 || e.z === 'draughtsman' || e.z === 'priya') say(e.x, e.y - (e.z === 'draughtsman' ? 3.9 : 2.5), line(e.z)); }
     if (e.type === 'dosed') { const z = s.folk.find((o) => o.id === e.id); word(z.type === 'tradie' ? 'HAT OFF' : 'ONE MORE', e.x, e.y - 2.1, '#eaf4ff', 0.6); }
-    if (e.type === 'approved') { const cells = []; s.inked.forEach((v, i) => { if (v > 0.65) cells.push([i % s.w, Math.floor(i / s.w), s.tiles[i] === COLUMN]); }); fx.push({ type: 'ink', cells, t: 0, life: 0.7 }); word('APPROVED', e.x, e.y - 0.4, TEAL, 0.8, 1.4); chunks.clear(); }
+    if (e.type === 'approved') { const cells = []; s.inked.forEach((v, i) => { if (v > 0.65) cells.push([i % s.w, Math.floor(i / s.w), s.tiles[i] === COLUMN]); }); fx.push({ type: 'ink', cells, t: 0, life: 0.7 }); add('stamp', e.x, e.y + 0.2, { text: 'APPROVED', size: 0.72, life: 1.5, colour: TEAL }); chunks.clear();
+      impact.hit(0.7, { at: at(e.x, e.y) }); for (const [x, y] of cells) if (onScreen(x, y)) bits(4, x + 0.5, y + 0.2, '#d6fffa', 5); add('axes', e.x, e.y + 0.2, { life: 0.6 }); }
     if (e.type === 'script') { bits(10, e.x, e.y, GOLD, 5); word(`$${RULES.script}`, e.x, e.y - 0.7, GOLD, 0.6); }
     if (e.type === 'flask') { bits(8, e.x, e.y - 0.5, '#ff7a5c', 4); word('SMOKO', e.x, e.y - 1.2, '#ffffff', 0.7); }
-    if (e.type === 'grabbed') { if (!calm) shake = 0.35; bits(10, e.x, e.y - 1, '#ffffff', 7); }
+    if (e.type === 'grabbed') ouch(e.x, e.y - 0.9, 0.9);
+    if (e.type === 'caught' && s.turning <= 0) ouch(s.hero.x, Math.min(s.hero.y - 0.9, cam.y + (H - insets.bottom) / T - 1.6), 0.75);
     if (e.type === 'bird') word('SQUAWK', e.x, e.y - 2, '#eaf4ff', 0.5, 0.6);
-    if (e.type === 'boss') { if (!calm) shake = 0.6; bits(30, e.x, e.y - 2, TEAL, 9, 0.14); word(e.left ? `${e.left} TO GO` : 'AWAKE', e.x, e.y - 3.2, GOLD, 1.1, 1.5); }
+    if (e.type === 'boss') {
+      impact.hit(1, { at: at(e.x, e.y - 2) }); impact.slow(e.left ? 0.6 : 1, 0.3); flash = impact.flash(0.5);
+      add('axes', e.x, e.y - 1.6, { life: 1.1 }); for (const i of [0, 1, 2]) add('compass', e.x, e.y - 1.6, { size: 3.4 + i * 2.6, life: 0.9 + i * 0.22, turn: -0.5 - i * 0.9, colour: i % 2 ? '#ffffff' : TEAL, wide: 0.13, label: i ? '' : 'NOT TO SCALE' });
+      bits(e.left ? 40 : 70, e.x, e.y - 2, TEAL, 12, 0.16); if (!e.left) announce('PENCILS DOWN', GOLD, 1.3, 2); word(e.left ? `${e.left} TO GO` : 'AWAKE', e.x, e.y - 3.2, GOLD, 1.1, 1.5); }
     if (e.type === 'revised') { chunks.clear(); s.jokes = null; }
+    if (e.type === 'legend') {
+      real = feel.calm ? null : { x: e.x, y: e.y - 0.8, t: 0, r: e.reach };
+      flash = impact.flash(0.8);
+      for (const i of [0, 1, 2]) add('compass', e.x, e.y - 0.8, { size: e.reach - i * 3, life: 1.5 - i * 0.25, turn: -0.62 - i * 1.7, colour: i % 2 ? '#ffffff' : TEAL, wide: 0.16 - i * 0.03, label: i ? '' : 'R 9000' });
+      add('axes', e.x, e.y - 0.8, { life: 1.1 }); bits(50, e.x, e.y - 0.8, TEAL, 14, 0.15);
+      for (const z of s.folk) if (e.kept.includes(z.id)) word('SEE IN PERSON', z.x, z.y - 2, '#ffffff', 0.5, 2);
+    }
     if (e.type === 'signed') { stamped = time + 0.32; }
   }
   /** Colour in the whole sheet, starting from the stamp. */
-  function build() { reveal = 0; revealAt = [(game.exit.x - cam.x) * T, (game.exit.y - 1.4 - cam.y) * T]; chunks.clear(); }
+  function build() { reveal = 0; revealAt = [(game.exit.x - cam.x) * T, (game.exit.y - 1.4 - cam.y) * T]; chunks.clear(); real = null; impact.hit(0.85, { at: { x: revealAt[0], y: revealAt[1] } }); bits(40, game.exit.x, game.exit.y - 1.4, TEAL, 10, 0.13); }
+  /** Get the finished bridge painted while nobody can see the page, ready for the strike. */
+  function warm() { if (!game || feel.calm || warmed === game) return; warmed = game; const c = document.createElement('canvas'); c.width = c.height = 1; ground(c.getContext('2d'), 'built', game); }
 
-  let rubKey = '';
+  /** For a moment, everything the strike reaches is a real bridge. */
+  function strike(s, dt) {
+    ground(ctx, 'blue', s);
+    real.t += dt;
+    const { x, y } = at(real.x, real.y), k = Math.max(0, Math.min(1, real.t / 0.45, (1.35 - real.t) / 0.4)), r = real.r * T * (1 - (1 - k) ** 3), edge = () => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); };
+    ctx.save(); edge(); ctx.clip(); ground(ctx, 'built', s); ctx.restore();
+    edge(); ctx.lineWidth = 9; ctx.strokeStyle = TEAL; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    cast(ctx, 'blue', s);
+    if (real.t > 1.35) real = null;
+  }
+
+  let rubKey = '', warmed = null;
   const view = {
-    insets, resize, reset, hear, build, blend: 1, cam,
+    insets, resize, reset, hear, build, warm, blend: 1, cam,
     get tile() { return T; }, get building() { return reveal >= 0; },
     setLook(n) { hero.setLook(n); },
     /** Remember where he was, so frames between ticks can sit between. */
@@ -380,14 +501,16 @@ export function createView(canvas, { calm = false, look = 1, line = () => '', gr
       for (const f of fx) { f.t += dt; if (f.type === 'bit' || f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 22 * dt; } }
       fx = fx.filter((f) => f.t < f.life);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (shake > 0) { shake = Math.max(0, shake - dt); const q = shake * shake * T * 1.6; ctx.translate(Math.sin(time * 91) * q, Math.cos(time * 77) * q); }
-      if (reveal < 0) scene(ctx, 'blue', s);
+      ctx.save(); impact.camera(ctx, W, H);
+      if (real) strike(s, dt); else if (reveal < 0) scene(ctx, 'blue', s);
       else {
-        reveal += dt; const big = Math.hypot(W, H) * 1.1, k = Math.min(1, reveal / (calm ? 0.01 : 1.1)), r = big * k * k * (3 - 2 * k);
+        reveal += dt; const big = Math.hypot(W, H) * 1.1, k = Math.min(1, reveal / (feel.calm ? 0.01 : 1.1)), r = big * k * k * (3 - 2 * k);
         if (k < 1) scene(ctx, 'blue', s);
         ctx.save(); ctx.beginPath(); ctx.arc(revealAt[0], revealAt[1], r, 0, 7); ctx.clip(); scene(ctx, 'built', s); ctx.restore();
         if (k < 1) { ctx.lineWidth = 7; ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.arc(revealAt[0], revealAt[1], r, 0, 7); ctx.stroke(); }
       }
+      ctx.restore();
+      overlay(ctx, dt);
     },
   };
   return view;

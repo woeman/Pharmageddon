@@ -568,3 +568,19 @@ export function pay(game) {
   const n = Object.values(marks(game)).filter(Boolean).length;
   return Math.max(0, Math.round(game.takings * (1 + (game.phase === 'won' ? n * RULES.mark : 0))));
 }
+
+const DOSED = 5.5; // tiles. As far as a groan carries, so nobody else hears it
+/** Maximum Daily Dose: everyone close by is cured without a sound, whichever way
+ *  they face, and cameras there jam. With nobody close, it finds the nearest one.
+ *  The Centre Manager only takes one of his three doses. */
+export function legend(game) {
+  if (game.phase !== 'sneaking') return false;
+  const h = game.hero, { x, y } = h, boss = (z) => FOLK[z.type].doses > 1;
+  const folk = game.folk.filter((z) => z.type !== 'camera' && z.state !== 'cured').sort((a, b) => boss(a) - boss(b) || dist(h, a) - dist(h, b));
+  const near = folk.filter((z) => dist(h, z) <= DOSED), { face } = h;
+  say(game, 'legend', { x, y });
+  for (const z of near.length ? near : folk.slice(0, 1)) { game.doses++; giveDose(game, z, true); }
+  for (const z of game.folk) if (z.type === 'camera' && dist(h, z) <= DOSED) { z.jam = 9; z.see = 0; say(game, 'jam', { z }); }
+  h.face = face;
+  return true;
+}

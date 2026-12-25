@@ -484,3 +484,12 @@ function birds(s, dt) {
   }
   s.birds = s.birds.filter((b) => !b.gone);
 }
+
+/** Maximum Daily Dose: a wave from the top of the street to the bottom. Cures
+ *  everybody on the road, hard hats and all, and takes 40% of a boss's doses. */
+export function legend(s) {
+  if (s.phase !== 'hill') return false;
+  s.events.push({ type: 'legend' });
+  for (const z of zombies(s)) give(s, z, ZOMBIES[z.type].boss ? z.maxDoses * 0.4 : z.doses + z.hat + 1, {});
+  return true;
+}

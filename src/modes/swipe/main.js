@@ -7,7 +7,8 @@ import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { firstTime, howToButton } from '../../shared/howto.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
-import { createSwipe, startSession, step, swipe, strokeSpent, takeSample } from './sim.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
+import { createSwipe, startSession, step, swipe, strokeSpent, legend as strike, takeSample } from './sim.js';
 import { SESSIONS, SAMPLES, sessionPlan } from './config.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
@@ -15,22 +16,27 @@ import { offerInstall } from '../../shared/install.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['pop', 'foil', 'toad', 'croak', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'swipe-calm', 'swipe-frantic', 'boss'];
+sound.names = ['pop', 'foil', 'toad', 'croak', 'dose', 'cure', 'sale', 'buy', 'raid', 'slam', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'swipe-calm', 'swipe-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('swipe');
-const view = createView($('street'), { calm, curedLine: world.curedLine });
+const view = createView($('street'), { curedLine: world.curedLine });
 let game = null;
 let demo = null; // a pretend player, while the title screen is up
 let paused = false;
 let banked = false;
 let wait = 0;    // a beat between the end of a session and its results
-let freeze = 0;  // the world holds its breath for a perfect swipe
+const legend = createLegend({
+  id: 'swipe', worth: 1 / 600, line: 'Everyone finishes the course.',
+  image: () => new URL(`../../../assets/swipe/characters/hero-${heroStage(storage)}-throw.webp`, import.meta.url),
+  live: () => Boolean(game) && !demo && !paused && game.phase === 'session' && panel.matches(':empty'),
+  can: () => game.folk.some((z) => z.kind === 'zombie'),
+  strike: () => { lift(); strike(game); },
+});
 
 // ---- Screens ------------------------------------------------------------
 function show(html, actions = {}, dim = true) {
@@ -76,6 +82,7 @@ function newGame() {
   game = createSwipe({ width: view.width });
   banked = false;
   view.clear();
+  legend.fresh();
   nextSession();
 }
 
@@ -112,6 +119,7 @@ function samplesScreen() {
 function endScreen(won) {
   const look = heroStage(storage);
   let record = false;
+  legend.save();
   if (!banked && (game.cures || game.takings)) { // walking straight out isn't a day's work
     record = business.bank('swipe', { cash: game.till, cures: game.cures, takings: game.takings });
     banked = true;
@@ -156,8 +164,9 @@ function pause() {
     <button class="go" id="resume">Back to work</button>
     ${howToButton('swipe')}
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="quit">Close up and bank the till</button>
-  </div>`, { resume, sound: toggleSound, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
+  </div>`, { resume, sound: toggleSound, feel: feel.toggle, quit: () => { paused = false; game.phase = 'closed'; endScreen(false); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
@@ -186,7 +195,8 @@ function drawHud() {
 // ---- Events from the rules ----------------------------------------------
 let popRun = 0, popAt = 0;
 function handle(e) {
-  view.react(e);
+  if (e.type === 'cure' && !demo) { legend.cure(); e.tier = impact.streak(e.combo); }
+  view.react(e, { quiet: Boolean(demo) });
   if (demo) return;
   switch (e.type) {
     case 'session': banner(game.session === SESSIONS.length ? world.lines.hero_last_wave[0] : e.title); break;
@@ -194,14 +204,17 @@ function handle(e) {
     case 'pop': // each pop in a run is a step higher
       popRun = clock - popAt < 0.25 ? popRun + 1 : 0; popAt = clock;
       sound.play('pop', Math.min(14, popRun * 1.5));
-      if (!calm && popRun === 0) navigator.vibrate?.(8);
+      if (!feel.calm && popRun === 0) navigator.vibrate?.(8);
       break;
-    case 'course': sound.play('foil', e.oneStroke ? 3 : 0); if (e.oneStroke) { sound.play('sale', 5); if (!calm) freeze = 0.07; } break;
-    case 'cure': sound.play('cure', Math.min(game.combo, 24) / 3); break;
+    case 'course': sound.play('foil', e.oneStroke ? 3 : 0); if (e.oneStroke) sound.play('sale', 5); break;
+    case 'cure':
+      sound.play('cure', Math.min(e.combo, 24) / 3);
+      if (ZOMBIES[e.z.type].boss) sound.play('epic-boss');
+      break;
     case 'dose': sound.play('dose', Math.random() * 3); break;
     case 'sale': case 'raid': case 'shoo': sound.play(e.type); break;
     case 'toadSoon': sound.play('croak', Math.random() * 4 - 2); break;
-    case 'toad': sound.play('toad'); navigator.vibrate?.(60); break;
+    case 'toad': sound.play('toad'); if (!feel.calm) navigator.vibrate?.(60); break;
     case 'gulp': sound.play('pop', -9); break;
     case 'stolen': sound.play('raid'); break;
     case 'golden': banner('Pharmageddon!', 1000); sound.play('slam'); break;
@@ -225,7 +238,7 @@ function lift(id) {
   for (const key of id === undefined ? [...fingers.keys()] : [id]) { fingers.delete(key); view.trail(key, null); }
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (paused || demo || e.button > 0) return;
+  if (paused || demo || legend.busy || e.button > 0) return;
   e.preventDefault();
   sound.unlock();
   const at = view.toUnits(e.clientX, e.clientY);
@@ -236,7 +249,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
-  if (!f || paused || demo) return;
+  if (!f || paused || demo || legend.busy) return;
   // Fast swipes report several points at once. Use them all, or corners get cut.
   const points = e.getCoalescedEvents?.() ?? [];
   for (const p of points.length ? points : [e]) {
@@ -248,9 +261,9 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => lift(e.pointerId));
-$('pause').addEventListener('click', pause);
+$('pause').addEventListener('click', () => { if (!legend.busy) pause(); });
 addEventListener('keydown', (e) => {
-  if (!e.repeat && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) paused ? resume() : pause();
+  if (!e.repeat && !legend.busy && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) paused ? resume() : pause();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 // Leaving the page closes up like the pause screen's button does, so the till isn't lost.
@@ -279,34 +292,41 @@ function soundtrack(dt) {
 }
 
 // ---- Loop ---------------------------------------------------------------
+/** Zombies still about, or on their way. */
+const toCome = () => game.folk.some((z) => z.kind === 'zombie') || game.queue.some((q) => q.type in ZOMBIES && q.type !== 'ibis');
+
 let clock = 0;
 let last = performance.now();
-function tick(dt) {
-  clock += dt;
-  if (freeze > 0) freeze -= dt;
-  else {
+function tick(real) {
+  clock += real;
+  const dt = impact.time(real);
+  if (dt) {
     if (demo) {
       demo.step(game, dt);
       view.trail('demo', demo.finger);
     }
     step(game, dt);
   }
-  for (const e of game.events.splice(0)) handle(e);
+  // Several can be cured at once: work out which place in the streak each took.
+  const events = game.events.splice(0), cures = events.filter((e) => e.type === 'cure');
+  cures.forEach((e, i) => { e.combo = game.combo - (cures.length - 1 - i); e.last = i === cures.length - 1 && !toCome(); });
+  events.forEach(handle);
   if (demo && game.phase !== 'session') { game = createSwipe({ width: view.width }); startSession(game); }
-  if (wait > 0 && (wait -= dt) <= 0) {
+  if (wait > 0 && (wait -= real) <= 0) {
     if (game.phase === 'closed') endScreen(false);
     else if (game.phase === 'won') wonScreen();
     else samplesScreen();
     settle();
   }
-  soundtrack(dt);
+  soundtrack(real);
   view.draw(game, dt, { hint: !demo && game.session === 1 && game.courses < 2 });
   if (!demo) drawHud();
 }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) tick(dt);
+  legend.update();
+  if (!paused && !legend.busy) tick(dt);
   requestAnimationFrame(frame);
 }
 view.resize();
@@ -315,4 +335,4 @@ requestAnimationFrame(frame);
 firstTime('swipe');
 
 // For the browser test and for poking at in the console.
-window.swipeGame = { get game() { return game; }, view };
+window.swipeGame = { get game() { return game; }, view, legend };

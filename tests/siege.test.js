@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ZOMBIES, makeZombie, dose } from '../src/shared/zombies.js';
 import { openBusiness, saleValue, comboMultiplier } from '../src/shared/economy.js';
-import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost } from '../src/modes/siege/sim.js';
+import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, legend, buyUpgrade, upgradeCost } from '../src/modes/siege/sim.js';
 import { readFileSync } from 'node:fs';
 import { readWorld } from '../src/shared/world.js';
 import { PLAYERS, play, seeded } from '../tools/balance.js';
@@ -119,4 +119,15 @@ test('difficulty: careless players usually lose, good ones can win', () => {
   // The last shift is the hardest, but not a wall for someone who got that far.
   const slow = wins(PLAYERS.newbie);
   assert.ok(slow > 0.4 && slow < 0.85, `newbie ${slow}`);
+});
+
+test('Maximum Daily Dose cures the street, but only dents a boss', () => {
+  const s = opened();
+  const boss = { ...makeZombie('bodycorp', 99, () => 0.5), x: 0, y: 0.5 };
+  s.folk.push(boss);
+  assert.equal(legend(s), true);
+  assert.deepEqual(s.folk.filter((z) => z.kind === 'zombie'), [boss]);
+  assert.equal(boss.doses, boss.maxDoses - Math.ceil(boss.maxDoses * 0.4));
+  s.phase = 'shop';
+  assert.equal(legend(s), false);
 });

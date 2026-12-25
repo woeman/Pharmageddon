@@ -74,4 +74,4 @@ html[data-look="woodblock"] .title h1 { font-weight: 800; font-size: clamp(38px,
 html[data-look="woodblock"] .title p { text-shadow: 0 1px 3px var(--key), 0 0 10px var(--key); }
 html[data-look="woodblock"] .title .go { border: 0; font: 700 22px/1.15 var(--pixel); }
 html[data-look="woodblock"] .title .go.quiet { font-size: 17px; }
-@media (prefers-reduced-motion: reduce) { html[data-look="woodblock"] :is(#talk > i, .me) { animation: none; } }
+.calm[data-look="woodblock"] :is(#talk > i, .me) { animation: none; }

@@ -5,7 +5,7 @@ import { readWorld } from '../src/shared/world.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
 import { PAGES, modeLinks } from '../src/shared/modes.js';
 import { LEVELS, MEDICINES, MATERIALS, RULES, marksFor } from '../src/modes/fling/config.js';
-import { STEP, createFling, launch, tap, step, patients, clampLaunch, maxSpeed, flightPath } from '../src/modes/fling/sim.js';
+import { STEP, createFling, launch, tap, step, patients, clampLaunch, maxSpeed, flightPath, legend } from '../src/modes/fling/sim.js';
 import { openProgress } from '../src/modes/fling/progress.js';
 import { PLAYERS, report } from '../tools/fling.js';
 import { seeded } from '../tools/balance.js';
@@ -165,4 +165,21 @@ test('every mode has a name and a way back to town', () => {
     assert.ok(world.mode(id), id);
     assert.match(modeLinks(id), /href="\.\/"/);
   }
+});
+
+test('Maximum Daily Dose gives everyone half their course, and never clears a fresh boat', () => {
+  for (const level of LEVELS) {
+    const s = start(level), crowd = patients(s);
+    assert.equal(legend(s), true);
+    assert.equal(patients(s).length, crowd.length);
+    for (const { z } of crowd) assert.equal(z.doses, z.maxDoses * (ZOMBIES[z.type].boss ? 0.6 : 0.5));
+  }
+  const s = start(boat(['nozombitol'], [['tradie', 0, 0], ['ibis', 1.5, 0]]));
+  s.folk[0].z.doses = 2;
+  legend(s);
+  assert.equal(heard(s, 'cure').length, 1);
+  assert.deepEqual(s.folk.map((f) => f.z.type), ['ibis'], 'the bin chicken is not a patient');
+  step(s);
+  assert.equal(s.phase, 'won');
+  assert.equal(legend(s), false);
 });

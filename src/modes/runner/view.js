@@ -1,5 +1,6 @@
 // Draws Replacement Bus Service: the road, the people and the camera. The rules
 // are in sim.js; this only looks at them.
+import { feel, impact } from '../../shared/epic.js';
 import { RULES } from './config.js';
 import { along, nextStop } from './sim.js';
 import { mat, createRenderer, createSheet, Shape, rgb } from './gl.js';
@@ -16,6 +17,7 @@ const AIR = {
 };
 const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const lerp = (a, b, k) => a + (b - a) * k;
+const TEAL = rgb('#5affea'), WHITE = [1, 1, 1];
 
 function paintSky(c, a, w, h) {
   // Bands of colour, broken up the way old consoles did it
@@ -35,7 +37,7 @@ function paintSky(c, a, w, h) {
 }
 
 /** `over` is a second canvas on top, for words. Returns null if there is no 3D here. */
-export async function createView(canvas, over, { calm = false, look = 1 } = {}) {
+export async function createView(canvas, over, { look = 1 } = {}) {
   const gfx = createRenderer(canvas);
   if (!gfx) return null;
   const c = over.getContext('2d');
@@ -78,7 +80,8 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
 
   let posing = false, W = 1, H = 1, scale = 1, light = 1, t = 0, style = look;
   let place = 'busway', from = null, fading = 0, startsAt = {};
-  let people = new Map(), bits = [], words = [], fallen = [], flung = [], glass = 0, shudder = 0, lightning = 0, bend = [0, 0], cam = null, camAt = null, steps = 0, whoosh = 0, lean = 0, lastX = 0, boxOn = 0, flash = 0, insideFade = 0, roofs = new Map(), smashed = new Set();
+  let people = new Map(), bits = [], words = [], fallen = [], flung = [], glass = 0, lightning = 0, bend = [0, 0], cam = null, camAt = null, steps = 0, whoosh = 0, lean = 0, lastX = 0, boxOn = 0, insideFade = 0, roofs = new Map(), smashed = new Set();
+  let rings = [], crosses = [], sign = null, wave = null, lit = 0, glow = WHITE, hurt = 0, cheer = 0;
 
   function resize() {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
@@ -89,45 +92,119 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
   resize();
 
   function reset(s) {
-    people = new Map(); bits = []; words = []; fallen = []; flung = []; glass = shudder = lightning = boxOn = flash = insideFade = 0; roofs = new Map(); smashed = new Set(); steps = 0; cam = camAt = null; lastX = s.x; named = '';
+    people = new Map(); bits = []; words = []; fallen = []; flung = []; glass = lightning = boxOn = insideFade = lit = hurt = cheer = 0; rings = []; crosses = []; sign = wave = null; roofs = new Map(); smashed = new Set(); steps = 0; cam = camAt = null; lastX = s.x; named = '';
     place = s.route.place ?? 'busway'; from = null; fading = 0; startsAt = { [place]: -100 };
   }
 
   // ---- Bits ------------------------------------------------------------------------
   function burst(mesh, x, y, z, many, { colours = null, up = 4, wide = 3, life = 0.8, big = 1, on = 0 } = {}) {
     if (posing) return; // nothing flies between him and the camera on the title screen
-    if (calm) many = Math.ceil(many / 3);
-    for (let i = 0; i < many && bits.length < 160; i++) bits.push({ mesh, x, y, z, vx: (Math.random() - 0.5) * wide * 2, vy: up * (0.4 + Math.random() * 0.8), vz: on + (Math.random() - 0.5) * wide * 2, r: Math.random() * 6, q: big * (0.7 + Math.random() * 0.7), life, age: 0, tint: colours ? rgb(colours[i % colours.length]) : null });
+    if (feel.calm) many = Math.ceil(many / 3);
+    for (let i = 0; i < many && bits.length < 200; i++) bits.push({ mesh, x, y, z, vx: (Math.random() - 0.5) * wide * 2, vy: up * (0.4 + Math.random() * 0.8), vz: on + (Math.random() - 0.5) * wide * 2, r: Math.random() * 6, q: big * (0.7 + Math.random() * 0.7), life, age: 0, tint: colours ? rgb(colours[i % colours.length]) : null });
   }
   const pop = (text, x, y, z, { colour = '#fff', size = 20, life = 1.1, rise = 1.1 } = {}) => { if (words.length > 14) words.shift(); words.push({ text, x, y, z, colour, size, life, age: 0, rise }); };
+
+  /** A hoop that opens out: flat on the road, or upright around somebody. */
+  const ring = (x, y, z, size, colour, { life = 0.4, up = false, on = 0, wait = 0 } = {}) => { if (!posing && rings.length < 16) rings.push({ x, y, z, size, tint: rgb(colour), life, up, on, age: -wait }); };
+  /** A chunky pharmacy cross that spins up out of somebody. */
+  const cross = (x, z, size, wait = 0) => { if (!posing && crosses.length < 18 && (wait || size > 4 || !crosses.some((q) => q.age < 0.09))) crosses.push({ x, z, size, age: -wait }); };
+  const thump = (weight, how) => { if (!posing) impact.hit(weight, how); };
+  /** The whole place lights up in a colour for a moment. */
+  function gleam(colour, strength) { const k = posing ? 0 : impact.flash(strength); if (k) { lit = k; glow = rgb(colour); } }
+  /** Big words in thick letters, painted once and then moved about as a picture. */
+  function shout(text, face, side, size = 1, life = 1) {
+    if (posing || (sign && sign.size > size && sign.age < 0.5)) return;
+    const k = document.createElement('canvas'), p = k.getContext('2d'), px = 44;
+    p.font = `${px}px Bungee, sans-serif`;
+    k.width = Math.ceil(p.measureText(text).width) + 16; k.height = px + 20;
+    p.font = `${px}px Bungee, sans-serif`; p.textBaseline = 'middle'; p.lineJoin = 'round'; p.lineWidth = 7; p.strokeStyle = '#1d0f33';
+    const y = px / 2 + 5;
+    for (let i = 7; i >= 0; i--) p.strokeText(text, 7, y + i);
+    p.fillStyle = side; for (let i = 7; i > 0; i--) p.fillText(text, 7, y + i);
+    p.fillStyle = face; p.fillText(text, 7, y);
+    // A lit top half, dithered into the face
+    p.globalCompositeOperation = 'source-atop'; p.fillStyle = '#ffffffb0';
+    p.save(); p.beginPath(); p.rect(0, 0, k.width, y + 2); p.clip(); p.fillText(text, 7, y - 1); p.restore();
+    p.fillStyle = face; for (let i = 0; i < k.width; i += 4) { p.fillRect(i, y - 6, 2, 2); p.fillRect(i + 2, y - 3, 2, 2); p.fillRect(i, y, 4, 2); }
+    sign = { k, size, life, age: 0 };
+  }
+
+  /** A cure pops a cross out of them. It grows with the line. */
+  function cured(e, s, x) {
+    const f = e.one, hot = Math.min(1, e.aboard / 30), struck = wave?.fresh, wait = struck ? Math.max(0, (f.z - s.z) / wave.speed) : 0;
+    if (f.needs) {
+      cross(x + (x > s.x ? 1.2 : -1.2), f.z, 3.8); ring(x, 0.1, f.z, 6, '#ffe45c', { life: 0.6, on: s.speed * 0.6 }); ring(x, 1.4, f.z, 3, '#5affea', { up: true, on: s.speed * 0.8 });
+      burst(m.cross, x, 1.6, f.z, 22, { up: 8, wide: 4.5, on: s.speed * 0.8, big: 1.6 }); burst(m.chip, x, 0.2, f.z, 12, { colours: ['#a89ab0', '#d8ccd8'], up: 3, wide: 5, on: s.speed * 0.7 });
+      gleam('#5affea', 0.6); thump(1, { quiet: true, still: false }); impact.slow(0.4, 0.45);
+      shout('All aboard!', '#5affea', '#0e7a80', 1.1);
+      return;
+    }
+    if (struck) { wave.n++; cross(x, f.z, 3, wait); return; }
+    cross(x + (x > s.x ? 1 : -1) * 0.9, f.z, 1.7 + hot * 1.3);
+    burst(m.cross, x, 1.2, f.z, 4 + Math.round(hot * 4), { up: 5 + hot * 2, wide: 2.4 + hot, on: s.speed * 0.7, life: 0.6, big: 1 + hot * 0.4 });
+    ring(x, 0.08, f.z, 1.7 + hot * 1.2, hot > 0.6 ? '#ffe45c' : '#5affea', { life: 0.32, on: s.speed * 0.75 });
+    thump(e.tier ? 0.55 : 0.16 + hot * 0.12, { still: false });
+    if (e.tier) {
+      shout(`${e.aboard} aboard!`, e.tier > 3 ? '#ff7ac0' : '#ffcf2a', e.tier > 3 ? '#a01a6a' : '#d0601a', 0.8 + e.tier * 0.07, 0.85);
+      ring(s.x, 0.1, s.z + 1, 5 + e.tier, '#ffe45c', { life: 0.55, on: s.speed });
+      cheer = 1;
+    }
+  }
 
   function react(e, s) {
     switch (e.type) {
       case 'cure': {
         const f = e.one, x = f.x, side = f.seat ? 0 : f.x > 0.5 ? 1 : f.x < -0.5 ? -1 : (f.id % 2 ? 1 : -1);
-        people.set(f.id, { id: f.id, who: f.who, x, y: 0, z: f.z, to: x + side * 0.7, how: 'wait', age: 0, wide: f.seat });
-        burst(m.cross, x, 1.2, f.z, 7, { up: 5, wide: 2.4, on: s.speed * 0.7 });
-        flash = 0.12;
+        people.set(f.id, { id: f.id, who: f.who, x, y: 0, z: f.z, to: x + side * 0.7, how: 'wait', age: 0, wide: f.seat, v: f.bus ? -f.walk : 0 });
+        cured(e, s, x);
         break;
       }
-      case 'shaken': people.set(e.id, { id: e.id, who: 'evader', x: s.x, y: 1.6, z: s.z - 3, to: s.x, how: 'wait', age: 0 }); pop(`+$${e.amount}`, s.x, 2.4, s.z, { colour: '#ffe45c', size: 26 }); break;
+      case 'shaken': people.set(e.id, { id: e.id, who: 'evader', x: s.x, y: 1.6, z: s.z - 3, to: s.x, how: 'wait', age: 0 }); pop(`+$${e.amount}`, s.x, 2.4, s.z, { colour: '#ffe45c', size: 32 }); cross(s.x, s.z - 1, 2.4); ring(s.x, 0.1, s.z, 4, '#ffe45c', { on: s.speed }); burst(m.chip, s.x, 1.6, s.z, 12, { colours: ['#ffe45c', '#ffb52a'], up: 6, on: s.speed * 0.8 }); thump(0.45, { still: false }); break;
       case 'stop': {
         e.off.forEach((p, i) => { const q = people.get(p.id); if (!q) return; q.how = 'leave'; q.wait = e.stop.z - RULES.platform + 1.5 + (i % 9) * 1.15; q.spot = -6 - (i % 3) * 0.8; q.side = e.stop.final && i % 2 ? 1 : -1; });
-        if (e.amount) pop(`$${e.amount}`, s.x, 3.1, s.z + 2, { colour: '#ffe45c', size: 38, life: 1.7 });
-        burst(m.chip, s.x, 1.4, s.z + 2, Math.min(24, e.off.length * 2), { colours: ['#ffe45c', '#ffb52a', '#fff6b0'], up: 6, on: s.speed * 0.8 });
+        const many = e.off.length, full = Math.min(1, many / 25);
+        if (many > 9) shout(`$${e.amount}`, '#ffe45c', '#c8701a', 1 + full * 0.35, 1.3); else if (e.amount) pop(`$${e.amount}`, s.x, 3.1, s.z + 2, { colour: '#ffe45c', size: 38, life: 1.7 });
+        burst(m.chip, s.x, 1.4, s.z + 2, Math.min(60, many * 3), { colours: ['#ffe45c', '#ffb52a', '#fff6b0'], up: 6 + full * 3, wide: 3 + full * 2, on: s.speed * 0.8, life: 0.8 + full * 0.5, big: 1 + full * 0.5 });
+        if (many) { ring(s.x, 0.1, s.z + 1, 3 + full * 5, '#ffe45c', { life: 0.5, on: s.speed * 0.8 }); thump(0.25 + full * 0.5, { still: false }); }
         break;
       }
       case 'knelt': pop(`Kneeling tip $${e.amount}`, s.x, 2.2, s.z + 1, { colour: '#7affea', size: 20, life: 1.5 }); break;
       case 'crash':
-        shudder = calm ? 0 : 0.5;
+        if (!posing) { hurt = impact.flash(1); lit = 0; thump(0.95); }
         for (const p of e.gone) { const q = people.get(p.id); if (!q) continue; q.how = 'fall'; q.vx = (Math.random() - 0.5) * 7 + (q.x >= 0 ? 2 : -2); q.vy = 3 + Math.random() * 3; q.vz = 2 + Math.random() * 3; q.age = 0; }
-        if (e.gone.length) pop(`-${e.gone.length}`, s.x, 2.4, s.z, { colour: '#ff6a7a', size: 34 });
+        if (e.gone.length) pop(`-${e.gone.length}`, s.x, 3.4, s.z, { colour: '#ff5a6a', size: 52, life: 1.2, rise: -1.6 }); // good news goes up, and this doesn't
+        burst(m.chip, s.x, 0.4, s.z + 0.6, 14, { colours: ['#241a30', '#4a3f58', '#8a1f3a'], up: 5, wide: 5, on: 2, big: 1.7 });
         if (e.thing && ['cones', 'barrier', 'scooter', 'boom'].includes(e.thing.kind)) toss(e.thing, s);
         else burst(m.chip, s.x, 1, s.z + 0.8, 12, { colours: ['#ffc21a', '#fff', '#241a30'], on: 3 });
         break;
-      case 'smash': toss(e.thing, s); shudder = calm ? 0 : 0.25; break;
-      case 'burst': glass = 1; burst(m.chip, s.x, 1.7, s.z + 0.4, 34, { colours: ['#d8f6ff', '#8ad8f0', '#ffffff'], up: 5, wide: 4.5, on: s.speed * 1.1, life: 1.1, big: 1.3 }); shudder = calm ? 0 : 0.3; break;
-      case 'express': boxOn = 1; burst(m.chip, s.x, 1.2, s.z, 20, { colours: ['#c98f54', '#e0a868', '#e8cf9a'], up: 5, on: s.speed }); break;
+      case 'smash': {
+        const bus = e.thing.kind === 'bus';
+        toss(e.thing, s); thump(bus ? 0.8 : 0.4, { still: bus });
+        ring(s.x, 1.3, s.z + 1.5, bus ? 4.5 : 2.4, '#ffcf2a', { up: true, life: 0.35, on: s.speed });
+        burst(m.chip, s.x, 1.2, s.z + 1.5, bus ? 26 : 9, { colours: ['#ffcf2a', '#fff', '#c98f54', '#5affea'], up: 7, wide: 5, on: s.speed * 1.2, big: bus ? 2 : 1.2 });
+        break;
+      }
+      case 'burst': glass = 1; burst(m.chip, s.x, 1.7, s.z + 0.4, 34, { colours: ['#d8f6ff', '#8ad8f0', '#ffffff'], up: 5, wide: 4.5, on: s.speed * 1.1, life: 1.1, big: 1.3 });
+        ring(s.x, 1.5, s.z + 1, 3.2, '#d8f6ff', { up: true, life: 0.35, on: s.speed * 1.2 });
+        if (posing) break;
+        if (e.thing.three) { gleam('#ffe0a0', 0.6); thump(1); impact.slow(0.5, 0.4); shout('Straight through!', '#ffcf2a', '#d0601a', 1.1); ring(s.x, 0.1, s.z + 1, 9, '#ffcf2a', { life: 0.6, on: s.speed }); } else thump(0.6, { still: false });
+        break;
+      case 'express':
+        boxOn = 1; burst(m.chip, s.x, 1.2, s.z, 40, { colours: ['#c98f54', '#e0a868', '#e8cf9a', '#ffcf2a'], up: 7, wide: 4.5, on: s.speed * 1.2, big: 1.5 });
+        for (let i = 0; i < 3; i++) ring(s.x, 1.2, s.z + 1 + i * 2, 3.6 - i * 0.7, i % 2 ? '#ffffff' : '#ffcf2a', { up: true, life: 0.5, on: s.speed * 1.6, wait: i * 0.08 });
+        gleam('#ffcf2a', 0.7); thump(0.85, { still: false }); shout('Express!', '#ffcf2a', '#a05a1a', 1.25, 1);
+        break;
+      case 'legend':
+        wave = { from: s.z, age: 0, speed: 46, fresh: true, n: 0 }; cheer = 1;
+        gleam('#5affea', 0.75); ring(s.x, 0.1, s.z, 12, '#5affea', { life: 0.8, on: s.speed }); ring(s.x, 0.12, s.z, 7, '#ffffff', { life: 0.6, on: s.speed });
+        burst(m.cross, s.x, 1, s.z + 1, 34, { up: 9, wide: 11, on: s.speed * 1.3, life: 1.1, big: 1.5 });
+        break;
+      case 'won':
+        if (posing) break;
+        gleam('#ffe0a0', 0.6); thump(0.8, { still: false }); impact.slow(0.8, 0.4); cheer = 1;
+        for (let i = 0; i < 3; i++) ring(s.x, 0.1, s.z + 2, 6 + i * 4, i % 2 ? '#5affea' : '#ffe45c', { life: 0.9, on: s.speed * 0.6, wait: i * 0.15 });
+        burst(m.cross, s.x, 1.4, s.z + 2, 26, { up: 9, wide: 6, on: 4, life: 1.6, big: 1.8 });
+        break;
       case 'land': burst(m.chip, s.x, 0.1, s.z, 4, { colours: ['#a89ab0'], up: 1.6, wide: 1.6, life: 0.35, big: 0.6, on: s.speed * 0.6 }); break;
       case 'expressEnds': burst(m.chip, s.x, 1.2, s.z, 26, { colours: ['#c98f54', '#e0a868', '#a87440'], up: 5, on: s.speed * 0.7, life: 1 }); break;
     }
@@ -193,7 +270,7 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
       const p = people.get(q.id); if (!p) return;
       const at = along(s, RULES.gap * (i + 1) + RULES.first);
       if (menu && p.how === 'wait') { p.how = 'line'; p.x = at.x; } // nobody gets between him and the camera
-      if (p.how === 'wait') { p.x += (p.to - p.x) * Math.min(1, dt * 6); p.y = Math.max(0, p.y - dt * 5); if (at.z >= p.z - 0.3 || p.z < s.z - 16) p.how = 'line'; }
+      if (p.how === 'wait') { p.z += (p.v ?? 0) * dt; p.x += (p.to - p.x) * Math.min(1, dt * 6); p.y = Math.max(0, p.y - dt * 5); if (at.z >= p.z - 0.3 || p.z < s.z - 16) p.how = 'line'; }
       if (p.how === 'line') { p.z = at.z; p.x += (at.x - p.x) * Math.min(1, dt * 16); p.y = at.y; p.k = at.k; p.i = i; }
     });
     for (const [id, p] of people) {
@@ -207,6 +284,8 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
         const X = p.spot * p.side; if (p.z < p.wait) { p.z = Math.min(p.wait, p.z + s.speed * dt * (s.speed < 6 ? 2 : 1)); p.x += (Math.sign(X) * 2.3 - p.x) * Math.min(1, dt * 5); act = POSES.run(steps + id); } else { const d = X - p.x; p.x += Math.sign(d) * Math.min(Math.abs(d), dt * 7); p.y += ((Math.abs(p.x) > 3.8 ? 0.2 : 0) - p.y) * Math.min(1, dt * 12); if (Math.abs(d) > 0.1) { act = POSES.run(t * 12 + id); ry = Math.sign(d) * 1.4; } else { act = POSES.cheer(t * 10 + id); ry = -Math.sign(X) * 1.2 ; } }
       }
       if (p.how === 'fall') { p.vy -= 16 * dt; p.x += p.vx * dt; p.y = Math.max(0, p.y + p.vy * dt); p.z += p.vz * dt; if (p.y === 0) { p.vx *= 0.8; p.vz *= 0.85; } act = p.y > 0 ? POSES.air() : POSES.sit(t * 6); if (p.y === 0) p.sit = 1; rx = p.y > 0 ? -p.age * 7 : 0; ry = Math.PI; }
+      // At a milestone everybody jumps, one after the other from the front
+      if (cheer && p.how === 'line') { const k = (1 - cheer) * 2.6 - (p.i ?? 0) * 0.12; if (k > 0 && k < 1) { p.y += Math.sin(k * Math.PI) * 0.8; act = POSES.cheer(t * 14 + id); } }
       if (back < 13 || p.how !== 'line') { shadow(p.x, p.y, p.z); gfx.draw(wellOf(p), mat.place(p.x, p.y - (p.sit ? 0.72 : 0), p.z, rx, ry, 0, 1), { bones: pose(act, drop, p.who === 'forward' ? 1.55 : 1), fade: back > 9 ? Math.max(0, 1 - (back - 9) / 4) : 1 }); }
     }
     if (s.evader) { const a = along(s, RULES.gap * (s.evader.i + 0.4) + RULES.first); gfx.draw(m.people.evader[0][0], mat.place(a.x, a.y + 0.62, a.z, 0, 0, Math.sin(t * 9) * 0.12, 1.05), { bones: pose(POSES.crawl(t * 11), 0), mix: Math.sin(t * 18) > 0.4 ? 0.35 : 0, flash: [1, 0.25, 0.3] }); }
@@ -217,7 +296,7 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
     lean += ((s.x - lastX) / Math.max(dt, 0.001) * 0.022 - lean) * Math.min(1, dt * 12); lastX = s.x;
     const p = pose_ ?? (lost ? POSES.sit(t) : k && rise < 0.3 ? POSES.knee() : rise > 0.02 ? { ...POSES.air(), 5: [-0.75, 0, 0.42], 6: [-2, 0, -0.35], 11: [0.5, 0, 0.5] } : POSES.hero(steps, Math.min(1.1, 0.5 + s.speed / 22)));
     const speed = Math.min(1.25, s.speed / 14), blink = s.mercy > 0 && !s.express && !s.inside && Math.sin(t * 34) > 0.2;
-    if (style === 4 && !calm && Math.random() < dt * 26) burst(m.cross, s.x + (Math.random() - 0.5) * 0.8, 0.5 + Math.random(), s.z - 0.5, 1, { up: 2.4, wide: 0.6, life: 0.6, big: 0.6, on: s.speed * 0.4 });
+    if (style === 4 && !feel.calm && Math.random() < dt * 26) burst(m.cross, s.x + (Math.random() - 0.5) * 0.8, 0.5 + Math.random(), s.z - 0.5, 1, { up: 2.4, wide: 0.6, life: 0.6, big: 0.6, on: s.speed * 0.4 });
     shadow(s.x, rise, s.z, 0.75);
     gfx.draw(m.hero[style - 1], mat.place(s.x, rise - (lost ? 0.72 : 0), s.z, 0, lean, -lean * 0.8, 1.16), {
       bones: pose(p, k && rise < 0.3 && !pose_ ? DROP : Math.abs(Math.sin(steps)) * -0.05), mix: blink ? 0.45 : 0, flash: [1, 0.4, 0.45],
@@ -277,12 +356,15 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
     t += dt; steps += dt * (3 + s.speed * 0.72) * (s.phase === 'lost' ? 0 : 1);
     const tall = H > W, aspect = W / H;
     // Where are we? The last bus changes scenery at every second stop.
-    if (s.route.endless && !menu) { const want = ['busway', 'river', 'hills', 'tunnel', 'storm', 'bridge'][Math.floor(s.passed / 2) % 6]; if (want !== place) { from = place; place = want; fading = 1; flash = 0.3; } }
+    if (s.route.endless && !menu) { const want = ['busway', 'river', 'hills', 'tunnel', 'storm', 'bridge'][Math.floor(s.passed / 2) % 6]; if (want !== place) { from = place; place = want; fading = 1; } }
     fading = Math.max(0, fading - dt * 0.8);
     const A = mixAir(AIR[place], AIR[from ?? place], fading);
-    if (place === 'storm' && !calm) { if (lightning <= 0 && Math.random() < dt * 0.12) lightning = 0.35; lightning -= dt; if (lightning > 0) A.sunCol = A.sunCol.map((v) => v + (Math.sin(lightning * 60) > 0 ? 0.5 : 0.1)); }
+    // Medicine lights the place up, and a crash turns it dark red
+    if (lit > 0) { lit = Math.max(0, lit - dt * 1.6); const k = lit * lit; for (const key of ['sunCol', 'sky', 'ground']) A[key] = A[key].map((v, i) => v + glow[i] * k * 0.7); A.fog = A.fog.map((v, i) => lerp(v, glow[i], k * 0.5)); }
+    if (hurt > 0) { hurt = Math.max(0, hurt - dt * 1.7); const k = Math.min(1, hurt * 1.3); for (const [key, to] of [['sunCol', [0.35, 0, 0.05]], ['sky', [0.42, 0.06, 0.14]], ['ground', [0.2, 0, 0.08]], ['fog', [0.3, 0.02, 0.1]]]) A[key] = A[key].map((v, i) => lerp(v, to[i], k * 0.75)); }
+    if (place === 'storm' && !feel.calm) { if (lightning <= 0 && Math.random() < dt * 0.12) lightning = 0.35; lightning -= dt; if (lightning > 0) A.sunCol = A.sunCol.map((v) => v + (Math.sin(lightning * 60) > 0 ? 0.5 : 0.1)); }
     // The road wanders a little, and drops away over the horizon
-    const wander = calm || menu ? 0 : place === 'bridge' ? 0 : 1;
+    const wander = feel.calm || menu ? 0 : place === 'bridge' ? 0 : 1;
     bend = [Math.sin(s.z * 0.0052) * 0.0011 * wander, menu ? -0.0002 : -0.0007 + Math.sin(s.z * 0.0031) * 0.0004 * wander];
 
     let eye, at, fov;
@@ -294,11 +376,11 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
       const back = tall ? 8.2 : 7, high = tall ? 7.4 : 5.7;
       eye = [s.x * 0.62, high - inn * 1.3, s.z - back + inn * 1.2]; at = [s.x * 0.66, 0.5, s.z + (tall ? 5.2 : 6)]; fov = (tall ? 1.02 : 0.78) + whoosh * 0.13;
     }
-    if (shudder > 0) { shudder -= dt; eye[0] += Math.sin(t * 71) * shudder * 0.45; eye[1] += Math.sin(t * 57) * shudder * 0.35; }
     const soft = Math.min(1, dt * (s.phase === 'run' ? 14 : 3));
     camAt = camAt && !menu ? camAt.map((v, i) => v + ([...eye, ...at][i] - v) * (i === 2 || i === 5 ? (s.phase === 'run' ? 1 : soft) : soft)) : [...eye, ...at];
     eye = camAt.slice(0, 3); at = camAt.slice(3); eyeZ = eye[2];
-    cam = mat.camera(eye, at, fov, aspect, calm ? 0 : lean * -0.05);
+    if (!menu) { const { x, y, zoom } = impact.kick; eye[0] += x * 0.32; eye[1] += y * 0.24; at[0] += x * 0.12; fov /= zoom ** 1.6; }
+    cam = mat.camera(eye, at, fov, aspect, feel.calm ? 0 : lean * -0.05);
     const backwards = eye[2] > at[2];
     if (backwards) A.sun = [A.sun[0], A.sun[1], -A.sun[2]]; // the sun is always on his good side
     const air = { ...A, bend: [bend[0], bend[1], eye[2], 0] };
@@ -317,7 +399,7 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
     const first = Math.floor((backwards ? s.z - 90 : eye[2] - 6) / 10), last = Math.floor((backwards ? eye[2] + 6 : s.z + 100) / 10);
     if (place === 'river') gfx.draw(m.water, mat.place(0, 0, first * 10), { tint: rgb('#8a5ad0').map((v, i) => v * 0.7 + A.fog[i] * 0.4) });
     if (place === 'bridge') gfx.draw(m.sea, mat.place(0, 0, first * 10), { tint: rgb('#5a4ac8').map((v, i) => v * 0.7 + A.fog[i] * 0.35) });
-    for (let i = last; i >= first; i--) { gfx.draw(road, mat.place(0, 0, i * 10)); beside(i, place); }
+    for (let i = last; i >= first; i--) { gfx.draw(road, mat.place(0, 0, i * 10), wave ? under(i * 10) : undefined); beside(i, place); }
     for (let i = Math.floor(first / 6); i <= last / 6; i++) { const w = hash(i + 3), l = Math.floor(hash(i + 8) * 3) - 1, a = w < 0.4 ? [0, 1] : w < 0.75 ? [2, 1] : [3]; a.forEach((q, k) => gfx.draw(decals[q], mat.place(l * RULES.lane, 0, i * 60 + 30 + (a.length - 1 - k) * -3.2 + 3.2))); }
     for (const p of s.stops) platform(p, s);
     if (!menu) for (const f of s.folk) sick(f, s);
@@ -333,23 +415,65 @@ export async function createView(canvas, over, { calm = false, look = 1 } = {}) 
     if (s.phase === 'won') him(s, dt, POSES.proud(t), { flap: [0.2, 0.5 + Math.sin(t) * 0.1, 0.5, t * 5] }); else him(s, dt);
 
     // Bits in the air
-    if ((place === 'busway' || place === 'hills' || place === 'river') && bits.length < 70 && Math.random() < dt * (calm ? 2 : 9)) bits.push({ mesh: m.petal, x: (Math.random() - 0.5) * 12, y: 3 + Math.random() * 3, z: s.z + (menu ? -6 + Math.random() * 8 : 8 + Math.random() * 20), vx: (Math.random() - 0.5) * 2, vy: 0, vz: menu ? s.speed - 4 : 0, r: Math.random() * 6, q: 1.3, life: 4, age: 0, soft: true });
+    if ((place === 'busway' || place === 'hills' || place === 'river') && bits.length < 70 && Math.random() < dt * (feel.calm ? 2 : 9)) bits.push({ mesh: m.petal, x: (Math.random() - 0.5) * 12, y: 3 + Math.random() * 3, z: s.z + (menu ? -6 + Math.random() * 8 : 8 + Math.random() * 20), vx: (Math.random() - 0.5) * 2, vy: 0, vz: menu ? s.speed - 4 : 0, r: Math.random() * 6, q: 1.3, life: 4, age: 0, soft: true });
+    big(s, dt);
     for (const b of bits) { b.age += dt; b.vy -= (b.soft ? 0.5 : 13) * dt; if (b.soft) b.vy = Math.max(-0.9, b.vy); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < 0.05 && !b.soft) { b.y = 0.05; b.vy *= -0.4; } b.r += dt * 6; const q = b.q * Math.min(1, (b.life - b.age) * 4); gfx.draw(b.mesh, mat.place(b.x, b.y, b.z, b.r, b.r * 0.7, 0, q), { tint: b.tint }); }
     bits = bits.filter((b) => b.age < b.life);
-    if (place === 'storm') for (let i = 0; i < (calm ? 18 : 60); i++) { const z = eye[2] + 2 + hash(i) * 22; gfx.draw(m.rain, mat.place((hash(i + 40) - 0.5) * 16 + s.x * 0.5, ((hash(i + 80) * 9 - t * 19) % 9 + 9) % 9, z)); }
-    flash = Math.max(0, flash - dt);
+    if (place === 'storm') for (let i = 0; i < (feel.calm ? 18 : 60); i++) { const z = eye[2] + 2 + hash(i) * 22; gfx.draw(m.rain, mat.place((hash(i + 40) - 0.5) * 16 + s.x * 0.5, ((hash(i + 80) * 9 - t * 19) % 9 + 9) % 9, z)); }
     if (!menu) overlay(s, dt); else c.clearRect(0, 0, over.width, over.height);
+  }
+
+  /** The road under the strike turns the colour of medicine as it goes by. */
+  const front = () => wave.from + wave.age * wave.speed;
+  const TINT = { tint: [1, 1, 1] };
+  function under(z) { const k = Math.max(0, Math.min(1, 1 - (front() - z) / 34)) * (z < front() + 5 ? 1 : 0) * (feel.calm ? 0.5 : 1); TINT.tint[0] = 1 - k * 0.65; TINT.tint[1] = 1 + k * 0.5; TINT.tint[2] = 1 + k * 0.4; return TINT; }
+
+  /** Hoops, crosses and the strike. */
+  function big(s, dt) {
+    const soft = feel.calm;
+    cheer = soft ? 0 : Math.max(0, cheer - dt * 0.55);
+    if (wave) {
+      if (wave.fresh && wave.n > 1) shout(`${wave.n} at once!`, '#5affea', '#0e7a80', 1.4, 1.5);
+      wave.fresh = false; wave.age += dt; wave.from += s.speed * dt * 0.4;
+      for (let i = 0; i < (soft ? 1 : 4); i++) {
+        const z = front() - i * 7; if (z < s.z + 1 || z > s.z + 95) continue;
+        const r = 5 + Math.min(4, (z - s.z) * 0.12) - i * 0.4;
+        gfx.draw(m.gate, mat.place(0, 1.6, z, 0, 0, soft ? 0 : wave.age * (i % 2 ? 1.6 : -1.6), r), { tint: i % 2 ? WHITE : TEAL, fade: Math.min(1, (1.9 - wave.age) * 1.4) * (i ? 0.75 : 1) * (soft ? 0.5 : 1) });
+      }
+      if (wave.age > 1.9) wave = null;
+    }
+    for (const r of rings) {
+      r.age += dt; if (r.age < 0) { r.z += r.on * dt; continue; }
+      const k = Math.min(1, r.age / r.life), size = r.size * (soft ? 0.7 : 0.25 + 0.75 * Math.sqrt(k)); r.z += r.on * dt;
+      gfx.draw(m.ring, mat.place(r.x, r.y, r.z, r.up ? 0 : Math.PI / 2, 0, soft ? 0 : k * 0.7, size), { tint: r.tint, fade: (1 - k) * (soft ? 0.6 : 1.2) });
+    }
+    rings = rings.filter((r) => r.age < r.life);
+    for (const q of crosses) {
+      q.age += dt; if (q.age < 0) continue;
+      const k = q.age / 0.6, size = q.size * (soft ? 0.8 : Math.min(1, k * 5) * (1 + 0.35 * Math.max(0, 1 - k * 3)));
+      gfx.draw(m.cross, mat.place(q.x, 2 + k * 1.5, q.z, 0, soft ? 0 : q.age * 9, 0, size, size, size * 1.5), { fade: Math.min(1, (1 - k) * 2.4) });
+    }
+    crosses = crosses.filter((q) => q.age < 0.6);
   }
 
   function overlay(s, dt) {
     c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     const label = (text, x, y, size, colour) => { c.font = `${size}px Bungee, sans-serif`; const half = c.measureText(text).width / 2; x = Math.max(half + 8, Math.min(W - half - 8, x)); c.lineWidth = Math.max(4, size * 0.22); c.strokeStyle = '#1d0f33'; c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y); };
-    if (whoosh > 0.05 && !calm) { c.strokeStyle = `rgba(255,250,220,${whoosh * 0.5})`; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 22; i++) { const a = hash(i + Math.floor(t * 20)) * 6.28, r0 = Math.min(W, H) * 0.62, r1 = r0 + 60 + hash(i) * 160; c.moveTo(W / 2 + Math.cos(a) * r0, H * 0.45 + Math.sin(a) * r0 * 1.5); c.lineTo(W / 2 + Math.cos(a) * r1, H * 0.45 + Math.sin(a) * r1 * 1.5); } c.stroke(); }
+    if (whoosh > 0.05 && !feel.calm) { c.strokeStyle = `rgba(255,250,220,${whoosh * 0.5})`; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 22; i++) { const a = hash(i + Math.floor(t * 20)) * 6.28, r0 = Math.min(W, H) * 0.62, r1 = r0 + 60 + hash(i) * 160; c.moveTo(W / 2 + Math.cos(a) * r0, H * 0.45 + Math.sin(a) * r0 * 1.5); c.lineTo(W / 2 + Math.cos(a) * r1, H * 0.45 + Math.sin(a) * r1 * 1.5); } c.stroke(); }
     // How many the big fella needs
     for (const f of s.folk) if (f.needs && f.state === 'sick' && f.z > s.z && f.z - s.z < 60) { const q = project(f.x, 2.75, f.z); if (q) { const ok = s.line.length >= f.needs || s.express; label(ok ? 'All aboard!' : `Needs ${f.needs}, you have ${s.line.length}`, q[0], q[1], ok ? 18 : 16, ok ? '#7affea' : '#ff8a8a'); } }
     // The sum changes as he goes, so words are placed from where they started, moving with him
     for (const w of words) { w.age += dt; w.z += s.speed * dt * 0.96; const q = project(w.x, w.y + w.age * w.rise, w.z); if (!q) continue; c.globalAlpha = Math.min(1, (w.life - w.age) * 4); label(w.text, q[0], q[1], w.size * Math.min(1, 0.6 + w.age * 5), w.colour); c.globalAlpha = 1; }
     words = words.filter((w) => w.age < w.life);
+    if (sign) {
+      // It drops in, holds, then rushes past overhead. Off to one side if there is room, clear of the road
+      sign.age += dt;
+      const a = sign.age, soft = feel.calm, tall = H > W, go = Math.max(0, 1 - (sign.life - a) / 0.22), k = Math.min(W * (tall ? 0.92 : 0.38) / sign.k.width, Math.min(W, H) * 0.0036 * sign.size) * (soft ? 0.85 : 1 + Math.max(0, 1 - a / 0.13) * 1.4 + go * go * 0.7);
+      const w = sign.k.width * k, h = sign.k.height * k;
+      c.globalAlpha = soft ? Math.max(0, Math.min(1, a * 5, (sign.life - a) * 4)) : Math.max(0, 1 - go); c.imageSmoothingEnabled = false;
+      c.drawImage(sign.k, (tall ? W / 2 : W * 0.78) - w / 2, H * 0.3 - h / 2 - go * go * H * 0.1, w, h); c.globalAlpha = 1;
+      if (a >= sign.life) sign = null;
+    }
   }
 
   return {

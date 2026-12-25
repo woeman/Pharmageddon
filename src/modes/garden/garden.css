@@ -69,7 +69,7 @@ h1 + h2 { font-size: 25px; }
 dd { font-size: 20px; }
 @media (max-height: 640px) { h2 { font-size: 26px; } #yard, #yard button { height: 50px; } #yard button { width: 50px; } .go { min-height: 48px; font-size: 20px; margin-top: 9px; } }
 @media (min-width: 700px) { .nights { grid-template-columns: repeat(6, 1fr); } }
-@media (prefers-reduced-motion: reduce) { .seed.new, #golden:not(:disabled) { animation: none; } }
+.calm .seed.new, .calm #golden:not(:disabled) { animation: none; }
 @media (orientation: landscape) and (max-height: 519px) {
   #tray { top: 0; right: auto; width: 132px; margin: 0; align-content: center; padding: 6px 6px 6px calc(6px + env(safe-area-inset-left)); box-sizing: content-box; border-top: 0; border-right: 3px solid #29586b; }
   #tray:empty { min-height: 0; }
@@ -78,3 +78,13 @@ dd { font-size: 20px; }
   #hud::before { height: 66px; }
   .money { font-size: 25px; } .money small { margin-top: -4px; }
 }
+
+/* Maximum Daily Dose: a wide print of him under the moon, titled on paper slips. */
+#legend.legend-garden { --l-ink: #0b1a2b; --l-back: #0b1a2be8; --l-slab: url(../../../assets/garden/sky.webp) 50% 60% / cover; --l-colour: #f3e8cd; --l-edge: #f3e8cd; --l-font: var(--shout); --l-tilt: 0deg; --l-case: none; --l-x: 46%; --l-y: 61%; --l-tall: 200%;
+  --l-lines: repeating-linear-gradient(1deg, #0000 0 17px, #8fe0d299 17px 19px, #0000 19px 41px, #f3e8cd88 41px 42px); }
+#legend.legend-garden .slab { border: 0; box-shadow: 0 0 0 4px #0b1a2b, 0 0 0 15px #f3e8cd, 0 0 0 18px #0b1a2b; }
+#legend.legend-garden .name { font-size: clamp(38px, 10.5vw, 92px); line-height: 1.06; text-shadow: none; }
+#legend.legend-garden .name span { padding: .02em .28em .08em; margin: 3px 1px; background: #f3e8cd; color: #0b1a2b; box-shadow: inset 0 0 0 3px #f3e8cd, inset 0 0 0 5px #0b1a2b, 0 5px 0 #0b1a2b; }
+#legend.legend-garden .name span:last-child { background: #0f7f80; color: #f3e8cd; box-shadow: inset 0 0 0 3px #0f7f80, inset 0 0 0 5px #f3e8cd, 0 5px 0 #0b1a2b; }
+@media (max-height: 640px) { #yard ~ #legend-go.full { width: 52px; height: 52px; } #yard ~ #legend-go { width: 44px; height: 44px; } }
+@media (max-height: 480px) { #legend.legend-garden .name { font-size: 46px; } }
