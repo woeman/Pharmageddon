@@ -18,4 +18,5 @@
 .samples .ware svg { grid-row: span 2; width: 54px; height: 54px; }
 .samples .ware:active { transform: translateY(3px); }
 .label { font-size: 15px; color: #e9dcc0; }
+@media (max-height: 480px) and (min-width: 640px) { .samples { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { .bar.gold.full { animation: none; } }

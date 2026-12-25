@@ -4,7 +4,7 @@
 //   choose() reveals both sides and says who won the clash
 //   land() applies the hit, once the player has had a chance to time it
 // Things worth showing are pushed to b.events.
-import { ATTITUDES, BEATS, RULES, TIMING, BONUS, PETS, TRAINING, BAG, PUFF_PER_GRADE, gradeOf, rivalFor } from './config.js';
+import { ATTITUDES, BEATS, RULES, TIMING, BONUS, PETS, GRADES, TRAINING, BAG, PUFF_PER_GRADE, gradeOf, rivalFor } from './config.js';
 
 const has = (f, key) => f.training.filter((k) => k === key).length;
 
@@ -197,4 +197,28 @@ export function offerTraining(pet, rng = Math.random) {
   const out = [];
   while (out.length < 3 && open.length) out.push(...open.splice(Math.floor(rng() * open.length), 1));
   return out;
+}
+
+const OWED = 'pharmageddon.battle.owed.v1';
+/** Training that has been earned but not picked yet, kept so that closing the
+ *  page can't lose it, or change what is on offer. */
+export function openOwed(storage, roster) {
+  let list = [];
+  try { list = JSON.parse(storage?.getItem(OWED) ?? '[]'); } catch { /* unreadable: nothing owed */ }
+  list = (Array.isArray(list) ? list : []).filter((o) => o && roster.pets.includes(o.pet) && Object.hasOwn(PETS, o.pet) && GRADES[o.grade]);
+  const save = () => { try { storage?.setItem(OWED, JSON.stringify(list)); } catch { /* play on unsaved */ } };
+  return {
+    add(pet, g) { list.push({ pet, grade: g }); save(); },
+    /** Who picks next, their new grade and what is on offer. */
+    next(rng = Math.random) {
+      while (list.length) {
+        const o = list[0], fresh = offerTraining(roster.pet(o.pet), rng);
+        if (!Array.isArray(o.offer) || !o.offer.length || !o.offer.every((k) => Object.hasOwn(TRAINING, k))) { o.offer = fresh; save(); }
+        if (o.offer.length) return o;
+        list.shift(); save();
+      }
+      return null;
+    },
+    settle() { list.shift(); save(); },
+  };
 }

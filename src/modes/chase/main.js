@@ -30,9 +30,13 @@ const endless = () => index >= SCENES.length;
 const sceneFor = (i) => SCENES[i] ?? ENDLESS;
 
 // ---- Screens ----------------------------------------------------------------
+let shownAt = 0;
+// A double tap shouldn't press whatever turns up where the last button was.
+panel.addEventListener('click', (e) => { if (performance.now() - shownAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 function show(html, actions = {}, dim = true) {
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
+  shownAt = performance.now();
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
@@ -127,11 +131,11 @@ function endScreen() {
   if (won) progress.clear(scene.id, clean);
   if (endless()) progress.best = metres;
   const before = heroStage(storage);
-  const record = business.bank('chase', { cash: s.till, cures: s.cures, takings: s.till });
+  const record = Boolean(s.cures || s.till) && business.bank('chase', { cash: s.till, cures: s.cures, takings: s.till }); // walking straight out isn't a day's work
   const look = heroStage(storage);
   view.setLook(look);
   offstage();
-  const story = won
+  const story = s.phase === 'run' ? 'He walked off set with the sandwich. The studio is calling it a creative choice.' : won
     ? last ? 'He made her a sandwich of her own. She ate it in one go, and the plate, and left a two-star review.' : clean ? 'She never laid a beak on it. He took one bite, slowly.' : 'He made it out with most of a sandwich. She is still out there, looking in bins.'
     : 'She has the sandwich. He has the serviette.';
   show(`<div class="card">
@@ -164,7 +168,7 @@ function pause() {
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="again">Start this scene again</button>
     <button class="go quiet" id="quit">Leave the set</button>
-  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; scenesScreen(); } });
+  </div>`, { resume, sound: toggleSound, again: () => begin(index), quit: () => { paused = false; if (game.cures || game.till) endScreen(); else scenesScreen(); } });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
@@ -208,19 +212,22 @@ let hold = 0;
 const WAY = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
 const held = new Set();
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
-  if (!live() || (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter'))) return;
-  if (WAY[e.key]) { held.add(e.key); hold = WAY[e.key]; } else if (e.repeat) return;
-  else if (e.key === 'ArrowUp' || e.key === 'w') jump(game);
-  else if (e.key === 'ArrowDown' || e.key === 's') slide(game);
-  else if (e.key === ' ' || e.key === 'Enter') bite();
-  else if (e.key === 'g') throwDecoy();
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === 'Escape' || k === 'p') { paused ? resume() : pause(); return; }
+  if (!live() || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
+  if (WAY[k]) { held.add(k); hold = WAY[k]; } else if (e.repeat) return;
+  else if (k === 'ArrowUp' || k === 'w') jump(game);
+  else if (k === 'ArrowDown' || k === 's') slide(game);
+  else if (k === ' ' || k === 'Enter') bite();
+  else if (k === 'g') throwDecoy();
   else return;
   e.preventDefault(); sound.unlock();
 });
-addEventListener('keyup', (e) => { held.delete(e.key); hold = held.size ? WAY[[...held].at(-1)] : 0; });
+addEventListener('keyup', (e) => { held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); hold = held.size ? WAY[[...held].at(-1)] : 0; });
 addEventListener('blur', () => { held.clear(); hold = 0; fingers.clear(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Leaving the page ends the scene like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => { if (!demo && (game.cures || game.till)) { paused = false; endScreen(); } });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', () => view.resize());
 

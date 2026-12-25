@@ -143,7 +143,7 @@ export function createView(canvas, { atlas, things, folkSheet, ground, trees, sw
     list.push([pet.y, () => {
       shade(pet.x, pet.y - 1, 6);
       const lift = pet.flies ? 25 + Math.sin(time * 4) * 3 : Math.abs(Math.sin(time * 8)) * (pet.going ? 4 : 0);
-      const name = pet.id === 'ponyo' ? (pet.shout > 0 ? 'ponyo5' : `ponyo${[0, 1, 2, 1][Math.floor(time * 11) % 4]}`) : `p-${pet.id}`;
+      const name = pet.id === 'repeat' ? (pet.shout > 0 ? 'repeat5' : `repeat${[0, 1, 2, 1][Math.floor(time * 11) % 4]}`) : `p-${pet.id}`;
       sprite(name, pet.x, pet.y - lift, pet.left);
     }]);
     list.push([hero.y, () => { shade(hero.x, hero.y - 1, 12); walker(heroSheet, hero.running ? CELL_H * 5 : 0, hero, hero.going ? Math.floor((time * (hero.running ? 13 : 9)) % FRAMES) : 0); }]);

@@ -26,7 +26,8 @@ function decide(s, who, rng) {
   const worst = zs.reduce((a, z) => Math.max(a, z.y), -1);
   if (s.charge >= 1 && (zs.length > 8 || worst > 4.5)) { golden(s); return; }
   const all = s.cells.filter(Boolean);
-  const wild = all.find((h) => h.wild); if (wild && rng() < 0.4) { pull(s, wild.c, wild.r); return; }
+  const bare = !s.herbs.includes('feverphew'); // the first night is all mint
+  const wild = all.find((h) => h.wild); if (wild && !bare && rng() < 0.4) { pull(s, wild.c, wild.r); return; }
   const can = (k) => s.herbs.includes(k) && (!who.only || who.only.includes(k)) && s.rest[k] <= 0 && s.spite >= HERBS[k].cost;
   const has = (c, k) => all.filter((h) => h.c === c && h.kind === k).length;
   const cols = colsOf(s);
@@ -54,7 +55,7 @@ function decide(s, who, rng) {
   if (can('chamomild') && has(target, 'chamomild') < 1 && has(target, 'feverphew') && rng() < 0.3 && put('chamomild', target, [3, 2])) return;
   if (can('hurtle') && has(target, 'hurtle') < 2 && put('hurtle', target, [5, 4, 3])) return;
   if (can('teatree') && has(target, 'teatree') < 1 && zs.some((z) => z.hat > 0 && z.x === target) && put('teatree', target, [3, 2])) return;
-  if (can('mint') && !all.some((h) => h.kind === 'mint') && rng() < 0.3 && put('mint', target, [3, 2])) return;
+  if (can('mint') && (bare ? has(target, 'mint') < 2 : !all.some((h) => h.kind === 'mint') && rng() < 0.3) && put('mint', target, [3, 2, 4])) return;
   if (can('feverphew')) { if (danger(target) > 0 || s.spite > 200) put('feverphew', target, [4, 3, 5, 2]); }
 }
 

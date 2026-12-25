@@ -37,15 +37,18 @@ const planFor = (i) => NIGHTS[i] ?? overtime(i - NIGHTS.length);
 const herbsBy = (i) => NIGHTS.filter((n, k) => n.herb && (k <= i || progress.night(NIGHTS[k - 1].id) > 0)).map((n) => n.herb);
 
 // ---- Screens ----------------------------------------------------------------
+// A double tap must not press whatever button the next screen puts there.
+let shownAt = 0;
 function show(html, actions = {}, dim = true) {
+  shownAt = performance.now();
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
-  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { if (performance.now() - shownAt < 300) return; sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
-function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
+function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); if (paused) sound.hush(); }
 function indoors() { $('hud').hidden = true; $('yard').hidden = true; tray.innerHTML = ''; arm(null); }
 
 function titleScreen() {
@@ -123,7 +126,7 @@ function startNight(i) {
   for (const key of Object.keys(shown)) delete shown[key];
   layout();
   banner(planFor(i).title);
-  if (i === 0) hint('Pick the Feverphew, then tap the garden');
+  if (i === 0) hint('Pick the mint, then tap the garden');
 }
 
 function endScreen(won) {
@@ -190,6 +193,7 @@ function arm(what) {
     b.setAttribute('aria-pressed', on);
   }
 }
+const planted = new Set();
 // Tap a herb then a spot, or drag it straight there.
 let drag = null;
 tray.addEventListener('pointerdown', (e) => {
@@ -200,7 +204,8 @@ tray.addEventListener('pointerdown', (e) => {
   const what = button.dataset.pick;
   drag = { what, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   arm(what);
-  if (HERBS[what]) hint(HERBS[what].name, 900);
+  // Its name, until it's been planted once. After that it would only hide zombies.
+  if (HERBS[what] && !planted.has(what)) hint(HERBS[what].name, 900);
   try { tray.setPointerCapture(e.pointerId); } catch { /* already gone */ }
 });
 tray.addEventListener('pointermove', (e) => {
@@ -229,7 +234,7 @@ function act({ c, r }) {
   // Planting over mint that planted itself weeds it first.
   const why = whyNot(game, armed, c, r);
   if (why === 'taken' && cellAt(game, c, r)?.wild) pull(game, c, r);
-  if (plant(game, armed, c, r)) { arm(null); view.cursor = null; } else if (REFUSAL[why]) { hint(REFUSAL[why]); sound.play('dose', -9); }
+  if (plant(game, armed, c, r)) { planted.add(armed); arm(null); view.cursor = null; } else if (REFUSAL[why]) { hint(REFUSAL[why]); sound.play('dose', -9); }
 }
 
 // ---- Garden input -----------------------------------------------------------------
@@ -254,12 +259,13 @@ $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
   if (e.repeat && !e.key.startsWith('Arrow')) return;
   if (e.key === 'Escape' && armed) { arm(null); view.cursor = null; return; }
-  if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
+  const key = e.key.toLowerCase(); // caps lock or not
+  if (key === 'escape' || key === 'p') { paused ? resume() : pause(); return; }
   if (paused || demo || !game || !panel.matches(':empty')) return;
   const n = Number(e.key);
   if (n >= 1 && n <= game.herbs.length) { arm(game.herbs[n - 1]); view.cursor ??= { c: 2, r: ROWS - 2 }; }
   if (e.key === '0') { arm('pull'); view.cursor ??= { c: 2, r: ROWS - 2 }; }
-  if (e.key === 'g') golden(game);
+  if (key === 'g') golden(game);
   const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (move && armed) {
     e.preventDefault();
@@ -268,7 +274,9 @@ addEventListener('keydown', (e) => {
   }
   if ((e.key === 'Enter' || e.key === ' ') && armed && view.cursor) { e.preventDefault(); act(view.cursor); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { pause(); sound.hush(); } else if (!demo && !paused) sound.unlock();
+});
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 function layout() { view.resize(); const { left, right, yard } = view.board; Object.assign($('yard').style, { top: `${yard - $('yard').offsetHeight - 7}px`, left: `${left}px`, width: `${right - left}px` }); }
 addEventListener('resize', layout);

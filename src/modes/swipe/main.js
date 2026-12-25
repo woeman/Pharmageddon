@@ -3,7 +3,7 @@ import { openBusiness, comboMultiplier } from '../../shared/economy.js';
 import { ZOMBIES } from '../../shared/zombies.js';
 import { heroReveal, loadArt } from '../../shared/sprites.js';
 import { heroStage } from '../../shared/progress.js';
-import { modeLinks, payLine } from '../../shared/modes.js';
+import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { createSwipe, startSession, step, swipe, strokeSpent, takeSample } from './sim.js';
@@ -41,6 +41,12 @@ function show(html, actions = {}, dim = true) {
   panel.scrollTop = 0;
 }
 function hide() { panel.innerHTML = ''; panel.className = ''; }
+/** For screens that turn up mid-tap: wait a moment before the buttons work, so
+ *  the last frantic taps of a shift don't buy something or skip ahead. */
+function settle() {
+  panel.classList.add('settling');
+  setTimeout(() => panel.classList.remove('settling'), 600);
+}
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 
@@ -105,7 +111,7 @@ function samplesScreen() {
 function endScreen(won) {
   const look = heroStage(storage);
   let record = false;
-  if (!banked) {
+  if (!banked && (game.cures || game.takings)) { // walking straight out isn't a day's work
     record = business.bank('swipe', { cash: game.till, cures: game.cures, takings: game.takings });
     banked = true;
   }
@@ -124,6 +130,7 @@ function endScreen(won) {
     ${heroReveal('swipe', look, heroStage(storage))}
     <button class="go" id="again">Play again</button>
     <button class="go quiet" id="home">Back to the title</button>
+    ${townLink()}
   </div>`, { again: newGame, home: titleScreen });
 }
 
@@ -241,9 +248,16 @@ canvas.addEventListener('pointermove', (e) => {
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => lift(e.pointerId));
 $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
-  if (!e.repeat && (e.key === 'Escape' || e.key === 'p')) paused ? resume() : pause();
+  if (!e.repeat && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) paused ? resume() : pause();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Leaving the page closes up like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => {
+  if (demo || banked || !game.takings) return;
+  const won = game.phase === 'won';
+  paused = false; wait = 0; game.phase = 'closed';
+  endScreen(won);
+});
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', () => { view.resize(); game.width = view.width; });
 
@@ -281,6 +295,7 @@ function tick(dt) {
     if (game.phase === 'closed') endScreen(false);
     else if (game.phase === 'won') wonScreen();
     else samplesScreen();
+    settle();
   }
   soundtrack(dt);
   view.draw(game, dt, { hint: !demo && game.session === 1 && game.courses < 2 });

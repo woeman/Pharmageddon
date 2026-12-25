@@ -3,11 +3,11 @@
 // looks to draw. The score only ever adds up things already saved.
 import { openBusiness } from './economy.js';
 
-const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1', FLING = 'pharmageddon.fling.v1', GARDEN = 'pharmageddon.garden.v1';
+const TOWN = 'pharmageddon.town.v1', BATTLE = 'pharmageddon.battle.v1', FLING = 'pharmageddon.fling.v1', GARDEN = 'pharmageddon.garden.v1', MATCH = 'pharmageddon.match.v1';
 export const STAGES = [0, 8, 22, 42]; // reputation needed for each look
 
 export function readSave(storage, key) {
-  try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? {}; } catch { return {}; }
+  try { const saved = JSON.parse(storage?.getItem(key) ?? 'null'); return saved && typeof saved === 'object' ? saved : {}; } catch { return {}; }
 }
 
 /** Names of the interns on staff, whether the town or a game rescued them. */
@@ -15,6 +15,7 @@ export function staff(storage) {
   const names = new Set(Object.keys(readSave(storage, TOWN).interns ?? {}));
   if (readSave(storage, FLING).mack === true) names.add('Mack');
   if (readSave(storage, GARDEN).sione === true) names.add('Sione');
+  if (readSave(storage, MATCH).fergus === true) names.add('Fergus');
   return [...names];
 }
 

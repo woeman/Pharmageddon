@@ -214,4 +214,26 @@ test('skill pays, and scribbling does not', () => {
 
 test('a wide screen is no easier or harder to finish', () => {
   for (const width of [90, 250]) assert.ok(play(PLAYERS.sharp, 2, width).session >= 6);
+  // A slow player on a computer used to get two sessions further than on a phone.
+  const reach = (width) => { let n = 0; for (let i = 1; i <= 12; i++) n += play(PLAYERS.sleepy, i, width).session; return n / 12; };
+  assert.ok(Math.abs(reach(284) - reach(74)) < 1.3, `${reach(284)} against ${reach(74)}`);
+});
+
+test('a golden capsule still in the air when the session ends is kept', () => {
+  const s = quiet();
+  hang(s, 'resurrectalol');
+  s.queue = [];
+  step(s, 1 / 60);
+  assert.equal(s.phase, 'samples');
+  assert.equal(s.charge, 1);
+});
+
+test('there is always a sample to take, even once he has the lot', () => {
+  const s = quiet();
+  for (const [key, u] of Object.entries(SAMPLES)) if (key !== 'restock') s.samples[key] = u.max;
+  s.queue = [];
+  step(s, 1 / 60);
+  assert.equal(s.offer.length, 1);
+  assert.equal(takeSample(s, s.offer[0]), true);
+  assert.equal(s.shelves, RULES.shelves);
 });

@@ -38,6 +38,12 @@ function show(html, actions = {}, dim = true) {
   panel.scrollTop = 0;
 }
 function hide() { panel.innerHTML = ''; panel.className = ''; }
+/** For screens that turn up mid-tap: wait a moment before the buttons work, so
+ *  the last frantic taps of a shift don't buy something or skip ahead. */
+function settle() {
+  panel.classList.add('settling');
+  setTimeout(() => panel.classList.remove('settling'), 600);
+}
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 
@@ -100,7 +106,7 @@ function shopScreen(focus) {
 function endScreen(won) {
   const look = heroStage(storage);
   let record = false;
-  if (!banked) {
+  if (!banked && (game.cures || game.takings)) { // walking straight out isn't a day's work
     record = business.bank('siege', { cash: game.till, cures: game.cures, takings: game.takings });
     banked = true;
   }
@@ -195,14 +201,22 @@ $('street').addEventListener('pointerdown', (e) => {
   else tapCustomer(game, target.id);
 });
 $('slam').addEventListener('pointerdown', () => { if (!paused) slam(game); });
-$('slam').addEventListener('click', () => { if (!paused) slam(game); }); // keyboard and screen readers
+// Keyboard and screen readers only: a tap has slammed already, and may have refilled the pestle.
+$('slam').addEventListener('click', (e) => { if (!paused && !e.detail) slam(game); });
 $('pause').addEventListener('click', pause);
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (e.code === 'Space' && game.phase === 'shift' && !paused) { e.preventDefault(); slam(game); }
-  if (e.key === 'Escape' || e.key === 'p') paused ? resume() : pause();
+  if (e.key === 'Escape' || e.key.toLowerCase() === 'p') paused ? resume() : pause();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Leaving the page closes up like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => {
+  if (banked || !game.takings) return;
+  const won = game.phase === 'won';
+  paused = false; wait = 0; game.phase = 'closed';
+  endScreen(won);
+});
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', view.resize);
 
@@ -234,6 +248,7 @@ function frame(now) {
       if (game.phase === 'closed') endScreen(false);
       else if (game.phase === 'won') wonScreen();
       else shopScreen();
+      settle();
     }
     soundtrack(dt);
     view.draw(game, dt);
