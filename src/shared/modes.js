@@ -15,6 +15,7 @@ export const PAGES = [
   { id: 'stealth', page: 'stealth.html' },
   { id: 'autochess', page: 'league.html' },
   { id: 'runner', page: 'runner.html' },
+  { id: 'platform', page: 'platform.html' },
 ];
 
 /** The page for a mode, or undefined if it isn't built yet. */

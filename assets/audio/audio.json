@@ -422,5 +422,49 @@
    0,
    6
   ]
+ },
+ "platform-bubble": {
+  "file": "platform-bubble.mp3",
+  "seconds": 0.6
+ },
+ "platform-clang": {
+  "file": "platform-clang.mp3",
+  "seconds": 2.8
+ },
+ "platform-rub": {
+  "file": "platform-rub.mp3",
+  "seconds": 1.08
+ },
+ "platform-snore": {
+  "file": "platform-snore.mp3",
+  "seconds": 1.6
+ },
+ "platform-stamp": {
+  "file": "platform-stamp.mp3",
+  "seconds": 0.5
+ },
+ "platform-calm": {
+  "file": "platform-calm.mp3",
+  "seconds": 45.818,
+  "loopStart": 0.25,
+  "loopEnd": 46.068208,
+  "bpm": 330,
+  "beatsPerBar": 9,
+  "swapBeats": [
+   0,
+   4
+  ]
+ },
+ "platform-frantic": {
+  "file": "platform-frantic.mp3",
+  "seconds": 45.818,
+  "loopStart": 0.25,
+  "loopEnd": 46.068208,
+  "bpm": 330,
+  "beatsPerBar": 9,
+  "swapBeats": [
+   0,
+   4
+  ]
  }
 }

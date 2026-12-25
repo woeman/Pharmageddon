@@ -86,6 +86,23 @@ export const ZOMBIES = {
     doses: 2, speed: 0.05, spend: 60, damage: 1, size: 1.05,
     look: { shirt: '#7fb2e5', hair: '#b9b4c4' },
   },
+  // The night crew on The Big Bridge, asleep on the job.
+  nightshift: {
+    doses: 1, speed: 0.05, spend: 14, damage: 1, size: 1,
+    look: { shirt: '#ff8a1f', hair: '#3a2415', vest: true },
+  },
+  sleepwalker: {
+    doses: 1, speed: 0.06, spend: 22, damage: 1, size: 1,
+    look: { shirt: '#8fb7e8', hair: '#5b3a22' },
+  },
+  priya: {
+    doses: 1, speed: 0.05, spend: 0, damage: 1, size: 1, joins: true,
+    look: { shirt: '#f4efff', hair: '#1c1420', lanyard: true },
+  },
+  draughtsman: {
+    doses: 3, speed: 0, spend: 260, damage: 3, size: 2, boss: true,
+    look: { shirt: '#c9b48a', hair: '#d9d4c8' },
+  },
   founder: {
     doses: 32, speed: 0.03, spend: 260, damage: 3, size: 1.3, boss: true,
     look: { shirt: '#8f9a3a', hair: '#3a2a20' },
