@@ -8,12 +8,13 @@ import { ZOMBIES, makeZombie, dose } from '../../shared/zombies.js';
 import { saleValue } from '../../shared/economy.js';
 import { RULES, SHIFTS, UPGRADES, shiftPlan } from './config.js';
 
-export function createSiege({ rng = Math.random } = {}) {
+export function createSiege({ rng = Math.random, perks = {} } = {}) {
   return {
     rng, phase: 'ready', shift: 0, time: 0, nextId: 1,
     folk: [], queue: [], events: [],
     shelves: RULES.shelves, till: 0, takings: 0, cures: 0, raids: 0,
-    combo: 0, bestCombo: 0, charge: 0,
+    combo: 0, bestCombo: 0, charge: perks.charge ?? 0,
+    braces: perks.braces ?? 0, // raids the shelf braces will still stop
     interns: [], // seconds until each one's next dose
     upgrades: Object.fromEntries(Object.keys(UPGRADES).map((k) => [k, 0])),
   };
@@ -108,6 +109,11 @@ function raid(s, z) {
     const amount = Math.min(s.till, steals);
     s.till -= amount;
     s.events.push({ type: 'stolen', z, amount });
+    return;
+  }
+  if (s.braces > 0) {
+    s.braces -= 1;
+    s.events.push({ type: 'braced', z });
     return;
   }
   s.raids += 1;
