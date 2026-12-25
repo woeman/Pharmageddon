@@ -18,8 +18,8 @@ export function openTown(storage) {
   for (const [name, chats] of Object.entries(data.interns)) data.interns[name] = Number.isFinite(chats) ? chats : 0;
   data.outfits = ['town', ...(Array.isArray(data.outfits) ? data.outfits : []).filter((id) => id !== 'town' && Object.hasOwn(OUTFITS, id))];
   data.look = lookFor(data.look).id;
-  // Bought outfits are listed here. Earned ones are read fresh, as a game or the staff room can add one.
-  const owns = (id) => data.outfits.includes(id) || gifts(storage).outfits.includes(id);
+  // 'made' is his own clothes, from the mirror in the staff room. Bought outfits are listed here. Earned ones are read fresh, as a game or the staff room can add one.
+  const owns = (id) => id === 'made' || data.outfits.includes(id) || gifts(storage).outfits.includes(id);
   if (!owns(data.wearing)) data.wearing = 'town';
   if (!Number.isFinite(data.x) || !Number.isFinite(data.y)) data.x = data.y = null;
   if (!Number.isFinite(data.stage)) data.stage = 1;

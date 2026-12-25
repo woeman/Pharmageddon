@@ -8,6 +8,7 @@ import { storyDoors } from '../src/shared/modes.js';
 import { settle, readLine } from '../src/story/scene.js';
 import { GESTURES, guess, isGesture, sample } from '../src/shared/gesture.js';
 import { pictureFor } from '../src/story/figure.js';
+import { isMood } from '../src/story/own.js';
 import { createManners, RIVAL_MANNERS } from '../src/town/manners.js';
 import { backdrop, known, PLACE_NAMES, portrait, POSES } from '../src/story/cast.js';
 import { INTERN_SPOTS, PLACES, SIGN_SPOTS, START } from '../src/town/layout.js';
@@ -155,6 +156,7 @@ test('gestures suit the words, start and end standing up, and wear off', () => {
   assert.equal(guess('Sorry about the arm.'), 'sorry');
   for (const line of [...world.town.gossip, ...Object.values(script.gossip).flat(), '', 'WHY']) { assert.ok(isGesture(guess(line)), line); assert.equal(guess(line), guess(line)); }
   assert.ok(new Set(world.town.gossip.map(guess)).size >= 4, 'the street has some variety');
+  for (const name of Object.keys(GESTURES)) assert.ok(isMood(name), `the player's own hero can't ${name}`);
   for (const name of Object.keys(GESTURES)) for (const t of [0, 0.1, 0.5, 9]) for (const v of Object.values(sample(name, t))) assert.ok(Number.isFinite(v), name);
   for (const r of world.battler.rivals) for (const when of Object.keys(r.lines)) assert.ok(isGesture(RIVAL_MANNERS[r.id][when]), `${r.id} ${when}`);
   let now = 0;

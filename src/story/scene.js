@@ -24,9 +24,13 @@ export function settle(beats, holds) {
 let playing = null;
 export const scenePlaying = () => Boolean(playing);
 
+/** Every gesture someone makes in some beats, whichever way they go. */
+export const gesturesOf = (beats, who) => beats.flatMap((b) => (Array.isArray(b) ? (b[0] === who ? [readLine(b).gesture] : []) : gesturesOf([...(b.beats ?? []), ...(b.options ?? []).flatMap((o) => o[2])], who)));
+
 /** Play a scene. Resolves with 'end', or 'skip' if the player left early.
- *  `holds` tests a condition, `choose` keeps an answer, and `music` is called with each new tune. */
-export function playScene(beats, { cast, stage = 1, heading = null, holds = () => false, choose = () => {}, answers = {}, music = () => {} }) {
+ *  `holds` tests a condition, `choose` keeps an answer, `own`
+ *  is the player's version of the hero, and `music` is called with each new tune. */
+export function playScene(beats, { cast, stage = 1, heading = null, holds = () => false, choose = () => {}, answers = {}, own = null, music = () => {} }) {
   playing?.finish('skip');
   const queue = settle(beats, holds), total = queue.length;
   const el = document.createElement('section');
@@ -63,7 +67,7 @@ export function playScene(beats, { cast, stage = 1, heading = null, holds = () =
     for (const p of Object.values(people)) p.classList.toggle('quiet', p !== at);
     if (id === 'mum') { at.className = 'who other phone'; at.firstElementChild.style.cssText = ''; at.lastElementChild.innerHTML = ''; } else {
       // The hero looks to the right, and everyone else back at him.
-      const p = pose(at, id, stage, gesture, side === 'hero' ? 1 : -1);
+      const p = pose(at, id, stage, gesture, side === 'hero' ? 1 : -1, own);
       if (!p) { at.hidden = true; return; }
       at.className = `who ${side}${p.small ? ' small' : p.w < 300 ? ' slim' : ''}${loud ? ' loud' : ''}`;
     }

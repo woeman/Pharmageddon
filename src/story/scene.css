@@ -15,6 +15,8 @@
 
 #scene .who { position: absolute; bottom: 142px; height: min(58vh, calc((100vw + 36px) / var(--room, 1)), 640px); transition: filter .2s, opacity .2s, translate .2s; }
 #scene .who i { display: block; height: 100%; transform-origin: 50% 100%; background-repeat: no-repeat; filter: drop-shadow(0 0 1px #1d1026) drop-shadow(0 10px 14px #0009); }
+/* The player's own hero is drawn head to toe. He shows from the hips up, like everyone else. */
+#scene .who i.own { position: relative; clip-path: inset(-40% -40% 0); } #scene .who i.own canvas { position: absolute; left: 50%; top: -7%; height: 200%; translate: -50%; }
 #scene .who.hero { left: max(-60px, calc(50vw - 660px)); animation: scene-left .32s cubic-bezier(.15,.9,.25,1.05) both; }
 #scene .who.other { right: max(-60px, calc(50vw - 640px)); animation: scene-right .32s cubic-bezier(.15,.9,.25,1.05) both; }
 #scene .who.quiet { filter: brightness(.45) saturate(.7); }
