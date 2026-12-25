@@ -93,7 +93,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Tap the road to send the pharmacist there. He throws medicine at whoever is close.
 - Tap the big button to bring the next lot up. Going early earns favours.
 - Cure zombies to charge the pestle, which knocks everyone near him down the hill.
-- On a keyboard, the arrow keys pick a yard, the number keys pick gear, N brings up the next lot, C clears a cone or a bin chicken, and space is the pestle.
+- On a keyboard, the arrow keys pick a yard, the number keys pick gear (twice to put it there), X gives it back, WASD walks him along the road, N brings up the next lot, F is double speed, C clears a cone or a bin chicken, and space is the pestle.
 
 **Exact Change** is at <http://localhost:8000/stealth.html>.
 
@@ -113,7 +113,8 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Two, four or six locums with the same habit all get better at their jobs.
 - Open the doors and they look after themselves. Your job is the pestle: cures charge it, and it lights the whole floor.
 - Some nights a rival owner brings a team. Whoever gives the last dose gets the customer. The last of the twelve nights is the Headliner, who keeps changing the track.
-- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), O opens the doors, F is double speed and space is the pestle.
+- Leave whenever you like. The season waits for you, and the business gets what you've taken so far.
+- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), G hands over their notes (arrows and Enter pick who learns), O opens the doors, F is double speed and space is the pestle.
 
 **Replacement Bus Service** is at <http://localhost:8000/runner.html>.
 

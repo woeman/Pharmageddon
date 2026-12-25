@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
+html, body { height: 100%; overscroll-behavior: none; }
 body { margin: 0; background: var(--ink); color: var(--paper); font: 500 16px/1.35 Barlow, system-ui, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #floor { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; outline: none; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -34,8 +34,9 @@ b { font-weight: 700; }
 #tray, #show { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; max-width: 640px; margin: auto; padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(#12041f00, #12041fe8 16px); }
 #tip { margin: 0 2px 5px; min-height: 22px; font-size: 15px; line-height: 1.25; color: var(--lilac); text-align: center; text-wrap: balance; }
 #tip b { color: var(--lime); }
-#habits { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-height: 31px; margin-bottom: 6px; justify-content: safe center; }
-.habit { flex: none; display: flex; align-items: center; gap: 4px; border: 1.5px solid #51308a; border-radius: 16px; background: #1e0a38cc; padding: 2px 9px 2px 6px; font-size: 14px; line-height: 1.6; color: #b9a4e0; }
+#habits { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-height: 41px; margin: -5px 0 1px; padding: 5px 0; justify-content: safe center; }
+.habit::after { content: ""; position: absolute; inset: -5px 0; } /* small to look at, not to tap */
+.habit { position: relative; flex: none; display: flex; align-items: center; gap: 4px; border: 1.5px solid #51308a; border-radius: 16px; background: #1e0a38cc; padding: 2px 9px 2px 6px; font-size: 14px; line-height: 1.6; color: #b9a4e0; }
 .habit.on { border-color: var(--lime); color: #fff; box-shadow: 0 0 9px #d4ff3a55; }
 .habit em { font: 700 14px/1 Barlow, sans-serif; }
 #couch { display: flex; gap: 6px; margin-bottom: 7px; }
@@ -81,7 +82,7 @@ b { font-weight: 700; }
 #info .habs { margin-top: 5px; font-size: 14px; }
 #info .btns { display: flex; gap: 7px; margin-top: 9px; }
 #info .btns .go { flex: 1; min-height: 44px; font-size: 17px; padding: 4px 8px; }
-#info .x { position: absolute; right: 6px; top: 5px; width: 34px; height: 34px; border: 0; background: none; font-size: 21px; color: var(--lilac); }
+#info .x { position: absolute; right: 1px; top: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 21px; color: var(--lilac); }
 #info .swap { display: flex; align-items: center; justify-content: center; gap: 4px; }
 #info .swap .face { width: 74px; }
 #info .swap > span { font-size: 25px; color: var(--lime); }
@@ -91,7 +92,7 @@ b { font-weight: 700; }
 #panel:empty { display: none; }
 #panel.settling { pointer-events: none; }
 #panel.dim { background: #0c0218d9; }
-.card { width: min(100%, 500px); margin: auto; padding: calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); }
+.card { width: min(100%, 500px); margin: auto; padding: calc(16px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
 .card > .go { width: 100%; margin-top: 11px; }
 h1, h2 { font-family: var(--sign); font-weight: 400; line-height: 1; margin: 0; color: #fff; -webkit-text-stroke: 1px; text-shadow: 0 0 10px var(--pink), 0 0 30px var(--pink), 0 2px 6px #000; }
 h2 { font-size: 36px; text-wrap: balance; }
@@ -138,15 +139,23 @@ dd { margin: 0; font: 21px/1.1 var(--sign); color: var(--gold); text-align: righ
   #tray { display: flex; flex-direction: column; justify-content: flex-end; }
   #tray[hidden], #show[hidden] { display: none; }
   #tray { padding-top: 56px; }
-  #hud { margin: 0; right: 0; max-width: none; }
+  #tray, #show { width: calc(min(46vw, 440px) + env(safe-area-inset-right)); padding-right: calc(10px + env(safe-area-inset-right)); }
+  #hud { margin: 0; right: 0; max-width: none; padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
   #show { gap: 10px; }
-  #info { left: 8px; margin: 0; width: min(54vw - 16px, 470px); }
+  #info { left: calc(8px + env(safe-area-inset-left)); margin: 0; width: min(54vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right), 470px); }
   #banner { right: min(46vw, 440px); font-size: clamp(28px, 5vw, 58px); }
 }
+/* On a computer there is room to see every habit, and to put whoever is picked
+   above the queue, so the mouse isn't sent across the room to hire them. */
+@media (min-aspect-ratio: 1/1) and (min-height: 700px) {
+  #habits { flex-wrap: wrap; overflow: visible; gap: 8px 6px; }
+  #info { left: auto; right: 10px; width: min(46vw - 36px, 404px); }
+}
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
-  #tray { padding-top: 48px; padding-bottom: 6px; } #tip { font-size: 13px; min-height: 17px; margin-bottom: 3px; } #habits { margin-bottom: 4px; min-height: 28px; } .habit { font-size: 13px; }
+  #tray { padding-top: 48px; padding-bottom: 6px; } #tip { font-size: 13px; min-height: 17px; margin-bottom: 3px; } #habits { margin-bottom: 0; min-height: 38px; } .habit { font-size: 13px; }
   .seat { height: 44px; } .person { height: 82px; } #couch { margin-bottom: 5px; } #queue { margin-bottom: 6px; } .person .pic { width: 78px; } #acts .go { min-height: 42px; font-size: 17px; }
   #info { top: 50px; font-size: 14px; } .card { width: min(100%, 720px); } .title .card { width: 54%; padding-block: 8px; } .title h1 { font-size: 52px; } .title p { margin: 4px 0; } h2 { font-size: 29px; }
+  dl { grid-template-columns: 1fr auto 1fr auto; margin: 6px 0; } .card { padding-block: 10px; } .card > .go { min-height: 42px; margin-top: 8px; font-size: 18px; } .card p { margin: 5px 0 8px; }
 }
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) { .person { height: 88px; } .seat { height: 48px; } #tip { font-size: 14px; } }
 .calm #slam:not(:disabled) { animation: none; } .calm #banner { transition: none; }

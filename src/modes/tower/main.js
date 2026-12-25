@@ -8,7 +8,7 @@ import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { EPIC_SOUNDS, STREAKS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
-import { createHill, step, place, upgrade, upgrades, giveBack, refundFor, sendHero, slam, legend as strike, tapCone, tapBird, sendLot, lotPlan, readLot, zombies, priceOf, inReach } from './sim.js';
+import { createHill, step, place, upgrade, upgrades, giveBack, refundFor, sendHero, slam, legend as strike, tapCone, tapBird, sendLot, lotPlan, readLot, zombies, priceOf, inReach, strideHero } from './sim.js';
 import { SHIFTS, STREETS, GEAR, MEET, NOOR, SHED, LOOKS, RULES, closure } from './config.js';
 import { openProgress } from './progress.js';
 import { createView, gearArt, framesOf } from './view.js';
@@ -43,6 +43,8 @@ const legend = createLegend({
   can: () => game.folk.some((z) => z.kind === 'zombie'),
   strike: () => strike(game),
 });
+let banked = true;    // whether this shift's till has gone to the business
+let keys = false;     // playing by keyboard, so screens start on their main button
 
 /** Everything unlocked by the time a shift starts, plus whatever came since. */
 const gearFor = (i) => SHIFTS.filter((s, k) => s.gear && (k <= Math.max(0, i) || progress.shift(SHIFTS[k - 1].id) > 0)).map((s) => s.gear);
@@ -61,6 +63,7 @@ function show(html, actions = {}, dim = true) {
   panel.className = dim ? 'dim' : '';
   panel.innerHTML = html;
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
+  if (keys) panel.querySelector('.go:not(:disabled)')?.focus();
   panel.scrollTop = 0;
 }
 // A double tap shouldn't press whatever turns up where the last button was.
@@ -132,6 +135,7 @@ function shedScreen() {
 
 function introScreen(s) {
   indoors();
+  view.fetchStreet(s.street);
   const i = indexOf(s), gear = s.gear && GEAR[s.gear], med = world.medicines[(i * 3 + 2) % world.medicines.length];
   show(`<div class="card">
     <h2>${s.title}</h2>
@@ -145,7 +149,7 @@ function introScreen(s) {
 
 function startShift(s) {
   shift = s;
-  demo = false; paused = false; wait = 0; counted = 0;
+  demo = false; paused = false; wait = 0; counted = 0; banked = false;
   view.clear();
   legend.fresh();
   game = createHill(s, { gear: s.endless ? undefined : gearFor(indexOf(s)), shed: progress.shed, noor: progress.noor, perks: business.perks() });
@@ -160,23 +164,37 @@ function startShift(s) {
 }
 /** The first shift explains itself, one thing at a time. */
 function coach() {
-  if (game.lot === 0) say(shift.id === 't1' ? `<b>${game.yards.some((y) => y.gear) ? 'Good spot' : 'Tap a yard'}</b> <span>${game.yards.some((y) => y.gear) ? 'You can afford another. When you\'re ready, bring them up.' : 'The neighbours owe him favours. Spend them on gear.'}</span>` : '<b>Set up first</b> <span>Nobody comes up until you say so.</span>', 0);
+  if (game.lot === 0) say(shift.id === 't1' ? `<b>${game.yards.some((y) => y.gear) ? 'Good spot' : 'Tap a yard'}</b> <span>${game.yards.some((y) => y.gear) ? 'You can afford another. When you\'re ready, bring them up.' : 'The neighbours owe him favours. Spend them on gear.'}</span>` : '<b>Set up first</b> <span>Nobody comes up until you say so.</span>', shift.id === 't1' ? 0 : 4200);
+}
+
+/** Put the shift's till in the business, once. Returns true for a record. */
+function bank() {
+  if (banked) return false;
+  banked = true;
+  return game.cures > 0 && business.bank('tower', { cash: game.till, cures: game.cures, takings: game.takings });
+}
+/** Stop part way: he keeps whatever he has taken. */
+function knockOff() {
+  const won = game.phase === 'won';
+  paused = false; wait = 0;
+  if (game.cures) endScreen(won); else shiftsScreen();
+  game = backdropGame(); view.clear();
 }
 
 function endScreen(won) {
   legend.save();
-  const clean = game.stilts === game.maxStilts, i = indexOf(shift);
+  const early = game.phase === 'hill', clean = game.stilts === game.maxStilts, i = indexOf(shift);
   const first = won && !progress.shift(shift.id);
   if (won) progress.clear(shift.id, clean);
   if (shift.endless) progress.closure = Math.max(0, game.lot - 1);
   const before = heroStage(storage);
-  const record = business.bank('tower', { cash: game.till, cures: game.cures, takings: game.takings });
+  const record = bank();
   const look = heroStage(storage), last = i === SHIFTS.length - 1;
   view.look = look;
   indoors();
   show(`<div class="card">
-    <h2>${won ? (last ? 'Return to sender' : 'Still standing') : shift.endless ? `${Math.max(0, game.lot - 1)} lots cured` : 'It was the stilts'}</h2>
-    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got past the letterbox.' : 'It leans a bit now. He says it always did.') : world.pick('game_over')}</p>
+    <h2>${won ? (last ? 'Return to sender' : 'Still standing') : shift.endless ? `${Math.max(0, game.lot - 1)} lots cured` : early ? 'Knocked off early' : 'It was the stilts'}</h2>
+    <p>${won ? (last ? `The pharmacist: “${world.lines.hero_win[0]}”` : clean ? 'Nobody got past the letterbox.' : 'It leans a bit now. He says it always did.') : early ? 'The rest of them can wait at the bottom of the hill.' : world.pick('game_over')}</p>
     <dl>
       <dt>Zombies cured</dt><dd>${game.cures}</dd>
       <dt>Sent back down the hill</dt><dd>${game.tumbles}</dd>
@@ -208,7 +226,7 @@ function pause() {
     <button class="go quiet" id="quit">Leave the hill</button>
   </div>`, {
     resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }, feel: feel.toggle,
-    again: () => startShift(shift), quit: () => { paused = false; game = backdropGame(); shiftsScreen(); },
+    again: () => { bank(); startShift(shift); }, quit: knockOff,
   });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
@@ -225,6 +243,7 @@ let tipTimer = 0;
 function say(html, ms = 4200) {
   clearTimeout(tipTimer);
   tip.innerHTML = html; tip.hidden = !html;
+  tip.classList.toggle('high', selected !== null && game.yards[selected].y > 11.8); // not over the yard it's about
   if (html && ms) tipTimer = setTimeout(() => { tip.hidden = true; if (selected !== null) explain(); }, ms);
 }
 
@@ -237,6 +256,7 @@ function choose(i) {
 }
 
 function buildTray() {
+  const at = tools.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
   delete shown.tools;
   const yard = selected === null ? null : game.yards[selected];
   for (const key of Object.keys(shown)) if (/^(poor|charge|next|lot|who)/.test(key)) delete shown[key];
@@ -253,6 +273,8 @@ function buildTray() {
       + (ups.length ? '' : `<div class="card2 lump">${gearPic(yard.gear.kind, yard.gear.fork)}<b>${GEAR[yard.gear.kind].forks.find((f) => f.id === yard.gear.fork).name}</b><em>As good as it gets</em></div>`)
       + `<button class="back lump" data-back="1">Give it back<em>+${refundFor(yard.gear)}</em></button>`;
   }
+  // Rebuilding the buttons shouldn't lose a keyboard's place among them.
+  if (at) [...tools.querySelectorAll('button')].find((b) => b.dataset.gear === at.gear && b.dataset.up === at.up)?.focus();
 }
 
 /** What the thing being looked at does, above the tray. */
@@ -280,6 +302,7 @@ tools.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || paused || legend.busy || demo || !game) return;
   sound.unlock();
+  if (e.detail) b.blur(); // so space is still the pestle after a click
   if (b.dataset.gear) pickGear(b.dataset.gear);
   else if (b.dataset.up !== undefined) pickUpgrade(b.dataset.up);
   else if (b.dataset.back) { giveBack(game, selected); choose(null); } else if (b.id === 'pestle') slam(game);
@@ -302,10 +325,15 @@ canvas.addEventListener('pointerdown', (e) => {
   if (spot) sendHero(game, spot.x, spot.y);
 });
 $('pause').addEventListener('click', pause);
+const STRIDES = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] };
+addEventListener('pointerdown', () => { keys = false; }, true);
 addEventListener('keydown', (e) => {
-  if (legend.busy || e.repeat && !e.key.startsWith('Arrow')) return;
+  keys = true;
+  if (legend.busy || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (e.repeat && !e.key.startsWith('Arrow') && !STRIDES[key]) { if (key === 'enter') e.preventDefault(); return; }
   if (e.key === 'Escape' && selected !== null) { choose(null); return; }
-  if (e.key === 'Escape' || e.key === 'p') { paused ? resume() : pause(); return; }
+  if (e.key === 'Escape' || key === 'p') { paused ? resume() : pause(); return; }
   if (paused || demo || !game || !panel.matches(':empty')) return;
   const n = Number(e.key);
   if (e.key.startsWith('Arrow')) {
@@ -316,10 +344,14 @@ addEventListener('keydown', (e) => {
     if (best) choose(best.y.i);
   } else if (n >= 1 && selected !== null) {
     if (!game.yards[selected].gear) { if (game.gear[n - 1]) pickGear(game.gear[n - 1]); } else { const o = upgrades(game.yards[selected].gear)[n - 1]; if (o) pickUpgrade(o.fork ?? ''); }
-  } else if (e.key === 'n') sendLot(game);
-  else if (e.key === 'c') { const y = game.yards.find((o) => o.gear?.coned); if (y) tapCone(game, y.i); const b = game.birds.find((o) => o.state !== 'away'); if (b) tapBird(game, b); } else if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); slam(game); }
+  } else if (STRIDES[key]) strideHero(game, ...STRIDES[key]);
+  else if (key === 'n') sendLot(game);
+  else if (key === 'f') { if (selected !== null) choose(null); $('speed').click(); } else if (key === 'x' && selected !== null) tools.querySelector('[data-back]')?.click();
+  else if (key === 'c') { const y = game.yards.find((o) => o.gear?.coned); if (y) tapCone(game, y.i); const b = game.birds.find((o) => o.state !== 'away'); if (b) tapBird(game, b); } else if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); slam(game); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Leaving the page closes up like the pause screen's button does, so the till isn't lost.
+addEventListener('pagehide', () => { if (!banked && game.cures) knockOff(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 const layout = () => view.resize();
 addEventListener('resize', layout);
