@@ -12,7 +12,7 @@ export function seeded(seed) {
   };
 }
 
-export const WISHES = ['strength', 'splash', 'training', 'pestle', 'loyalty', 'strength', 'splash', 'pestle', 'training', 'loyalty', 'strength'];
+export const WISHES = ['strength', 'splash', 'training', 'pestle', 'loyalty', 'strength', 'splash', 'pestle', 'training', 'loyalty', 'pestle', 'training', 'loyalty'];
 
 export function play(player, seed, wants = WISHES) {
   const rng = seeded(seed);
