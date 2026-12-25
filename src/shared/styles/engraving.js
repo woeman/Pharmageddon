@@ -16,50 +16,58 @@ const DABS = `void main(){ vec4 f=texture(uFlow,uv); vec2 d=f.xy; float A=f.z*.8
     for(int k=0;k<8;k++){ float w=r2<.01?.125:max(0.,cos(an-float(k)*.7854)); w=w*w*g; m[k]+=vec4(c*w,w); q2[k]+=c*c*w; } }
   vec4 s=vec4(0); for(int k=0;k<8;k++){ vec3 a=m[k].rgb/m[k].w; vec3 v=abs(q2[k]/m[k].w-a*a); float w=1./(1.+pow(1100.*(v.r+v.g+v.b),4.)); s+=vec4(a*w,w); } o=vec4(s.rgb/s.w,1); }`;
 // Fine smoothing that keeps faces and the artist's own lines: first across the form, then along it.
-const FINEA = `void main(){ vec2 d=texture(uFlow,uv).xy; vec2 n=vec2(-d.y,d.x)*uPx/uRes*.6; vec3 c=texture(uFrame,uv).rgb, s=vec3(0); float w=0.; for(int i=-3;i<=3;i++){ vec3 v=texture(uFrame,uv+n*float(i)).rgb, e=v-c; float g=exp(-float(i*i)/7.-dot(e,e)*50.); s+=v*g; w+=g; } o=vec4(s/w,1); }`;
-const ART = `void main(){ vec3 c=texture(finea,uv).rgb, s=c; float w=1.; vec2 d0=texture(uFlow,uv).xy;
-  for(int k=0;k<2;k++){ vec2 q=uv,d=k==0?d0:-d0; for(int i=1;i<=4;i++){ q+=d*uPx/uRes; vec3 v=texture(finea,q).rgb,e=v-c; float g=exp(-float(i*i)/14.-dot(e,e)*60.); s+=v*g; w+=g; vec2 n=texture(uFlow,q).xy; d=dot(n,d)<0.?-n:n; } }
+const FINEA = `void main(){ vec2 d=texture(uFlow,uv).xy; vec2 n=vec2(-d.y,d.x)*uPx/uRes*.85; vec3 c=texture(uFrame,uv).rgb, s=c; float w=1.; for(int i=-2;i<=2;i++){ if(i==0) continue; vec3 v=texture(uFrame,uv+n*float(i)).rgb, e=v-c; float g=exp(-float(i*i)/3.5-dot(e,e)*50.); s+=v*g; w+=g; } o=vec4(s/w,1); }`;
+const ART = `void main(){ vec3 c=texture(finea,uv).rgb, s=c; float w=1.; vec2 t=uPx/uRes, d=texture(uFlow,uv).xy;
+  for(int k=0;k<2;k++){ vec2 e0=k==0?d:-d, q=uv+e0*t*1.5; vec2 n=texture(uFlow,q).xy; n=dot(n,e0)<0.?-n:n; for(int i=0;i<2;i++){ vec3 v=texture(finea,q).rgb,e=v-c; float g=1.7*exp(-(i==0?.16:.75)-dot(e,e)*60.); s+=v*g; w+=g; q+=n*t*1.8; } }
   vec3 z=texture(uSmooth,uv).rgb, zh=hsv(z); float who=max(max(smoothstep(.17,.21,zh.x)*(1.-smoothstep(.34,.40,zh.x))*smoothstep(.25,.4,zh.y)*smoothstep(.3,.5,zh.z),teal(z)),smoothstep(.75,.9,luma(z))*(1.-smoothstep(.1,.25,zh.y)));
-  float busy=.72*smoothstep(.36,.60,texture(wide,uv).a)*mix(.12,1.,smoothstep(.52,.70,uv.y))*(1.-.6*who); o=vec4(mix(s/w,texture(dabs,uv).rgb,busy),busy); }`;
+  float busy=.42*smoothstep(.36,.60,texture(wide,uv).a)*mix(.12,1.,smoothstep(.52,.70,uv.y))*(1.-.6*who); o=vec4(mix(s/w,texture(dabs,uv).rgb,busy),busy); }`;
 // A fine burin outline of even weight: difference across the edge, then drawn out along it.
-const ACROSS = `float g(vec2 q){ vec3 c=texture(art,q).rgb; return luma(c)*.85+.18*(c.r-c.b)+.1*c.g; }
-float hair(vec2 q){ return smoothstep(.09,.26,abs(luma(texture(art,q).rgb)-luma(texture(uSmooth,q).rgb))); }
-void main(){ vec4 f=texture(uFlow,uv); float busy=texture(art,uv).a; vec2 n=vec2(-f.y,f.x)*uPx/uRes; float s=mix(.5,.85,smoothstep(.1,.6,f.a)); float a=0.,b=0.,wa=0.,wb=0.;
-  for(int i=-6;i<=6;i++){ float d=float(i)*.45; float v=g(uv+n*d); float x=exp(-d*d/(2.*s*s)), y=exp(-d*d/(2.*s*s*2.9)); a+=v*x; wa+=x; b+=v*y; wb+=y; }
-  float dif=b/wb-a/wa, plain=1.-.85*max(hair(uv),max(hair(uv+n*2.),hair(uv-n*2.))); vec2 r=n*1.4; float e=f.a-.5*(texture(uFlow,uv+r).a+texture(uFlow,uv-r).a);
-  o=vec4(clamp(max(dif*mix(10.,4.,max(busy,smoothstep(.12,.42,texture(wide,uv).a))),smoothstep(.05,.2,e)*.4*(1.-busy))*plain,0.,1.),busy,g(uv),1); }`;
+const ACROSS = `void main(){ vec4 f=texture(uFlow,uv); float busy=texture(art,uv).a; vec2 n=vec2(-f.y,f.x)*uPx/uRes; float s=mix(.5,.85,smoothstep(.1,.6,f.a)); float a=0.,b=0.,wa=0.,wb=0.,mid=0.; float z=luma(texture(uSmooth,uv).rgb), hair=0.;
+  for(int i=-3;i<=3;i++){ float d=float(i)*.8; vec3 c=texture(art,uv+n*d).rgb; float v=luma(c)*.85+.18*(c.r-c.b)+.1*c.g; if(i==0) mid=v; if(i>-3&&i<3) hair=max(hair,abs(luma(c)-z)*(i==0?1.:.55)); float x=exp(-d*d/(2.*s*s)), y=exp(-d*d/(2.*s*s*2.9)); a+=v*x; wa+=x; b+=v*y; wb+=y; }
+  float dif=b/wb-a/wa, plain=1.-.85*smoothstep(.09,.26,hair); vec2 r=n*1.4; float e=f.a-.5*(texture(uFlow,uv+r).a+texture(uFlow,uv-r).a);
+  o=vec4(clamp(max(dif*mix(10.,4.,max(busy,smoothstep(.12,.42,texture(wide,uv).a))),smoothstep(.05,.2,e)*.4*(1.-busy))*plain,0.,1.),busy,mid,1); }`;
 const ALONG = `void main(){ vec2 t=uPx/uRes; vec4 c=texture(across,uv), f=texture(uFlow,uv); float s=c.r, w=1.; float reach=mix(1.5,22.,smoothstep(.45,.85,f.z));
-  for(int k=0;k<2;k++){ vec2 q=uv, d=k==0?f.xy:-f.xy; for(int i=1;i<=6;i++){ q+=d*t*.9; vec3 v=texture(across,q).rgb; float e2=v.b-c.b, g=exp(-float(i*i)/reach-e2*e2*45.); s+=g*v.r; w+=g; vec2 e=texture(uFlow,q).xy; d=dot(e,d)<0.?-e:e; } }
+  for(int k=0;k<2;k++){ vec2 d=k==0?f.xy:-f.xy, q=uv+d*t*1.5; vec2 e=texture(uFlow,q).xy; e=dot(e,d)<0.?-e:e; for(int i=0;i<3;i++){ vec3 v=texture(across,q).rgb; float r=1.7+1.9*float(i), h=v.b-c.b, g=1.9*exp(-r*r/reach-h*h*45.); s+=g*v.r; w+=g; q+=e*t*1.7; } }
   o=vec4(s/w,c.g,0,1); }`;
 
 // A soft picture of the light, used to push the engraved lines so that they wrap round each form.
-const RELIEF = (src, d) => `void main(){ vec2 t=${d}*1.5*uPx/uRes; float s=0., w=0.; for(int i=-9;i<=9;i++){ float g=exp(-float(i*i)/34.); s+=g*${src === 'art' ? 'luma(texture(art,uv+t*float(i)).rgb)' : `texture(${src},uv+t*float(i)).r`}; w+=g; } o=vec4(s/w,0,0,1); }`;
-// Red: darkness to engrave. Green, blue: which wash and how much. Alpha: solid black.
-const TONE = `void main(){ vec4 A=texture(art,uv); vec3 c=A.rgb, w=texture(wide,uv).rgb; float L=luma(c), W=luma(w), d=distance(c,w), thing=smoothstep(.08,.36,d); vec3 h=hsv(c); float C=h.y*h.z; L=mix(pow(L,.70),L,smoothstep(.10,.28,W)); // night scenes keep some light in them
+// Red: the light. Green: how near something white is, so that the ground behind it can be cut darker.
+const WHITE = `float white(vec3 c){ vec3 h=hsv(c); float lilac=.10*smoothstep(.66,.70,h.x)*(1.-smoothstep(.90,.95,h.x)); return smoothstep(.78,.90,h.z)*(1.-smoothstep(.05+lilac,.10+lilac*1.6,h.y-uPic*.21*smoothstep(.05,.07,h.x)*(1.-smoothstep(.17,.20,h.x)))); }`;
+const RELIEF = (src, d) => `${WHITE} vec2 get(vec2 q){ ${src === 'art' ? 'vec3 c=texture(art,q).rgb; return vec2(luma(c),white(c));' : `return texture(${src},q).rg;`} } void main(){ vec2 t=${d}*1.7*uPx/uRes; vec2 s=vec2(0); float w=0.; for(int i=-7;i<=7;i++){ float g=exp(-float(i*i)/22.); s+=g*get(uv+t*float(i)); w+=g; } o=vec4(s/w,0,1); }`;
+// Red: darkness to engrave. Green: which way it is cut. Blue: bare white. Alpha: solid black.
+const TONE = `${WHITE} void main(){ vec4 A=texture(art,uv); vec3 c=A.rgb, w=texture(wide,uv).rgb; float L=luma(c), W=luma(w), d=distance(c,w), thing=smoothstep(.08,.36,d); vec3 h=hsv(c); float C=h.y*h.z; float night=(1.-smoothstep(.12,.36,W))*(1.-.75*uPic); L=mix(L,pow(L,.70),night); // night scenes keep some light in them
   float D=1.-smoothstep(.02,.97,L), col=smoothstep(.10,.32,C); D=mix(min(D*.84,mix(.80,.50,col)),D,thing); // wide fields stay open, coloured ones most of all
   vec3 hw=hsv(w); float blue=smoothstep(.54,.57,hw.x)*(1.-smoothstep(.68,.71,hw.x))*smoothstep(.55,.75,hw.y)*smoothstep(.3,.5,hw.z)*(1.-A.a); D=mix(D,mix(.24,D*.9,thing),blue); // a blueprint is mostly bare paper
-  D*=mix(1.,.80,smoothstep(.15,.45,C)); D=mix(D,.12+D*.62,A.a*.8);
+  D*=mix(1.,.72,smoothstep(.15,.45,C)); D=mix(D,.12+D*.62,A.a*.8);
   D+=clamp((W-L)*.35,-.12,.2);
-  float black=(1.-smoothstep(.05,.24,L))*smoothstep(.12,.42,(W-L)/(W+.09))*(1.-.8*A.a)*(1.-smoothstep(.18,.4,C));
+  float ground=smoothstep(.62,.66,h.x)*(1.-smoothstep(.86,.92,h.x))*smoothstep(.07,.13,h.z)*smoothstep(.35,.5,h.y)*(1.-smoothstep(.22,.36,L))*(1.-.75*uPic); D*=1.-.42*max(ground,night*.62); // after dark a wash and a single set of lines do the work
+  float bare=max(white(c),smoothstep(.20,.36,L-W)*smoothstep(.70,.80,L)*(1.-smoothstep(.26,.38,h.y))); vec2 rel=texture(relief,uv).rg; float halo=clamp(rel.g*2.2-.1,0.,1.)*(1.-bare);
+  D=max(D,.25*smoothstep(.45,.65,W)*(1.-blue)*(1.-thing)); // a day sky is ruled, so that white is the only bare paper
+  D=mix(D,max(D,.42),halo*(1.-night))*(1.-.95*bare);
+  float black=(1.-smoothstep(.05,.24,L))*smoothstep(.12,.42,(W-L)/(W+.09))*(1.-.8*A.a)*(1.-smoothstep(.10,.24,C))*(1.-ground); black=max(black,(1.-smoothstep(.09,.17,L))*(1.-night)*(1.-.6*A.a)*(1.-smoothstep(.10,.24,C)));
   // Each kind of surface is cut in its own direction, as an engraver would.
-  vec3 k=hsv(mix(texture(uSmooth,uv).rgb,texture(dabs,uv).rgb,.7)); float kc=k.y*k.z; float way=.5; if(kc>.09){ way=k.x<.17&&k.x>.055?1.:(k.x<.055||k.x>.70)?0.:.5; }
-  o=vec4(clamp(D,0.,1.),mix(way,.5,step(.45,A.a)),0,black); }`;
-const TINT = `void main(){ vec3 c=mix(texture(uSmooth,uv).rgb,texture(dabs,uv).rgb,.6), f=texture(art,uv).rgb, w=texture(wide,uv).rgb; vec3 h=hsv(c); float C=h.y*h.z, thing=smoothstep(.08,.34,distance(c,w));
+  vec3 k=mix(texture(uSmooth,uv).rgb,texture(dabs,uv).rgb,.7); k=hsv(mix(w,k,smoothstep(.16,.22,distance(k,w)))); float kc=k.y*k.z; float way=.5; if(kc>.15&&k.z>.32&&luma(c)>.26){ way=k.x<.17&&k.x>.055?1.:(k.x<.055||k.x>.70)?0.:.5; }
+  o=vec4(clamp(D,0.,1.),mix(way,.5,step(.45,A.a)),bare,black); }`;
+// The colourist's washes: a few pots, let down with water over wide places and full strength on things.
+const TINT = `void main(){ vec3 c=mix(texture(uSmooth,uv).rgb,texture(dabs,uv).rgb,.6), f=texture(art,uv).rgb, w=texture(wide,uv).rgb; c=mix(c,f,.55*(1.-texture(art,uv).a)); vec3 h=hsv(c); float C=h.y*h.z, W=luma(w), thing=smoothstep(.08,.34,distance(c,w)), day=smoothstep(.38,.62,W);
   float t=max(teal(c),teal(f)); float x=h.x;
-  float amt=smoothstep(.05,.34,C)*mix(.42,1.,thing);
-  float green=smoothstep(.17,.215,x)*(1.-smoothstep(.40,.46,x)), ochre=smoothstep(.055,.085,x)*(1.-smoothstep(.17,.215,x)), rose=max(1.-smoothstep(.055,.085,x),smoothstep(.70,.80,x));
-  rose*=1.-.85*smoothstep(.68,.72,x)*(1.-smoothstep(.86,.92,x))*(1.-thing); // purple ground is left bare
-  vec3 T=vec3(1); T=mix(T,vec3(.95,.80,.52),ochre*amt*.9); T=mix(T,mix(vec3(.93,.70,.66),vec3(.83,.50,.55),thing*smoothstep(.68,.74,x)*(1.-smoothstep(.93,.97,x))),rose*min(1.,amt*mix(.85,1.6,thing*smoothstep(.68,.74,x)))); T=mix(T,vec3(.70,.80,.46),green*min(1.,amt*mix(.7,1.35,thing))); T=mix(T,vec3(.80,.85,.86),smoothstep(.5,.55,x)*(1.-smoothstep(.68,.74,x))*amt*.45);
-  T=mix(T,vec3(.30,.74,.69),t*mix(.4,1.,thing)); o=vec4(T,t); }`;
+  float amt=mix(smoothstep(.05,.34,C)*mix(.42,1.,thing),smoothstep(.03,.24,C)*mix(mix(.46,.72,smoothstep(.17,.215,h.x)),1.,thing),day);
+  float green=smoothstep(.17,.215,x)*(1.-smoothstep(.40,.46,x)), ochre=smoothstep(.055,.085,x)*(1.-smoothstep(.17,.215,x)), rose=max(1.-smoothstep(.055,.085,x),smoothstep(.80,.86,x)), mauve=smoothstep(.68,.71,x)*(1.-smoothstep(.80,.86,x)), sky=smoothstep(.44,.5,x)*(1.-smoothstep(.68,.71,x));
+  mauve*=mix(.25+.75*thing,1.,day); // purple ground after dark is left bare
+  vec3 T=vec3(1); T=mix(T,vec3(.96,.78,.44),ochre*amt*.95); T=mix(T,vec3(.93,.60,.54),rose*amt*.95); T=mix(T,vec3(.76,.62,.78),mauve*amt); T=mix(T,vec3(.68,.79,.44),green*min(1.,amt*1.25)); T=mix(T,vec3(.76,.85,.89),sky*amt*mix(.4,1.,day));
+  T=mix(T,vec3(.60,.42,.67),mauve*thing*smoothstep(.45,.7,C));
+  float dark=(1.-smoothstep(.12,.36,W))*(1.-smoothstep(.10,.34,luma(c)))*(1.-.7*t); vec3 dusk=vec3(.80,.73,.62); dusk=mix(dusk,vec3(.79,.68,.76),smoothstep(.62,.70,x)*(1.-smoothstep(.93,.97,x))*smoothstep(.02,.08,C)); dusk=mix(dusk,vec3(.70,.76,.72),smoothstep(.40,.48,x)*(1.-smoothstep(.62,.70,x))*smoothstep(.03,.10,C)); T=mix(T,dusk,dark); // night is a wash of its own
+  T*=mix(vec3(1),vec3(.955,.95,.93),day*(1.-thing)); T=mix(T,vec3(.30,.74,.69),t*mix(.4,1.,thing)); o=vec4(T,t); }`;
 const FINAL = `
 // One set of engraved lines. ph counts lines; cover is how much of the gap the ink fills. Widths are true on screen, so nothing turns to mush.
 float lines(float ph, float cover, float wob){ float px=min(length(vec2(dFdx(ph),dFdy(ph))),.34); float d=abs(fract(ph)-.5)*2.; float half_=clamp(cover,0.,1.); return smoothstep(-1.,1.,(half_-(1.-d))/(px*1.3+1e-4))*smoothstep(.02,.09,cover+wob); }
-void main(){ vec2 px=gl_FragCoord.xy/uPx; vec4 st=texture(stock,px/256.); vec4 t=texture(tone,uv); float D=t.r; float B=texture(relief,uv).r;
+uniform vec2 uScroll; // how far the game has scrolled, in CSS pixels, so the lines travel with the picture. 0 until the engine sends it
+void main(){ vec2 px=gl_FragCoord.xy/uPx; vec4 st=texture(stock,px/256.); px+=vec2(uScroll.x,-uScroll.y); vec4 t=texture(tone,uv); float D=t.r; float B=texture(relief,uv).r;
   float sway=noise(px/70.)*1.6;
   const float GAP=3.4;
-  float a=(px.y*.985+px.x*.17)/GAP+B*7.+sway, b=(px.x*.80-px.y*.60)/(GAP*1.06)+B*5.+sway, c=(px.x*.52+px.y*.855)/(GAP*1.1)-B*4.;
-  if(t.g<.25) a=(px.y*.90-px.x*.44)/GAP+B*7.+sway; else if(t.g>.75) a=(px.y*.42+px.x*.91)/GAP+B*6.+sway;
-  D*=1.+(noise(px/95.+3.)-.5)*.45*(1.-smoothstep(.85,1.,D)); // the plate wears unevenly
+  float a=(px.y*.985+px.x*.17)/GAP+B*3.5+sway, b=(px.x*.80-px.y*.60)/(GAP*1.06)+B*2.5+sway, c=(px.x*.52+px.y*.855)/(GAP*1.1)-B*2.;
+  if(t.g<.25) a=(px.y*.90-px.x*.44)/GAP+B*3.5+sway; else if(t.g>.75) a=(px.y*.42+px.x*.91)/GAP+B*3.+sway;
+  D*=1.+(noise(px/95.+3.)-.5)*.18*(1.-smoothstep(.85,1.,D)); // the plate wears unevenly
   float wob=(noise(px/3.)-.5)*.05;
   float ink=lines(a,smoothstep(.10,.95,D)*.74+wob*step(.1,D),wob);
   ink=max(ink,lines(b,smoothstep(.50,1.,D)*.58,wob)); ink=max(ink,lines(c,smoothstep(.80,1.05,D)*.42,wob));
@@ -69,10 +77,13 @@ void main(){ vec2 px=gl_FragCoord.xy/uPx; vec4 st=texture(stock,px/256.); vec4 t
   vec3 hw=hsv(texture(wide,uv).rgb); float blue=smoothstep(.54,.57,hw.x)*(1.-smoothstep(.68,.71,hw.x))*smoothstep(.55,.75,hw.y)*smoothstep(.3,.5,hw.z);
   ink=max(ink*(1.-.9*lit*(1.-blue)),max(edge*(1.-lit),max(fine,lit*blue)));
   vec2 off=vec2(.9,-.7)*uPx/uRes; vec4 T=texture(tint,uv+off); // the colourist never quite met the line
-  vec3 paper=vec3(.945,.895,.775)*(1.+(st.r-.5)*vec3(.10,.15,.26)+(st.g-.5)*.05); paper=mix(paper,vec3(.995,.972,.905),.85*smoothstep(.8,.95,la)*smoothstep(.05,.2,distance(A.rgb,texture(wide,uv).rgb)));
-  vec3 col=paper*mix(T.rgb,vec3(1),.0)*(1.+(noise(px/22.)-.5)*.06*(1.-luma(T.rgb))*4.);
-  col=mix(col,vec3(.135,.095,.075),ink*(.93+(st.g-.5)*.25)); o=vec4(col,1); }`;
-const scope = (id, rules) => rules.trim().split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).map((l) => { const i = l.indexOf('{'), [sel, pseudo = ''] = l.slice(0, i).trim().split('|'); return `html[data-restyle="${id}"]${sel.startsWith('@') ? '[data-game="' + sel.slice(1).split(' ')[0] + '"] :is(' + sel.slice(sel.indexOf(' ') + 1) + ')' : sel === ':root' ? '' : ` :is(${sel})`}${pseudo} ${l.slice(i)}`; }).join('\n');
+  vec3 paper=vec3(.945,.895,.775)*(1.+(st.r-.5)*vec3(.10,.15,.26)+(st.g-.5)*.05); float chalk=max(t.b,.65*lit*(1.-blue)); paper=mix(paper,vec3(1.,.988,.95),chalk);
+  vec3 col=paper*mix(T.rgb,vec3(1),chalk)*(1.+(noise(px/22.)-.5)*.06*(1.-luma(T.rgb))*4.);
+  col=mix(col,vec3(.135,.095,.075),ink*(.93+(st.g-.5)*.25));
+  if(uPic>.5){ vec2 r=1.1*uPx/uRes; float m=min(min(texture(uMask,uv+vec2(r.x,0)).a,texture(uMask,uv-vec2(r.x,0)).a),min(texture(uMask,uv+vec2(0,r.y)).a,texture(uMask,uv-vec2(0,r.y)).a)); col=mix(vec3(.135,.095,.075),col,smoothstep(.3,.7,m)); } // a cut-out keeps its outline
+  o=vec4(col,1); }`;
+const PLAIN = ':not(.howto, .howto *, .styles, .styles *)'; // these two dialogs look the same in every style
+const scope = (id, rules) => rules.trim().split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).map((l) => { const i = l.indexOf('{'), [sel, pseudo = ''] = l.slice(0, i).trim().split('|'); return `html[data-restyle="${id}"]${sel.startsWith('@') ? '[data-game="' + sel.slice(1).split(' ')[0] + '"] :is(' + sel.slice(sel.indexOf(' ') + 1) + ')' + PLAIN : sel === ':root' ? '' : ` :is(${sel})${PLAIN}`}${pseudo} ${l.slice(i)}`; }).join('\n');
 const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' fill='none'>${body}</svg>`)}")`;
 const LABEL = (ink, fill, inner) => svg(60, 60, `<path d='M13 1.5H47A11.500 11.500 0 0 0 58.500 13V47A11.500 11.500 0 0 0 47 58.500H13A11.500 11.500 0 0 0 1.500 47V13A11.500 11.500 0 0 0 13 1.500Z' fill='${fill}' stroke='${ink}' stroke-width='2.600'/><path d='M16.500 6.500H43.500A12.500 12.500 0 0 0 53.500 16.500V43.500A12.500 12.500 0 0 0 43.500 53.500H16.500A12.500 12.500 0 0 0 6.500 43.500V16.500A12.500 12.500 0 0 0 16.500 6.500Z' stroke='${inner ?? ink}' stroke-width='1.100'/><g fill='${inner ?? ink}'><circle cx='5' cy='5' r='1.900'/><circle cx='55' cy='5' r='1.900'/><circle cx='5' cy='55' r='1.900'/><circle cx='55' cy='55' r='1.900'/></g>`);
 const INK = '#24180f', CREAM = '#f5ead0';
@@ -90,7 +101,7 @@ body, #game{ background: #ead9b6 !important; color: var(--ink) !important; }
 #act.cure, .on:is(.lump, .coin){ border-image-source: ${LABEL(INK, '#9ccfc2')} !important; }
 .go:not(.quiet){ position: relative; padding-left: 40px !important; padding-right: 40px !important; }
 .go:not(.quiet)|::before{ content: ""; position: absolute; left: 4px; top: 50%; width: 34px; height: 30px; margin-top: -15px; background: ${FLOURISH} 50% / contain no-repeat; }
-:is(button, .go, .button):disabled{ border-image-source: ${LABEL('#8d7c62', '#ddcdaa')} !important; color: #574636 !important; }
+#none, :is(button, .go, .button):disabled{ border-image-source: ${LABEL('#8d7c62', '#ddcdaa')} !important; color: #574636 !important; }
 :is(button, a, .button):focus-visible{ outline: 3px solid #0d6f66 !important; outline-offset: 2px; }
 .round, #pause, #jump, #do, #yard button, #slam, #pad #slam{ background: ${CREAM} !important; color: var(--ink) !important; border: 2.5px solid ${INK} !important; border-image: none !important; border-radius: 50% !important; box-shadow: inset 0 0 0 3px ${CREAM}, inset 0 0 0 4px ${INK} !important; font-family: var(--shout) !important; font-weight: 800 !important; }
 .move{ border-image-source: ${LABEL(INK, '#f0d9a0')} !important; }
@@ -129,18 +140,187 @@ dd, .ware em, .card2 em, .choice em, .rack em, .job em, .no{ color: #7a2219 !imp
 @battle #cutin{ background: #efe1c2d9 !important; }
 @battle #cutin .band{ background: repeating-linear-gradient(0deg, ${INK} 0 1.2px, #0000 1.2px 9px), linear-gradient(90deg, #ecca85, #e6bfae) !important; border-color: ${INK} !important; outline: 0 !important; }
 @battle #cutin cite{ color: #7a2219 !important; font-weight: 800 !important; }
+// Title pages: the poster fades into the paper it is printed on.
+.title{ background-image: linear-gradient(#ead9b600 34%, #ead9b6f5 64%), var(--poster, none) !important; }
+@siege .title{ background-color: #ead9b6 !important; }
+@match .title{ background-color: #ead9b6 !important; }
+@garden .title{ background-color: #ead9b6 !important; }
+@chase .title{ background-color: #ead9b6 !important; }
+@stealth .title{ background-color: #ead9b6 !important; }
+@platform .title{ background-color: #ead9b6 !important; }
+@tower .title{ background-color: #ead9b6 !important; }
+@league .title{ background-color: #ead9b6 !important; }
+@swipe .title{ background-image: linear-gradient(#ead9b600 40%, #ead9b6f5 72%) !important; }
+@fling .title{ background-image: linear-gradient(#ead9b600 34%, #ead9b6f5 66%) !important; }
+@runner .title{ background-image: linear-gradient(#ead9b600 40%, #ead9b6f5 72%) !important; }
+@glide .title{ background-image: linear-gradient(#ead9b600 42%, #ead9b6f5 72%) !important; }
+@index .title, .title.bench{ background: #ead9b6 url(assets/town/vista.webp) 50% 40% / cover no-repeat !important; }
+@battle .title{ background: #ead9b6 url(assets/battle/title.webp) 50% 30% / cover no-repeat !important; }
+@index .title .front{ background: linear-gradient(#ead9b6d9, #ead9b600 24%, #ead9b600 58%, #ead9b6f0 84%) !important; }
+@battle .title .foot{ background: linear-gradient(#ead9b600, #ead9b6f5 24%) !important; }
+.title :is(h1, h2){ text-shadow: var(--glow), var(--glow) !important; }
+.stuck{ background: linear-gradient(#ead9b600, #efe1c2 30%) !important; }
+// Town: cards, map, art styles, racks.
+@index #panel:not(.title){ background: #cdb98fd9 !important; }
+@index .card:not(.front){ background: none !important; border: 14px solid ${INK} !important; border-image: ${LABEL(INK, CREAM)} 18 fill stretch !important; border-radius: 0 !important; padding: 10px 8px !important; }
+.room, #map, #talk > canvas{ border: 2px solid ${INK} !important; border-radius: 0 !important; outline: 1px solid ${INK}; outline-offset: 2px; }
+#map, .room, #talk > canvas, .rack canvas, .coin canvas, .him canvas, .meet canvas{ filter: sepia(.55) saturate(.8) contrast(1.05) !important; }
+.room, #talk > canvas{ background: #e3cfa3 !important; }
+.pin{ background: ${CREAM} !important; color: ${INK} !important; border: 1.5px solid ${INK} !important; border-radius: 0 !important; font-family: var(--shout) !important; }
+.pin.open{ background: #e6bd6c !important; }
+.me{ background: #8a2c22 !important; border-color: ${CREAM} !important; box-shadow: 0 0 0 2px ${INK} !important; border-radius: 50% !important; }
+.upgrade{ border-top: 1px solid ${INK} !important; }
+.pips i{ background: none !important; border: 1.5px solid ${INK} !important; border-radius: 50% !important; }
+.pips i.on{ background: #1f8379 !important; }
+.look{ padding: 0 0 4px !important; }
+.look img{ width: 100% !important; }
+#talk > i{ background: #8a2c22 !important; }
+#talk b, .look em, .job em, .pips, #look-news{ color: #7a2219 !important; }
+#stick{ background: #f5ead066 !important; border: 2px solid ${INK} !important; } 
+#stick i{ background: ${CREAM} !important; border: 2px solid ${INK} !important; }
+// The super move: his flask, then a plate of his own.
+#legend-go .glass{ fill: #f5ead0e6 !important; }
+#legend-go .dose, #legend-go.full .dose{ fill: #2f9c8e !important; }
+#legend-go .rim, #legend-go.full .rim{ stroke: ${INK} !important; }
+#legend-go{ filter: drop-shadow(0 0 2px ${CREAM}) drop-shadow(0 0 2px ${CREAM}) !important; opacity: 1 !important; }
+#legend{ --l-ink: ${INK} !important; --l-colour: ${INK} !important; --l-edge: ${INK} !important; --l-font: Alegreya, Georgia, serif !important; --l-case: none !important; --l-tilt: 0deg !important; --l-back: repeating-linear-gradient(0deg, #24180f2e 0 1px, #0000 1px 4px), radial-gradient(#f5ead0 30%, #dcc597) !important; --l-slab: repeating-linear-gradient(0deg, #24180f 0 1.1px, #0000 1.1px 4px), linear-gradient(90deg, #d9a49a, #ecca85 50%, #9cc7b8) !important; --l-lines: repeating-linear-gradient(90deg, #0000 0 60px, #f5ead0 60px 64px, #0000 64px 150px, #f5ead0 150px 153px) !important; }
+#legend|::after{ display: none !important; }
+#legend .veil|::after{ display: none !important; }
+#legend .slab|::before{ display: none !important; }
+#legend .slab|::after{ content: "" !important; position: absolute !important; inset: 4px 0 !important; width: auto !important; height: auto !important; border: 0 solid ${INK} !important; border-width: 1px 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; display: block !important; }
+#legend .slab{ inset: 22% -4% auto !important; height: 46% !important; background: var(--l-slab) !important; border: 0 solid ${INK} !important; border-width: 5px 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; }
+#legend .slab img{ filter: none !important; -webkit-mask: none !important; mask: none !important; border-radius: 0 !important; }
+#legend .line{ top: 9% !important; font: 800 clamp(22px, 6vw, 36px)/1.15 Alegreya, Georgia, serif !important; color: ${INK} !important; text-shadow: var(--glow) !important; -webkit-text-stroke: 0 !important; filter: none !important; }
+#legend .name{ background: none !important; border: 0 !important; font: 800 clamp(40px, 12vw, 104px)/1 Alegreya, Georgia, serif !important; color: #7a2219 !important; text-shadow: var(--glow), var(--glow) !important; text-transform: none !important; filter: none !important; transform: none !important; }
+#legend .name span{ background: none !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; color: inherit !important; padding: 0 .06em !important; -webkit-text-stroke: 0 !important; text-shadow: inherit !important; rotate: none !important; }
+#legend .name span:nth-child(3){ color: #0b5f57 !important; }
+#legend .line{ bottom: auto !important; left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; padding: 0 16px !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; text-align: center !important; }
+@stealth #legend .slab i{ display: none !important; }
+@fling #legend .slab i{ display: none !important; }
+@match #legend .slab i{ display: none !important; }
+@match #legend .slab{ width: auto !important; overflow: hidden !important; }
+@league #legend{ --l-y: 62% !important; }
+#legend .name{ bottom: 11% !important; }
+@runner #legend .slab i{ display: none !important; }
+@match #legend .slab img{ left: 0 !important; top: -2% !important; width: 100% !important; clip-path: none !important; }
+@battle #legend .slab img{ left: 50% !important; top: 3% !important; height: 200% !important; transform: translate(-75%, 0) !important; animation: none !important; }
+@chase #legend .slab img{ filter: sepia(.55) saturate(.8) contrast(1.05) !important; }
+@runner #legend .slab img{ filter: sepia(.6) contrast(1.1) !important; }
+// Between rounds.
+.blisters{ background: #dcc597 !important; border: 1.5px solid ${INK}; border-radius: 0 !important; box-shadow: none !important; }
+.blisters.two{ box-shadow: 3px 3px 0 #8d7c62 !important; }
+.blisters:is(.three, .four){ box-shadow: 3px 3px 0 #8d7c62, 6px 6px 0 #46362a !important; }
+.blisters i:not(.gone, .none){ background: radial-gradient(circle at 36% 32%, ${CREAM} 0 16%, #2f9c8e 20% 72%, ${INK} 76%) !important; }
+.blisters i.gone{ background: radial-gradient(circle, #0000 0 62%, #8d7c62 66%) !important; }
+.grit i{ background: none !important; border: 1px solid ${INK} !important; border-radius: 0 !important; }
+.grit i.on{ background: #d99a34 !important; }
+@collection .badge|::before{ display: none !important; }
+@collection .how{ border: 0 !important; border-image: none !important; padding: 0 !important; }
+@collection .go:not(.quiet){ padding-left: 44px !important; padding-right: 12px !important; }
+@collection dialog|::backdrop{ background: #24180fcc !important; }
+@chase .go{ font-size: 21px !important; }
+.clean, .perfect{ outline: 3px solid #0d8a7d !important; outline-offset: 1px; }
+#tip b{ color: #7a2219 !important; }
+@fling #tray b{ color: #7a2219 !important; }
+@stealth .money small i{ border: 0 !important; background: #8a2c22 !important; }
+@stealth .money small i.gone{ background: #24180f40 !important; }
+.seed b{ background: ${CREAM} !important; color: #7a2219 !important; font-family: var(--shout) !important; }
+.money, .shift, #hud .money{ background: #f5ead0eb !important; border: 1.5px solid ${INK} !important; padding: 4px 8px !important; justify-self: start; text-shadow: none !important; }
+.money{ color: #7a2219 !important; }
+.money small, .shift small{ text-shadow: none !important; }
+.money small:empty, .money small|:not(:has(*)):empty{ display: none !important; }
+.shift{ justify-self: stretch; }
+@league #hud{ background: #f5ead0f5 !important; border-bottom: 3px double ${INK}; }
+@league #hud *{ text-shadow: none !important; }
+@league .modes a{ padding-top: 8px !important; }
+@glide #none, .him{ background: center top / contain no-repeat var(--him) !important; border: 0 !important; border-image: none !important; }
+@index .title p, #stats{ background: #f1e6c8ee !important; color: ${INK} !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; }
+@glide #panel.dim .card{ background: none !important; border: 14px solid ${INK} !important; border-image: ${LABEL(INK, CREAM)} 18 fill stretch !important; border-radius: 0 !important; box-shadow: none !important; padding: 8px !important; }
+h1 small{ color: ${INK} !important; }
+#panel .row, .way{ color: ${INK} !important; }
+#panel .row *, .way, .way *, .mate *, .level b, .card2 *, .lump *, .reel *, .route small, .keys b, .night small, .sheet small, .stamps i{ text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+#panel .row :is(b, span, .end), .mate :is(b, span), .night small, .sheet small, .route small, .reel small, .level{ color: ${INK} !important; }
+.keys b, .level b, .meet b, .him b, .reveal b, .route b, .sheet em, .night em, .no, .cash, .card .to{ color: #7a2219 !important; background: none !important; }
+.night:not(.long), .pane:not(.long){ border-radius: 0 !important; }
+.badges:is(div, span) i, .stamps i, .earned li i, .marks i, #scripts i{ border: 1.5px solid ${INK} !important; background: none !important; box-shadow: none !important; }
+.badges:is(div, span) i.on, .earned li.on i, #scripts i.on{ background: #d99a34 !important; }
+.marks i.on{ background: linear-gradient(90deg, #2f9c8e 50%, ${CREAM} 50%) !important; }
+.stamps i{ color: ${INK} !important; border-radius: 0 !important; }
+.stamps i.got{ background: #0d6f66 !important; color: #fff !important; }
+.needs li{ background: #0d6f66 !important; color: #fff !important; }
+.earned li{ opacity: 1 !important; color: #574636 !important; } 
+.earned li.on{ color: ${INK} !important; }
+.label, .quote, #panel p, #panel dt, .card p.label{ color: ${INK} !important; }
+#hinges i, #stilts i, .money small i, #licence i{ border: 1.5px solid ${INK} !important; box-shadow: none !important; }
+#hinges i:not(.gone, .brace), #licence i:not(.gone){ background: #3aa596 !important; }
+#hinges i.gone, #licence i.gone{ background: ${CREAM} !important; opacity: 1 !important; }
+#sub, .bubble{ font-weight: 700 !important; }
+#pad button:not(.x){ background-color: #f5ead0e0 !important; color: ${INK} !important; border-color: ${INK} !important; }
+#pad button.on{ background-color: #e6bd6c !important; }
+#counter .down, #counter .purse .coin{ background: #e3cfa3 !important; color: ${INK} !important; }
+#counter .down span{ color: #7a2219 !important; }
+// The staff room: the catalogue itself, a page for each cupboard.
+@collection *{ --night: #ead9b6; --wall: #dcc79c; --wood: ${INK}; --cream: ${CREAM}; --brass: #7a2219; --coral: #8a2c22; --dim: #57442f; --show: Alegreya, Georgia, serif; }
+body:is([data-game="collection"] *){ background: #ead9b6 !important; }
+@collection .lead, small, .label p, .script p, .badge small, .cup small, .cup b, .kind{ color: #4a3828 !important; }
+@collection #cash, #out{ color: #7a2219 !important; font-family: var(--shout); font-weight: 800; }
+@collection #doors{ background: ${CREAM} !important; border-top: 3px solid ${INK} !important; box-shadow: inset 0 3px 0 ${CREAM}, inset 0 4px 0 ${INK} !important; }
+@collection #doors a{ color: ${INK} !important; font-family: var(--shout); font-weight: 800; font-size: 18px; }
+@collection #doors a + a{ border-left: 1px solid ${INK}; }
+@collection #doors a[aria-current="page"]{ background: #e6bd6c !important; box-shadow: inset 0 3px 0 #e6bd6c, inset 0 4px 0 ${INK}; }
+@collection #news{ background: ${CREAM} !important; color: ${INK} !important; border: 9px solid ${INK} !important; border-image: ${LABEL(INK, '#cfe3d3')} 18 fill stretch !important; border-radius: 0 !important; box-shadow: none !important; padding: 4px 10px !important; }
+@collection .script, .badge, .card, dialog{ background: none !important; color: ${INK} !important; border: 14px solid ${INK} !important; border-image: ${LABEL(INK, CREAM)} 18 fill stretch !important; border-radius: 0 !important; box-shadow: none !important; }
+@collection .script, .badge{ padding: 6px 8px 8px !important; }
+@collection .card, dialog{ padding: 10px !important; }
+@collection .card{ border-image-source: ${LABEL(INK, '#cfe3d3')} !important; }
+@collection .badge.leads{ border-image-source: ${LABEL(INK, '#f0d9a0')} !important; }
+@collection .badge.locked{ border-image-source: ${LABEL('#8d7c62', '#e3d3ae')} !important; }
+@collection .script > header{ border-bottom: 1px solid ${INK} !important; }
+@collection .script > header b, .badge .kind{ color: #0b5f57 !important; font-family: var(--shout); }
+@collection .script .filled{ color: #8a2c22 !important; border: 3px double #8a2c22 !important; border-radius: 0 !important; font-family: var(--shout) !important; }
+@collection .card li{ border: 1.5px dashed ${INK} !important; color: ${INK} !important; }
+@collection .card li.on{ border: 0 !important; color: transparent !important; }
+@collection .new{ background: #8a2c22 !important; color: #fff !important; border-radius: 0 !important; }
+@collection #doors .fresh|::after{ background: #8a2c22 !important; }
+@collection .stage{ background: repeating-linear-gradient(0deg, #24180f38 0 1px, #0000 1px 4px), radial-gradient(ellipse at 50% 55%, #f5ead0 20%, #d9c294 75%) !important; border: 0 solid ${INK}; border-width: 2px 0; }
+@collection .stage|::before{ background: radial-gradient(ellipse 40% 5% at 50% 95%, #24180f99, #0000) !important; }
+@collection .stage img{ filter: none !important; }
+@collection .stage.locked img{ filter: grayscale(1) contrast(.6) brightness(.8) !important; }
+@collection .turn{ background: ${CREAM} !important; color: ${INK} !important; border: 2px solid ${INK} !important; border-radius: 0 !important; }
+@collection .rail button{ background: linear-gradient(#f5ead0, #dcc597) !important; border: 2px solid ${INK} !important; border-radius: 0 !important; }
+@collection .rail [aria-pressed="true"]{ box-shadow: 0 0 0 2px ${CREAM}, 0 0 0 5px #8a2c22 !important; }
+@collection .rail .locked i, .badge.locked .mug, .cup.locked i{ filter: grayscale(1) contrast(.45) brightness(.85) opacity(.75) !important; }
+@collection .badge|::before{ background: ${INK} !important; border-radius: 0 !important; height: 5px !important; }
+@collection .jobs button{ border: 1.5px solid ${INK} !important; border-radius: 0 !important; color: ${INK} !important; background: none !important; }
+@collection .jobs [aria-pressed="true"]{ background: #0d6f66 !important; color: #fff !important; }
+@collection .shelf{ background: repeating-linear-gradient(0deg, #24180f22 0 1px, #0000 1px 4px), #e3cfa3 !important; border-radius: 0 !important; box-shadow: 0 0 0 2px ${INK}, 0 0 0 5px ${CREAM}, 0 0 0 6px ${INK} !important; }
+@collection .cup b{ border-top: 3px double ${INK} !important; color: ${INK} !important; }
+@collection dialog li{ background: #e3cfa3 !important; border-radius: 0 !important; }
+@collection dialog li.on small{ color: #0b5f57 !important; }
+@collection .bar i{ background: repeating-linear-gradient(115deg, ${INK} 0 1.6px, #3aa596 1.6px 4px) !important; }
 `);
 // Title pages keep their painted poster, so the words need paper behind them.
 const TITLE = `html[data-restyle="engraving"] .title h1 { font-size: clamp(28px, 10.4vw, 60px) !important; } html[data-restyle="engraving"] .title .card > p:not(.caution) { background: #f1e6c8ee !important; color: #2a1c14 !important; text-shadow: none !important; padding: 6px 10px; border-radius: 4px; }`;
+// On a wide screen the poster stands to the left and the words get a card of their own.
+const WIDE_CSS = `@media (min-width: 700px) {\n${scope('engraving', `
+@match .title{ background-image: none !important; }
+@chase .title{ background-image: none !important; }
+@match .title .card{ background: none !important; border: 14px solid ${INK} !important; border-image: ${LABEL(INK, CREAM)} 18 fill stretch !important; border-radius: 0 !important; }
+@chase .title .card{ background: none !important; border: 14px solid ${INK} !important; border-image: ${LABEL(INK, CREAM)} 18 fill stretch !important; border-radius: 0 !important; }
+`)}\n}\n@media (min-aspect-ratio: 1/1) {\n${scope('engraving', `
+@tower .title{ background-image: linear-gradient(90deg, #ead9b600 42%, #ead9b6 58%), var(--poster) !important; }
+@league .title{ background-image: linear-gradient(90deg, #ead9b600 24%, #ead9b6 47%), var(--poster) !important; }
+@glide .title{ background-image: linear-gradient(90deg, #ead9b600 40%, #ead9b6f5 72%) !important; }
+`)}\n}`;
 export default {
-  id: 'engraving', name: 'Old Apothecary', calm: false, base: 'paper',
+  id: 'engraving', name: 'Old Apothecary', calm: false, base: 'paper', ground: '#b9ae98',
   blurb: 'A copper-plate engraving from an old medicine catalogue, tinted by hand.',
   textures: { stock },
   passes: [
     { name: 'gather', scale: .125, frag: GATHER }, { name: 'wide0', scale: .125, frag: WIDE('gather', 'vec2(1,0)') }, { name: 'wide', scale: .125, frag: WIDE('wide0', 'vec2(0,1)') },
-    { name: 'dabs', scale: .5, frag: DABS }, { name: 'finea', scale: 1, frag: FINEA }, { name: 'art', scale: 1, frag: ART },
+    { name: 'dabs', scale: .4, frag: DABS }, { name: 'finea', scale: 1, frag: FINEA }, { name: 'art', scale: 1, frag: ART },
     { name: 'relief0', scale: .25, half: true, frag: RELIEF('art', 'vec2(1,0)') }, { name: 'relief', scale: .25, half: true, frag: RELIEF('relief0', 'vec2(0,1)') },
     { name: 'tone', scale: .5, frag: TONE }, { name: 'tint', scale: .5, frag: TINT }, { name: 'across', scale: 1, frag: ACROSS }, { name: 'along', scale: 1, frag: ALONG }, { name: 'final', frag: FINAL },
   ],
-  css: CSS + TITLE,
+  css: CSS + TITLE + WIDE_CSS,
 };
