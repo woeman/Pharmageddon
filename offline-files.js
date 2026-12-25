@@ -286,7 +286,7 @@ self.OFFLINE_CORE = {
   "src/shared/styles/engine.js": "e5e221e754",
   "src/shared/styles/engraving.js": "97cb46d4d2",
   "src/shared/styles/hanji.js": "50baa5ce52",
-  "src/shared/styles/pictures.js": "36fc1fd165",
+  "src/shared/styles/pictures.js": "25ad58ff7f",
   "src/shared/styles/riso.js": "0af6efb562",
   "src/shared/styles/shared-css.js": "9e108873f2",
   "src/shared/styles/wear.js": "5ae6adfd97",

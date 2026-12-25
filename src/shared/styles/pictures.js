@@ -116,7 +116,7 @@ export function createPictures(style) {
       const from = el.src, one = painted(from);
       const set = (url) => { if (el.src !== from) return; undo.set(el, () => { if (el.src === url) el.src = from; }); el.src = url; };
       if (one.url) { if (one.url !== from) set(one.url); return null; }
-      el.style.opacity = 0;
+      if (!from.includes('/howto/')) el.style.opacity = 0; // instructions show straight away, in the game's own colours
       return one.wait.then((url) => { if (alive && url !== from) set(url); el.style.opacity = ''; });
     }
     const css = el.style?.backgroundImage;
