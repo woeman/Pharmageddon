@@ -338,5 +338,45 @@
   "bpm": 132,
   "beatsPerBar": 4,
   "swapBeats": 2
+ },
+ "league-drop": {
+  "file": "league-drop.mp3",
+  "seconds": 1.55
+ },
+ "league-handover": {
+  "file": "league-handover.mp3",
+  "seconds": 0.92
+ },
+ "league-hire": {
+  "file": "league-hire.mp3",
+  "seconds": 0.5
+ },
+ "league-tired": {
+  "file": "league-tired.mp3",
+  "seconds": 1.15
+ },
+ "league-calm": {
+  "file": "league-calm.mp3",
+  "seconds": 76.364,
+  "loopStart": 0.25,
+  "loopEnd": 76.613667,
+  "bpm": 132,
+  "beatsPerBar": 7,
+  "swapBeats": [
+   0,
+   4
+  ]
+ },
+ "league-frantic": {
+  "file": "league-frantic.mp3",
+  "seconds": 76.364,
+  "loopStart": 0.25,
+  "loopEnd": 76.613667,
+  "bpm": 132,
+  "beatsPerBar": 7,
+  "swapBeats": [
+   0,
+   4
+  ]
  }
 }

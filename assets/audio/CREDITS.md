@@ -15,4 +15,4 @@ The music files are finished recordings that use these instrument libraries:
 | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios (Sam Gossner) | CC0 1.0 | Strings, pipe organ (boss), trombone (chase game) |
 | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios and contributors | CC0 1.0 | Marimba (tower defence), dan tranh zither (Herbs & Spite) |
 
-The celesta is synthesised by Cadence. None of these licences requires a credit; this list is a thank-you and a record. The sources and licences are as listed in Cadence's own CREDITS.md.
+The celesta, the synths and the club kick and hats (auto chess and bus runner) are synthesised by Cadence. None of these licences requires a credit; this list is a thank-you and a record. The sources and licences are as listed in Cadence's own CREDITS.md.
