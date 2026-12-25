@@ -14,12 +14,12 @@ const TALL = { back: 2.75, front: 3.5 }; // he is drawn bigger than life, being 
 export function createView(canvas, { calm = false, look = 1, curedLine = () => '' } = {}) {
   const c = canvas.getContext('2d', { alpha: false });
   let W = 0, H = 0, dpr = 1, finest = 2, lens = 1, horizon = 0, feet = 0, high = 6, back = 5.2;
-  let sky = null, ground = {}, stale = true;
+  let sky = null, skies = {}, ground = {}, laid = '', stale = true;
   let clock = 0, shake = 0, cut = 0, stride = 0, sway = 0, swayV = 0, lastX = 0, throwing = 0, birdRun = 0;
   let front = false, blow = null, lunch = null;
   const floats = [], bits = [], falling = [], tosses = [];
   const petals = Array.from({ length: 9 }, (_, i) => ({ x: (i * 0.37) % 1, y: (i * 0.61) % 1, v: 0.05 + (i % 5) * 0.02, r: i }));
-  const art = createArt(() => { stale = true; });
+  const art = createArt(() => { skies = {}; laid = ''; stale = true; });
   art.setLook(look);
 
   // ---- The camera ------------------------------------------------------------------
@@ -27,7 +27,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     dpr = Math.min(finest, window.devicePixelRatio || 1);
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); skies = {};
     stale = true; aim();
   }
   function aim() {
@@ -48,10 +48,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
 
   // ---- Backdrop and ground, painted once for each size -------------------------------
+  // Both ways the camera looks are kept, so a turn in the middle of a run costs nothing.
   function paint(night, boards) {
     stale = false;
-    const A = art.art;
-    sky = document.createElement('canvas');
+    const key = `${night}${boards}`, way = `${key}${front}`;
+    if (laid !== key) { laid = key; skies = {}; layGround(night, boards); }
+    sky = skies[way] ??= paintSky(night);
+  }
+  function paintSky(night) {
+    const A = art.art, sky = document.createElement('canvas');
     sky.width = Math.ceil(Math.max(W * 1.5, 700) * dpr); sky.height = Math.ceil((horizon + 60) * dpr);
     const k = sky.getContext('2d'), sw = sky.width / dpr, sh = sky.height / dpr;
     k.scale(dpr, dpr); k.imageSmoothingQuality = 'high';
@@ -84,7 +89,10 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     const low = k.createLinearGradient(0, foot - 30 * u, 0, foot + 14); low.addColorStop(0, 'rgba(255,160,40,.35)'); low.addColorStop(1, 'rgba(60,16,30,.75)'); k.fillStyle = low; k.fillRect(0, 0, sw, sh);
     k.restore();
     if (night) { k.globalCompositeOperation = 'multiply'; k.fillStyle = '#5b4a9e'; k.fillRect(0, 0, sw, sh); k.globalCompositeOperation = 'source-over'; }
-
+    return sky;
+  }
+  function layGround(night, boards) {
+    const A = art.art;
     // The grass tile holds 16 metres, and the path tile 8.
     const tile = (w, h, f) => { const o = document.createElement('canvas'); o.width = w; o.height = h; f(o.getContext('2d'), w, h); return o; };
     const dark = (g, w, h) => { if (night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6a5ab0'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } };
