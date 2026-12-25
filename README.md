@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-Two modes are playable: Last Counter Standing (siege defence) and Take Two and Fling (a physics launcher). The siege street, the boss, the interns and the bin chickens are placeholder art.
+Three modes are playable: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher) and Pop Goes the Blister (a swipe game). The siege street, the boss, the interns and most of the bin chickens are placeholder art.
 
 ## Play it
 
@@ -20,6 +20,14 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Drag back anywhere and let go to fling a tablet. Tap while it flies to make it fizz early.
 - Foam does the curing. A tablet that lands in the river fizzes too, and tips the boats.
 - On a keyboard, the arrow keys aim, space flings and fizzes, and R starts the boat again.
+
+**Pop Goes the Blister** is at <http://localhost:8000/swipe.html>.
+
+- Swipe over a flying pack to pop its blisters. Along the middle gets both rows. The tablets go the way you swiped.
+- Tablets cure the zombies they land on. Missed ones stay good on the ground for five seconds.
+- Finish a pack for a bonus and a strong capsule. Finish it in one swipe for a bigger bonus and two capsules.
+- Don't touch the cane toads. Do shoo the bin chickens.
+- After 22 cures he throws a golden capsule. Pop it to dose everyone.
 
 ## Install it
 
@@ -46,9 +54,14 @@ After adding or changing game files, run `npm run offline` to update the list th
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |
 | `src/modes/siege/view.js`, `main.js` | Drawing, screens and input |
+| `src/modes/swipe/config.js` | Sessions, free samples and every number worth tuning |
+| `src/modes/swipe/sim.js` | Swipe rules, with no drawing |
+| `src/modes/swipe/player.js` | A pretend player, for the title screen and the balance tool |
+| `src/modes/swipe/view.js`, `main.js` | Drawing, screens and input. The look is `siege.css` plus `swipe.css` |
+| `assets/swipe`, `assets/audio/CREDITS-swipe.md` | Its paintings, and the credits for its music |
 | `src/modes/fling/config.js` | Boats, medicines and every number worth tuning |
 | `src/modes/fling/sim.js` | Fling rules: floating, fizzing, foam and curing, with no drawing |
 | `src/modes/fling/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which boats are cleared |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.

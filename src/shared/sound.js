@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
@@ -144,6 +144,8 @@ function hiss(from, to, at, length, volume) {
 }
 
 const BEEPS = {
+  pop: (pitch) => { const f = 700 * 2 ** (pitch / 12); note('triangle', f * 1.6, f, 0, 0.05, 0.14); },
+  toad: () => note('sawtooth', 150, 60, 0, 0.5, 0.2),
   whack: () => { hiss(300, 1400, 0, 0.14, 0.3); note('triangle', 330, 90, 0.06, 0.16, 0.35); note('sine', 1760, 1700, 0.06, 0.5, 0.05); },
   fizz: () => { hiss(900, 6000, 0, 0.9, 0.35); note('sine', 180, 620, 0, 0.14, 0.12); },
   splash: () => hiss(1600, 300, 0, 0.45, 0.35),

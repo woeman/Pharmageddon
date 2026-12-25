@@ -2,6 +2,7 @@
 export const PAGES = [
   { id: 'siege', page: './' },
   { id: 'fling', page: 'fling.html' },
+  { id: 'swipe', page: 'swipe.html' },
 ];
 
 /** Buttons to every other mode, as HTML for a title screen. */

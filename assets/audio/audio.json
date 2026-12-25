@@ -74,5 +74,41 @@
  "sting-wave-clear": {
   "file": "sting-wave-clear.mp3",
   "seconds": 5.433
+ },
+ "swipe-calm": {
+  "file": "swipe-calm.mp3",
+  "seconds": 27.0,
+  "loopStart": 0.25,
+  "loopEnd": 27.25,
+  "bpm": 320,
+  "beatsPerBar": 6
+ },
+ "swipe-frantic": {
+  "file": "swipe-frantic.mp3",
+  "seconds": 27.0,
+  "loopStart": 0.25,
+  "loopEnd": 27.25,
+  "bpm": 320,
+  "beatsPerBar": 6
+ },
+ "pop": {
+  "file": "pop.mp3",
+  "seconds": 0.13
+ },
+ "foil": {
+  "file": "foil.mp3",
+  "seconds": 0.42
+ },
+ "croak": {
+  "file": "croak.mp3",
+  "seconds": 0.5
+ },
+ "toad": {
+  "file": "toad.mp3",
+  "seconds": 0.75
+ },
+ "shoo": {
+  "file": "shoo.mp3",
+  "seconds": 0.45
  }
 }

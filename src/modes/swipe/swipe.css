@@ -1,0 +1,17 @@
+/* Only what differs from siege.css, which the page loads first. */
+.title { background: linear-gradient(#0000 45%, #2a0f48e6 78%); }
+.title .card { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.bar.gold { height: 9px; margin-top: 4px; }
+.bar.gold i { background: var(--gold); }
+.bar.gold.full { animation: glint .5s infinite alternate; }
+@keyframes glint { to { box-shadow: 0 0 0 4px #ffe45c99; } }
+#banner { top: 17%; }
+
+.samples { display: grid; gap: 10px; margin-top: 14px; }
+.samples .ware { display: grid; grid-template-columns: 54px 1fr; column-gap: 12px; align-items: center; padding: 11px 13px; font-size: 16px; }
+.samples .ware b { font-size: 25px; }
+.samples .ware span { margin: 2px 0 0; }
+.samples .ware svg { grid-row: span 2; width: 54px; height: 54px; }
+.samples .ware:active { transform: translateY(3px); }
+.label { font-size: 15px; color: #e6d4f7; }
+@media (prefers-reduced-motion: reduce) { .bar.gold.full { animation: none; } }
