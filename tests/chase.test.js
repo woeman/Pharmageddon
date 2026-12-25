@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createChase, step, steer, jump, slide, toss, decoy, target, MOVES, panelX } from '../src/modes/chase/sim.js';
+import { createChase, step, steer, jump, slide, toss, decoy, legend, target, MOVES, panelX } from '../src/modes/chase/sim.js';
 import { SCENES, ENDLESS, FOLK, FILLINGS, THINGS, RULES, SUBTITLES, stackBonus } from '../src/modes/chase/config.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
 import { openProgress } from '../src/modes/chase/progress.js';
@@ -160,4 +160,27 @@ test('all his looks and everyone else are painted', () => {
   for (const who of Object.keys(FOLK)) need.push(`zombie-${who}`, `cured-${who}`);
   for (const name of [...need, 'ibis-head', 'ibis-body', 'ibis-leg', 'poster']) assert.ok(existsSync(new URL(`../assets/chase/${name}.webp`, import.meta.url)), name);
   assert.ok(FILLINGS.length > 3);
+});
+
+test('Maximum Daily Dose cures the path ahead and puts her off, but a scene still runs its length', () => {
+  const s = path([zombie(10), zombie(50), zombie(90)], { scene: { peck: 1 } });
+  s.strike = { t: 0.5, x: 0 };
+  assert.ok(legend(s));
+  assert.equal(s.cures, 2);
+  assert.equal(s.strike, null);
+  assert.ok(!types(run(s, 5)).includes('shadow'));
+
+  const gate = path([{ kind: 'gate', z: 30, timber: 1, open: -1 }]);
+  let used = false;
+  const heard = types(run(gate, 4, (g) => { steer(g, panelX(g, 1)); if (!used && g.strike) used = legend(g); }));
+  assert.ok(used && heard.includes('smash') && heard.includes('through') && !heard.includes('hurt'));
+
+  // The finale is won by getting through all of it, not by the strike
+  const last = path([], { scene: { finale: true, parts: [{ face: ['peck', 'roar', 'roar'] }] } });
+  used = false;
+  const seen = types(run(last, 12, (g) => { if (!used && g.face?.move && g.face.t > 1) { used = legend(g); assert.equal(g.phase, 'run'); } }));
+  assert.equal(seen.filter((t) => t === 'move').length, 3);
+  assert.ok(!seen.includes('hurt') && seen.includes('fed'));
+  assert.equal(last.phase, 'won');
+  assert.equal(legend(last), false);
 });

@@ -441,3 +441,16 @@ export function takeSample(s, key) {
   if (key === 'restock') s.shelves = Math.min(RULES.shelves, s.shelves + 1);
   return true;
 }
+
+/** Maximum Daily Dose: cures every zombie on screen, shuts the umbrella and
+ *  takes 40% of a boss's doses. */
+export function legend(s) {
+  if (s.phase !== 'session') return false;
+  s.events.push({ type: 'legend' });
+  for (const z of inView(s)) {
+    if (z.brolly) { z.brolly = false; z.brollyIn = RULES.brolly.down; }
+    const strong = 1 + s.samples.strength * 0.5; // give() adds it back
+    give(s, z, ZOMBIES[z.type].boss ? Math.ceil(z.maxDoses * 0.4) / strong : z.doses, true);
+  }
+  return true;
+}

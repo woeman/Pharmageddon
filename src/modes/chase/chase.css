@@ -44,3 +44,20 @@ h2 { font-size: 36px; text-wrap: balance; }
 dd { font-size: 21px; }
 @media (max-height: 640px) { h2 { font-size: 28px; } .go { min-height: 46px; font-size: 21px; } #slam { width: 68px; height: 68px; } #slam span { font-size: 15px; } }
 @media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: 26px; padding-right: 26px; } #slam { right: 26px; } #sub { padding: 0 110px; } .bar { max-width: 420px; margin-inline: auto; } }
+.calm #slam:not(:disabled) { animation: none; } .calm #banner, .calm #sub { transition: none; }
+
+/* Maximum Daily Dose. His flask hangs below the banner, clear of the path. */
+:root { --l-top: calc(15% + 96px); }
+body #legend-go .glass { fill: #3a0616b0; } body #legend-go .dose { fill: #2fd8c8; } body #legend-go .rim { stroke: #f6e3bd; } body #legend-go.full .rim { stroke: #f7b733; }
+/* The scene is a lobby card: painted sky, a stack of flat bands, a worn cream border. */
+#legend.legend-chase { --l-ink: #1b0d12; --l-back: #2a0510e6; --l-colour: #f6e3bd; --l-edge: #e8cf9f; --l-font: Shrikhand, "Bangers", serif; --l-tilt: -3deg; --l-case: none; --l-tall: 200%; --l-y: 31%;
+  --l-slab: linear-gradient(#0000 60%, #3a0616cc), url(../../../assets/chase/sky.webp) 50% 30% / cover;
+  --l-lines: linear-gradient(#0000 57%, #1b0d12 57% 58%, #0b6f70 58% 64.5%, #2fd8c8 64.5% 71%, #c9fff4 71% 77.5%, #f6e3bd 77.5% 84%, #f7b733 84% 90.5%, #1b0d12 90.5% 91.5%, #0000 91.5%); }
+#legend.legend-chase .slab { box-shadow: 0 0 0 3px #1b0d12, 0 14px 0 3px #c9201f, 0 26px 0 3px #f2701d; }
+#legend.legend-chase .slab i { inset: 0; opacity: 1; animation: legend-bands .5s .1s cubic-bezier(.15,.9,.25,1) both; }
+#legend.legend-chase .slab img { filter: drop-shadow(0 0 0 #1b0d12) drop-shadow(7px 5px 0 #1b0d12); }
+#legend.legend-chase .line { font: italic 700 clamp(21px, 5.8vw, 32px)/1.15 Barlow, sans-serif; color: #fff3b8; }
+#legend.legend-chase .name { text-shadow: -2px 0 0 #1b0d12, 0 -2px 0 #1b0d12, 2px 2px 0 #f7b733, 4px 4px 0 #f7b733, 6px 6px 0 #f2701d, 8px 8px 0 #f2701d, 10px 10px 0 #c9201f, 12px 12px 0 #c9201f, 15px 15px 0 #1b0d12; transform: rotate(-3deg); font-size: clamp(44px, 12.6vw, 104px); }
+@keyframes legend-bands { from { transform: translateX(-100%); } }
+.calm #legend.legend-chase .slab i { animation: none; }
+@media (max-height: 480px) { #legend.legend-chase .name { font-size: clamp(36px, 7.4vw, 64px); } }

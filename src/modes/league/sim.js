@@ -234,3 +234,19 @@ function end(game, why) {
   game.result = { why, boss, left, lost, us, them, won: game.derby ? us >= them : left === 0, clean: left === 0, took: game.took, joined: game.joined };
   game.events.push({ type: 'over', result: game.result });
 }
+
+/** Maximum Daily Dose: he takes a bar for himself. Cures up to a quarter of
+ *  tonight's crowd, closest to our side first, and takes 40% off a boss. Everyone
+ *  else stops to dance for a bar. No dice, and never enough to win a night alone. */
+export function legend(game) {
+  if (game.phase !== 'night') return false;
+  const hero = game.units.find((u) => u.hero);
+  let doses = Math.ceil(game.total / 4);
+  game.events.push({ type: 'legend', unit: hero });
+  for (const z of present(game).sort((a, b) => b.y - a.y || a.x - b.x)) {
+    if (z.kind.boss) give(game, hero, z, z.most * 0.4);
+    else if (!z.kind.weight || doses-- > 0) give(game, hero, z, z.hp / 0.35 + z.armour);
+    else z.wait = Math.max(z.wait, BAR);
+  }
+  return true;
+}

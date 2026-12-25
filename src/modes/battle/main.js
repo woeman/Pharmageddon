@@ -6,21 +6,21 @@ import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
 import { ATTITUDES, BEATS, RULES, RIVALS, FINAL, GRADES, TRAINING, BAG, PETS, isOpen, rivalFor, gradeOf } from './config.js';
-import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining, openOwed } from './sim.js';
-import { createView, preload, wait, icon, mug, url, COLOURS } from './view.js';
+import { createBattle, makePet, mine, power, choose, land, grade, useMedicine, canSwap, swap, cured, spoils, offerTraining, openOwed, legend as strike } from './sim.js';
+import { createView, preload, wait, icon, mug, url, COLOURS, ART } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const roster = openRoster(storage);
 const owed = openOwed(storage, roster);
-sound.names = ['squawk', 'clash-win', 'clash-lose', 'clash-tie', 'perfect', 'blister', 'smoko', 'signature', 'cure', 'sale', 'buy', 'dose', 'pop', 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'battle-calm', 'battle-frantic', 'boss'];
+sound.names = ['squawk', 'clash-win', 'clash-lose', 'clash-tie', 'perfect', 'blister', 'smoko', 'signature', 'cure', 'sale', 'buy', 'dose', 'pop', 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'battle-calm', 'battle-frantic', 'boss', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const text = world.battler;
 const petText = Object.fromEntries(text.pets.map((p) => [p.id, p]));
@@ -30,7 +30,7 @@ const bagText = Object.fromEntries(text.bag.map((m) => [m.medicine, m]));
 const ATTITUDE = { brash: 'Brash', sly: 'Sly', cute: 'Cute', signature: 'Signature' };
 const beatenBy = (a) => ATTITUDES.find((x) => BEATS[x] === a);
 
-const view = createView({ calm });
+const view = createView();
 const asked = new URLSearchParams(location.search);
 const fromTown = asked.get('from') === 'town';
 let b = null;         // the battle being fought
@@ -41,6 +41,15 @@ let tapped = null;    // resolves the timing ring
 let hold = null;      // stops the timing ring, for a tea break
 let resumed = null;   // starts it again
 let rest = false;     // a tea break was asked for mid-turn
+let healed = 0;       // how much of this queue has been cured so far
+let row = 0;          // people cured in a row, over as many battles as we keep winning
+let hot = 0;          // clashes won in a row
+const legend = createLegend({
+  id: 'battle', worth: 1 / 24, line: 'Everyone in that queue is my patient.',
+  image: () => new URL(`hero-${heroStage(storage)}.webp`, ART),
+  live: () => Boolean(b) && !busy && b.phase === 'choose' && panel.matches(':empty') && $('cutin').hidden,
+  strike: () => { maximum(); },
+});
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const fill = (line, pet) => line.replaceAll('{PET}', petText[pet]?.name ?? '').replaceAll('{RIVAL}', b ? rivalText[b.rival.id].name : '');
@@ -136,7 +145,8 @@ async function start(id) {
   await preload([`rival-${id}`, `place-${id}`, `pet-${RIVALS[id].pet}`, ...team.map((p) => `pet-${p}`), `hero-${stage}`, 'queue', 'icons']);
   if (token !== run) return;
   b = createBattle({ rival: id, beaten: roster.beaten(id), pets: team.map((p) => makePet(p, roster.pet(p))), perks: business.perks() });
-  scratch = {};
+  scratch = {}; healed = hot = 0;
+  legend.fresh();
   view.setStage({ rival: id, us: team[0], them: b.foe.id, queue: b.rival.queue, stage });
   hide();
   $('hud').hidden = false; $('controls').hidden = true;
@@ -241,7 +251,7 @@ async function timing(side, brace) {
 }
 
 async function turn(move) {
-  if (busy || !b || b.phase !== 'choose') return;
+  if (busy || legend.busy || !b || b.phase !== 'choose') return;
   const clash = choose(b, move);
   if (!clash) return;
   const token = run;
@@ -272,14 +282,48 @@ async function turn(move) {
   land(b, tap);
   const events = b.events.splice(0);
 
-  if (tap === 'perfect') { shout(clash.outcome === 'lost' ? 'Perfect brace!' : 'Perfect!'); sound.play('perfect'); view.command('hero'); if (!calm) navigator.vibrate?.(25); }
+  if (tap === 'perfect') { shout(clash.outcome === 'lost' ? 'Perfect brace!' : 'Perfect!'); sound.play('perfect'); view.command('hero'); if (!feel.calm) navigator.vibrate?.(25); }
   else if (clash.outcome === 'won') shout(say('clash_won'));
   else if (clash.outcome === 'lost') shout(say('clash_lost'));
   else shout(say('clash_tie'));
-  await playOut(events, clash, token);
+  hot = clash.outcome === 'won' ? hot + 1 : 0;
+  await playOut(events, { ...clash, perfect: tap === 'perfect' }, token);
   if (token !== run) return;
   if (b.phase === 'won' || b.phase === 'lost') return finish(token);
   ready();
+}
+
+/** Maximum Daily Dose. It doesn't use up the turn. */
+async function maximum() {
+  const token = run;
+  busy = true; $('shout').classList.remove('on');
+  $('controls').classList.add('wait');
+  strike(b);
+  view.command('hero');
+  view.wave();
+  await wait(620); // for the wave to reach them
+  if (token !== run) return;
+  await playOut(b.events.splice(0), { mine: 'heal', legend: true }, token);
+  if (token !== run) return;
+  if (b.phase === 'won') return finish(token);
+  ready();
+}
+
+/** People in the queue come good one after another, and fill the flask. */
+function treat(count) {
+  const token = run, from = healed;
+  healed = Math.max(healed, count);
+  for (let i = from; i < healed; i++) {
+    legend.cure();
+    setTimeout(() => {
+      if (token !== run) return;
+      row++;
+      const tier = impact.streak(row);
+      view.cure(i, Math.min(1, row / 40));
+      sound.play('cure', Math.min(row, 24) / 3);
+      if (tier) { $('shout').classList.remove('on'); view.milestone(`${row} cured in a row`, tier); }
+    }, (i - from) * 85);
+  }
 }
 
 /** Show what the rules decided, one thing after another. */
@@ -289,13 +333,15 @@ async function playOut(events, clash, token) {
   for (const e of hits) {
     const [from, to] = e.foe ? ['us', 'them'] : ['them', 'us'];
     const kind = e.foe ? clash.mine : clash.theirs;
-    blows.push(view.strike(from, kind), view.recoil(to, kind, e.amount));
-    view.pop(to, `-${e.amount}`);
+    if (!clash.legend) blows.push(view.strike(from, kind));
+    const weight = clash.legend || kind === 'signature' ? 1 : Math.min(0.75, 0.24 + e.amount * 0.025 + (e.foe ? (clash.perfect ? 0.14 : 0) + Math.min(hot, 5) * 0.03 : 0));
+    blows.push(view.recoil(to, kind, e.amount, weight));
+    view.pop(to, `-${e.amount}`, '', weight);
     for (let i = 0; i < Math.min(e.amount, 7); i++) setTimeout(() => sound.play('blister', Math.random() * 4 - 1), i * 55);
   }
   if (events.some((e) => e.type === 'blocked')) { view.pop('us', 'Blocked', 'heal'); view.burst('us', 'heal', 24); sound.play('pop', 5); blows.push(view.strike('them', clash.theirs)); }
   drawHud();
-  if (b.phase === 'choose') view.cure(cured(b));
+  if (b.phase === 'choose') treat(cured(b));
   await Promise.all(blows);
   if (token !== run) return;
   for (const e of events) if (e.type === 'heal') { view.pop(e.foe ? 'them' : 'us', `+${e.amount}`, 'heal'); view.burst(e.foe ? 'them' : 'us', 'heal', 14); sound.play('dose', 4); }
@@ -306,6 +352,7 @@ async function playOut(events, clash, token) {
   if (!ko.some((e) => !e.foe)) view.home('us');
   for (const e of ko) {
     sound.play('smoko'); shout(say('smoko', e.pet), 1900);
+    if (e.foe) { sound.play('epic-boss'); impact.slow(0.9, 0.3); }
     await view.smoko(e.foe ? 'them' : 'us');
     await wait(1000);
     if (token !== run) return;
@@ -324,7 +371,7 @@ async function playOut(events, clash, token) {
 }
 
 function bagScreen() {
-  if (busy || b.dosed) return;
+  if (busy || legend.busy || b.dosed) return;
   const me = mine(b).id;
   show(`<div class="card"><h2>The bag</h2><p>One a turn, and it doesn't use up your move.</p><div class="pick">${Object.keys(BAG).map((id) => `<button id="take-${id}" ${b.bag.includes(id) ? '' : 'disabled'}>${icon(id)}<b>${medText[id].name}</b><span>${BAG[id].blurb}</span></button>`).join('')}</div>
     <button class="go quiet" id="back">Back to the battle</button></div>`, { back: hide, ...Object.fromEntries(b.bag.map((id) => [`take-${id}`, () => medicine(id, me)])) });
@@ -340,7 +387,7 @@ function medicine(id, me) {
   ready();
 }
 async function bringIn() {
-  if (busy || !swap(b)) return;
+  if (busy || legend.busy || !swap(b)) return;
   const token = run;
   b.events.length = 0; busy = true;
   $('controls').classList.add('wait');
@@ -353,6 +400,9 @@ async function bringIn() {
 // ---- After a battle ----------------------------------------------------------
 async function finish(token) {
   const id = b.rival.id, r = rivalText[id], won = b.phase === 'won', first = won && !roster.beaten(id);
+  treat(cured(b));
+  if (!won) row = 0;
+  legend.save();
   const pay = spoils(b), team = b.pets.map((p) => p.id);
   const record = business.bank('battle', { cash: pay.cash, cures: pay.cures, takings: pay.cash });
   for (const p of team) {
@@ -367,7 +417,7 @@ async function finish(token) {
   sound.music(null);
   sound.play(won ? 'sting-wave-clear' : 'sting-game-over');
   view.owner('rival', won ? 2 : 1);
-  if (won) { view.cure(b.rival.queue); view.cheer('us'); view.spray(50, 30, view.THREADS.signature, 60); sound.play('cure', 5); }
+  if (won) { view.cheer('us'); view.triumph(); }
   else view.cheer('them');
   await wait(1500);
   if (token !== run) return;
@@ -436,7 +486,7 @@ function overScreen({ id, won }) {
 
 function pause() {
   if (!b || !panel.matches(':empty')) return;
-  if (hold) hold(); else if (busy) { restAfter(true); return; } // as soon as this turn is over
+  if (hold) hold(); else if (busy || legend.busy) { restAfter(true); return; } // as soon as this turn is over
   sound.hush();
   const id = b.rival.id;
   const resume = () => { sound.unlock(); hide(); resumed?.(); };
@@ -445,11 +495,13 @@ function pause() {
     <button class="go" id="resume">Back to work</button>
     <button class="go quiet" id="sound">${soundLabel()}</button>
     <button class="go quiet" id="taps">${tapLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="quit">Walk away from this battle</button></div>`, {
     resume,
     sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); sound.hush(); },
     taps: () => { roster.handsFree = !roster.handsFree; $('taps').textContent = tapLabel(); sound.hush(); },
-    quit: () => { sound.unlock(); if (fromTown) location.href = townAddress('left', id); else titleScreen(); },
+    feel: feel.toggle,
+    quit: () => { sound.unlock(); legend.save(); row = 0; if (fromTown) location.href = townAddress('left', id); else titleScreen(); },
   });
 }
 
@@ -481,9 +533,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('resize', view.resize);
 
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  legend.update();
+  if (!legend.busy) view.draw(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
 const wanted = asked.get('rival');
 // Training that was owed when the page last closed comes first.
 trainScreen(() => { if (Object.hasOwn(RIVALS, wanted ?? '')) challengeScreen(wanted); else titleScreen(); });
 
 // For the browser test and for poking at in the console.
-window.battleGame = { get b() { return b; }, get busy() { return busy; }, get waiting() { return !!tapped; }, roster, business, beatenBy };
+window.battleGame = { get b() { return b; }, get busy() { return busy; }, get waiting() { return !!tapped; }, roster, business, beatenBy, view, legend };

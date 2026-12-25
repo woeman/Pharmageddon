@@ -46,3 +46,22 @@ h1, h2 { text-shadow: none; color: var(--ink); letter-spacing: .005em; } h2 { fo
   .title { background: linear-gradient(90deg, #0000 40%, #35504fd9 72%); } .title .him { left: 27%; top: 2vh; width: auto; height: 118vh; -webkit-mask: none; mask: none; } .title .card { margin: auto 4vw auto auto; width: min(48%, 440px); } .title h1 + h2 { font-size: clamp(50px, 8vw, 96px); } }
 @media (max-height: 640px) { h2 { font-size: 30px; } .go { min-height: 46px; font-size: 22px; margin-top: 9px; } #slam { width: 80px; height: 80px; } .title h1 { font-size: 22px; } .card p { margin: 6px 0 8px; } }
 @media (max-height: 480px) and (min-width: 640px) { #panel.dim .card { width: min(100% - 24px, 760px); padding: 12px 16px; } .rounds { grid-template-columns: repeat(4, 1fr); } .round-card { min-height: 82px; } .wares { grid-template-columns: repeat(3, 1fr); } #panel.dim dl { grid-template-columns: 1fr auto 1fr auto; } #banner { font-size: 32px; top: 24%; } }
+.calm #slam:not(:disabled) { animation: none; } .calm :is(#banner, #hint, #sub) { transition: none; }
+
+/* Maximum Daily Dose. The flask is cut paper too, and hangs below the banner. */
+:root { --l-top: calc(18% + 62px); }
+body #legend-go .glass { fill: #fbf5e8c0; } body #legend-go .dose { fill: #3dbcae; } body #legend-go .rim { stroke: #3b2c42; } body #legend-go.full .dose { fill: #2fc4b4; } body #legend-go.full .rim { stroke: #c98a3c; } body #legend-go.full .glass { fill: #fbf5e8; } body #legend-go { opacity: .85; }
+/* The scene is a card in a pile of cards, with paper hills in front of a paper sky. */
+#legend.legend-glide { --l-ink: #3b2c42; --l-back: #35504fe6; --l-colour: #3b2c42; --l-font: "Londrina Solid", Impact, sans-serif; --l-tilt: 4deg; --l-case: none; --l-tall: 225%; --l-y: 66%;
+  --l-slab: radial-gradient(circle at 76% 34%, #fff4d0 0 9%, #fff4d088 9.2% 14%, #fff4d044 14.2% 20%, #0000 20.2%), linear-gradient(176deg, #a9d0dc 34%, #bfdde0 34.4% 58%, #d8e8e0 58.4% 78%, #f1efdc 78.4%);
+  --l-lines: radial-gradient(46% 62% at 16% 108%, #2f9d92 98.6%, #fff6 99% 99.8%, #0000), radial-gradient(52% 78% at 88% 116%, #3dbcae 98.6%, #fff6 99% 99.8%, #0000), radial-gradient(70% 92% at 48% 128%, #7fd6c9 98.6%, #fff6 99% 99.8%, #0000); }
+#legend.legend-glide .slab { border: 0; box-shadow: 0 0 0 9px #fbf5e8, 0 9px 9px 9px #2a1d3055, 0 17px 0 9px #7fd6c9, 0 25px 9px 9px #2a1d3055, 0 32px 0 9px #2f9d92, 0 44px 26px 9px #2a1d3077; }
+#legend.legend-glide .slab i { inset: 0; opacity: 1; animation: legend-hills .5s .08s cubic-bezier(.2,.9,.3,1.15) both; }
+#legend.legend-glide .slab img { filter: drop-shadow(4px 6px 3px #2a1d3066); }
+#legend.legend-glide .line { width: fit-content; margin: 0 auto; padding: 8px 18px 10px; border-radius: 3px; background: #fbf5e8; text-shadow: none; box-shadow: var(--lift); font-size: clamp(23px, 6.4vw, 36px); transform: rotate(-1.5deg); }
+#legend.legend-glide .name { text-shadow: none; font-weight: 900; font-size: clamp(44px, 12.8vw, 96px); }
+#legend.legend-glide .name span { margin: 3px 2px; padding: 4px 14px 9px; border-radius: 3px; background: #fbf5e8; box-shadow: var(--lift), 5px 6px 0 -1px #c98a3c; rotate: -2deg; }
+#legend.legend-glide .name span:nth-child(2) { background: #f3cf7c; rotate: 1.5deg; } #legend.legend-glide .name span:nth-child(3) { background: #2f9d92; color: #fffaf0; rotate: -1deg; }
+@keyframes legend-hills { from { transform: translateY(100%); } }
+.calm #legend.legend-glide .slab i { animation: none; }
+@media (max-height: 480px) { #legend.legend-glide .name { font-size: clamp(36px, 7.6vw, 64px); } #legend.legend-glide .line { font-size: 23px; padding: 4px 14px 6px; } }

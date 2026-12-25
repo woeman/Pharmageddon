@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NIGHTS, CHANGE, FOLK, MEET, LOUD, COINS, STAFFROOM, lateNight, money } from '../src/modes/stealth/config.js';
-import { createNight, readFloor, steps, step, act, context, throwCoin, putCoin, takeBack, stopCounting, leaveNote, countForMe, canPay, payment, sees, behind, marks, pay, listDone, footsteps } from '../src/modes/stealth/sim.js';
+import { createNight, readFloor, steps, step, act, context, throwCoin, putCoin, takeBack, stopCounting, leaveNote, countForMe, canPay, payment, sees, behind, marks, pay, listDone, footsteps, legend } from '../src/modes/stealth/sim.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
 import { staff } from '../src/shared/progress.js';
 import { openProgress } from '../src/modes/stealth/progress.js';
@@ -175,4 +175,24 @@ test('everybody has a name, a line for when they are cured, and pictures', () =>
     if (type !== 'intern') assert.ok(known.find((z) => z.id === type)?.cured_line, type);
   }
   for (const look of [1, 2, 3, 4]) for (const name of ['idle-s', 'walk-ne-7', 'sneak-e-5', 'throw-n', 'dose-se', 'pose3']) assert.ok(sheets[`hero-${look}`][name], `${look} ${name}`);
+});
+
+test('Maximum Daily Dose cures everyone close by in silence, and spoils nothing', () => {
+  const g = createNight(NIGHTS[3], { rng: seeded(2) }), { doses } = g, [a, b, far] = g.folk;
+  put(g.hero, 8.5, 9.5); put(a, 8.5, 7.5); put(b, 11.5, 9.5); put(far, 2.5, 2.5); g.folk = [a, b, far];
+  a.face = Math.PI / 2; b.state = 'chase'; // looking at him makes no difference
+  assert.equal(legend(g), true);
+  assert.deepEqual([a.state, b.state], ['cured', 'cured']); assert.notEqual(far.state, 'cured');
+  assert.equal(g.cures, 2); assert.equal(g.doses, doses); assert.equal(g.seen, false);
+  assert.ok(!g.events.some((e) => e.type === 'noise') && g.supplies.every((s) => !s.paid));
+  legend(g); assert.equal(far.state, 'cured', 'it finds the nearest one if nobody is close');
+});
+
+test('Maximum Daily Dose gives the Centre Manager one dose of three', () => {
+  const g = createNight(NIGHTS[9], { rng: seeded(2) }), boss = g.folk.find((z) => z.type === 'manager'), other = g.folk.find((z) => z.type === 'guard');
+  put(g.hero, 8.5, 9.5); put(boss, 8.5, 7.5); put(other, 8.5, 11.5); g.folk = [boss, other];
+  legend(g);
+  assert.equal(boss.doses, FOLK.manager.doses - 1); assert.equal(other.state, 'cured');
+  assert.ok(!listDone(g) && !g.events.some((e) => e.type === 'heard'));
+  g.phase = 'won'; assert.equal(legend(g), false);
 });

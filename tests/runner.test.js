@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTES, ENDLESS, RULES, FOLK, STOPS, TERMINI, fareBonus } from '../src/modes/runner/config.js';
-import { ROWS, createRun, step, change, jump, kneel, goExpress, along, nextStop } from '../src/modes/runner/sim.js';
+import { ROWS, createRun, step, change, jump, kneel, goExpress, along, nextStop, legend } from '../src/modes/runner/sim.js';
 import { openProgress } from '../src/modes/runner/progress.js';
 import { staff } from '../src/shared/progress.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
@@ -146,4 +146,15 @@ test('progress is kept and Gus joins the staff', () => {
   assert.deepEqual(staff(storage), ['Gus']);
   const withGus = createRun(ROUTES[1], { gus: true, rng: seeded(1) }), without = createRun(ROUTES[1], { rng: seeded(1) });
   assert.ok(Math.abs(withGus.clock - without.clock - 3) < 1e-9);
+});
+
+test('Maximum Daily Dose puts everyone in sight aboard, but the big fella still has to be met', () => {
+  const s = empty(); load(s, 8); s.evader = { i: 5 };
+  for (let i = 0; i < 6; i++) wait(s, 5 + i * 9, 'commuter', (i % 3) - 1);
+  const far = wait(s, 80), big = wait(s, 30, 'forward');
+  assert.equal(legend(s), true);
+  assert.equal(s.cures, 7); assert.equal(s.line.length, 15); assert.equal(s.evader, null);
+  assert.equal(far.state, 'sick'); assert.equal(big.state, 'sick'); assert.equal(big.needs, 3);
+  assert.equal(s.phase, 'run'); assert.ok(nextStop(s), 'the stop is still ahead');
+  s.phase = 'won'; assert.equal(legend(s), false);
 });

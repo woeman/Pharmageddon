@@ -357,3 +357,19 @@ function tidy(s) {
   // Someone who was missed turns up again until she is caught
   if (s.route.juno && !s.got && !s.folk.some((f) => f.who === 'juno' && f.x > s.x - 5) && !s.queue.includes('juno') && s.x < s.route.long - 320) s.queue.push('juno');
 }
+
+/** Maximum Daily Dose: one beat of the coat. Everybody in sight is cured and
+ *  takes hold, the storm is blown back, and one of a full retreat comes down. */
+export function legend(s) {
+  if (s.phase !== 'run') return false;
+  say(s, 'legend');
+  for (const f of s.folk) if (f.state === 'sick' && f.x > s.x - 20 && f.x < s.x + 55) cure(s, f, 'legend');
+  s.storm -= 60;
+  const r = s.retreat;
+  if (r && r.left > 1 && r.flee <= 0 && Math.abs(r.x - s.x) < 55) { // the last one is his to fetch
+    r.left--; r.flee = 2.4;
+    cure(s, { id: ++s.id, who: 'guru', type: FOLK.guru.type, heft: 2, x: r.x, y: r.y, seed: s.rng() }, 'legend');
+    say(s, 'guru', { left: r.left });
+  }
+  return true;
+}

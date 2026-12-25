@@ -37,9 +37,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 @keyframes shuffle { 50% { transform: rotate(4deg); } }
 @keyframes hop { to { transform: translateY(-14%); } }
 #threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#pops { position: absolute; inset: 0; pointer-events: none; }
+#pops { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 #pops b { position: absolute; translate: -50%; font: 9cqh/1 var(--shout); color: #fff; -webkit-text-stroke: 1.2cqh var(--ink); paint-order: stroke fill; }
 #pops b.heal { color: #7df5e6; font-size: 6cqh; }
+#pops .ribbon { position: absolute; left: -4%; right: -4%; top: 21%; height: calc(10cqh * var(--big)); display: grid; place-content: center; background: var(--sheen), linear-gradient(#17a99f, #0b6f6c); border-block: 3px solid var(--gold); box-shadow: 0 5px 0 #1c0a2699; }
+#pops .ribbon::after { content: ""; position: absolute; inset: 5px 0; border-block: 2px dashed #ffe9b0; }
+#pops .ribbon b { position: static; translate: none; font-size: min(calc(6.4cqh * var(--big)), 11.5cqw); color: var(--thread); white-space: nowrap; }
+#wash { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; }
+#wash.hurt { background: radial-gradient(#1c0a2600 25%, #1c0a26 88%); }
 #pops .patch { position: absolute; width: 13cqh; height: 13cqh; translate: -50%; }
 
 #ring { position: absolute; width: min(24cqh, 42cqw); aspect-ratio: 1; translate: -50% 50%; visibility: hidden; }
@@ -98,7 +103,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 .extra.sig:not(:disabled) { animation: throb .55s infinite alternate; }
 @keyframes throb { to { box-shadow: 0 3px 0 var(--ink), 0 0 0 5px #ffd76a88; } }
 
-#shout { position: absolute; left: 0; right: 0; top: 17cqh; margin: 0; padding: 0 14px; text-align: center; text-wrap: balance; font: clamp(28px, 5cqh, 46px)/1 var(--shout); color: var(--thread); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; opacity: 0; transform: scale(.6) rotate(-3deg); transition: .16s; pointer-events: none; }
+#shout { position: absolute; left: 0; right: 0; top: 19.5cqh; margin: 0; padding: 0 14px; text-align: center; text-wrap: balance; font: clamp(28px, 5cqh, 46px)/1 var(--shout); color: var(--thread); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; opacity: 0; transform: scale(.6) rotate(-3deg); transition: .16s; pointer-events: none; }
 #shout.on { opacity: 1; transform: rotate(-3deg); }
 
 /* ---- Cut-ins ---- */
@@ -159,7 +164,7 @@ dd { margin: 0; font: 23px/1 var(--shout); color: var(--gold); text-align: right
 .paper h3 { margin: 0 0 6px; font: 24px/1 var(--shout); } .paper p { margin: 5px 0; }
 .paper .sign { border-top: 2px solid var(--ink); margin-top: 20px; padding-top: 5px; font-style: italic; }
 @media (max-height: 640px) { #controls { min-height: 204px; } .extra { min-height: 42px; } #tell { min-height: 48px; } h2 { font-size: 30px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .001s !important; animation-iteration-count: 1 !important; } }
+.calm #game *, .calm #game *::before { animation-duration: .001s !important; animation-iteration-count: 1 !important; }
 
 /* ---- A phone on its side: the stage on the left, the buttons on the right ---- */
 @media (max-height: 520px) and (min-aspect-ratio: 5 / 4) {
@@ -168,7 +173,7 @@ dd { margin: 0; font: 23px/1 var(--shout); color: var(--gold); text-align: right
   #hud { right: 46%; padding-left: calc(8px + env(safe-area-inset-left)); }
   #controls { inset: 0 0 0 54%; height: auto; min-height: 0; padding: 10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 12px; border-top: 0; border-left: 3px solid var(--gold); }
   #tell { margin: 0; min-height: 62px; }
-  #shout { right: 46%; top: 27cqh; font-size: 27px; }
+  #shout { right: 46%; top: 27cqh; padding-left: 78px; font-size: 27px; }
   #cutin .band { top: 20cqh; height: 58cqh; }
   #cutin .who { bottom: 5cqh; height: 90cqh; }
   #cutin.right .who { right: 25cqw; } #cutin.left .who { left: 25cqw; }
@@ -186,4 +191,48 @@ dd { margin: 0; font: 23px/1 var(--shout); color: var(--gold); text-align: right
   .card:has(> .versus) { max-width: none; margin: 0; padding: 16px 16px 16px calc(42cqw + 16px); }
   .versus { position: fixed; left: 0; top: 0; bottom: 0; width: 42cqw; height: 100cqh; margin: 0; border-bottom: 0; border-right: 3px solid var(--gold); }
   .versus .who { height: 88cqh; }
+}
+
+/* ---- Maximum Daily Dose ---- */
+:root { --l-left: calc(50% - min(50vw, 31vh) + 10px); --l-top: calc(103px + env(safe-area-inset-top)); }
+#legend-go { z-index: 1; }
+/* It waits, dimmed, while a turn plays out. */
+body:has(#hud:not([hidden])):has(#panel:empty):has(#cutin[hidden]) #legend-go[hidden] { display: block !important; opacity: .5; pointer-events: none; }
+
+/* The back of a satin jacket, with him sewn on it over a gold moon. */
+#legend.legend-battle {
+  --l-back: var(--sheen), radial-gradient(circle at 50% 44%, #8a1f7c, #3d1552 46%, #160720); --l-colour: var(--thread); --l-ink: var(--ink); --l-tilt: 0deg;
+  --r: min(45vw, 26vh);
+}
+#legend.legend-battle .slab { inset: 0; height: auto; top: 0; background: none; border: 0; transform: none; animation: none;
+  mask: linear-gradient(#000 0 0) 50% 0 / 100% 46vh no-repeat, radial-gradient(circle at 50% 46vh, #000 calc(var(--r) + 10px), #0000 calc(var(--r) + 11px)); }
+#legend.legend-battle .slab::before { content: ""; position: absolute; left: calc(50% - var(--r)); top: calc(46vh - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%;
+  background: repeating-linear-gradient(97deg, #fff3 0 1px, #0000 1px 4px, #7d4a0a33 4px 5px, #0000 5px 9px), radial-gradient(circle at 38% 30%, #ffe9b0, #f2c14e 45%, #b8791f); box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px #d99a3c, 0 0 0 11px var(--ink); animation: moon .34s cubic-bezier(.15,.9,.25,1.12) both; }
+/* A sea of teal silk comes up behind the name, in rows of scallops. */
+#legend.legend-battle .veil::after { content: ""; position: absolute; inset: 60vh -30px -40px; background: radial-gradient(circle at 50% 100%, #0b6f6c 0 24%, #ffe9b0 25% 28%, #17a99f 29% 46%, #0b6f6c 47% 50%, #2fd0c0 51% 64%, #1c0a26 65% 69%, #0000 70%) 0 0 / 60px 30px, radial-gradient(circle at 50% 100%, #0b6f6c 0 24%, #ffe9b0 25% 28%, #17a99f 29% 46%, #0b6f6c 47% 50%, #2fd0c0 51% 64%, #1c0a26 65% 69%, #0000 70%) 30px 15px / 60px 30px, #0b6f6c; mask: linear-gradient(#0000, #000 45%); animation: tide .7s .1s cubic-bezier(.1,.8,.3,1) both; }
+@keyframes tide { from { transform: translateY(100%); } }
+.calm #legend.legend-battle .veil::after { animation: legend-fade .35s both; }
+#legend.legend-battle .slab::after { content: ""; position: absolute; left: calc(50% - var(--r)); top: calc(46vh - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px #d99a3c, 0 0 0 11px var(--ink); clip-path: inset(62% -12px -12px); animation: legend-fade .15s .2s both; }
+/* The needle has been right round the moon. */
+#legend.legend-battle .slab i { inset: auto; left: calc(50% - var(--r) + 9px); top: calc(46vh - var(--r) + 9px); width: calc(var(--r) * 2 - 18px); height: calc(var(--r) * 2 - 18px); opacity: 1; border-radius: 50%; border: 3px dashed #7d4a0a; background: none; animation: hoop-turn 1.3s linear both; }
+#legend.legend-battle .slab img { left: 50%; top: calc(46vh + var(--r) + 12px); height: calc(var(--r) * 2.45); clip-path: inset(0 0 0 50%); transform: translate(-75%, -100%); animation: sewn-hero 1.4s cubic-bezier(.1,.85,.3,1) both; }
+#legend.legend-battle .line { top: 7%; font-size: clamp(24px, 6.6vw, 38px); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+#legend.legend-battle .name { bottom: 7%; display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; font-size: clamp(44px, min(14.5vw, 8.6vh), 96px); text-shadow: none; }
+/* Each word is a patch. */
+#legend.legend-battle .name span { padding: .1em .24em .04em; background: var(--sheen), var(--cloth); color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; outline: 3px dashed #c9912f; outline-offset: -11px; box-shadow: 0 6px 0 var(--ink); }
+#legend.legend-battle .name span:nth-child(2) { rotate: -2deg; }
+#legend.legend-battle .name span:nth-child(3) { background: var(--sheen), linear-gradient(#5effe2, #17a99f); outline-color: #fff; rotate: 2deg; }
+@keyframes moon { from { transform: scale(0) rotate(-40deg); } }
+@keyframes hoop-turn { from { transform: rotate(-70deg); } }
+@keyframes sewn-hero { from { transform: translate(-90%, -88%) scale(.9); opacity: 0; } 25% { opacity: 1; } }
+.calm #legend.legend-battle .slab { animation: legend-fade .35s both; }
+.calm #legend.legend-battle .slab::before { animation: none; }
+@media (max-height: 520px) and (min-aspect-ratio: 5 / 4) {
+  :root { --l-left: calc(10px + env(safe-area-inset-left)); --l-top: 116px; }
+  #legend-go.full { width: 54px; height: 54px; }
+  #legend.legend-battle { --r: 38vh; --l-back: var(--sheen), radial-gradient(circle at 30% 50%, #8a1f7c, #3d1552 50%, #160720); }
+  #legend.legend-battle .slab { right: 42%; left: 0; mask: linear-gradient(#000 0 0) 50% 0 / 100% 54vh no-repeat, radial-gradient(circle at 50% 54vh, #000 calc(38vh + 10px), #0000 calc(38vh + 11px)); }
+  #legend.legend-battle .slab::before, #legend.legend-battle .slab::after { top: 16vh; } #legend.legend-battle .slab i { top: calc(16vh + 9px); } #legend.legend-battle .slab img { top: calc(92vh + 12px); height: 88vh; }
+  #legend.legend-battle .line, #legend.legend-battle .name { left: 54%; right: 3%; padding: 0; }
+  #legend.legend-battle .line { top: 13%; font-size: 26px; } #legend.legend-battle .name { bottom: 10%; font-size: min(17vh, 8.4vw); }
 }

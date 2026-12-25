@@ -42,8 +42,9 @@ export function openProgress(storage) {
     buy(key) { data.cloakroom[key] = (data.cloakroom[key] ?? 0) + 1; save(); },
     get tilly() { return data.tilly; },
     hireTilly() { data.tilly = true; save(); },
-    get soft() { return data.soft; },
-    set soft(v) { data.soft = v; save(); },
+    /** The old switch for soft club lights, which is now the calm setting every
+     *  game shares. True once, if it was on, so the choice can be carried over. */
+    takeSoft() { const was = data.soft; if (was) { data.soft = false; save(); } return was; },
     /** True the first time it is asked about something. */
     meet(what) { if (data.met.includes(what)) return false; data.met.push(what); save(); return true; },
   };

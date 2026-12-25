@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SHEETS, FOLK, CAST, MEET, SHED, RULES, variation } from '../src/modes/platform/config.js';
-import { AIR, STEEL, readMap, createSheet, step, holds, bubbleAt, marks, pay } from '../src/modes/platform/sim.js';
+import { AIR, STEEL, readMap, createSheet, step, holds, bubbleAt, marks, pay, legend } from '../src/modes/platform/sim.js';
 import { openProgress } from '../src/modes/platform/progress.js';
 import { climb, unpack, SKILLS } from '../tools/platform.js';
 import { ZOMBIES } from '../src/shared/zombies.js';
@@ -141,4 +141,27 @@ test('progress is kept and Priya joins the staff', () => {
   assert.deepEqual([again.sheet('s1'), again.open(SHEETS, 1), again.gear.reach, again.priya, again.extra], [{ everyone: true, scripts: true, steady: false }, true, 1, true, 5]);
   assert.deepEqual(staff(storage), ['Priya']);
   assert.equal(openProgress({ getItem: () => '{broken', setItem() {} }).extra, 0);
+});
+
+test('Maximum Daily Dose cures everybody near, but does nobody\'s paperwork', () => {
+  // Two sleepers on letter A, one on B, a tradie across a gap, and one too far away
+  const s = make(['..@.1.1..2T..................ZX', '========.===.===......=========', '..aa..bb.......................']);
+  const heard = [];
+  assert.equal(legend(s), true);
+  heard.push(...s.events.splice(0), ...run(s, 1));
+  assert.equal(s.cures, 2);
+  const left = s.folk.filter((z) => !z.cured);
+  assert.deepEqual(left.map((z) => z.group), [1, 2, 0]);
+  assert.ok(!heard.some((e) => e.type === 'approved'), 'no dashed girder is signed off');
+  assert.equal(s.phase, 'climbing');
+});
+
+test('Maximum Daily Dose takes one revision off the Draughtsman, never the last', () => {
+  const s = createSheet(SHEETS.at(-1));
+  s.hero.x = s.boss.x; s.hero.y = s.boss.y;
+  s.folk = [];
+  legend(s); run(s, 1);
+  assert.equal(s.boss.doses, s.boss.max - 1); assert.equal(legend(s), false, 'not while the page is turning');
+  s.turning = 0; s.boss.doses = 1; legend(s); run(s, 1);
+  assert.equal(s.boss.doses, 1);
 });

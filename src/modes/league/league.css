@@ -149,4 +149,20 @@ dd { margin: 0; font: 21px/1.1 var(--sign); color: var(--gold); text-align: righ
   #info { top: 50px; font-size: 14px; } .card { width: min(100%, 720px); } .title .card { width: 54%; padding-block: 8px; } .title h1 { font-size: 52px; } .title p { margin: 4px 0; } h2 { font-size: 29px; }
 }
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) { .person { height: 88px; } .seat { height: 48px; } #tip { font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { #slam:not(:disabled) { animation: none; } #banner { transition: none; } }
+.calm #slam:not(:disabled) { animation: none; } .calm #banner { transition: none; }
+
+/* Maximum Daily Dose: a neon sign over the dance floor, on the beat. */
+#legend.legend-autochess { --l-back: #0b0216ea; --l-slab: #12041f; --l-colour: #fff; --l-font: "Tilt Neon", "Trebuchet MS", sans-serif; --l-tilt: 0deg; --l-case: none; --l-tall: 285%; --l-x: 59%; --l-y: 78%; --l-lines: repeating-linear-gradient(90deg, #0000 0 52px, #7b46c4 52px 54px), repeating-linear-gradient(#0000 0 52px, #7b46c4 52px 54px), repeating-conic-gradient(#2ff5d744 0 25%, #0000 0 50%) 0 0 / 108px 108px; }
+#legend.legend-autochess .slab { left: 10px; right: 10px; border: 4px solid #eafffb; border-radius: 26px; box-shadow: 0 0 9px 3px #2ff5d7, 0 0 38px 8px #2ff5d788, inset 0 0 9px 3px #2ff5d7, inset 0 0 40px 8px #0b0216; animation: legend-fade .23s both; }
+#legend.legend-autochess .slab i { opacity: .8; animation: neon-tiles 1.8s steps(4) both; }
+#legend.legend-autochess .slab img { -webkit-mask: linear-gradient(90deg, #0000, #000 14% 86%, #0000); mask: linear-gradient(90deg, #0000, #000 14% 86%, #0000); }
+#legend.legend-autochess .line { font-size: clamp(24px, 6.6vw, 38px); text-shadow: 0 0 10px var(--pink), 0 0 28px var(--pink), 0 2px 6px #000; }
+#legend.legend-autochess .name { bottom: 9%; font-size: clamp(50px, 14.5vw, 116px); color: #f2fffd; -webkit-text-stroke: 1.5px #f2fffd; text-shadow: 0 0 7px var(--teal), 0 0 18px var(--teal), 0 0 44px #14b8a0, 0 4px 10px #000; }
+#legend.legend-autochess .name span:nth-child(2) { color: #fff4fa; -webkit-text-stroke-color: #fff4fa; text-shadow: 0 0 7px var(--pink), 0 0 18px var(--pink), 0 0 44px #c02a80, 0 4px 10px #000; }
+#legend.legend-autochess .name span { animation: neon-on .2s calc(.4545s + var(--i) * .2273s) both; }
+@keyframes neon-on { from { opacity: 0; transform: scale(1.35); } }
+@keyframes neon-tiles { to { transform: translateX(-216px); } }
+@media (min-aspect-ratio: 1/1) { #legend.legend-autochess { --l-x: 31%; --l-tall: 330%; --l-y: 97%; } #legend.legend-autochess :is(.line, .name) { left: 50%; right: 3%; } #legend.legend-autochess .name { bottom: 38%; font-size: min(8.8vw, 17vh); } #legend.legend-autochess .line { font-size: min(4vw, 40px); } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #legend.legend-autochess .name { bottom: 30%; font-size: min(8.8vw, 20vh); } }
+/* Beside the floor there is room for the flask over the pestle, off the dancers. */
+@media (min-aspect-ratio: 1/1) { :root { --l-left: calc(100vw - min(46vw, 440px) + 28px); } #legend-go { z-index: 3; } }

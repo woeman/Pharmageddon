@@ -1,5 +1,6 @@
 // Draws Exact Change: a black and white plaza where light is the danger, teal
 // is what he came for, gold is money, and people get their colour back when cured.
+import { feel, impact } from '../../shared/epic.js';
 import { FOLK, money } from './config.js';
 import { ray, lightOf, listDone, turnTo, behind } from './sim.js';
 
@@ -10,6 +11,9 @@ const BASE = 'assets/stealth/';
 const SHOPS = ['Mostly Towels', 'Candle Emergency', 'Trousers, Probably', 'Lamps, Mate', 'Sock Parliament', 'Vaguely Boats', 'Hats and Hinges', 'Rugs. Just Rugs.', 'A Shop', 'Beige World', 'Formerly Pies', 'Keys While You Weep'];
 const PROPS = { P: ['palm', 3], R: ['fern', 3], S: ['shelf', 4], '=': ['counter', 1], T: ['table', 2], V: ['vending', 1], X: ['change', 1], M: ['mannequin', 2], O: ['plinth', 1], Q: ['desk', 1], U: ['trolley', 1], '[': ['car', 6] };
 const COIN = { 5: ['#c9ced2', 0.62], 10: ['#d3d8dc', 0.76], 20: ['#dde2e5', 0.9], 50: ['#eceff1', 1.02], 100: [GOLD, 0.82], 200: ['#ffb02e', 0.68] };
+/** The one colour each person brings back into the picture. */
+const SPOT = { guard: '#3f7fe0', browser: '#f58a24', influencer: '#f7789a', cleaner: '#57a356', intern: TEAL, manager: '#e2482e' };
+const COUNT = { 5: 'Five', 10: 'Ten', 20: 'Twenty', 35: 'Thirty-five', 50: 'Fifty', 75: 'Seventy-five', 100: 'One hundred' };
 const DIRS = ['e', 'se', 's', 'se', 'e', 'ne', 'n', 'ne'];
 
 const images = {};
@@ -27,6 +31,17 @@ const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width
 /** A steady random number for a tile, so the floor looks the same every time. */
 const grain = (x, y, n = 0) => { const s = Math.sin(x * 127.1 + y * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
 
+/** Ink thrown at paper, one tile across, drawn once and scaled. */
+const SPLATS = [1, 2, 3].map((seed) => {
+  const p = new Path2D(), n = 17, at = (i, r) => [Math.cos((i / n) * 6.283) * r, Math.sin((i / n) * 6.283) * r];
+  const far = (i) => 0.62 + grain(i % n, seed) * 0.16 + (grain(i % n, seed, 1) > 0.62 ? 0.26 : 0);
+  for (let i = 0; i < n; i++) { const [x, y] = at(i, far(i)), [cx, cy] = at(i + 0.5, 0.56); if (i === 0) p.moveTo(x, y); const [nx, ny] = at(i + 1, far(i + 1)); p.quadraticCurveTo(cx, cy, nx, ny); }
+  p.closePath();
+  for (let i = 0; i < 7; i++) { const a = grain(i, seed, 2) * 6.283, d = 0.92 + grain(i, seed, 3) * 0.3, r = 0.025 + grain(i, seed, 4) * 0.05, x = Math.cos(a) * d, y = Math.sin(a) * d; p.moveTo(x + r, y); p.ellipse(x, y, r * 1.5, r, a, 0, 7); }
+  return p;
+});
+const out = (t) => 1 - (1 - Math.min(1, t)) ** 3;
+
 /** One coin, as wide as the real thing would be beside the others. */
 export function drawCoin(c, d, x, y, r, tilt = K) {
   const [tone, size] = COIN[d]; r *= size;
@@ -38,10 +53,10 @@ export function drawCoin(c, d, x, y, r, tilt = K) {
   c.restore();
 }
 
-export function createView(canvas, { calm = false, look = 1, curedLine = () => '', groan = () => '' } = {}) {
+export function createView(canvas, { look = 1, curedLine = () => '', groan = () => '' } = {}) {
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, T = 43, dpr = 1, B = 90, game = null, cam = { x: 0, y: 0 }, baked = null, dim = null, props = [];
-  let fx = [], says = [], clock = 0, shake = 0, flash = 0;
+  let fx = [], says = [], clock = 0, flash = 0, flood = null, card = null, missed = -9;
   const view = { stick: null, aim: null, insets: { top: 60, bottom: 150 }, ready: false, resize, reset, draw, setLook: (n) => { look = n; }, spot, hear, loadFor };
 
   function resize() {
@@ -65,7 +80,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#070911b8'; g.fillRect(0, 0, c.width, c.height);
     return c;
   }
-  function reset(next) { game = next; fx = []; says = []; shake = 0; flash = 0; view.stick = null; view.aim = null; bake(); aimCamera(1); view.ready = true; }
+  function reset(next) { game = next; fx = []; says = []; flash = 0; flood = card = null; view.stick = null; view.aim = null; bake(); aimCamera(1); view.ready = true; }
 
   // ---- The building, drawn once a night --------------------------------------------
   function bake() {
@@ -196,7 +211,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       if (X < -b.far * T || X > W + b.far * T || Y < -b.far * T || Y > H + b.far * T) continue;
       const path = () => { ctx.beginPath(); b.pts.forEach(([x, y]) => ctx.lineTo(px(x), py(y))); ctx.closePath(); };
       ctx.save(); path(); ctx.clip();
-      const hot = b.z.state === 'chase', flick = hot && !calm ? 0.85 + 0.15 * Math.sin(clock * 40) : 1;
+      const hot = b.z.state === 'chase', flick = hot && !feel.calm ? 0.85 + 0.15 * Math.sin(clock * 40) : 1;
       ctx.globalAlpha = (0.72 + 0.28 * b.z.see) * flick;
       ctx.drawImage(baked.lit, -cam.x, -cam.y, f.w * T, f.h * T * K);
       ctx.globalAlpha = 1; ctx.translate(X, Y); ctx.scale(1, K);
@@ -219,14 +234,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     clock += dt;
     const h = game.hero, f = game.floor;
     aimCamera(1 - Math.exp(-dt * 6));
-    shake = Math.max(0, shake - dt * 2.4); flash = Math.max(0, flash - dt * 1.7);
+    flash = Math.max(0, flash - dt * 1.7);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, W, H);
-    if (shake > 0 && !calm) ctx.translate(Math.sin(clock * 71) * shake * 7, Math.cos(clock * 53) * shake * 7);
+    ctx.save(); impact.camera(ctx, W, H);
     ctx.drawImage(baked.dark, -cam.x, -cam.y, f.w * T, f.h * T * K);
     wetness();
     const lights = beams();
     drawBeams(lights);
+    if (flood) drawFlood(dt);
     exits();
     floorMarks();
 
@@ -252,10 +268,13 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     for (const z of game.folk) signs(z);
     effects(dt);
     aiming();
+    ctx.restore();
     if (view.stick) stick();
     vignette();
+    edges();
     speech(dt);
-    if (flash > 0) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(255,255,255,${flash * (calm ? 0.15 : 0.55)})`; ctx.fillRect(0, 0, W, H); }
+    if (card) drawCard(dt);
+    if (flash > 0 && !feel.calm) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.55})`; ctx.fillRect(0, 0, W, H); }
   }
 
   function wetness() {
@@ -276,12 +295,12 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
   function floorMarks() {
     for (const p of game.floor.plinths) if (Math.hypot(p.x - game.hero.x, p.y - game.hero.y) < 3 && !game.hero.posing) ring(p.x, p.y, 0.6, PAPER, 2, 0.5 + 0.3 * Math.sin(clock * 5), [5, 5]);
-    for (const n of fx) if (n.kind === 'noise') { const k = n.t / n.life; ring(n.x, n.y, n.r * Math.min(1, k * 1.7), n.tone, (1 - k) * T * n.w, (1 - k) * n.a); }
+    for (const n of fx) if (n.kind === 'bloom') bloom(n); else if (n.kind === 'noise') { const k = n.t / n.life; ring(n.x, n.y, n.r * Math.min(1, k * 1.7), n.tone, (1 - k) * T * n.w, (1 - k) * n.a); }
   }
   function supply(s) {
     put('props', 'stand-0', s.x, s.y, 0);
     const near = !s.paid;
-    if (near) { glow(s.x, s.y, 0.8, 1.15 + (calm ? 0 : 0.12 * Math.sin(clock * 3 + s.n)), '#16d6c46e'); put('props', `goods-${s.n % 5}`, s.x, s.y, 0.65); } else if (s.iou) { ctx.save(); ctx.translate(px(s.x), py(s.y, 0.72)); ctx.rotate(-0.12); ctx.fillStyle = PAPER; ctx.fillRect(-T * 0.26, -T * 0.15, T * 0.52, T * 0.3); ctx.fillStyle = INK; ctx.font = `700 ${T * 0.2}px Barlow, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('IOU', 0, 0); ctx.restore(); } else for (let i = 0; i < 3; i++) for (let k = 0; k <= i; k++) drawCoin(ctx, [100, 50, 20][i], px(s.x + (i - 1) * 0.24), py(s.y, 0.68 + k * 0.06), T * 0.14);
+    if (near) { glow(s.x, s.y, 0.8, 1.15 + (feel.calm ? 0 : 0.12 * Math.sin(clock * 3 + s.n)), '#16d6c46e'); put('props', `goods-${s.n % 5}`, s.x, s.y, 0.65); } else if (s.iou) { ctx.save(); ctx.translate(px(s.x), py(s.y, 0.72)); ctx.rotate(-0.12); ctx.fillStyle = PAPER; ctx.fillRect(-T * 0.26, -T * 0.15, T * 0.52, T * 0.3); ctx.fillStyle = INK; ctx.font = `700 ${T * 0.2}px Barlow, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('IOU', 0, 0); ctx.restore(); } else for (let i = 0; i < 3; i++) for (let k = 0; k <= i; k++) drawCoin(ctx, [100, 50, 20][i], px(s.x + (i - 1) * 0.24), py(s.y, 0.68 + k * 0.06), T * 0.14);
     if (near && Math.hypot(s.x - game.hero.x, s.y - game.hero.y) < 4.5) tag(px(s.x), py(s.y, 1.55), money(s.price), GOLD);
   }
   function tag(x, y, text, tone) { ctx.font = `800 ${Math.max(13, T * 0.32)}px Barlow, sans-serif`; const w = ctx.measureText(text).width + T * 0.24, h = Math.max(19, T * 0.44); ctx.fillStyle = INK; ctx.fillRect(x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4); ctx.fillStyle = tone; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 1); }
@@ -309,6 +328,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
   function signs(z) {
     if (z.state === 'cured') return;
+    nearly(z);
     const top = z.type === 'camera' ? 2.35 : z.state === 'asleep' ? 1.7 : 2.25, X = px(z.x), Y = py(z.y, top);
     if (z.see > 0.02 || z.state === 'chase') { // how sure they are
       const r = T * 0.2, k = z.state === 'chase' ? 1 : z.see; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X, Y, r * 1.35, 0, 7); ctx.fill(); ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(X, Y); ctx.arc(X, Y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAPER; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.stroke();
@@ -334,11 +354,127 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     for (const e of fx) {
       e.t += dt; const k = e.t / e.life;
       if (e.kind === 'text') { ctx.globalAlpha = Math.min(1, (1 - k) * 2.5); ctx.font = `400 ${T * 0.52}px Limelight, serif`; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.strokeText(e.text, px(e.x), py(e.y, 1.9 + k * 0.9)); ctx.fillStyle = e.tone; ctx.fillText(e.text, px(e.x), py(e.y, 1.9 + k * 0.9)); ctx.globalAlpha = 1; }
-      if (e.kind === 'burst') { ctx.globalAlpha = 1 - k; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283 + e.x, r = k * (0.7 + grain(i, e.y) * 1.1); ctx.fillStyle = ['#ff6f91', GOLD, TEAL, '#6aa8ff', '#ff9d4d'][i % 5]; ctx.beginPath(); ctx.arc(px(e.x + Math.cos(a) * r), py(e.y + Math.sin(a) * r, 0.9 + Math.sin(k * 3) * 0.6), T * 0.075 * (1 - k * 0.5), 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+      if (e.kind === 'drops') drops(e, k);
       if (e.kind === 'lines') { ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = PAPER; ctx.lineWidth = T * 0.06; ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283, r = 0.6 + k * 0.9; ctx.moveTo(px(e.x) + Math.cos(a) * r * T, py(e.y, 0.9) + Math.sin(a) * r * T); ctx.lineTo(px(e.x) + Math.cos(a) * (r + 0.5) * T, py(e.y, 0.9) + Math.sin(a) * (r + 0.5) * T); } ctx.stroke(); ctx.restore(); }
     }
     fx = fx.filter((e) => e.t < e.life);
   }
+  // ---- Ink ----------------------------------------------------------------------------
+  function splat(x, y, r, tone, which, turn = 0, flat = K, rim = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(r, r * flat); ctx.rotate(turn); ctx.fillStyle = tone; ctx.fill(SPLATS[which % 3]); if (rim) { ctx.lineWidth = rim; ctx.strokeStyle = PAPER; ctx.stroke(SPLATS[which % 3]); } ctx.restore(); }
+  /** Somebody's shadow, hard-edged, thrown across the floor away from a light. */
+  function cast(x, y, angle, long) {
+    const c = Math.cos(angle), s = Math.sin(angle), at = (d, side) => [px(x + c * d - s * side), py(y + s * d + c * side)];
+    ctx.fillStyle = INK; ctx.beginPath();
+    for (const [d, side] of [[0, -0.12], [0.45, -0.2], [0.72, -0.4], [0.8, -0.13], [0.8, 0.13], [0.72, 0.4], [0.45, 0.2], [0, 0.12]]) ctx.lineTo(...at(d * long, side * (1 + d * long * 0.25)));
+    ctx.closePath(); ctx.fill();
+    const [hx, hy] = at(long * 0.9, 0); ctx.beginPath(); ctx.ellipse(hx, hy, T * 0.2 * (1 + long * 0.12), T * 0.2 * K * (1 + long * 0.12), angle, 0, 7); ctx.fill();
+  }
+  /** Paper-white ink bursts under them, then their colour soaks back in. */
+  function bloom(e) {
+    const k = e.t / e.life, x = px(e.x), y = py(e.y), grow = feel.calm ? 1 : out(k * 7), soak = feel.calm ? 1 : out(k * 3.2 - 0.12);
+    ctx.globalAlpha = Math.min(1, (1 - k) * 2.6) * (feel.calm ? 0.5 * Math.min(1, k * 6) : 1);
+    if (!e.soft) splat(x, y, e.r * T * grow * 1.18, PAPER, e.which, e.turn);
+    if (soak > 0) splat(x, y, e.r * T * soak * 0.95, e.tone, e.which + 1, e.turn + 1);
+    if (e.away !== undefined) cast(e.x, e.y, e.away, (0.9 + e.r * 0.75) * grow);
+    ctx.globalAlpha = 1;
+  }
+  /** Drops off the pen: up, out and down. */
+  function drops(e, k) {
+    ctx.globalAlpha = Math.min(1, (1 - k) * 2);
+    for (let i = 0; i < e.n; i++) {
+      const a = grain(i, e.x, 1) * 6.283, d = (feel.calm ? 0.5 : out(k)) * (0.6 + grain(i, e.y) * 1.1) * e.r, z = feel.calm ? 0.5 : 0.8 + Math.sin(k * 3.1) * (0.5 + grain(i, e.x, 2) * 0.9) - k * 0.7, r = T * (0.045 + grain(i, e.y, 3) * 0.075) * (1 - k * 0.4);
+      ctx.fillStyle = e.tones[i % e.tones.length]; ctx.beginPath(); ctx.ellipse(px(e.x + Math.cos(a) * d), py(e.y + Math.sin(a) * d, z), r * (1 + (1 - k) * 0.9), r, a, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  /** Blinds: bars of light slide across the whole room. */
+  function blinds(k, alpha) {
+    if (feel.calm) return;
+    ctx.save(); ctx.globalAlpha = Math.sin(k * Math.PI) * alpha; ctx.fillStyle = PAPER; ctx.beginPath();
+    for (let i = -1; i < 9; i++) { const y = ((i + k * 1.4) / 7) * H, h = H * 0.05; ctx.moveTo(0, y); ctx.lineTo(W, y - W * 0.3); ctx.lineTo(W, y - W * 0.3 + h); ctx.lineTo(0, y + h); }
+    ctx.fill(); ctx.restore();
+  }
+  /** What happens at the edges of the picture, where it can't hide anybody. */
+  function edges() {
+    for (const e of fx) {
+      const k = e.t / e.life;
+      if (e.kind === 'blinds') blinds(k, e.a);
+      if (e.kind === 'wedge') { // spotted: hard shadows shut in from both sides
+        const far = Math.min(W * 0.2, 170) * (feel.calm ? 0.6 : Math.min(1, k * 9)) * (1 - Math.max(0, k - 0.45) / 0.55);
+        ctx.globalAlpha = feel.calm ? Math.sin(k * Math.PI) * 0.7 : 1;
+        for (const s of [0, 1]) {
+          const x = (v) => (s ? W - v : v);
+          ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(x(0), 0); ctx.lineTo(x(far * 0.45 + 4), 0); ctx.lineTo(x(far + 7), H * (s ? 0.62 : 0.4)); ctx.lineTo(x(far * 0.2 + 3), H); ctx.lineTo(x(0), H); ctx.fill();
+          ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(x(0), 0); ctx.lineTo(x(far * 0.45), 0); ctx.lineTo(x(far), H * (s ? 0.62 : 0.4)); ctx.lineTo(x(far * 0.2), H); ctx.lineTo(x(0), H); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (e.kind === 'blots') { // grabbed: black ink all over the frame, running down it
+        const size = Math.min(W, H) * 0.25;
+        ctx.globalAlpha = Math.min(1, (1 - k) * 2.2) * (feel.calm ? 0.55 * Math.min(1, k * 5) : 1);
+        for (let i = 0; i < 7; i++) {
+          const x = [0.02, 0.98, 0.04, 0.97, 0.3, 0.74, 0.5][i] * W, y = [0.24, 0.32, 0.66, 0.74, 0.12, 0.1, 0.97][i] * H, r = size * (0.62 + grain(i, e.x) * 0.5) * (feel.calm ? 1 : out(k * 9 - i * 0.12));
+          if (r <= 0) continue;
+          splat(x, y, r + 5, PAPER, i, i * 1.3, 1); splat(x, y, r, '#000', i, i * 1.3, 1);
+          if (!feel.calm) { ctx.fillStyle = '#000'; ctx.fillRect(x - r * 0.05, y, r * 0.1, r * (0.6 + k * 1.2)); }
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+  /** Seen, very nearly. */
+  function nearly(z) {
+    z.peak = z.state === 'chase' ? 0 : Math.max(z.peak ?? 0, z.see);
+    if (z.see > 0.04 || !z.peak) return;
+    if (z.peak > 0.5 && clock - missed > 4 && z.state !== 'stun' && game.phase === 'sneaking') { missed = clock; relief(z, 'Close'); }
+    z.peak = 0;
+  }
+  function relief(z, text) {
+    impact.hit(0.22, { at: { x: px(z.x), y: py(z.y, 1) }, still: false });
+    fx.push({ kind: 'blinds', t: 0, life: 0.8, a: 0.16 }, { kind: 'text', t: 0, text, x: game.hero.x, y: game.hero.y, tone: PAPER, life: 1.3 });
+  }
+  /** Maximum Daily Dose: the lights go, and teal floods out from his feet, with
+   *  everybody it reaches throwing one long shadow. */
+  function drawFlood(dt) {
+    flood.t += dt;
+    const k = flood.t / 1.5;
+    if (k >= 1) { flood = null; return; }
+    const grow = feel.calm ? 1 : out(k * 2.6), fade = Math.min(1, (1 - k) * 2.4) * (feel.calm ? 0.6 * Math.min(1, k * 5) : 1), X = px(flood.x), Y = py(flood.y);
+    ctx.globalAlpha = Math.min(1, (1 - k) * 1.6) * (feel.calm ? 0.5 : 0.86); ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = fade;
+    splat(X, Y, 7.25 * T * grow, TEAL, 0, 0, K, 0.05); splat(X, Y, 4.4 * T * out(Math.max(0, k * 2 - 0.1)), '#8ffcf0', 1, 2);
+    for (const z of game.folk) { const d = Math.hypot(z.x - flood.x, z.y - flood.y); if (z.type !== 'camera' && d < 7 * grow) cast(z.x, z.y, Math.atan2(z.y - flood.y, z.x - flood.x), 3.4 * Math.min(1, grow)); }
+    ctx.globalAlpha = 1;
+  }
+  /** A title card for a long row of cures. */
+  function drawCard(dt) {
+    card.t += dt;
+    const k = card.t / 1.5;
+    if (k >= 1) { card = null; return; }
+    const size = Math.min(58, W * 0.105 * card.big, H * 0.09), h = size * 1.5, open = feel.calm ? 1 : out(k * 6), shut = feel.calm ? 0 : Math.max(0, (k - 0.86) / 0.14), lean = h * 0.55, y = Math.max(view.insets.top + h / 2 + 8, H * 0.2);
+    const slab = (a, b, tone, pad) => { ctx.fillStyle = tone; ctx.beginPath(); ctx.moveTo(a + lean, y - h / 2 - pad); ctx.lineTo(b + lean, y - h / 2 - pad); ctx.lineTo(b - lean, y + h / 2 + pad); ctx.lineTo(a - lean, y + h / 2 + pad); ctx.fill(); };
+    ctx.save(); ctx.globalAlpha = feel.calm ? Math.min(1, k * 5, (1 - k) * 5) : 1;
+    const from = -lean * 2 + (W + lean * 4) * shut, to = -lean * 2 + (W + lean * 4) * open;
+    slab(from, to, PAPER, 4); slab(from, to, INK, 0);
+    ctx.beginPath(); ctx.rect(from, y - h, Math.max(0, to - from), h * 2); ctx.clip();
+    ctx.font = `400 ${size}px Limelight, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = card.tone; ctx.fillText(card.text, W / 2 + 3, y + 5); ctx.fillStyle = PAPER; ctx.fillText(card.text, W / 2, y + 2);
+    if (!feel.calm && open < 0.98) slab(to - W * 0.22, to, PAPER, 0);
+    ctx.restore();
+  }
+  /** Cured. It lands harder as the row grows, and hardest for the manager. */
+  function cured(e, add) {
+    const { x, y, type } = e.z, boss = type === 'manager', last = game.cures >= game.total, hot = Math.min(1, e.row / 12), tone = SPOT[type] ?? TEAL, wet = Boolean(flood);
+    const r = boss ? 4.2 : 1.2 + hot * 0.45 + (last ? 0.5 : 0);
+    add({ kind: 'bloom', x, y, r: wet ? r * 0.75 : r, tone, which: e.row, turn: e.row, soft: wet, away: wet ? undefined : x < game.hero.x - 0.1 ? 2.75 : 0.4, life: boss ? 2.4 : 1.5 });
+    if (boss) for (const [i, t] of [GOLD, '#3f7fe0', '#f7789a'].entries()) { const a = i * 2.1 + 0.6; add({ kind: 'bloom', x: x + Math.cos(a) * 1.9, y: y + Math.sin(a) * 1.9, r: 1.5, tone: t, which: i, turn: i, life: 2.2 }); }
+    const n = boss ? 44 : 10 + Math.round(hot * 10);
+    add({ kind: 'drops', x, y, r: boss ? 3 : 1 + hot * 0.6, n: feel.calm ? Math.ceil(n / 3) : n, tones: boss ? [tone, GOLD, PAPER, '#3f7fe0', '#f7789a'] : [tone, tone, PAPER], life: boss ? 1.4 : 0.9 });
+    impact.hit(boss ? 1 : last ? 0.7 : e.tier ? 0.55 : 0.2 + hot * 0.12, { at: { x: px(x), y: py(y, 1) }, quiet: wet });
+    if (boss) { impact.slow(0.9, 0.25); add({ kind: 'blinds', life: 1, a: 0.3 }); } else if (last && !wet) impact.slow(0.5, 0.4);
+    if (e.tier) card = { t: 0, text: `${COUNT[e.row] ?? e.row} in a row`, tone, big: Math.min(1.2, 0.95 + e.tier * 0.05) };
+  }
+
   function aiming() {
     const a = view.aim; if (!a) return;
     const h = game.hero; ring(h.x, h.y, a.range, GOLD, 2, 0.55, [8, 8]);
@@ -371,13 +507,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   function hear(e) {
     const add = (o) => fx.push({ t: 0, life: 1, ...o }), h = game.hero;
     if (e.type === 'noise') { const step = e.kind === 'step' || e.kind === 'squeak'; add({ kind: 'noise', x: e.x, y: e.y, r: e.loud, tone: e.kind === 'coin' ? GOLD : PAPER, life: step ? 0.6 : 1, w: step ? 0.05 : 0.11, a: step ? 0.6 : 1 }); }
-    if (e.type === 'cured') { add({ kind: 'burst', x: e.z.x, y: e.z.y, life: 1.1 }); if (e.worth) add({ kind: 'text', text: `$${e.worth}`, x: e.z.x, y: e.z.y, tone: GOLD, life: 1.6 }); says_(e.z, curedLine(e.z.type), 3.4); }
-    if (e.type === 'spotted') { add({ kind: 'lines', x: e.z.x, y: e.z.y, life: 0.6 }); says_(e.z, groan(), 1.8); shake = 0.5; }
-    if (e.type === 'camera') { flash = 0.7; shake = 0.6; add({ kind: 'lines', x: e.z.x, y: e.z.y, life: 0.6 }); }
-    if (e.type === 'grabbed' || e.type === 'braced') { shake = 1; flash = 1; add({ kind: 'lines', x: h.x, y: h.y, life: 0.7 }); add({ kind: 'text', text: e.type === 'braced' ? 'Braced' : 'Unhand me', x: h.x, y: h.y, tone: PAPER, life: 1.4 }); }
+    if (e.type === 'cured') { cured(e, add); if (e.worth) add({ kind: 'text', text: `$${e.worth}`, x: e.z.x, y: e.z.y, tone: GOLD, life: 1.6 }); says_(e.z, curedLine(e.z.type), 3.4); }
+    if (e.type === 'spotted') { add({ kind: 'lines', x: e.z.x, y: e.z.y, life: 0.6 }); says_(e.z, groan(), 1.8); add({ kind: 'wedge', life: 0.75 }); impact.hit(0.5, { at: { x: px(e.z.x), y: py(e.z.y, 1) } }); }
+    if (e.type === 'lost') relief(e.z, 'Lost him');
+    if (e.type === 'legend') { flood = { x: e.x, y: e.y, t: 0 }; }
+    if (e.type === 'camera') { flash = impact.flash(0.7); impact.hit(0.5, { at: { x: px(e.z.x), y: py(e.z.y, 1) } }); add({ kind: 'wedge', life: 0.75 }); add({ kind: 'lines', x: e.z.x, y: e.z.y, life: 0.6 }); }
+    if (e.type === 'grabbed' || e.type === 'braced') { impact.hit(0.9, { at: { x: px(h.x), y: py(h.y, 1) } }); add({ kind: 'blots', x: h.x, life: 1.05 }); add({ kind: 'lines', x: h.x, y: h.y, life: 0.7 }); add({ kind: 'text', text: e.type === 'braced' ? 'Braced' : 'Unhand me', x: h.x, y: h.y, tone: PAPER, life: 1.4 }); }
     if (e.type === 'spat') add({ kind: 'text', text: 'Bleh', x: e.z.x, y: e.z.y, tone: PAPER, life: 1.2 });
-    if (e.type === 'halfway') { add({ kind: 'lines', x: e.z.x, y: e.z.y, life: 0.7 }); says_(e.z, e.left === 2 ? 'This will be going in the newsletter.' : 'I know the owner. I am the owner.', 2.6); }
-    if (e.type === 'bagged') { add({ kind: 'text', text: e.iou ? 'IOU' : 'Exact', x: e.s.x, y: e.s.y, tone: e.iou ? PAPER : GOLD, life: 1.6 }); }
+    if (e.type === 'halfway') { impact.hit(0.65, { at: { x: px(e.z.x), y: py(e.z.y, 1) }, quiet: Boolean(flood) }); add({ kind: 'bloom', x: e.z.x, y: e.z.y, r: 1.7, tone: SPOT.manager, which: e.left, turn: e.left, away: e.z.x < h.x - 0.1 ? 2.75 : 0.4, life: 1.3 }); add({ kind: 'drops', x: e.z.x, y: e.z.y, r: 1.6, n: feel.calm ? 5 : 16, tones: [SPOT.manager, PAPER], life: 1 }); add({ kind: 'lines', x: e.z.x, y: e.z.y, life: 0.7 }); says_(e.z, e.left === 2 ? 'This will be going in the newsletter.' : 'I know the owner. I am the owner.', 2.6); }
+    if (e.type === 'bagged') { if (!e.iou) { impact.hit(e.last ? 0.4 : 0.2, { at: { x: px(e.s.x), y: py(e.s.y, 1) } }); add({ kind: 'drops', x: e.s.x, y: e.s.y, r: 0.9, n: feel.calm ? 4 : 12, tones: [GOLD, GOLD, PAPER], life: 0.8 }); } add({ kind: 'text', text: e.iou ? 'IOU' : 'Exact', x: e.s.x, y: e.s.y, tone: e.iou ? PAPER : GOLD, life: 1.6 }); }
     if (e.type === 'picked') add({ kind: 'text', text: money(e.c.d), x: h.x, y: h.y, tone: GOLD, life: 0.8 });
   }
   return view;

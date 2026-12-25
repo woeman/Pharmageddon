@@ -1,6 +1,7 @@
 // Draws the garden on a canvas as a woodblock print, and turns a point on the
 // screen into a place in the bed. The paintings are in assets/garden.
 import { ZOMBIES } from '../../shared/zombies.js';
+import { feel, impact } from '../../shared/epic.js';
 import { COLS, ROWS, RULES, HERBS } from './config.js';
 import { cellAt, colsOf, flooded, whyNot, working } from './sim.js';
 
@@ -16,7 +17,7 @@ const NAMES = [
 const TALL = { feverphew: 1.12, grudgewort: 1.08, aloe: 0.98, chamomild: 0.9, teatree: 1.12, mint: 0.72, hurtle: 1.1, thyme: 1 };
 
 /** `look` is which of the hero's four paintings to draw. Set view.look to change it. */
-export function createView(canvas, { calm = false, look = 1, curedLine = () => '' } = {}) {
+export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
   const c = canvas.getContext('2d');
   const art = {};
   let repaint = 0;
@@ -26,14 +27,19 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     img.src = new URL(`../../../assets/garden/${name}.webp`, import.meta.url);
   }
   for (const name of [...NAMES, `hero-${look}`]) load(name);
-  let W = 0, H = 0, dpr = 1, clock = 0, shake = 0, flash = 0, backdrop = null, scales = null;
+  let W = 0, H = 0, dpr = 1, clock = 0, flash = 0, flashColour = '', backdrop = null, scales = null, crest = null;
   let cell = { w: 0, h: 0 }, from = 0, left = 0, top = 0, trayTop = 0;
   let cursor = null; // where the finger, mouse or keyboard is
   const bits = [], floats = [], marks = [], hits = new Map(), swings = new Map();
+  let quiet = false;                // the garden behind the menus makes no fuss
+  let wave = 0;                     // Maximum Daily Dose rolling up the garden, from 1 to 0
+  const washing = new Map();        // cured by it, but the wave hasn't reached them yet
+  const PRINTS = prints();
 
   // ---- Where things are ---------------------------------------------------
   const at = (x, y) => ({ x: left + (x + 0.5) * cell.w, y: top + y * cell.h });
   const fenceY = () => top + ROWS * cell.h;
+  const unit = () => Math.min(cell.w, cell.h * 1.5); // for round things, as sideways phones have wide cells
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -57,6 +63,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     b.scale(dpr, dpr);
     paintBackdrop(b);
     scales = seigaiha();
+    crest = greatWave();
   }
 
   function paintBackdrop(b) {
@@ -134,6 +141,28 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     return p;
   }
 
+  /** One curl of the great wave, foam and all. It repeats across the garden. */
+  function greatWave() {
+    const w = unit() * 1.7, h = cell.h * 1.7, t = document.createElement('canvas');
+    t.width = Math.round(w * dpr); t.height = Math.round(h * dpr);
+    const k = t.getContext('2d'); k.scale(t.width, t.height); k.lineJoin = k.lineCap = 'round';
+    const line = 2.6 / w, back = (d) => { k.moveTo(0, 0.78 + d); k.bezierCurveTo(0.26, 0.74 + d, 0.34, 0.2 + d * 0.8, 0.66 - d * 0.3, 0.16 + d * 0.7); };
+    k.beginPath(); back(0);
+    k.bezierCurveTo(0.84, 0.13, 0.95, 0.26, 0.9, 0.48); k.bezierCurveTo(0.84, 0.36, 0.73, 0.38, 0.72, 0.52); k.bezierCurveTo(0.71, 0.68, 0.85, 0.78, 1, 0.78);
+    k.lineTo(1, 1); k.lineTo(0, 1); k.closePath();
+    k.fillStyle = '#175a72'; k.fill();
+    k.save(); k.clip();
+    for (const [d, colour, wide] of [[0.1, '#2fb7b0', 0.05], [0.2, '#8fe0d2', 0.03], [0.29, '#2d8f9a', 0.05], [0.4, '#2fb7b0', 0.03]]) { k.beginPath(); back(d); k.lineTo(0.73, 0.5 + d); k.lineWidth = wide; k.strokeStyle = colour; k.stroke(); }
+    k.restore();
+    k.lineWidth = line; k.strokeStyle = INK; k.stroke();
+    // Foam along the lip, breaking into claws
+    const foam = [[0.3, 0.42, 0.035], [0.37, 0.31, 0.045], [0.45, 0.23, 0.05], [0.54, 0.18, 0.055], [0.64, 0.15, 0.06], [0.74, 0.16, 0.065], [0.83, 0.21, 0.06], [0.89, 0.3, 0.055], [0.92, 0.4, 0.045], [0.9, 0.49, 0.032], [0.84, 0.38, 0.034], [0.8, 0.47, 0.026], [0.77, 0.33, 0.034], [0.72, 0.43, 0.024], [0.96, 0.52, 0.018], [0.86, 0.57, 0.018], [0.97, 0.26, 0.018], [0.56, 0.07, 0.016], [0.77, 0.05, 0.02], [0.4, 0.17, 0.016]];
+    for (const [grow, colour] of [[line * 1.1, INK], [0, PAPER]]) for (const [x, y, r] of foam) { k.beginPath(); k.ellipse(x, y, r + grow, (r + grow) * w / h, 0, 0, 7); k.fillStyle = colour; k.fill(); }
+    k.strokeStyle = '#8fc9c4'; k.lineWidth = line * 0.6;
+    for (const [x, y, r] of foam.slice(2, 9)) { k.beginPath(); k.ellipse(x, y, r * 0.5, r * 0.5 * w / h, 0, 0.3, 2.6); k.stroke(); }
+    return t;
+  }
+
   /** The cell under a point, or null. */
   function pick(px, py) {
     const col = Math.floor((px - left) / cell.w), r = Math.floor((py - top) / cell.h);
@@ -153,14 +182,41 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     const half = Math.min((W - from) / 2, c.measureText(text).width / 2 + 8);
     floats.push({ text, x: Math.max(from + half, Math.min(W - half, x)), y, colour, size, life, age: 0 });
   }
-  function burst(x, y, colours, n, power = 1) {
-    if (calm) n = Math.ceil(n / 3);
+  function burst(x, y, colours, n, power = 1, shape = '') {
+    n = Math.min(feel.calm ? Math.ceil(n / 3) : n, 200 - bits.length);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.3, v = (40 + Math.random() * 130) * power;
-      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, a, r: 3 + Math.random() * 4, colour: colours[i % colours.length], age: 0 });
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, a, r: 3 + Math.random() * 4, shape, colour: colours[i % colours.length], age: 0 });
     }
   }
-  function react(e) {
+  const hit = (weight, x, y, options) => { if (!quiet) impact.hit(weight, { at: { x, y }, ...options }); };
+  function light(strength, colour) { if (quiet) return; const v = impact.flash(strength); if (v) { flash = v; flashColour = colour; } }
+  const mark = (kind, life, more) => { if (marks.length < 40) marks.push({ kind, life, age: 0, ...more }); };
+  /** A flower opens where someone was cured: bigger, then pink as the streak grows. */
+  function cured(e) {
+    const kind = ZOMBIES[e.z.type], p = at(e.z.x, e.z.y), hot = Math.min(1, e.streak / 40 || 0), y = p.y - cell.h * (kind.boss ? 1.1 : 0.7);
+    const size = unit() * (kind.boss ? 1.9 : e.gilt ? 0.56 : 0.6 + hot * 0.26);
+    if (marks.filter((m) => m.kind === 'bloom').length < 9) mark('bloom', kind.boss ? 0.95 : 0.4, { x: p.x, y, r: size, print: kind.boss || e.gilt ? 'gold' : hot >= 0.25 ? 'pink' : 'teal' });
+    if (kind.boss) mark('bloom', 0.8, { x: p.x, y, r: size * 0.62, print: 'teal' });
+    burst(p.x, y, [TEAL, PAPER, '#ffb3dc', GOLD], kind.boss ? 50 : 9 + Math.round(hot * 9), kind.boss ? 1.9 : 1 + hot * 0.4);
+    if (kind.boss) {
+      mark('seal', 1.5, { x: p.x, y: y - cell.h * 0.1, r: unit() * 0.95 });
+      mark('enso', 0.7, { x: p.x, y, r: unit() * 2.4, inks: ['#2d8f9a', TEAL, PAPER] });
+      hit(1, p.x, y); if (!quiet) impact.slow(0.9, 0.25);
+    } else {
+      if (floats.length < (e.gilt ? 3 : 5) && !e.tier) float(e.early ? 'Early cure!' : 'Cured!', p.x, p.y - cell.h * 1.35, { colour: e.early ? GOLD : TEAL, size: 18 + hot * 5 });
+      hit(e.last ? 0.75 : e.tier ? 0.55 : 0.16 + hot * 0.13, p.x, y);
+    }
+    if (e.last) { shower(36); if (!quiet && !kind.boss) impact.slow(0.7, 0.35); }
+    if (e.tier) { for (let i = marks.length - 1; i >= 0; i--) if (marks[i].kind === 'title') marks.splice(i, 1); mark('title', H < 520 ? 1 : 1.35, { text: `${e.streak} in a row!`, tier: e.tier }); }
+  }
+  /** Blossom blown across the whole bed. */
+  function shower(n) {
+    n = Math.min(feel.calm ? n / 3 : n, 200 - bits.length);
+    for (let i = 0; i < n; i++) bits.push({ x: left + Math.random() * cell.w * COLS, y: top - 20 + Math.random() * cell.h * ROWS * 0.6, vx: -50 + Math.random() * 100, vy: -70 * Math.random(), a: Math.random() * 6, r: 4 + Math.random() * 5, colour: i % 3 ? '#ffb3dc' : i % 2 ? PAPER : TEAL, age: -Math.random() * 0.4 });
+  }
+  function react(e, demo = false) {
+    quiet = demo;
     const z = e.z && at(e.z.x, e.z.y), mid = e.herb?.id && at(e.herb.c, e.herb.r + 0.5);
     const head = z && z.y - cell.h * 1.35;
     switch (e.type) {
@@ -170,26 +226,42 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       case 'throw': swings.set(e.herb.id, 1); break;
       case 'lash': swings.set(e.herb.id, 1.6); marks.push({ kind: 'lash', from: at(e.herb.c, e.herb.r + 0.3), to: { x: z.x, y: z.y - cell.h * 0.5 }, age: 0, life: 0.22 }); break;
       case 'breath': marks.push({ kind: 'ring', ...mid, r: cell.w * 1.5, colour: '#9be27e', age: 0, life: 0.5 }); break;
-      case 'splat': { const p = at(e.x, e.y - 0.2); marks.push({ kind: 'ring', ...p, r: cell.w * HERBS.hurtle.splash, colour: '#ffe45c', age: 0, life: 0.45 }); burst(p.x, p.y, ['#ffe45c', '#fff8d8', TEAL], 14); break; }
-      case 'thyme': marks.push({ kind: 'ring', ...mid, r: cell.w * 1.8, colour: '#ffb3dc', age: 0, life: 0.8 }); burst(mid.x, mid.y, ['#ffb3dc', GOLD, PAPER], 20, 1.2); float('Thyme out!', mid.x, mid.y - cell.h * 0.5, { size: 26, colour: '#ffd0e8' }); break;
+      case 'splat': { const p = at(e.x, e.y - 0.2); marks.push({ kind: 'ring', ...p, r: cell.w * HERBS.hurtle.splash, colour: '#ffe45c', age: 0, life: 0.45 }); burst(p.x, p.y, ['#ffe45c', '#fff8d8', TEAL], 14); hit(0.2, p.x, p.y); break; }
+      case 'thyme': marks.push({ kind: 'ring', ...mid, r: cell.w * 1.8, colour: '#ffb3dc', age: 0, life: 0.8 }); burst(mid.x, mid.y, ['#ffb3dc', GOLD, PAPER], 20, 1.2); hit(0.5, mid.x, mid.y); mark('bloom', 0.7, { x: mid.x, y: mid.y, r: unit() * 1.9, print: 'pink' }); float('Thyme out!', mid.x, mid.y - cell.h * 0.5, { size: 26, colour: '#ffd0e8' }); break;
       case 'dose': hits.set(e.z.id, 1); break;
       case 'clonk': hits.set(e.z.id, 0.4); burst(z.x, head + 8, [GOLD], 2, 0.6); break;
       case 'hatOff': marks.push({ kind: 'hat', x: z.x, y: head, age: 0, life: 0.9 }); break;
       case 'cure':
-        burst(z.x, z.y - cell.h * 0.6, [TEAL, PAPER, '#ffb3dc', GOLD], 14);
-        float(e.early ? 'Early cure!' : 'Cured!', z.x, head, { colour: e.early ? GOLD : TEAL, size: 18 });
+        e.gilt = marks.some((m) => m.gilt && m.age < 0.1);
+        if (wave > 0) washing.set(e.z.id, e); else cured(e);
         break;
       case 'sale':
         float(`+$${e.amount}`, z.x, fenceY() - 6, { colour: GOLD, size: 24 });
         if (Math.random() < 0.28 || ZOMBIES[e.z.type].boss) float(curedLine(e.z.type), z.x, fenceY() - cell.h * 0.55, { size: 15, life: 2.2 });
         break;
       case 'upsell': float(`Sunscreen too? +$${e.amount}`, z.x, head, { colour: GOLD, size: 16 }); break;
-      case 'raid': shake = 1; float('Over the fence!', z.x, fenceY() - 20, { colour: '#ff9a82', size: 24, life: 1.4 }); burst(z.x, fenceY(), ['#8a6a4c', '#c9a26e', RED], 18, 1.2); break;
+      case 'raid': {
+        // Ink thrown across the print, and splintered palings
+        const y = fenceY();
+        hit(0.9, z.x, y);
+        mark('slash', 0.75, { x: z.x, y });
+        for (let i = 0; i < 5; i++) mark('blot', 0.9 + i * 0.08, { x: z.x + (i - 2) * cell.w * 0.42 + Math.random() * 14, y: y - cell.h * (0.1 + ((i * 3) % 4) * 0.22), r: unit() * (0.16 + ((i * 2) % 3) * 0.08), turn: i });
+        burst(z.x, y, ['#8f8375', '#a59882', '#4b3b3f'], 20, 1.5, 'plank');
+        float('Over the fence!', z.x, y - 20, { colour: '#ff9a82', size: 26, life: 1.4 });
+        break;
+      }
       case 'shoo': { const p = birdSpot(e.bird); burst(p.x, p.y, [PAPER, INK], 9); float('Shoo!', p.x, p.y - 30, { size: 19 }); break; }
       case 'stolen': { const p = birdSpot(e.bird); float(e.amount ? `Bin chicken took $${e.amount}` : 'Nothing to steal', p.x, p.y - 30, { colour: '#ff9a82', size: 18, life: 1.6 }); break; }
       case 'cone': { const p = at(e.c, e.r + 0.5); burst(p.x, p.y, ['#ff8a3c', PAPER], 6, 0.6); break; }
       case 'coneGone': { const p = at(e.c, e.r + 0.5); burst(p.x, p.y, ['#ff8a3c', PAPER], 10); break; }
-      case 'golden': flash = 1; shake = 1; break;
+      case 'golden': {
+        // A gold brush circle, thrown over the bed in one stroke
+        const x = left + (cell.w * COLS) / 2, y = top + cell.h * ROWS * 0.5;
+        light(0.5, '255,232,160'); hit(0.8, x, y, { still: false });
+        mark('enso', 0.95, { x, y, r: Math.min(cell.w * 2.9, cell.h * ROWS * 0.62), inks: ['#d99a2c', GOLD, '#ffe08a'], gilt: true });
+        break;
+      }
+      case 'legend': wave = 1; light(0.5, '205,255,242'); break;
     }
   }
 
@@ -206,12 +278,15 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   function draw(s, dt, { armed = null, demo = false } = {}) {
     if (!backdrop) return;
     clock += dt;
-    shake = Math.max(0, shake - dt * 2.6); flash = Math.max(0, flash - dt * 1.6);
+    flash = Math.max(0, flash - dt * 1.8);
+    if (wave > 0) wave = Math.max(0, wave - dt / WAVE);
+    // Whoever the wave has reached is better
+    for (const [id, e] of washing) if (!wave || feel.calm || waveY() < at(0, e.z.y).y - cell.h * 0.2) { washing.delete(id); cured(e); }
     for (const map of [hits, swings]) for (const [id, v] of map) v - dt * 5 > 0 ? map.set(id, v - dt * 5) : map.delete(id);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.drawImage(backdrop, 0, 0, W, H);
     c.save();
-    if (shake && !calm) c.translate(Math.sin(clock * 71) * shake * 5, Math.cos(clock * 57) * shake * 4);
+    impact.camera(c, W, H);
+    c.drawImage(backdrop, 0, 0, W, H);
 
     const open = colsOf(s);
     c.fillStyle = 'rgba(8,20,36,.62)';
@@ -236,11 +311,12 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       if (b.state === 'perched') sprite('ibis', p.x, p.y + cell.h * 0.3, cell.h * 0.95, { turn: Math.sin(clock * 5) * 0.04 });
       else sprite('ibis-fly', p.x, p.y + cell.h * 0.3, cell.h * 0.75, { sy: 1 + Math.sin(clock * 14) * 0.12 });
     }
+    if (wave > 0) drawWave();
     drawFence(s);
     drawMarks(dt);
     drawBits(dt);
     c.restore();
-    if (flash && !calm) { c.fillStyle = `rgba(255,232,160,${flash * 0.55})`; c.fillRect(0, 0, W, H); }
+    if (flash && !feel.calm) { c.fillStyle = `rgba(${flashColour},${flash * 0.7})`; c.fillRect(0, 0, W, H); }
     drawFloats(dt);
   }
 
@@ -270,12 +346,12 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
 
   function drawTide(s) {
-    const y = top + s.water * cell.h + (calm ? 0 : Math.sin(clock * 1.3) * 3);
+    const y = top + s.water * cell.h + (feel.calm ? 0 : Math.sin(clock * 1.3) * 3);
     c.save();
     c.globalAlpha = 0.78;
     c.beginPath(); c.moveTo(0, top - 6);
     c.lineTo(0, y);
-    const bump = cell.w * 0.34, n = Math.ceil(W / bump), off = calm ? 0 : Math.sin(clock * 0.7) * 6;
+    const bump = cell.w * 0.34, n = Math.ceil(W / bump), off = feel.calm ? 0 : Math.sin(clock * 0.7) * 6;
     for (let i = 0; i < n + 1; i++) c.quadraticCurveTo(off + (i + 0.5) * bump, y + 13, off + (i + 1) * bump, y);
     c.lineTo(W + 40, top - 6); c.closePath();
     c.fillStyle = scales ?? '#1d5f78'; c.fill();
@@ -319,7 +395,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     c.save();
     let name = `herb-${h.kind}`;
     if (off) name = wilted(name, 'off', 'grayscale(.8) brightness(.75)'); else if (h.dry) name = wilted(name, 'dry', 'sepia(.7) brightness(.95)');
-    const sway = calm ? 0 : Math.sin(clock * 1.7 + h.id) * 0.025;
+    const sway = feel.calm ? 0 : Math.sin(clock * 1.7 + h.id) * 0.025;
     sprite(name, p.x, p.y, cell.h * TALL[h.kind] * grown * (h.wild ? 0.88 : 1), {
       turn: sway + (h.kind === 'teatree' ? swing * 0.22 : 0) + (1 - h.health / kind.health) * 0.16,
       sx: 1 + swing * 0.05, sy: 1 - swing * 0.09 + (kind.fuse ? Math.sin(h.age * 30) * 0.05 : 0),
@@ -338,9 +414,9 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
   }
 
   function drawFolk(s, z) {
-    const kind = ZOMBIES[z.type], cured = z.kind === 'customer', p = at(z.x, z.y), who = WHO[z.type];
+    const kind = ZOMBIES[z.type], cured = z.kind === 'customer' && !washing.has(z.id), p = at(z.x, z.y), who = WHO[z.type];
     const far = Math.max(0, Math.min(1, -z.y)); // smaller and fainter while still out on the mud
-    const tall = cell.h * (1 - far * 0.35) * (kind.boss ? 2.3 : 1.36 * kind.size), hit = calm ? 0 : hits.get(z.id) ?? 0;
+    const tall = cell.h * (1 - far * 0.35) * (kind.boss ? 2.3 : 1.36 * kind.size), hit = feel.calm ? 0 : hits.get(z.id) ?? 0;
     const still = !cured && (z.held > 0 || (s.sione?.left > 0 && s.sione.col === z.x && !kind.boss));
     const t = still ? 0 : clock * (cured ? 11 : 3.4 + kind.speed * 25) + z.phase;
     const wet = z.wading && !cured;
@@ -360,6 +436,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       return;
     }
     const w = cell.w * (kind.boss ? 1.6 : 0.54);
+    if (washing.has(z.id)) return;
     if (z.doses < z.maxDoses || kind.boss) meter(p.x, head, w, z.doses / z.maxDoses, RED);
     if (z.hat > 0 && z.hat < z.maxHat) meter(p.x, head - 8, w, z.hat / z.maxHat, GOLD);
     if (still) { c.fillStyle = '#ffd0e8'; c.font = `${cell.w * 0.3}px ${FONT}`; c.textAlign = 'center'; c.fillText('…', p.x, head - 2); }
@@ -375,7 +452,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       const p = at(h.c, h.r + 0.25);
       c.save(); c.lineCap = 'round';
       for (let i = 0; i < 4; i++) {
-        const drift = calm ? 0 : Math.sin(clock * 0.6 + i * 1.7 + h.id) * cell.w * 0.16;
+        const drift = feel.calm ? 0 : Math.sin(clock * 0.6 + i * 1.7 + h.id) * cell.w * 0.16;
         const y = p.y - cell.h * 0.95 + i * cell.h * 0.62;
         for (const [w, colour] of [[13, 'rgba(190,240,225,.17)'], [5, 'rgba(230,250,240,.24)']]) {
           c.beginPath(); c.moveTo(p.x - cell.w * 1.25 + drift, y);
@@ -422,8 +499,34 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     if (!art[hero]) return;
     const height = Math.min((trayTop - y) * 2.6, 300);
     c.save(); c.beginPath(); c.rect(0, 0, W, trayTop); c.clip();
-    sprite(hero, left + cell.w * 1.02, trayTop + height * 0.5, height, { turn: calm ? 0 : Math.sin(clock * 1.4) * 0.008 });
+    sprite(hero, left + cell.w * 1.02, trayTop + height * 0.5, height, { turn: feel.calm ? 0 : Math.sin(clock * 1.4) * 0.008 });
     c.restore();
+  }
+
+  // ---- Maximum Daily Dose: a great wave of medicine ---------------------------
+  const waveY = () => { const from = fenceY() + cell.h * 0.8; return from + (top - cell.h * 1.6 - from) * (1 - wave); };
+  function drawWave() {
+    const y = waveY(), end = fenceY() + 14, h = cell.h * 1.7, w = unit() * 1.7;
+    c.save();
+    if (feel.calm) { // it only washes through
+      c.globalAlpha = Math.sin(wave * Math.PI) * 0.6; c.fillStyle = scales; c.fillRect(from, top, W - from, end - top); c.restore(); return;
+    }
+    c.beginPath(); c.rect(from, 0, W - from, end); c.clip();
+    c.globalAlpha = Math.min(1, wave * 4);
+    // Behind it the water thins out into lines of foam
+    const tail = y + cell.h * 3.1;
+    c.beginPath(); c.moveTo(from, y);
+    const bump = cell.w * 0.42, n = Math.ceil((W - from) / bump) + 1;
+    c.lineTo(from, tail);
+    for (let i = 0; i < n; i++) c.quadraticCurveTo(from + (i + 0.5) * bump, tail + 20, from + (i + 1) * bump, tail);
+    c.lineTo(W, y); c.closePath(); c.fillStyle = scales; c.fill();
+    c.lineWidth = 7; c.strokeStyle = PAPER; c.stroke(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+    for (const [dy, dx, grow] of [[-0.35, 0.5, 1], [0.12, 0, 1.12]]) {
+      const tw = w * grow, slide = (wave * cell.w * 1.4 * (dx ? -1 : 1)) % tw;
+      for (let x = from - tw * (1 + dx) + slide; x < W; x += tw) c.drawImage(crest, x, y + dy * cell.h - h * grow * 0.75, tw + 0.7, h * grow);
+    }
+    c.restore();
+    if (bits.length < 170) for (let i = 0; i < 3; i++) bits.push({ x: from + Math.random() * (W - from), y: y - h * 0.5, vx: -60 + Math.random() * 160, vy: -90 - Math.random() * 120, a: 0, r: 2.5 + Math.random() * 4, shape: 'drop', colour: i ? PAPER : TEAL, age: 0.1 });
   }
 
   function drawMarks(dt) {
@@ -431,6 +534,7 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
       m.age += dt;
       const t = m.age / m.life;
       if (t >= 1) continue;
+      if (PRINTED[m.kind]) { c.save(); PRINTED[m.kind](m, t); c.restore(); continue; }
       c.save(); c.globalAlpha = 1 - t; c.lineCap = 'round';
       if (m.kind === 'ring') for (const [w, k] of [[6, 1], [3, 0.72]]) { c.beginPath(); c.ellipse(m.x, m.y, m.r * k * (0.35 + t * 0.65), m.r * k * (0.35 + t * 0.65) * (cell.h / cell.w), 0, 0, 7); c.lineWidth = w; c.strokeStyle = m.colour; c.stroke(); }
       if (m.kind === 'lash') for (const [w, colour] of [[9, INK], [5, '#a9d98a']]) { c.beginPath(); c.moveTo(m.from.x, m.from.y); c.quadraticCurveTo(m.from.x + cell.w * 0.7, (m.from.y + m.to.y) / 2, m.to.x, m.to.y); c.lineWidth = w; c.strokeStyle = colour; c.stroke(); }
@@ -439,13 +543,64 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     }
     for (let i = marks.length - 1; i >= 0; i--) if (marks[i].age >= marks[i].life) marks.splice(i, 1);
   }
+  // Marks made with a carved block or a loaded brush. Each is one picture, placed.
+  const opens = (t) => (feel.calm ? 1 : 1 - (1 - t) ** 3);
+  const PRINTED = {
+    bloom(m, t) {
+      const r = m.r * (0.3 + opens(Math.min(1, t * 1.5)) * 0.75);
+      c.globalAlpha = Math.min(1, (1 - t) * 2.4) * (feel.calm ? 0.6 : 0.95);
+      c.drawImage(PRINTS[m.print], m.x - r, m.y - r, r * 2, r * 2);
+    },
+    enso(m, t) {
+      const r = m.r * (0.5 + opens(Math.min(1, t * 1.6)) * 0.4), round = feel.calm ? 1 : opens(Math.min(1, t * 2.2));
+      c.translate(m.x, m.y); c.rotate(-0.6 + (feel.calm ? 0 : opens(t) * 1.2)); c.globalAlpha = Math.min(1, (1 - t) * 2) * (feel.calm ? 0.5 : 0.95);
+      // Bristles: each strand of the brush runs dry somewhere different
+      for (let i = 0; i < 9; i++) {
+        const edge = Math.abs(i - 4) / 4;
+        c.beginPath(); c.arc(((i * 5) % 3) - 1, ((i * 7) % 4) - 2, r * (0.91 + i * 0.0225), 0.1 + ((i * 3) % 5) * 0.03, 0.2 + (5.1 + ((i * 7) % 5) * 0.14 - edge * 0.5) * round);
+        c.lineWidth = r * (i % 4 === 1 ? 0.013 : 0.026); c.strokeStyle = m.inks[i % 3]; c.stroke();
+      }
+    },
+    seal(m, t) {
+      const r = m.r * (feel.calm ? 1 : 1 + Math.max(0, 1 - t * 9) * 1.6);
+      c.translate(Math.max(from + r, Math.min(W - r, m.x)), m.y); c.rotate(-0.1); c.globalAlpha = Math.min(1, t * 14, (1 - t) * 3);
+      c.drawImage(PRINTS.seal, -r, -r, r * 2, r * 2);
+    },
+    blot(m, t) {
+      const r = m.r * (feel.calm ? 1 : 0.7 + Math.min(1, t * 6) * 0.5);
+      c.translate(m.x, m.y + (feel.calm ? 0 : t * 10)); c.rotate(m.turn); c.globalAlpha = Math.min(1, (1 - t) * 2) * 0.85;
+      c.drawImage(PRINTS.blot, -r, -r, r * 2, r * 2);
+    },
+    slash(m, t) {
+      const wide = cell.w * COLS * 1.04, high = cell.h * 0.75, show = feel.calm ? 1 : Math.min(1, t * 6);
+      c.translate(left + (cell.w * COLS) / 2, m.y); c.rotate(-0.035); c.globalAlpha = Math.min(1, (1 - t) * 2) * 0.85;
+      c.drawImage(PRINTS.slash, 0, 0, 600 * show, 100, -wide / 2, -high / 2, wide * show, high);
+    },
+    /** A streak, written over the water where nobody is standing. */
+    title(m, t) {
+      const mid = left + (cell.w * COLS) / 2, wide = Math.min(W - from - 12, cell.w * COLS * (0.8 + Math.min(4, m.tier) * 0.05)), high = Math.min(62, wide * 0.15) + m.tier * 2;
+      const show = feel.calm ? 1 : Math.min(1, m.age * 7);
+      c.translate(mid, Math.max(top - high * 0.42, H < 520 ? 96 : 104)); c.globalAlpha = Math.min(1, (1 - t) * 4, feel.calm ? t * 6 : 1);
+      c.drawImage(PRINTS.stroke, 0, 0, 600 * show, 100, -wide / 2, -high / 2, wide * show, high);
+      if (show < 0.6) return;
+      const pop = feel.calm ? 1 : 1 + Math.max(0, 0.34 - m.age) * 1.6;
+      c.scale(pop, pop); c.rotate(-0.02); c.font = `${high * 0.6}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = GOLD; c.fillText(m.text, 0, 1);
+      for (const side of [-1, 1]) c.drawImage(PRINTS.pink, side * wide * 0.37 - high * 0.42, -high * 0.42, high * 0.84, high * 0.84);
+    },
+  };
+
   function drawBits(dt) {
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
-      b.age += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 260 * dt;
+      b.age += dt;
+      if (b.age < 0) continue;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.shape ? 420 : 210) * dt;
       if (b.age > 0.8) { bits.splice(i, 1); continue; }
       c.globalAlpha = 1 - b.age / 0.8; c.fillStyle = b.colour;
-      c.beginPath(); c.ellipse(b.x, b.y, b.r, b.r * 0.55, b.a + b.age * 6, 0, 7); c.fill();
+      c.beginPath();
+      if (b.shape === 'plank') { const a = b.a + b.age * 7, x = Math.cos(a) * b.r * 2.4, y = Math.sin(a) * b.r * 2.4; c.moveTo(b.x - x, b.y - y); c.lineTo(b.x + x, b.y + y); c.lineWidth = b.r * 1.1; c.strokeStyle = b.colour; c.stroke(); continue; }
+      if (b.shape) c.arc(b.x, b.y, b.r, 0, 7); else c.ellipse(b.x, b.y, b.r, b.r * 0.55, b.a + b.age * 6, 0, 7);
+      c.fill();
     }
     c.globalAlpha = 1;
   }
@@ -466,9 +621,54 @@ export function createView(canvas, { calm = false, look = 1, curedLine = () => '
     get cursor() { return cursor; },
     set cursor(v) { cursor = v; },
     set look(n) { if (n !== look) { look = n; load(`hero-${n}`); } },
-    clear() { bits.length = floats.length = marks.length = 0; hits.clear(); swings.clear(); shake = flash = 0; },
+    clear() { bits.length = floats.length = marks.length = 0; hits.clear(); swings.clear(); washing.clear(); wave = flash = 0; },
     /** Where a cell is on the screen, for the browser test. */
     spot: (col, r) => at(col, r + 0.5),
     get board() { return { left, top, right: left + cell.w * COLS, bottom: fenceY(), yard: trayTop, cell }; },
+  };
+}
+
+const WAVE = 1.05; // seconds for the great wave to cross the garden
+
+/** The carved blocks: flowers, brush strokes, ink and the red
+ *  seal. Cut once, so stamping one costs a single drawImage. */
+function prints() {
+  const cut = (w, h, make) => { const t = document.createElement('canvas'); t.width = w; t.height = h; make(t.getContext('2d')); return t; };
+  // A steady stand-in for chance, so the brush looks the same every visit
+  const rough = (i) => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
+  const flower = (fill, vein) => cut(240, 240, (k) => {
+    k.translate(120, 120); k.lineJoin = 'round';
+    for (let i = 0; i < 5; i++) {
+      k.beginPath(); k.moveTo(0, -30); k.bezierCurveTo(-52, -52, -58, -108, -16, -113); k.lineTo(0, -98); k.lineTo(16, -113); k.bezierCurveTo(58, -108, 52, -52, 0, -30);
+      k.fillStyle = fill; k.fill(); k.lineWidth = 6; k.strokeStyle = INK; k.stroke();
+      k.lineWidth = 3; k.strokeStyle = vein; for (const x of [-15, 0, 15]) { k.beginPath(); k.moveTo(x * 0.3, -46); k.lineTo(x, -80 + Math.abs(x) * 0.4); k.stroke(); }
+      k.rotate((Math.PI * 2) / 5);
+    }
+  });
+  const brush = (colours) => cut(600, 100, (k) => {
+    k.lineCap = 'round';
+    for (let i = 0; i < 30; i++) {
+      const y = 9 + i * 2.8, edge = Math.abs(i - 15) / 15;
+      k.beginPath(); k.moveTo(12 + edge * 26 + rough(i) * 16, y + 3); k.quadraticCurveTo(300, y - 5, 588 - edge * 34 - rough(i + 5) * 54, y + rough(i + 8) * 5);
+      k.lineWidth = 3 + rough(i + 20) * 2.4; k.strokeStyle = colours[i % colours.length]; k.stroke();
+    }
+  });
+  let seal = null;
+  return {
+    teal: flower('#7ff0dc', '#1d8f92'), pink: flower('#ffb3dc', '#b8568c'), gold: flower(GOLD, '#a8641c'),
+    stroke: brush([INK, INK, '#0f2438']), slash: brush(['#b3321c', '#8f2414', RED]),
+    blot: cut(160, 160, (k) => {
+      k.translate(80, 80); k.fillStyle = INK; k.beginPath();
+      for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283, r = 40 + rough(i) * 12 + (i % 7 === 3 ? 24 : 0); k.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      k.fill(); for (let i = 0; i < 6; i++) { k.beginPath(); k.arc(Math.cos(i * 2.4) * 68, Math.sin(i * 2.4) * 66, 3 + rough(i) * 6, 0, 7); k.fill(); }
+    }),
+    // Cut when it is first needed, as the lettering has to have loaded
+    get seal() { return seal ??= cut(260, 260, (k) => {
+      k.fillStyle = '#c23a22'; k.beginPath(); k.roundRect(8, 58, 244, 144, 20); k.fill();
+      k.strokeStyle = PAPER; k.lineWidth = 5; k.beginPath(); k.roundRect(20, 70, 220, 120, 12); k.stroke();
+      k.fillStyle = PAPER; k.font = `56px ${FONT}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('CURED', 130, 133, 196);
+      // Worn patches, where the ink didn't take
+      k.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 46; i++) { k.beginPath(); k.arc(rough(i) * 260, 50 + rough(i + 60) * 160, 0.8 + rough(i + 30) * 2.2, 0, 7); k.fill(); }
+    }); },
   };
 }

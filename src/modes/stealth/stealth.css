@@ -77,4 +77,29 @@ h1 + h2 { font-size: 30px; color: var(--teal); }
 #panel .needs { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; } .needs li { padding: 4px 9px 5px; background: var(--teal); color: var(--ink); font-weight: 700; font-size: 15px; }
 @media (max-width: 360px) { #do { width: 96px; height: 96px; font-size: 18px; } }
 @media (max-height: 520px) { #hint { bottom: 20px; } .coins { grid-template-columns: repeat(6, 54px); } }
-@media (prefers-reduced-motion: reduce) { #list li.go, #counter.shake { animation: none; } }
+.calm #list li.go, .calm #counter.shake { animation: none; }
+
+/* ---- Maximum Daily Dose ---- */
+:root { --l-left: calc(50% + min(50vw, 320px) - 96px); --l-top: calc(100dvh - 198px - env(safe-area-inset-bottom)); } /* above the big button */
+@media (max-width: 640px) { #hint { right: 104px; } }
+#legend-go svg { filter: none; } #legend-go.full .rim { stroke: var(--paper); } #legend-go.full .dose { fill: var(--teal); }
+/* His poster, seen through blinds as they open, with the title in lights. */
+#legend.legend-stealth { --l-back: var(--ink); --l-colour: var(--paper); --l-font: var(--shout); --l-tilt: 0deg; --l-case: none; }
+#legend.legend-stealth .slab { inset: 0; height: auto; background: none; border: 0; animation: none; transform: none; clip-path: polygon(0 0, 100% 0, 100% 74%, 0 88%); }
+#legend.legend-stealth .slab img { left: 50%; top: 0; height: max(92vh, 172vw); transform: translate(-50%, 0); animation: stalk 1.5s cubic-bezier(.1,.8,.3,1) both; }
+#legend.legend-stealth .slab i { z-index: 1; inset: -20% 0; opacity: 1; transform: skewY(-14deg); background: repeating-linear-gradient(var(--ink) 0 var(--shut, 0px), #0000 var(--shut, 0px) 64px); animation: blinds .5s steps(1) both; }
+@keyframes blinds { 0% { --shut: 64px; } 14% { --shut: 56px; } 28% { --shut: 46px; } 42% { --shut: 34px; } 56% { --shut: 23px; } 70% { --shut: 13px; } 84% { --shut: 6px; } 100% { --shut: 0px; } }
+@keyframes stalk { from { transform: translate(-50%, 2%) scale(1.16); } }
+#legend.legend-stealth .line { top: auto; bottom: calc(4% + min(33vw, 20vh) + 18px); width: fit-content; margin: 0 auto; padding: 7px 18px 9px; background: var(--ink); border: 2px solid var(--paper); text-shadow: none; font-size: clamp(22px, 6vw, 34px); }
+#legend.legend-stealth .name { bottom: 4%; font-size: clamp(50px, min(16.5vw, 10vh), 104px); line-height: .98; text-shadow: 4px 5px 0 #000, 0 0 22px #000; transform: rotate(-4deg); }
+#legend.legend-stealth .name span:last-child { color: var(--teal); }
+#legend.legend-stealth .name span { animation-name: lights; }
+@keyframes lights { from { opacity: 0; transform: translateY(18px) scaleY(1.5); } }
+.calm #legend.legend-stealth .slab img, .calm #legend.legend-stealth .slab i { animation: none; }
+.calm #legend.legend-stealth .slab { animation: legend-fade .35s both; }
+@media (min-aspect-ratio: 1 / 1) {
+  #legend.legend-stealth .slab { clip-path: polygon(44% 0, 100% 0, 100% 100%, 30% 100%); }
+  #legend.legend-stealth .slab img { left: 70%; height: max(150vh, 136vw); transform: translate(-50%, -6%); animation-name: stalk-wide; }
+  #legend.legend-stealth .line { top: 7%; bottom: auto; margin: 0 0 0 5%; } #legend.legend-stealth .name { left: 5%; right: auto; width: 40%; padding: 0; text-align: left; bottom: 9%; font-size: min(21vh, 9.4vw); }
+}
+@keyframes stalk-wide { from { transform: translate(-50%, -4%) scale(1.16); } }

@@ -420,3 +420,21 @@ export function pay(s) {
   if (s.phase !== 'signed') return s.takings;
   return Math.round(s.takings * (1 + RULES.mark * Object.values(marks(s)).filter(Boolean).length));
 }
+
+/** Maximum Daily Dose: a ring that jumps every gap, nine metres in all directions,
+ *  and cures whoever it passes. It can't do anybody's paperwork, though: the last
+ *  sleeper on each letter, and the Draughtsman's last revision, still need a slam. */
+export function legend(s) {
+  if (s.phase !== 'climbing' || s.turning > 0) return false;
+  const h = s.hero, max = 9, id = (s.rings = (s.rings ?? 0) + 1), cells = [], away = (x, y) => Math.hypot(x - h.x, y - h.y);
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+    const t = tileAt(s, x, y), d = away(x + 0.5, y);
+    if (t !== AIR && t !== PROPOSED && d <= max) cells.push({ x, y, d });
+  }
+  const last = {};
+  for (const z of s.folk) if (z.group && !z.cured && !(away(z.x, z.y) < away(last[z.group]?.x ?? h.x, last[z.group]?.y ?? h.y))) last[z.group] = z;
+  for (const z of s.folk) if (last[z.group] === z) z.rung = id; else if (!z.cured && away(z.x, z.y) < max + 1) z.doses = 1;
+  s.waves.push({ cells, at: 0, count: 0, id, max, all: true, boss: !(s.boss?.doses > 1) });
+  s.events.push({ type: 'legend', x: h.x, y: h.y, reach: max, kept: Object.values(last).filter((z) => away(z.x, z.y) <= max).map((z) => z.id) });
+  return true;
+}

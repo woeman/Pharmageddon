@@ -199,7 +199,22 @@ const PLANTS = {
     cut('#6b86a0', box(-0.3, -2.7, 0.6, 1.4)); for (let x = -2.4; x < 2.5; x += 0.3) cut('#fbf3e2', box(x, -1.9, 0.07, 0.55), 0.2); cut('#fbf3e2', box(-2.5, -1.95, 5, 0.1), 0.4);
   }],
 };
+/** A pleated paper rosette: folded, fanned out and pinned in the middle. */
+const rosette = (rim, light, dark, middle, mark) => [4.6, 4.6, 2.3, 2.3, (cut) => {
+  const n = 18, at = (i, r) => [Math.cos((i / n) * TAU) * r, Math.sin((i / n) * TAU) * r];
+  cut(rim, (p) => { for (let i = 0; i < n; i++) { const [x, y] = at(i, 1.8); p.moveTo(x + 0.36, y); p.arc(x, y, 0.36, 0, TAU); } p.moveTo(1.85, 0); p.arc(0, 0, 1.85, 0, TAU); }, 1.6);
+  cut(light, disc(0, 0, 1.68), 1);
+  cut(dark, (p) => { for (let i = 0; i < n; i++) { p.moveTo(0, 0); p.lineTo(...at(i, 1.66)); p.lineTo(...at(i + 0.5, 1.66)); p.closePath(); } }, 0.3);
+  cut(middle, flower(0, 0, 0.95, 8), 1); cut('#fffaf0', disc(0, 0, 0.55), 0.8);
+  if (mark) cut(mark, (p) => { p.rect(-0.11, -0.36, 0.22, 0.72); p.rect(-0.36, -0.11, 0.72, 0.22); }, 0.3);
+}];
 const THINGS = {
+  rosette: rosette('#2b7d74', '#7fd6c9', '#3dbcae', '#d9f3ec', '#2f9d92'),
+  medal: rosette('#c98a3c', '#f9dfa0', '#f0c266', '#fff3d2', '#2f9d92'),
+  coral: rosette('#b8604e', '#f6bfb0', '#ef8d7e', '#fbe4dc', '#2f9d92'),
+  lotus: rosette('#7f9a72', '#dfe4cb', '#b2c49e', '#fffaf0', '#7f9a72'),
+  // Eight darts folded into a star
+  star: [7, 7, 3.5, 3.5, (cut) => { for (const [k, r, a, b] of [[0.5, 2.5, '#2b7d74', '#3dbcae'], [0, 3.2, '#fffdf6', '#cfdcdc']]) for (let i = 0; i < 8; i++) { const w = ((i + k) / 8) * TAU, pt = (t, q) => [Math.cos(w + t) * q, Math.sin(w + t) * q]; cut(a, poly([0, 0], pt(-0.36, 1.25), pt(0, r)), 0.9); cut(b, poly([0, 0], pt(0.36, 1.25), pt(0, r)), 0.5); } }],
   barbie: [6, 5, 3, 4.6, (cut) => {
     cut('#e9dcc4', box(-1.5, -1.05, 3, 1.1)); cut('#c9b79a', box(-1.5, -0.8, 3, 0.12), 0); cut('#7f8b93', box(-1.65, -1.2, 3.3, 0.2)); cut('#d96f50', disc(0.95, -0.4, 0.15), 0.4);
     for (const x of [-1, -0.45, 0.1, 0.65]) cut('#a4543c', limb(0.09, [x, -1.28], [x + 0.35, -1.28]), 0.6);

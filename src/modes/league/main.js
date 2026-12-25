@@ -4,26 +4,27 @@ import { heroStage } from '../../shared/progress.js';
 import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, STREAKS, createLegend, feel, impact } from '../../shared/epic.js';
 import { offerInstall } from '../../shared/install.js';
 import { BAR, BPM, HOME, W, H, RULES, MEDICINES, HABITS, STEPS, LOCUMS, CROWD, TRACKS, GRADES, PRIZES, CLOAKROOM, LOOKS, LAST_NIGHT } from './config.js';
-import { beat, slam, canSlam, countHabits, readCrowd } from './sim.js';
+import { beat, slam, legend as strike, canSlam, countHabits, readCrowd } from './sim.js';
 import { startSeason, floorOf, couchOf, bands, locumsOn, trackOf, nightOf, rivalOf, hire, hireInto, waveOn, move, canHandOver, afterHandOver, handOver, sendHome, draftRival, tonight, settle, takePrize, birdLeft, isHome } from './run.js';
 import { openProgress } from './progress.js';
 import { createView, hueOf } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), canvas = $('floor'), info = $('info'), ghost = $('ghost');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const progress = openProgress(storage);
+if (progress.takeSoft() && storage?.getItem('pharmageddon.calm') === null) feel.calm = true;
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'shoo', 'pop', 'league-drop', 'league-hire', 'league-handover', 'league-tired', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'league-calm', 'league-frantic'];
+sound.names = ['dose', 'cure', 'sale', 'buy', 'raid', 'shoo', 'pop', 'league-drop', 'league-hire', 'league-handover', 'league-tired', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'league-calm', 'league-frantic', ...EPIC_SOUNDS];
 const world = await loadWorld();
 const mode = world.mode('autochess');
-const view = createView(canvas, { calm: calm || progress.soft, look: heroStage(storage) });
+const view = createView(canvas, { look: heroStage(storage) });
 
 let run = null;       // the season
 let game = null;      // tonight, once the doors are open
@@ -35,6 +36,13 @@ let giving = null;    // whoever is about to hand over
 let drag = null;
 let hover = null;     // the tile under a drag
 let paused = false, fast = false, wait = 0, clock = 0, birdAt = Infinity;
+let streak = 0, counted = 0; // cures since one of ours last needed a sit down, and how many have been cheered
+const legend = createLegend({
+  id: 'autochess', worth: 1 / 440, line: 'I only need one bar.',
+  image: () => new URL(`../../../assets/league/poster-${heroStage(storage)}.webp`, import.meta.url),
+  live: () => screen === 'night' && game.phase === 'night' && beats > 0 && !rest && !paused && panel.matches(':empty'),
+  strike: () => { strike(game); drain(); score(); },
+});
 
 const heroName = 'The pharmacist';
 const who = (u) => (u.hero ? { name: heroName, line: world.lines.hero[(run.night * 3) % world.lines.hero.length], medicine: 'pestle' } : LOCUMS[u.who]);
@@ -59,7 +67,6 @@ function show(html, actions = {}, dim = true) {
 }
 function hide() { panel.innerHTML = ''; panel.className = ''; }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
-const softLabel = () => (view.soft ? 'Club lights are soft' : 'Club lights are bright');
 function menus() { screen = 'menu'; game = null; $('hud').hidden = $('tray').hidden = $('show').hidden = true; info.hidden = true; $('banner').classList.remove('on'); view.clear(); layout(); }
 
 function titleScreen() {
@@ -98,6 +105,7 @@ function cloakScreen() {
 function newSeason(grade) {
   run = startSeason({ grade, cloakroom: progress.cloakroom, tilly: progress.tilly, braces: business.perks().braces });
   progress.keep(run);
+  legend.fresh();
   nightIntro();
 }
 function resumeSeason() { run = progress.season; if (run.offer) prizeScreen(); else nightIntro(); }
@@ -137,6 +145,7 @@ function prizeScreen() {
 
 /** Everything that happened, then on to the next night. */
 function nightOver() {
+  legend.save();
   const night = run.night, n = nightOf(run), r = rival(), res = game.result, stars_ = [...game.units].filter((u) => u.side === 0).sort((a, b) => b.gave - a.gave)[0];
   if (res.joined) progress.hireTilly();
   const earned = settle(run, res), over = run.over, won = run.won && night === LAST_NIGHT;
@@ -189,11 +198,11 @@ function pause() {
   show(`<div class="card"><h2>Smoke machine break</h2><p class="quote">“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to it</button>
     <button class="go quiet" id="sound">${soundLabel()}</button>
-    <button class="go quiet" id="soft">${softLabel()}</button>
+    ${feel.button()}
     ${screen === 'night' ? '<p>If you leave now, tonight starts again from the queue.</p>' : ''}
     <button class="go quiet" id="quit">Leave, and keep my season</button></div>`, {
     resume, sound: () => { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); },
-    soft: () => { view.soft = !view.soft; progress.soft = view.soft; $('soft').textContent = softLabel(); },
+    feel: feel.toggle,
     quit: () => { paused = false; titleScreen(); },
   });
 }
@@ -319,7 +328,7 @@ function startDrag(e, from) {
 }
 function endDrag() { drag = null; hover = null; ghost.hidden = true; for (const el of document.querySelectorAll('.drop')) el.classList.remove('drop'); }
 addEventListener('pointerdown', (e) => {
-  if (e.button > 0 || paused) return;
+  if (e.button > 0 || paused || legend.busy) return;
   if (screen === 'night' && e.target === canvas) { if (view.onBird(e.clientX, e.clientY) && !view.bird.gone) { view.shooBird(); sound.play('shoo'); birdLeft(run, true); hudNumbers(); } return; }
   if (screen !== 'plan' || !panel.matches(':empty')) return;
   sound.unlock();
@@ -368,7 +377,7 @@ $('tray').addEventListener('click', (e) => {
 $('wave').addEventListener('click', () => { if (screen !== 'plan') return; sound.unlock(); const gone = run.queue[0]; if (waveOn(run)) { clearPicks(); sound.play('shoo', -4); say(`${LOCUMS[gone].name} is off to get a kebab. Everyone moves up.`, 2400); changed(); } });
 $('open').addEventListener('click', () => { if (screen !== 'plan') return; sound.unlock(); openNight(); });
 $('pause').addEventListener('click', pause);
-$('slam').addEventListener('click', () => { if (screen === 'night' && !paused) slam(game); });
+$('slam').addEventListener('click', () => { if (screen === 'night' && !paused && !legend.busy) slam(game); });
 $('speed').addEventListener('click', () => { fast = !fast; $('speed').setAttribute('aria-pressed', fast); });
 
 // ---- The night --------------------------------------------------------------------
@@ -378,7 +387,7 @@ function openNight() {
   $('tray').hidden = true; $('show').hidden = false;
   // Doors open on the next bar line, so the floor and the music agree.
   const m = sound.beat(); clock = m === null ? -4 : -(((BAR - (m % BAR)) % BAR) + (m % BAR > BAR - 2 ? BAR : 0));
-  beats = 0; wait = 0;
+  beats = 0; wait = 0; streak = counted = 0; rest = null; impact.clear();
   birdAt = run.night > 1 && run.night % 2 === 0 ? 14 + ((run.seed >>> 3) % 20) : Infinity;
   banner(game.derby ? `Against ${rival().shop}` : 'Doors!');
   score(); layout();
@@ -395,13 +404,22 @@ function score() {
 const lastPlayed = {};
 /** Play a sound, but not on top of itself. */
 function play(name, gap, pitch = 0) { const now = performance.now() / 1000; if (now - (lastPlayed[name] ?? -9) < gap) return; lastPlayed[name] = now; sound.play(name, pitch); }
+function drain() {
+  for (const e of game.events.splice(0)) handle(e);
+  // Several cures can land on one beat, so look for the biggest step passed.
+  const step = STREAKS.filter((n) => n > counted && n <= streak).at(-1);
+  counted = streak;
+  if (step) view.streak(step, impact.streak(step));
+}
 function handle(e) {
+  if (e.type === 'cure' && e.unit.side === 0) { legend.cure(); streak++; }
+  if (e.type === 'tired' && e.unit.side === 0) streak = counted = 0;
   view.react(e, game);
   switch (e.type) {
     case 'act': if (e.unit.side === 0) play('dose', 0.09, Math.random() * 4 - 2); break;
-    case 'cure': play('cure', 0.06, Math.min(12, game.cured[0] / 2)); if (e.z.kind.joins) banner('Tilly\'s awake!'); else if (e.z.kind.boss) banner(`“${world.curedLine('headliner')}”`, 2600); break;
+    case 'cure': play('cure', 0.06, Math.min(12, game.cured[0] / 2)); if (e.z.kind.boss) sound.play('epic-boss'); if (e.z.kind.joins) banner('Tilly\'s awake!'); else if (e.z.kind.boss) banner(`“${world.curedLine('headliner')}”`, 2600); break;
     case 'tired': if (e.unit.side === 0) sound.play('league-tired'); break;
-    case 'drop': sound.play('league-drop'); banner(world.lines.hero[(run.night + game.slams) % world.lines.hero.length], 1900); navigator.vibrate?.(80); break;
+    case 'drop': sound.play('league-drop'); banner(world.lines.hero[(run.night + game.slams) % world.lines.hero.length], 1900); break;
     case 'track': banner('He changed the track', 1300); refreshTrack(); break;
     case 'lastDrinks': banner('Last drinks', 1500); break;
     case 'over': wait = 1.7; break;
@@ -413,7 +431,7 @@ let bannerTimer = 0;
 function banner(text, ms = 1500) { $('banner').textContent = text; $('banner').classList.toggle('long', text.length > 24); $('banner').classList.add('on'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').classList.remove('on'), ms); }
 
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (legend.busy || e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
   if (key === 'escape' && screen === 'plan' && !info.hidden) { clearPicks(); refresh(); return; }
   if ((key === 'escape' || key === 'p') && !e.repeat) { if (paused) resume(); else pause(); return; }
@@ -454,14 +472,31 @@ function keepTime(dt) {
   const off = m * speed - clock, err = off - Math.round(off);
   clock += err * Math.min(1, dt * 4);
 }
+/** Maximum Daily Dose takes exactly one bar of the music, scene and all. The night
+ *  waits, the music doesn't, and we come back in on the same beat of the bar we
+ *  left on: no beat is skipped or played twice, and the lights still fit the song. */
+let rest = null, heard = null; // heard: where the music was, last time we looked
+function sitOut(dt) {
+  const m = sound.beat(), speed = fast ? 2 : 1;
+  rest ??= { beats: 0, bars: 0 };
+  rest.beats += m !== null && heard !== null && m >= heard ? (m - heard) * speed : (dt * BPM * speed) / 60;
+  heard = m;
+  if (legend.busy) return;
+  rest.bars ||= Math.max(1, Math.ceil(rest.beats / BAR)) * BAR;
+  if (rest.beats < rest.bars) return;
+  clock += rest.beats - rest.bars;
+  rest = null;
+}
 let groanIn = 4;
 function tick(dt) {
+  impact.time(dt); // only so that shakes die down: nothing here may slow or stop
   if (screen === 'night') {
-    if (game.phase === 'night') {
-      keepTime(dt);
+    if (rest) sitOut(dt);
+    else if (game.phase === 'night') {
+      keepTime(dt); heard = sound.beat();
       while (beats <= Math.floor(clock) && game.phase === 'night') {
         beat(game); beats++;
-        for (const e of game.events.splice(0)) handle(e);
+        drain();
         if (beats === birdAt) { view.sendBird(); sound.play('groan-hungry', 9); if (progress.meet('ibis')) banner('Bin chicken! Tap it!', 2200); }
         score();
       }
@@ -469,7 +504,7 @@ function tick(dt) {
     } else { clock += (dt * BPM) / 60; if ((wait -= dt) <= 0) { nightOver(); return; } }
     const b = view.bird;
     if (b && !b.gone && b.x > W + 0.6 && !b.took) { b.took = true; if (birdLeft(run, false)) { sound.play('raid', 4); banner('It got a token', 1200); } hudNumbers(); }
-    view.draw({ track: game.track, beatTime: Math.max(0, clock), units: game.units, crowd: game.crowd, fizz: game.fizz, game, prizes: run.prizes, cheer: game.phase === 'over' && game.result.won }, dt);
+    view.draw({ track: game.track, beatTime: Math.max(0, clock) + (rest?.beats ?? 0), solo: Boolean(rest), units: game.units, crowd: game.crowd, fizz: game.fizz, game, prizes: run.prizes, cheer: game.phase === 'over' && game.result.won }, dt);
   } else {
     const m = sound.beat(); if (m === null) clock += (dt * BPM) / 60; else clock = m;
     if (clock < 0) clock = 0;
@@ -483,11 +518,12 @@ function soundtrack() { sound.music(screen === 'night' && game.phase === 'night'
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!paused) { soundtrack(); if (screen !== 'title') tick(dt); }
+  legend.update();
+  if (!paused) { soundtrack(); if (legend.busy) sitOut(dt); else if (screen !== 'title') tick(dt); }
   requestAnimationFrame(frame);
 }
 titleScreen();
 requestAnimationFrame(frame);
 
 // For the browser test and for poking at in the console.
-if (new URLSearchParams(location.search).has('debug')) window.league = { get run() { return run; }, set run(r) { run = r; }, get game() { return game; }, get screen() { return screen; }, tick, view, planNight, openNight, nightIntro, refresh, prizeScreen, seasonOver };
+if (new URLSearchParams(location.search).has('debug')) window.league = { get run() { return run; }, set run(r) { run = r; }, get game() { return game; }, get screen() { return screen; }, tick, view, planNight, openNight, nightIntro, refresh, prizeScreen, seasonOver, legend, get clock() { return clock; }, get beats() { return beats; }, get rest() { return rest; }, sit: sitOut };

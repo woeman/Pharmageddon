@@ -4,33 +4,40 @@ import { heroReveal, loadArt } from '../../shared/sprites.js';
 import { heroStage } from '../../shared/progress.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
+import { EPIC_SOUNDS, createLegend, feel, impact } from '../../shared/epic.js';
 import { modeLinks, payLine } from '../../shared/modes.js';
 import { offerInstall } from '../../shared/install.js';
-import { STEP, createFling, launch, tap, step, patients, canLaunch, clampLaunch, maxSpeed } from './sim.js';
+import { STEP, createFling, launch, tap, step, legend as strike, patients, canLaunch, clampLaunch, maxSpeed } from './sim.js';
 import { LEVELS, MEDICINES } from './config.js';
+import { ZOMBIES } from '../../shared/zombies.js';
 import { createView, loadFlingArt, medicineArt } from './view.js';
 import { openProgress } from './progress.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), river = $('river');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: play unsaved */ }
 
 const business = openBusiness(storage);
 const progress = openProgress(storage);
 const GROANS = ['groan-1', 'groan-2', 'groan-3', 'groan-hungry'];
-sound.names = ['dose', 'cure', 'sale', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'fling', 'boss'];
+sound.names = ['dose', 'cure', 'sale', 'raid', ...GROANS, 'sting-cured', 'sting-wave-clear', 'sting-game-over', 'fling', 'boss', ...EPIC_SOUNDS];
 loadFlingArt();
 const world = await loadWorld();
 const mode = world.mode('fling');
 const labels = Object.fromEntries(world.medicines.map((m) => [m.id, m]));
-const view = createView(river, { calm });
+const view = createView(river);
 
-let game = null, index = 0, paused = false, wait = 0, slow = 0;
+let game = null, index = 0, paused = false, wait = 0;
 let drag = null;       // { id, x, y, vx, vy } while a finger is down
 let keyAim = null;     // the same launch, set with the arrow keys
 const aim = () => (drag?.ready ? drag : keyAim);
+const legend = createLegend({
+  id: 'fling', worth: 1 / 48, line: 'No boat leaves untreated.', // a sitting is four or five boats
+  image: () => new URL(`../../../assets/fling/characters/hero-${heroStage(storage)}-swing.webp`, import.meta.url),
+  live: () => playing(),
+  strike: () => { drag = null; strike(game); },
+});
 
 // ---- Screens ------------------------------------------------------------
 // A double tap must not press whatever button the next screen puts there.
@@ -78,8 +85,9 @@ function play(i, { again = false } = {}) {
   index = i;
   hide();
   $('hud').hidden = false;
-  paused = false; wait = slow = 0; drag = keyAim = null; owed = 0;
+  paused = false; wait = 0; drag = keyAim = null; owed = 0;
   view.clear({ keepFlight: again });
+  legend.fresh();
   game = createFling(LEVELS[i], { mack: progress.mack });
   if (!again) banner(LEVELS[i].title, 1800);
   $('tip').textContent = LEVELS[i].tip;
@@ -94,6 +102,7 @@ const OUT = [
 ];
 
 function endScreen() {
+  legend.save();
   const level = LEVELS[index], last = index === LEVELS.length - 1;
   if (game.phase === 'lost') {
     const left = patients(game).length;
@@ -134,17 +143,18 @@ function endScreen() {
 }
 
 function pause() {
-  if (!live()) return; // a boat that's won must reach its results, and be paid
+  if (!playing()) return; // a boat that's won must reach its results, and be paid
   paused = true; drag = null;
   sound.hush();
-  show(`<div class="card">
+  show(`<div class="card paused">
     <h2>Gone to lunch</h2>
     <p>“${world.pick('speaker')}”</p>
     <button class="go" id="resume">Back to work</button>
     <button class="go quiet" id="again">Start this boat again</button>
     <button class="go quiet" id="sound">${soundLabel()}</button>
+    ${feel.button()}
     <button class="go quiet" id="pick">Choose a boat</button>
-  </div>`, { resume, again: redo, sound: toggleSound, pick: levelScreen });
+  </div>`, { resume, again: redo, sound: toggleSound, feel: feel.toggle, pick: levelScreen });
 }
 function resume() { paused = false; sound.unlock(); hide(); }
 
@@ -175,7 +185,12 @@ function drawHud() {
 // ---- Events from the rules ----------------------------------------------
 let doseAt = 0;
 function handle(e) {
-  view.react(e);
+  if (e.type === 'cure' || e.type === 'internJoins') legend.cure();
+  if (e.type === 'cure') {
+    e.tier = impact.streak(e.combo);
+    if (ZOMBIES[e.who.z.type].boss) sound.play('epic-boss');
+  }
+  view.react(e, game);
   switch (e.type) {
     case 'launch': sound.play('whack'); break;
     case 'fizz': sound.play('fizz'); if (e.wet) sound.play('splash'); break;
@@ -187,7 +202,7 @@ function handle(e) {
     case 'cure':
       owed += e.amount;
       sound.play('cure', Math.min(12, e.inOne * 2));
-      if (!patients(game).length && !calm) slow = 0.7;
+      $('banner').classList.remove('on'); // the view may want the sky
       break;
     case 'internJoins': sound.play('sting-cured'); break;
     case 'shoo': sound.play('shoo'); break;
@@ -198,7 +213,8 @@ function handle(e) {
 view.onPaid = (w) => { if (w.amount) { owed -= w.amount; sound.play('sale'); } };
 
 // ---- Input --------------------------------------------------------------
-const live = () => game && !paused && game.phase === 'play' && panel.matches(':empty');
+const playing = () => Boolean(game) && !paused && game.phase === 'play' && panel.matches(':empty');
+const live = () => playing() && !legend.busy;
 
 function fling(v) {
   if (launch(game, v.vx, v.vy)) keyAim = null;
@@ -241,6 +257,7 @@ river.addEventListener('pointerup', release);
 river.addEventListener('pointercancel', release);
 
 addEventListener('keydown', (e) => {
+  if (legend.busy) return;
   const key = e.key.toLowerCase(); // caps lock or not
   if (key === 'escape' || key === 'p') { if (paused) resume(); else pause(); return; }
   if (e.code === 'Space' && !e.repeat) hurry();
@@ -260,7 +277,7 @@ addEventListener('keydown', (e) => {
   }
 });
 $('redo').addEventListener('click', () => { if (live()) redo(); });
-$('pause').addEventListener('click', pause);
+$('pause').addEventListener('click', () => { if (!legend.busy) pause(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { pause(); sound.hush(); } else if (game && !paused) sound.unlock();
 });
@@ -282,13 +299,16 @@ function frame(now) {
   requestAnimationFrame(frame);
   const real = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (paused) return;
+  legend.update();
+  if (paused || legend.busy) return;
   soundtrack(real);
   if (!game) { view.draw(null, real, { idle: true }); return; }
-  slow = Math.max(0, slow - real);
-  const dt = real * (slow > 0 ? 0.35 : 1);
+  const dt = impact.time(real);
   for (behind += dt; behind >= STEP; behind -= STEP) step(game);
-  for (const e of game.events.splice(0)) handle(e);
+  // Several can be cured at once: work out which place in the streak each took.
+  const events = game.events.splice(0), cures = events.filter((e) => e.type === 'cure' || e.type === 'internJoins');
+  cures.forEach((e, i) => { e.combo = game.combo - (cures.length - 1 - i); e.last = i === cures.length - 1 && !patients(game).length; });
+  events.forEach(handle);
   view.draw(game, dt, { aim: aim(), teach: index === 0 && !game.flings && !drag });
   drawHud();
   if (wait > 0 && (wait -= real) <= 0) {
@@ -300,4 +320,4 @@ titleScreen();
 requestAnimationFrame(frame);
 
 // For the browser test and for poking at in the console.
-window.fling = { get game() { return game; }, play, view };
+window.fling = { get game() { return game; }, play, view, legend };

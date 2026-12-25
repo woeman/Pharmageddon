@@ -445,3 +445,14 @@ export function step(s, dt) {
     s.events.push({ type: 'dawn', clean: s.palings === s.maxPalings });
   }
 }
+
+/** Maximum Daily Dose: cures everybody in the garden and out on the mud, hard
+ *  hats and all, and takes 40% of the committee's doses. Cones and birds go too. */
+export function legend(s) {
+  if (s.phase !== 'night') return false;
+  s.events.push({ type: 'legend' });
+  for (const z of patients(s)) treat(s, z, ZOMBIES[z.type].boss ? Math.ceil(z.maxDoses * 0.4) : z.doses, { hats: true });
+  for (const b of s.birds) if (b.state !== 'away') leave(s, b);
+  s.cones = [];
+  return true;
+}

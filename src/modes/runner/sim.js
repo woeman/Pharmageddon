@@ -311,3 +311,16 @@ function people(s, dt, was) {
   }
   s.folk = s.folk.filter((f) => f.z > s.z - 20 && f.state !== 'gone' && (f.state !== 'aboard'));
 }
+
+/** Maximum Daily Dose: everyone in sight up the road gets aboard at once, and a
+ *  fare evader pays. The big fella still has to be run into, with fewer to help. */
+export function legend(s) {
+  if (s.phase !== 'run') return false;
+  say(s, 'legend');
+  if (s.evader) shake(s);
+  for (const f of s.folk) {
+    if (f.state !== 'sick' || f.missed || f.z < s.z - 1 || f.z > s.z + 60) continue;
+    if (f.needs) f.needs = Math.max(1, f.needs - Math.ceil(FOLK[f.who].needs * 0.4)); else board(s, f);
+  }
+  return true;
+}
