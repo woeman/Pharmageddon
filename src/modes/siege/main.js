@@ -4,7 +4,7 @@ import { ZOMBIES } from '../../shared/zombies.js';
 import { loadArt } from '../../shared/sprites.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
-import { modeLinks } from '../../shared/modes.js';
+import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
@@ -56,7 +56,7 @@ function titleScreen() {
 }
 
 function newGame() {
-  game = createSiege();
+  game = createSiege({ perks: business.perks() });
   banked = false;
   view.clear();
   nextShift();
@@ -109,8 +109,10 @@ function endScreen(won) {
       <dt>Longest streak</dt><dd>${game.bestCombo}</dd>
       <dt>Left over, banked for the business</dt><dd>$${game.till}</dd>
     </dl>
+    ${payLine(business, 'siege')}
     <button class="go" id="again">Open again</button>
     <button class="go quiet" id="home">Back to the title</button>
+    ${townLink()}
   </div>`, { again: newGame, home: titleScreen });
 }
 
@@ -171,6 +173,7 @@ function handle(e) {
   if (e.type === 'slam') banner('Pharmageddon!', 900);
   if (e.type === 'cure') sound.play('cure', Math.min(game.combo, 24) / 3);
   if (['dose', 'sale', 'upsell', 'raid', 'slam', 'shoo'].includes(e.type)) sound.play(e.type);
+  if (e.type === 'braced') { banner('The shelf braces held', 1100); sound.play('slam', 5); }
   if (e.type === 'stolen') sound.play('raid');
   if (e.type === 'closed') { sound.play('sting-game-over'); wait = 1.3; }
   if (e.type === 'shiftEnd') { sound.play('sting-wave-clear'); wait = 0.9; }

@@ -1,7 +1,7 @@
 // Runs Bitter Pill in the page: input, screens and the frame loop.
 import { openBusiness } from '../../shared/economy.js';
 import { heroStage } from '../../shared/progress.js';
-import { modeLinks } from '../../shared/modes.js';
+import { modeLinks, payLine, townLink } from '../../shared/modes.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
@@ -53,7 +53,7 @@ function titleScreen() {
     <h2>${mode.name}</h2>
     <p>The Paddington pharmacy stands on a street so steep that everything rolls. Swipe the stock into threes. It cures whoever is coming up the steps.</p>
     <button class="go" id="start">${begun ? 'Back to the shop' : 'Open the shop'}</button>
-    ${modeLinks(world, 'match')}
+    ${modeLinks()}
   </div></div>`, { start: begun ? shiftsScreen : () => introScreen(0) }, false);
   offerInstall($('start').parentElement);
 }
@@ -162,8 +162,10 @@ function endScreen(won) {
     </dl>
     ${last && first ? '<p>Late night trading is open. They will keep coming for as long as you like.</p>' : ''}
     ${look > before ? `<div class="meet look"><img src="assets/match/hero-${look}.webp" alt=""><div><b>${LOOKS[look].name}</b><p>${LOOKS[look].line}</p></div></div>` : ''}
+    ${payLine(business, 'match')}
     <button class="go" id="next">${won ? (late ? 'Next night' : last ? 'Late night trading' : 'Next shift') : 'Try that again'}</button>
     <button class="go quiet" id="shifts">All shifts, and the stockroom</button>
+    ${townLink()}
   </div>`, { next: () => introScreen(won ? index + 1 : index), shifts: shiftsScreen });
 }
 

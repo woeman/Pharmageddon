@@ -88,12 +88,13 @@ function startMusic(name) {
   const track = list[name], from = playing && list[playing.name];
   let at = ctx.currentTime + 0.02, offset = 0;
   // Two versions of one song (same tempo and length) swap on a bar line, or
-  // sooner if the track lists beats within the bar that will do.
+  // sooner if the track says so: every so many beats, or on listed beats of the bar.
   if (from && from.bpm === track.bpm && from.seconds === track.seconds) {
-    const beat = 60 / track.bpm, bar = beat * track.beatsPerBar, into = at - playing.startedAt;
-    const start = Math.floor(into / bar) * bar;
-    const swap = Math.min(...[...(track.swapBeats ?? [0]), track.beatsPerBar].map((b) => start + b * beat).filter((t) => t >= into));
-    at = Math.max(at, playing.startedAt + swap);
+    const every = track.swapBeats ?? track.beatsPerBar, beat = 60 / track.bpm;
+    const [span, marks] = Array.isArray(every) ? [track.beatsPerBar, every] : [every, [0]];
+    const into = at - playing.startedAt, start = Math.floor(into / (span * beat)) * span;
+    const swap = Math.min(...[...marks, span].map((b) => (start + b) * beat).filter((t) => t >= into));
+    at = playing.startedAt + swap;
     offset = swap % track.seconds;
   }
   stopMusic(at, 0.04);
