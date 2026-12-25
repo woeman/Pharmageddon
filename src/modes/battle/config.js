@@ -25,6 +25,12 @@ export const PETS = {
   frogmouth: { puff: 21, brash: 4, sly: 5, cute: 3, signature: 9, faces: -1 },
   tortoise: { puff: 27, brash: 3, sly: 4, cute: 3, signature: 10, faces: -1 },
   cassowary: { puff: 24, brash: 6, sly: 4, cute: 3, signature: 11, faces: -1 },
+  // Earned in the staff room, so no rival brings them.
+  quokka: { puff: 19, brash: 3, sly: 4, cute: 6, signature: 9, faces: -1 },
+  platypus: { puff: 20, brash: 4, sly: 4, cute: 4, signature: 10, faces: -1 },
+  echidna: { puff: 18, brash: 6, sly: 4, cute: 3, signature: 10, faces: -1 },
+  wombat: { puff: 28, brash: 4, sly: 3, cute: 3, signature: 9, faces: -1 },
+  bluetongue: { puff: 20, brash: 5, sly: 5, cute: 3, signature: 9, faces: -1 },
 };
 
 // blank: how often the pet gives nothing away. bluff: how often it shows the
