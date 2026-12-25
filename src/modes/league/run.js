@@ -178,7 +178,16 @@ export function settle(run, result) {
   fillQueue(run);
   return earned;
 }
+/** What the season has taken since this was last asked, for the business. The
+ *  season itself carries on, so leaving in the middle of one still pays. */
+export function cashUp(run) {
+  if (!run.cures) return null; // nobody cured, nothing owed
+  const had = run.banked ?? {}, since = (key) => Math.max(0, run[key] - (Number.isFinite(had[key]) ? had[key] : 0));
+  const due = { cash: since('till'), cures: since('cures') };
+  run.banked = { till: run.till, cures: run.cures };
+  return due;
+}
 export function takePrize(run, id) { if (!run.offer?.includes(id)) return false; run.prizes.push(id); run.offer = null; return true; }
 
 /** A bin chicken after the takings: shoo it for a token, or it takes one. */
-export function birdLeft(run, shooed) { const change = shooed ? 1 : run.tokens > 0 ? -1 : 0; run.tokens += change; return change; }
+export const birdLeft = (run, shooed) => (shooed ? 1 : run.tokens > 0 ? -1 : 0);

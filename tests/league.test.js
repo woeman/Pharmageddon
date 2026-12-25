@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { W, H, HOME, BAR, RULES, LOCUMS, HABITS, MEDICINES, TRACKS, NIGHTS, CROWD, PRIZES, LAST_NIGHT } from '../src/modes/league/config.js';
 import { openDoors, beat, slam, canSlam, isLit, isDrop, countHabits, readCrowd, levelPower } from '../src/modes/league/sim.js';
-import { startSeason, hire, hireInto, waveOn, move, handOver, canHandOver, sendHome, draftRival, tonight, settle, takePrize, floorOf, couchOf, bands, locumsOn } from '../src/modes/league/run.js';
+import { startSeason, hire, hireInto, waveOn, move, handOver, canHandOver, sendHome, draftRival, tonight, settle, takePrize, cashUp, birdLeft, floorOf, couchOf, bands, locumsOn } from '../src/modes/league/run.js';
 import { openProgress } from '../src/modes/league/progress.js';
 import { staff } from '../src/shared/progress.js';
 import { playSeason, playNight } from '../tools/league.js';
@@ -121,6 +121,30 @@ test('an empty floor loses licence and earns nothing, and money needs cures', ()
   assert.ok(run.licence < run.fullLicence);
   assert.equal(run.till, 0);
   assert.equal(run.night, 2);
+});
+
+test('leaving mid-season pays what has been taken, and never twice', () => {
+  const run = season(); let cash = 0, cures = 0;
+  assert.equal(cashUp(run), null, 'nobody cured, nothing owed');
+  for (let night = 0; night < 3; night++) {
+    while (locumsOn(run) < bands(run) && hire(run, 0));
+    settle(run, playNight(run).result);
+    const due = cashUp(JSON.parse(JSON.stringify(run)));
+    assert.deepEqual(cashUp(run), due, 'a saved season owes the same');
+    cash += due.cash; cures += due.cures;
+    assert.deepEqual(cashUp(run), { cash: 0, cures: 0 });
+  }
+  assert.deepEqual([cash, cures], [run.till, run.cures]);
+  assert.ok(cash > 0);
+});
+
+test('a bin chicken only counts once the night is over', () => {
+  const run = season(); run.tokens = 3;
+  assert.equal(birdLeft(run, true), 1);
+  assert.equal(birdLeft(run, false), -1);
+  assert.equal(run.tokens, 3);
+  run.tokens = 0;
+  assert.equal(birdLeft(run, false), 0);
 });
 
 test('a derby brings a team on the far side and a prize afterwards', () => {

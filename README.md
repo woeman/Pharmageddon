@@ -107,7 +107,8 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Two, four or six locums with the same habit all get better at their jobs.
 - Open the doors and they look after themselves. Your job is the pestle: cures charge it, and it lights the whole floor.
 - Some nights a rival owner brings a team. Whoever gives the last dose gets the customer. The last of the twelve nights is the Headliner, who keeps changing the track.
-- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), O opens the doors, F is double speed and space is the pestle.
+- Leave whenever you like. The season waits for you, and the business gets what you've taken so far.
+- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), G hands over their notes (arrows and Enter pick who learns), O opens the doors, F is double speed and space is the pestle.
 
 **Replacement Bus Service** is at <http://localhost:8000/runner.html>.
 

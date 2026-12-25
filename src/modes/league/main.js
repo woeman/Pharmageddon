@@ -7,7 +7,7 @@ import { sound } from '../../shared/sound.js';
 import { offerInstall } from '../../shared/install.js';
 import { BAR, BPM, HOME, W, H, RULES, MEDICINES, HABITS, STEPS, LOCUMS, CROWD, TRACKS, GRADES, PRIZES, CLOAKROOM, LOOKS, LAST_NIGHT } from './config.js';
 import { beat, slam, canSlam, countHabits, readCrowd } from './sim.js';
-import { startSeason, floorOf, couchOf, bands, locumsOn, trackOf, nightOf, rivalOf, hire, hireInto, waveOn, move, canHandOver, afterHandOver, handOver, sendHome, draftRival, tonight, settle, takePrize, birdLeft, isHome } from './run.js';
+import { startSeason, floorOf, couchOf, bands, locumsOn, trackOf, nightOf, rivalOf, hire, hireInto, waveOn, move, canHandOver, afterHandOver, handOver, sendHome, draftRival, tonight, settle, takePrize, birdLeft, cashUp, bestSpot, isHome } from './run.js';
 import { openProgress } from './progress.js';
 import { createView, hueOf } from './view.js';
 
@@ -35,6 +35,8 @@ let giving = null;    // whoever is about to hand over
 let drag = null;
 let hover = null;     // the tile under a drag
 let paused = false, fast = false, wait = 0, clock = 0, birdAt = Infinity;
+let bird = 0;         // tokens tonight's bin chicken left or took, counted at closing so a replayed night can't pay twice
+let keys = false;     // playing by keyboard, so screens start on their main button
 
 const heroName = 'The pharmacist';
 const who = (u) => (u.hero ? { name: heroName, line: world.lines.hero[(run.night * 3) % world.lines.hero.length], medicine: 'pestle' } : LOCUMS[u.who]);
@@ -65,6 +67,7 @@ function menus() { screen = 'menu'; game = null; $('hud').hidden = $('tray').hid
 function titleScreen() {
   menus(); screen = 'title'; run = null;
   const saved = progress.season;
+  payIn();
   show(`<div class="title look-${heroStage(storage)}"><div class="card">
     <h1>Locum League</h1>
     <h2>Pharmageddon</h2>
@@ -80,7 +83,7 @@ function titleScreen() {
 function gradeScreen() {
   const saved = progress.season;
   show(`<div class="card"><h2>Which grade?</h2>
-    ${saved ? `<p>This ends the season you're on. Its $${saved.till} goes to the business.</p>` : ''}
+    ${saved ? '<p>This ends the season you\'re on. The business already has its money.</p>' : ''}
     <div class="pick">${GRADES.map((g, i) => `<button class="choice" id="grade-${i}" ${progress.open(i) ? '' : 'disabled'}><i class="big">${['🥉', '🥈', '🥇'][i]}</i><b>${g.name}</b><span>${progress.open(i) ? g.blurb : `Win ${GRADES[i - 1].name} first.`}</span><em>${progress.won(i) ? 'Won' : progress.best(i) ? `Night ${progress.best(i)}` : ''}</em></button>`).join('')}</div>
     <button class="go quiet" id="back">Never mind</button></div>`, { back: titleScreen, ...Object.fromEntries(GRADES.map((_, i) => [`grade-${i}`, () => { if (saved) bankSeason(saved); newSeason(i); }])) });
 }
@@ -120,7 +123,7 @@ function nightIntro() {
 }
 
 function planNight() {
-  hide(); screen = 'plan'; game = null; wait = 0; birdAt = Infinity; view.clear();
+  hide(); screen = 'plan'; game = null; wait = 0; bird = 0; birdAt = Infinity; view.clear();
   rivals = nightOf(run).derby ? draftRival(run).map((u, i) => ({ ...u, id: `r${i}`, side: 1 })) : [];
   clearPicks();
   $('hud').hidden = $('tray').hidden = false; $('show').hidden = true;
@@ -140,6 +143,7 @@ function nightOver() {
   const night = run.night, n = nightOf(run), r = rival(), res = game.result, stars_ = [...game.units].filter((u) => u.side === 0).sort((a, b) => b.gave - a.gave)[0];
   if (res.joined) progress.hireTilly();
   const earned = settle(run, res), over = run.over, won = run.won && night === LAST_NIGHT;
+  run.tokens += bird; bird = 0;
   if (run.offer || !over) progress.keep(run);
   menus();
   if (!over) progress.score(run.grade, won ? LAST_NIGHT : run.night - 1, won);
@@ -155,7 +159,15 @@ function nightOver() {
 }
 
 function bankSeason(s) {
+/** Leaving mid-season: the business gets what's been taken so far. */
+function payIn() {
+  const s = progress.season, due = s && cashUp(s);
+  if (!due?.cures && !due?.cash) return;
+  progress.keep(s);
+  business.bank('autochess', { ...due, takings: due.cash });
+}
   progress.keep(null);
+  const due = cashUp(s);
   if (!s.cures) return false;
   return business.bank('autochess', { cash: s.till, cures: s.cures, takings: s.till });
 }
@@ -236,7 +248,7 @@ function refresh() {
   if (!tipHold) coach();
 }
 function hudNumbers() {
-  $('tokens').lastElementChild.textContent = run.tokens;
+  $('tokens').lastElementChild.textContent = run.tokens + bird;
   const lic = $('licence'); lic.style.setProperty('--cols', Math.ceil(run.fullLicence / 2));
   lic.innerHTML = Array.from({ length: run.fullLicence }, (_, i) => `<i class="${i < run.licence ? '' : 'gone'}"></i>`).join('');
   lic.setAttribute('aria-label', `Licence: ${run.licence} of ${run.fullLicence}`);
@@ -319,8 +331,9 @@ function startDrag(e, from) {
 }
 function endDrag() { drag = null; hover = null; ghost.hidden = true; for (const el of document.querySelectorAll('.drop')) el.classList.remove('drop'); }
 addEventListener('pointerdown', (e) => {
-  if (e.button > 0 || paused) return;
-  if (screen === 'night' && e.target === canvas) { if (view.onBird(e.clientX, e.clientY) && !view.bird.gone) { view.shooBird(); sound.play('shoo'); birdLeft(run, true); hudNumbers(); } return; }
+  keys = false;
+  if (e.button > 0 || paused || drag) return; // one finger at a time
+  if (screen === 'night' && e.target === canvas) { if (view.onBird(e.clientX, e.clientY) && !view.bird.gone) { view.shooBird(); sound.play('shoo'); bird += birdLeft(run, true); hudNumbers(); } return; }
   if (screen !== 'plan' || !panel.matches(':empty')) return;
   sound.unlock();
   const t = under(e.clientX, e.clientY);
@@ -418,7 +431,7 @@ addEventListener('keydown', (e) => {
   if (key === 'escape' && screen === 'plan' && !info.hidden) { clearPicks(); refresh(); return; }
   if ((key === 'escape' || key === 'p') && !e.repeat) { if (paused) resume(); else pause(); return; }
   if (paused || !panel.matches(':empty')) return;
-  if (screen === 'night') { if ((key === ' ' && !e.target.closest?.('button')) || key === 's') { e.preventDefault(); slam(game); } else if (key === 'f') $('speed').click(); else if (key === 'b' && view.bird && !view.bird.gone) { view.shooBird(); sound.play('shoo'); birdLeft(run, true); hudNumbers(); } return; }
+  if (screen === 'night') { if ((key === ' ' && !e.target.closest?.('button')) || key === 's') { e.preventDefault(); slam(game); } else if (key === 'f') $('speed').click(); else if (key === 'b' && view.bird && !view.bird.gone) { view.shooBird(); sound.play('shoo'); bird += birdLeft(run, true); hudNumbers(); } return; }
   if (screen !== 'plan' || e.repeat && !key.startsWith('arrow')) return;
   const n = Number(key);
   if (n >= 1 && n <= run.queue.length) tap({ queue: n - 1 });
@@ -450,6 +463,7 @@ document.fonts?.ready.then(layout);
 /** Keep our beats on the music's, whatever the phone does with its timers. */
 function keepTime(dt) {
   const speed = fast ? 2 : 1; clock += (dt * BPM * speed) / 60;
+addEventListener('pagehide', payIn);
   const m = sound.beat(); if (m === null) return;
   const off = m * speed - clock, err = off - Math.round(off);
   clock += err * Math.min(1, dt * 4);
@@ -468,7 +482,7 @@ function tick(dt) {
       if ((groanIn -= dt) <= 0) { groanIn = 4 + Math.random() * 5; if (game.crowd.some((z) => !z.cured)) sound.play(GROANS[Math.floor(Math.random() * 4)], Math.random() * 4 - 2); }
     } else { clock += (dt * BPM) / 60; if ((wait -= dt) <= 0) { nightOver(); return; } }
     const b = view.bird;
-    if (b && !b.gone && b.x > W + 0.6 && !b.took) { b.took = true; if (birdLeft(run, false)) { sound.play('raid', 4); banner('It got a token', 1200); } hudNumbers(); }
+    if (b && !b.gone && b.x > W + 0.6 && !b.took) { b.took = true; const lost = birdLeft(run, false); bird += lost; if (lost) { sound.play('raid', 4); banner('It got a token', 1200); } hudNumbers(); }
     view.draw({ track: game.track, beatTime: Math.max(0, clock), units: game.units, crowd: game.crowd, fizz: game.fizz, game, prizes: run.prizes, cheer: game.phase === 'over' && game.result.won }, dt);
   } else {
     const m = sound.beat(); if (m === null) clock += (dt * BPM) / 60; else clock = m;
