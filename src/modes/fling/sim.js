@@ -4,7 +4,7 @@
 //
 // Things worth showing are pushed to `events`; the page drains them each frame.
 
-import { World, Vec2, Box, Circle, Polygon, Edge } from '../../vendor/planck.mjs';
+import { World, Vec2, Box, Circle, Polygon, Edge } from '../../vendor/planck.js';
 import { ZOMBIES, makeZombie, dose } from '../../shared/zombies.js';
 import { saleValue } from '../../shared/economy.js';
 import { RULES, MEDICINES, MATERIALS, SIZES, marksFor } from './config.js';
