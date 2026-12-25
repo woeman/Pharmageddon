@@ -144,14 +144,14 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 
 ## Install it
 
-Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
+Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet, once it has had a few minutes online to save itself (about 70 MB). Computers save the whole game from a browser tab too. A phone in a browser tab saves only the town and the games it opens, to spare its data.
 
 - **Android, Windows, Mac (Chrome or Edge):** press Install the game on the title screen.
 - **iPhone and iPad:** tap Share, then Add to Home Screen.
 
 This needs a secure (https) address, or `localhost` on your own computer.
 
-After adding or changing game files, run `npm run offline` to update the list that installed copies save. A new mode's page also needs the manifest, icon and font links from `index.html`.
+After adding or changing game files, run `npm run offline`. It updates the list that installed copies save, and the list of code at the top of each page, which lets a phone fetch it all at once. A new mode's page also needs the manifest, icon and font links from `index.html`.
 
 To add a mode to the town, add its page to `src/shared/modes.js`, call `business.bank()` once when a game ends, and put `payLine()` and `townLink()` on its end screen. That opens its door on the map, lists it under Games and adds it to the shared income.
 
