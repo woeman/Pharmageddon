@@ -222,7 +222,7 @@ self.OFFLINE_CORE = {
   "src/shared/epic.css": "86bea5fa42",
   "src/shared/epic.js": "95638c4d18",
   "src/shared/fonts.css": "ca9600ccfe",
-  "src/shared/howto-text.js": "1e0b4d1b29",
+  "src/shared/howto-text.js": "d3539495de",
   "src/shared/howto.css": "0a2976a784",
   "src/shared/howto.js": "e798b51c27",
   "src/shared/install.js": "8f97672b17",
