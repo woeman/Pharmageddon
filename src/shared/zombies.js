@@ -1,0 +1,66 @@
+// The zombie roster, shared by every mode. No drawing and no mode rules here.
+// Names and cured lines are in data/world.json, under the same ids.
+//
+// doses:  how much medicine it takes to cure one
+// speed:  fraction of a mode's approach covered per second
+// spend:  what the cured customer pays, before bonuses
+// damage: how badly it hurts the pharmacy if it gets in
+// steals: dollars a thief takes from the till
+// look:   what src/shared/sprites.js needs to draw it
+
+export const ZOMBIES = {
+  shuffler: {
+    doses: 2, speed: 0.075, spend: 12, damage: 1, size: 1,
+    look: { body: 'person', shirt: '#d8542f', hair: '#7a3b1d' },
+  },
+  jogger: {
+    doses: 1, speed: 0.15, spend: 10, damage: 1, size: 0.92,
+    look: { body: 'person', shirt: '#ff4f9a', hair: '#2b1b3d', hat: 'sweatband' },
+  },
+  tradie: {
+    doses: 5, speed: 0.055, spend: 34, damage: 1, size: 1.15,
+    look: { body: 'person', shirt: '#ffb21a', hair: '#3a2415', hat: 'hardhat', vest: true },
+  },
+  bruncher: {
+    doses: 2, speed: 0.085, spend: 25, damage: 1, size: 1, weave: 0.18,
+    look: { body: 'person', shirt: '#2fd0c0', hair: '#c9762b', hat: 'sunnies' },
+  },
+  // Not a zombie and can't be cured. A dose just shoos it; miss it and it
+  // steals from the till.
+  ibis: {
+    doses: 1, speed: 0.125, spend: 0, damage: 0, size: 0.72, weave: 0.5, steals: 25,
+    look: { body: 'ibis' },
+  },
+  intern: {
+    doses: 4, speed: 0.06, spend: 0, damage: 1, size: 1, joins: true,
+    look: { body: 'person', shirt: '#f4efff', hair: '#5b2a86', lanyard: true },
+  },
+  bodycorp: {
+    doses: 32, speed: 0.034, spend: 220, damage: 3, size: 1.75, boss: true,
+    look: { body: 'person', shirt: '#4b2a7b', hair: '#c9c2d8', suit: true },
+  },
+};
+
+const SKINS = ['#f0c39a', '#c98d5e', '#8c5a3a', '#e2a878'];
+
+/** Make one zombie. `rng` returns 0..1, so tests can pass a seeded one. */
+export function makeZombie(type, id, rng = Math.random) {
+  const kind = ZOMBIES[type];
+  if (!kind) throw new Error(`Unknown zombie type: ${type}`);
+  return {
+    id, type, kind: 'zombie',
+    doses: kind.doses, maxDoses: kind.doses,
+    speed: kind.speed * (0.9 + rng() * 0.2),
+    skin: SKINS[Math.floor(rng() * SKINS.length)],
+    phase: rng() * Math.PI * 2,
+  };
+}
+
+/** Give medicine. Mutates the zombie, returns true at the moment it is cured (or shooed). */
+export function dose(zombie, amount = 1) {
+  if (zombie.kind !== 'zombie') return false;
+  zombie.doses = Math.max(0, zombie.doses - amount);
+  if (zombie.doses > 0) return false;
+  zombie.kind = ZOMBIES[zombie.type].steals ? 'shooed' : 'customer';
+  return true;
+}
