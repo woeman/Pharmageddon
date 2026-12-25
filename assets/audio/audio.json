@@ -466,5 +466,49 @@
    0,
    4
   ]
+ },
+ "glide-dusk": {
+  "file": "glide-dusk.mp3",
+  "seconds": 1.7
+ },
+ "glide-land": {
+  "file": "glide-land.mp3",
+  "seconds": 0.6
+ },
+ "glide-lift": {
+  "file": "glide-lift.mp3",
+  "seconds": 0.75
+ },
+ "glide-snip": {
+  "file": "glide-snip.mp3",
+  "seconds": 0.58
+ },
+ "glide-swoop": {
+  "file": "glide-swoop.mp3",
+  "seconds": 0.62
+ },
+ "glide-calm": {
+  "file": "glide-calm.mp3",
+  "seconds": 55.385,
+  "loopStart": 0.25,
+  "loopEnd": 55.634625,
+  "bpm": 312,
+  "beatsPerBar": 12,
+  "swapBeats": [
+   0,
+   6
+  ]
+ },
+ "glide-frantic": {
+  "file": "glide-frantic.mp3",
+  "seconds": 55.385,
+  "loopStart": 0.25,
+  "loopEnd": 55.634625,
+  "bpm": 312,
+  "beatsPerBar": 12,
+  "swapBeats": [
+   0,
+   6
+  ]
  }
 }

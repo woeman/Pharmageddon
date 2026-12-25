@@ -2,7 +2,7 @@
 // assets/audio/audio.json; until one has loaded, or if there are none, effects
 // fall back to simple Web Audio beeps.
 const BASE = new URL('../../assets/audio/', import.meta.url);
-const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 0.9, 'league-hire': 0.45, 'league-handover': 0.45, 'league-tired': 0.5, 'runner-bell': 0.4, 'runner-kneel': 0.4, 'runner-horn': 0.4, 'runner-glass': 0.7, 'runner-crash': 0.5, 'platform-clang': 0.45, 'platform-bubble': 0.4, 'platform-stamp': 0.7, 'platform-rub': 0.4, 'platform-snore': 0.35 };
+const GAIN = { dose: 0.5, cure: 0.45, sale: 0.5, raid: 0.9, slam: 1, pop: 0.45, foil: 0.4, croak: 0.5, toad: 0.8, blister: 0.4, squawk: 0.5, 'match-clear': 0.4, 'match-roll': 0.35, 'match-bottle': 0.7, 'chase-honk': 0.5, 'chase-peck': 0.7, 'tower-spray': 0.32, 'tower-place': 0.6, 'tower-tumble': 0.35, 'tower-bin': 0.5, 'tower-piano': 0.9, 'stealth-coin': 0.6, 'stealth-pay': 0.6, 'stealth-spotted': 0.8, 'stealth-step-wet': 0.3, 'stealth-alarm': 0.45, 'league-drop': 0.9, 'league-hire': 0.45, 'league-handover': 0.45, 'league-tired': 0.5, 'runner-bell': 0.4, 'runner-kneel': 0.4, 'runner-horn': 0.4, 'runner-glass': 0.7, 'runner-crash': 0.5, 'platform-clang': 0.45, 'platform-bubble': 0.4, 'platform-stamp': 0.7, 'platform-rub': 0.4, 'platform-snore': 0.35, 'glide-swoop': 0.4, 'glide-land': 0.5, 'glide-lift': 0.5, 'glide-dusk': 0.45, 'glide-snip': 0.35 };
 const MUSIC_GAIN = 0.4;
 
 let ctx = null, out = null;
@@ -188,6 +188,11 @@ const BEEPS = {
   'runner-horn': (pitch) => { for (const k of [1, 1.26, 1.5]) { const f = 233 * k * 2 ** (pitch / 12); note('sawtooth', f, f * 0.98, 0, 0.7, 0.07); } },
   'runner-glass': () => { hiss(5200, 2400, 0, 0.35, 0.4); [0, 0.05, 0.11, 0.2, 0.31, 0.45].forEach((t, i) => note('sine', 3800 - i * 260, 3000 - i * 200, t, 0.16, 0.05)); note('triangle', 160, 60, 0, 0.2, 0.25); },
   'runner-crash': (pitch) => { hiss(900 * 2 ** (pitch / 12), 220, 0, 0.3, 0.45); note('triangle', 210 * 2 ** (pitch / 12), 70, 0, 0.2, 0.3); note('square', 420, 260, 0.08, 0.07, 0.05); },
+  'glide-swoop': (pitch) => { const f = 440 * 2 ** (pitch / 12); hiss(900, 3600, 0, 0.45, 0.16); note('triangle', f, f * 2, 0, 0.5, 0.1); },
+  'glide-land': (pitch) => [0, 0.06, 0.13, 0.22].forEach((t, i) => hiss((2600 - i * 420) * 2 ** (pitch / 12), 700, t, 0.12, 0.24)),
+  'glide-lift': (pitch) => { hiss(500 * 2 ** (pitch / 12), 2400, 0, 0.12, 0.3); hiss(1500, 600, 0.1, 0.5, 0.1); },
+  'glide-dusk': () => { note('sine', 294, 290, 0, 1.4, 0.1); note('sine', 220, 217, 0.45, 1.2, 0.1); },
+  'glide-snip': () => { hiss(6000, 3000, 0, 0.07, 0.25); hiss(7000, 3400, 0.18, 0.07, 0.25); note('sine', 3200, 3000, 0.18, 0.08, 0.04); },
   pop: (pitch) => { const f = 700 * 2 ** (pitch / 12); note('triangle', f * 1.6, f, 0, 0.05, 0.14); },
   toad: () => note('sawtooth', 150, 60, 0, 0.5, 0.2),
   whack: () => { hiss(300, 1400, 0, 0.14, 0.3); note('triangle', 330, 90, 0.06, 0.16, 0.35); note('sine', 1760, 1700, 0.06, 0.5, 0.05); },
