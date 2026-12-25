@@ -128,8 +128,9 @@ export function createView(canvas, { look = 1, curedLine = () => '', groan = () 
   function wallRow(f, y, park) {
     const wall = (x, yy) => yy < 0 || x < 0 || x >= f.w || (yy < f.h && f.tiles[yy * f.w + x] === '#');
     if (![...Array(f.w).keys()].some((x) => wall(x, y))) return null;
-    const c = canvasOf(f.w * B, (K + TALL * U) * B), g = c.getContext('2d'), foot = c.height;
     const front = (x) => y + 1 < f.h && !wall(x, y + 1), high = (x) => (wall(x, y - 1) && wall(x, y - 2) ? TALL : !front(x) && !wall(x, y - 1) ? KERB : LOW);
+    const most = Math.max(...[...Array(f.w).keys()].map((x) => (wall(x, y) ? high(x) : 0))); // no taller than it needs, as every row is drawn every frame
+    const c = canvasOf(f.w * B, (K + most * U) * B), g = c.getContext('2d'), foot = c.height;
     for (let x = 0; x < f.w; x++) {
       if (!wall(x, y)) continue;
       const up = high(x) * U * B, X = x * B;
@@ -248,7 +249,10 @@ export function createView(canvas, { look = 1, curedLine = () => '', groan = () 
 
     // Everything that stands up, from the back of the room to the front.
     const list = [];
-    for (let y = 0; y < f.h; y++) if (baked.rows[y]) list.push([y + 0.999, () => { const c = baked.rows[y]; ctx.drawImage(c, -cam.x, py(y + 1) - (c.height / B) * T, f.w * T, (c.height / B) * T); }]);
+    for (let y = 0; y < f.h; y++) {
+      const c = baked.rows[y], foot = py(y + 1), up = c && (c.height / B) * T;
+      if (c && foot > 0 && foot - up < H) list.push([y + 0.999, () => ctx.drawImage(c, -cam.x, foot - up, f.w * T, up)]);
+    }
     for (const p of props) list.push([p.y, () => {
       put('props', p.name, p.x, p.y, 0, { img: dim });
       const lit = litBy(lights, p.x, p.y); p.glow = (p.glow ?? 0) + ((lit ? 1 : 0) - (p.glow ?? 0)) * Math.min(1, dt * 9);

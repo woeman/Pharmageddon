@@ -80,6 +80,7 @@ export const NIGHTS = [
   {
     id: 'n1', title: 'After hours', place: 'The main hall', doses: 2, spare: 2, coins: [20, 50, 100], needs: ['Cotton balls', 'Paper bags'],
     tip: 'If there is light on you, they can see you. Drag a little way to sneak, and further to walk.',
+    keysTip: 'If there is light on you, they can see you. Hold Shift to sneak, which is slower and makes no noise.',
     map: [
       '#################',
       '#SS1SS#####SS2SS#',
@@ -169,7 +170,7 @@ export const NIGHTS = [
       '#......$.$......#',
       '#..P....@....P..#',
       '#######>>>#######'],
-    folk: [G('AB', { wait: 1.4 }), G('CD', { wait: 1.4 }), Z('browser', 'G', 45), Z('browser', 'H', 135), Z('guard', 'F', 90)],
+    folk: [G('AB', { wait: 2.2 }), G('CD', { wait: 2.2 }), Z('browser', 'G', 45), Z('browser', 'H', 135), Z('browser', 'F', 90)],
   },
   {
     id: 'n5', title: 'Level 3, or possibly 4', place: 'The car park', doses: 4, spare: 5, coins: [20, 50, 100, 200], needs: ['Jumper leads', 'A windscreen shade', 'Someone\'s umbrella'],
