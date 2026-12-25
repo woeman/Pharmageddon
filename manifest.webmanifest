@@ -1,0 +1,18 @@
+{
+  "name": "Pharmageddon",
+  "short_name": "Pharmageddon",
+  "description": "A cheeky zombie outbreak game. Cure them, then sell them sunscreen.",
+  "lang": "en-AU",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#4a1d7a",
+  "theme_color": "#4a1d7a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

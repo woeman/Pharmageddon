@@ -45,8 +45,8 @@ h2 { font-size: 40px; }
 .title { min-height: 100%; width: 100%; background: linear-gradient(#0000 38%, #2a0f48ee 74%), var(--plum) url(../../../assets/hero-poster.jpg) 50% 0 / cover no-repeat; display: flex; }
 .title .card { margin: auto auto 0; text-align: center; text-shadow: 0 1px 6px var(--ink); }
 h1 + h2 { font-size: 27px; }
-.modes { font-size: 16px; }
-.modes a { color: var(--gold); font-weight: 700; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 10px; }
+.modes a { display: grid; place-items: center; padding: 6px 8px; text-decoration: none; text-shadow: none; text-wrap: balance; }
 .quote { font-style: italic; color: #ffd9a0; }
 h1 { font-size: clamp(50px, 15.5vw, 92px); color: var(--gold); transform: rotate(-3deg); margin-bottom: 14px; }
 @media (min-width: 700px) { .title { background-size: auto, auto 100%; } }

@@ -4,6 +4,7 @@ import { loadArt } from '../../shared/sprites.js';
 import { loadWorld } from '../../shared/world.js';
 import { sound } from '../../shared/sound.js';
 import { modeLinks } from '../../shared/modes.js';
+import { offerInstall } from '../../shared/install.js';
 import { STEP, createFling, launch, tap, step, patients, canLaunch, clampLaunch, maxSpeed } from './sim.js';
 import { LEVELS, MEDICINES } from './config.js';
 import { createView, loadFlingArt, medicineArt } from './view.js';
@@ -55,6 +56,7 @@ function titleScreen() {
     ${started ? '<button class="go quiet" id="pick">Choose a boat</button>' : ''}
     ${modeLinks(world, 'fling')}
   </div></div>`, { start: () => play(nextUp()), ...(started ? { pick: levelScreen } : {}) }, false);
+  offerInstall($('start').parentElement);
 }
 
 function levelScreen() {

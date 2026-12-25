@@ -8,6 +8,7 @@ import { modeLinks } from '../../shared/modes.js';
 import { createSiege, startShift, step, tapZombie, tapCustomer, miss, slam, buyUpgrade, upgradeCost, upgradeBlock } from './sim.js';
 import { SHIFTS, UPGRADES, shiftPlan } from './config.js';
 import { createView } from './view.js';
+import { offerInstall } from '../../shared/install.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -51,6 +52,7 @@ function titleScreen() {
     <button class="go" id="start">Open the pharmacy</button>
     ${modeLinks(world, 'siege')}
   </div></div>`, { start: newGame }, false);
+  offerInstall($('start').parentElement);
 }
 
 function newGame() {

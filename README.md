@@ -21,6 +21,17 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Foam does the curing. A tablet that lands in the river fizzes too, and tips the boats.
 - On a keyboard, the arrow keys aim, space flings and fizzes, and R starts the boat again.
 
+## Install it
+
+Open the game in a browser and it can be installed like an app, with its own icon and full screen. It then plays without internet.
+
+- **Android, Windows, Mac (Chrome or Edge):** press Install the game on the title screen.
+- **iPhone and iPad:** tap Share, then Add to Home Screen.
+
+This needs a secure (https) address, or `localhost` on your own computer.
+
+After adding or changing game files, run `npm run offline` to update the list that installed copies save. A new mode's page also needs the manifest, icon and font links from `index.html`, and `offerInstall()` from `src/shared/install.js`.
+
 ## Where things are
 
 | Path | What it holds |
@@ -31,6 +42,7 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 | `src/shared/sound.js`, `assets/audio` | Effects and music. The music files are not in the repository yet, because their credits need adding first |
 | `src/shared/world.js`, `data/world.json` | Names and jokes, still a draft |
 | `src/shared/modes.js` | The page each mode lives on, and the links between them |
+| `src/shared/install.js`, `sw.js`, `manifest.webmanifest` | Installing the game and playing it offline |
 | `src/modes/siege/config.js` | Shifts, upgrades and every number worth tuning |
 | `src/modes/siege/sim.js` | Siege rules, with no drawing |
 | `src/modes/siege/view.js`, `main.js` | Drawing, screens and input |
