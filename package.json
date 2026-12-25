@@ -14,6 +14,7 @@
     "balance:chase": "node tools/chase.js",
     "balance:tower": "node tools/tower.js",
     "balance:stealth": "node tools/stealth.js",
+    "balance:league": "node tools/league.js",
     "balance:runner": "node tools/runner.js",
     "offline": "node tools/offline-files.js"
   }

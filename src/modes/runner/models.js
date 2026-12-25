@@ -214,14 +214,14 @@ function hero(t, look) {
   if (look > 3) for (const x of [-1, 1]) { s.tube(x * 0.47, 0.54, 0, 0.12, 0.23, 0.2, 7, GOLD, { cap: false, leanX: x * 0.05 }); s.tube(x * 0.5, 0.6, 0, 0.05, 0.07, 0.3, 5, '#ffe08a', { leanX: x * 0.14 }); }
   // Head: his own painted face, small
   s.bone = 2;
-  const F = t[`him${look}`], cut = F[1] + (F[3] - F[1]) * 0.6, top = [F[0], F[1], F[2], cut], l = (n) => F[0] + (F[2] - F[0]) * n;
-  s.quad([-0.19, 0.15, 0.2], [0.19, 0.15, 0.2], [0.2, 0.42, 0.19], [-0.2, 0.42, 0.19], '#ffffff', top);
-  // The jaw narrows, so its picture is laid on in three strips
-  { const y0 = F[3], jaw = [[-0.19, 0], [-0.07, 0.32], [0.07, 0.68], [0.19, 1]], chin = [-0.085, -0.045, 0.045, 0.085]; for (let i = 0; i < 3; i++) s.quad([chin[i], -0.01, 0.19], [chin[i + 1], -0.01, 0.19], [jaw[i + 1][0], 0.15, 0.2], [jaw[i][0], 0.15, 0.2], '#ffffff', [l([0.3, 0.38, 0.62][i]), cut, l([0.38, 0.62, 0.7][i]), y0]); }
-  for (const x of [-1, 1]) { s.quad([x * 0.19, 0.15, 0.2], [x * 0.2, 0.15, -0.16], [x * 0.2, 0.42, -0.16], [x * 0.2, 0.42, 0.19], SKIN); s.quad([x * 0.085, -0.01, 0.19], [x * 0.13, 0, -0.12], [x * 0.2, 0.15, -0.16], [x * 0.19, 0.15, 0.2], '#d99c7c'); s.box(x * 0.215, 0.14, 0, 0.03, 0.1, 0.07, SKIN); }
+  // The jaw is narrower than the picture, so each corner takes the bit of picture it sits on
+  const F = t[`him${look}`], at = (x, y) => [F[0] + (F[2] - F[0]) * (0.5 + x / 0.4), F[3] - (F[3] - F[1]) * ((y + 0.01) / 0.43)], skin = (...p) => s.quad(...p, '#ffffff', p.map(([x, y]) => at(x, y)));
+  skin([-0.19, 0.15, 0.2], [0.19, 0.15, 0.2], [0.2, 0.42, 0.2], [-0.2, 0.42, 0.2]);
+  skin([-0.07, -0.01, 0.2], [0.07, -0.01, 0.2], [0.19, 0.15, 0.2], [-0.19, 0.15, 0.2]);
+  for (const x of [-1, 1]) { s.quad([x * 0.19, 0.15, 0.2], [x * 0.2, 0.15, -0.16], [x * 0.2, 0.42, -0.16], [x * 0.2, 0.42, 0.2], SKIN); s.quad([x * 0.07, -0.01, 0.2], [x * 0.13, 0, -0.12], [x * 0.2, 0.15, -0.16], [x * 0.19, 0.15, 0.2], '#d99c7c'); s.box(x * 0.215, 0.14, 0, 0.03, 0.1, 0.07, SKIN); }
   s.box(0, 0.06, -0.15, 0.4, 0.4, 0.14, HAIR, { top: [0.44, 0.2] });
   for (const x of [-1, 1]) { s.box(x * 0.2, 0.26, -0.02, 0.05, 0.18, 0.36, HAIR); s.box(x * 0.205, 0.17, 0.12, 0.025, 0.12, 0.07, HAIR); }
-  s.box(0, 0.38, -0.01, 0.43, 0.13, 0.44, HAIR, { top: [0.3, 0.3], lean: -0.03 });
+  s.box(0, 0.385, -0.01, 0.43, 0.13, 0.44, HAIR, { top: [0.34, 0.42] });
   // Hair that always has its own wind
   const lock = (x, y, z, dx, dy, dz, w, flap, colour = HAIR) => { s.quad([x - w, y, z], [x + w, y, z], [x + dx + 0.01, y + dy, z + dz], [x + dx - 0.01, y + dy, z + dz], colour, t.white, [0, 0, flap, flap]); s.quad([x, y - w * 0.6, z], [x, y + w, z], [x + dx, y + dy + 0.01, z + dz], [x + dx, y + dy - 0.01, z + dz], colour === HAIR ? SHEEN : colour, t.white, [0, 0, flap, flap]); };
   const wild = 0.8 + look * 0.22;

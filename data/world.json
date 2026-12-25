@@ -370,6 +370,17 @@
    "best_medicine": "nozombitol",
    "behaviour": "Rides the machine that leaves the floor wet",
    "cured_line": "You've walked on it, haven't you."
+   },
+   {
+   "id": "hen",
+   "name": "Hens Night",
+   "speed": "slow",
+   "doses": 1,
+   "pays": 15,
+   "count": 4,
+   "best_medicine": "undeadine",
+   "behaviour": "Arrives as four in matching sashes. Cure one and the others stop to check on her",
+   "cured_line": "Where are my shoes? Where's Shelley?"
   }
  ],
  "bosses": [
@@ -408,6 +419,12 @@
    "name": "The Centre Manager",
    "behaviour": "Runs Mount Carpark Plaza. Takes three doses from behind, and moves to another office after each",
    "cured_line": "Your parking expired two hours ago."
+   },
+   {
+   "id": "headliner",
+   "name": "The Headliner",
+   "behaviour": "Has been playing the same set since the outbreak. Changes the track whenever anyone starts to enjoy it",
+   "cured_line": "Was that my set? Was I any good?"
   }
  ],
  "ibis": "Not a zombie. Steals loose change in every mode and can't be cured.",

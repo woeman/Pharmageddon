@@ -40,7 +40,7 @@ const STRIDE = 14; // position 3, normal 3, colour 3, glow, picture 2, bone, fla
  *  of the shape, unless set), or towards it if `inward`, as the walls of a road do. */
 export class Shape {
   constructor(white) { this.data = []; this.white = white; this.bone = 0; this.glow = 0; this.mid = null; this.inward = false; }
-  /** Four corners in order. `tile` is a picture's place on the sheet; `flap` can be one number for each corner. */
+  /** Four corners in order. `tile` is a picture's place on the sheet, or a place for each corner; `flap` can be one number for each corner. */
   quad(a, b, c, d, colour = '#ffffff', tile = this.white, flap = 0) {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -48,7 +48,7 @@ export class Shape {
     const out = m[1] === null && Math.abs(n[1]) > 0.5 * l ? n[1] : (n[0] * (a[0] + c[0] - 2 * m[0]) + n[2] * (a[2] + c[2] - 2 * m[2]) + (m[1] === null ? 0 : n[1] * (a[1] + c[1] - 2 * m[1]))) * (this.inward ? -1 : 1);
     n = n.map((k) => (out < 0 ? -k : k) / l);
     const col = Array.isArray(colour) ? colour : rgb(colour), f = Array.isArray(flap) ? flap : [flap, flap, flap, flap];
-    const uv = [[tile[0], tile[3]], [tile[2], tile[3]], [tile[2], tile[1]], [tile[0], tile[1]]], p = [a, b, c, d];
+    const uv = Array.isArray(tile[0]) ? tile : [[tile[0], tile[3]], [tile[2], tile[3]], [tile[2], tile[1]], [tile[0], tile[1]]], p = [a, b, c, d];
     for (const i of [0, 1, 2, 0, 2, 3]) this.data.push(...p[i], ...n, ...col, this.glow, ...uv[i], this.bone, f[i]);
     return this;
   }

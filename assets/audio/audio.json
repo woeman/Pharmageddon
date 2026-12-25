@@ -338,5 +338,49 @@
   "bpm": 132,
   "beatsPerBar": 4,
   "swapBeats": 2
+ },
+ "runner-bell": {
+  "file": "runner-bell.mp3",
+  "seconds": 0.75
+ },
+ "runner-crash": {
+  "file": "runner-crash.mp3",
+  "seconds": 0.6
+ },
+ "runner-glass": {
+  "file": "runner-glass.mp3",
+  "seconds": 1.1
+ },
+ "runner-horn": {
+  "file": "runner-horn.mp3",
+  "seconds": 0.85
+ },
+ "runner-kneel": {
+  "file": "runner-kneel.mp3",
+  "seconds": 1.2
+ },
+ "runner-calm": {
+  "file": "runner-calm.mp3",
+  "seconds": 46.667,
+  "loopStart": 0.25,
+  "loopEnd": 46.916667,
+  "bpm": 360,
+  "beatsPerBar": 10,
+  "swapBeats": [
+   0,
+   6
+  ]
+ },
+ "runner-frantic": {
+  "file": "runner-frantic.mp3",
+  "seconds": 46.667,
+  "loopStart": 0.25,
+  "loopEnd": 46.916667,
+  "bpm": 360,
+  "beatsPerBar": 10,
+  "swapBeats": [
+   0,
+   6
+  ]
  }
 }

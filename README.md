@@ -2,7 +2,7 @@
 
 A cheeky zombie outbreak game set in Brisbane. You're a hero pharmacist, and you cure the zombies instead of killing them. Every cure becomes a paying customer.
 
-The front page is a pixel-art Brisbane to walk around, with doors into every game. Ten are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth) and Replacement Bus Service (a lane runner).
+The front page is a pixel-art Brisbane to walk around, with doors into every game. Eleven are open: Last Counter Standing (siege defence), Take Two and Fling (a physics launcher), Pop Goes the Blister (a swipe game), Herbs & Spite (garden defence), Pecking Order (a pet battler), Bitter Pill (match three), The Ibis Has Landed (a chase), Steep Dose (tower defence), Exact Change (stealth), Locum League (auto chess) and Replacement Bus Service (a lane runner).
 
 ## Play it
 
@@ -98,6 +98,16 @@ Run `npm start`, then open <http://localhost:8000>. There is nothing to install 
 - Each night has three marks: pay to the cent, never be seen, and cure everybody.
 - On a keyboard, the arrow keys walk, Shift sneaks, space is the big button, 1 to 6 pick a coin and a click or Enter throws it.
 
+**Locum League** is at <http://localhost:8000/league.html>.
+
+- Hire pharmacists from the queue and stand them on your side of the dance floor. The front of the queue is cheapest, and a token waves the front on.
+- The floor lights up in time with the music. Anyone on a lit tile works twice as fast, and the dots show how often each tile is lit.
+- Drag one locum onto another to hand over their notes. One goes home. The other goes up a level and picks up the habit.
+- Two, four or six locums with the same habit all get better at their jobs.
+- Open the doors and they look after themselves. Your job is the pestle: cures charge it, and it lights the whole floor.
+- Some nights a rival owner brings a team. Whoever gives the last dose gets the customer. The last of the twelve nights is the Headliner, who keeps changing the track.
+- On a keyboard, 1 to 7 pick from the queue, H hires, W waves on, the arrow keys move someone (Shift and an arrow picks who), O opens the doors, F is double speed and space is the pestle.
+
 **Replacement Bus Service** is at <http://localhost:8000/runner.html>.
 
 - No bus is coming, so he is the bus. Run into zombies to cure them, and they line up behind him.
@@ -172,6 +182,10 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `src/modes/stealth/config.js` | Nights and their maps, coins, the staff room and every number worth tuning |
 | `src/modes/stealth/sim.js` | Stealth rules, with no drawing: light, noise, coins and curing |
 | `src/modes/stealth/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and which marks are earned |
+| `src/modes/league/config.js` | Locums, medicines, habits, tracks, nights and every number worth tuning |
+| `src/modes/league/sim.js`, `run.js` | One night on the beat, and the season around it, with no drawing |
+| `src/modes/league/view.js`, `main.js`, `progress.js` | Drawing, screens and input, and what is saved |
+| `assets/league` | Its people, crowd and club, modelled and lit in code |
 | `assets/stealth` | Its people and props, modelled and inked in code, with their places in `sheets.json` |
 | `src/modes/runner/config.js` | Routes, the depot, stop names and every number worth tuning |
 | `src/modes/runner/sim.js`, `player.js` | Runner rules, with no drawing, and the pretend player that tests them |
@@ -181,4 +195,4 @@ To add a mode to the town, add its page to `src/shared/modes.js`, call `business
 | `assets/runner` | The hero's four faces. Everything else is made in code |
 | `src/vendor` | The [Planck](https://github.com/piqnt/planck.js) physics engine, unchanged (MIT licence alongside) |
 
-`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
+`npm test` checks the rules. `npm run balance` plays hundreds of games with simulated players and prints how far each kind gets, and `npm run balance:swipe` does it for Pop Goes the Blister. `npm run balance:garden` plays every night of Herbs & Spite; add a night's number to check just one. `npm run balance:match` plays every shift of Bitter Pill; add a number of games and a shift's id to check just one. `npm run balance:tower` does the same for Steep Dose. `npm run balance:chase` runs every scene of The Ibis Has Landed; add a number of games and a scene's id to check just one. `npm run balance:stealth` plays every night of Exact Change; add a number of games and a night's id to check just one. `npm run balance:league` plays whole seasons of Locum League in each grade; add a number of seasons and a grade from 0 to 2. `npm run balance:runner` runs every route of Replacement Bus Service; add a number of games and a route's id to check just one. `npm run balance:fling` does the same for each boat in Take Two and Fling; add a number of games and a boat's id to check just one, such as `npm run balance:fling 60 smoko`.
