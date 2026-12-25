@@ -1,6 +1,6 @@
 /* Coat Tails, on top of siege.css: everything on screen is a piece of cut paper. */
 :root { --ink: #3b2c42; --plum: #d3e4d9; --paper: #fbf5e8; --gold: #f3cf7c; --teal: #2f9d92; --shout: "Londrina Solid", Impact, sans-serif; --lift: 0 1px 0 #ffffffb0 inset, 0 2px 3px #3b2c4230, 0 6px 12px #3b2c422e; }
-#street { cursor: pointer; }
+#street { cursor: pointer; outline: none; }
 :is(h1, h2, .money, #banner, .go, .ware b, dd, .cash) { font-weight: 900; }
 .row { grid-template-columns: 1fr auto 1fr; }
 .row #pause { justify-self: end; }
@@ -16,6 +16,8 @@
 #sub { position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0; padding: 0 120px 0 16px; font: 400 20px/1.15 var(--shout); color: #fffaf0; filter: drop-shadow(0 1px 1px #2a1d30) drop-shadow(0 0 3px #2a1d30b0); opacity: 0; transition: opacity .15s; } #sub.on { opacity: 1; }
 #hint { position: absolute; left: 50%; top: 40%; margin: 0; padding: 8px 18px; border-radius: 4px; background: var(--paper); color: var(--ink); font: 900 26px/1 var(--shout); box-shadow: var(--lift); opacity: 0; transform: translate(-50%, -8px); transition: opacity .12s, transform .12s, background .12s; } #hint.on { opacity: 1; } #hint.down { background: var(--teal); color: #fff; transform: translate(-50%, 8px); }
 #slam { width: 92px; height: 92px; border: 0; border-radius: 0; background: #6e8f8b; clip-path: polygon(50% 0, 100% 58%, 82% 100%, 50% 82%, 18% 100%, 0 58%); } #slam i { background: var(--gold); } #slam span { font: 900 25px/1 var(--shout); text-shadow: none; color: #fffaf0; } #slam:not(:disabled) span { color: var(--ink); }
+/* Until it is ready, a thumb resting there still tucks the coat in */
+#hud #slam:disabled { pointer-events: none; }
 @keyframes throb { to { transform: scale(1.12); } }
 
 #panel.dim { background: #45596199; }
@@ -45,4 +47,5 @@ h1, h2 { text-shadow: none; color: var(--ink); letter-spacing: .005em; } h2 { fo
 @media (min-aspect-ratio: 1/1) { #hud { max-width: none; padding-left: calc(22px + env(safe-area-inset-left)); padding-right: calc(22px + env(safe-area-inset-right)); } #sub { padding-left: 24px; max-width: 62%; } #hint { top: 47%; }
   .title { background: linear-gradient(90deg, #0000 40%, #35504fd9 72%); } .title .him { left: 27%; top: 2vh; width: auto; height: 118vh; -webkit-mask: none; mask: none; } .title .card { margin: auto 4vw auto auto; width: min(48%, 440px); } .title h1 + h2 { font-size: clamp(50px, 8vw, 96px); } }
 @media (max-height: 640px) { h2 { font-size: 30px; } .go { min-height: 46px; font-size: 22px; margin-top: 9px; } #slam { width: 80px; height: 80px; } .title h1 { font-size: 22px; } .card p { margin: 6px 0 8px; } }
-@media (max-height: 480px) and (min-width: 640px) { #panel.dim .card { width: min(100% - 24px, 760px); padding: 12px 16px; } .rounds { grid-template-columns: repeat(4, 1fr); } .round-card { min-height: 82px; } .wares { grid-template-columns: repeat(3, 1fr); } #panel.dim dl { grid-template-columns: 1fr auto 1fr auto; } #banner { font-size: 32px; top: 24%; } }
+@media (max-height: 480px) and (min-width: 640px) { #panel.dim .card { width: min(100% - 24px, 760px); padding: 12px 16px; } .rounds { grid-template-columns: repeat(4, 1fr); } .round-card { min-height: 82px; } .wares { grid-template-columns: repeat(3, 1fr); } #panel.dim dl { grid-template-columns: 1fr auto 1fr auto; } #banner { font-size: 32px; top: 24%; }
+  #next-round ~ #rounds { float: left; width: calc(50% - 5px); } #next-round ~ .modes { float: right; width: calc(50% - 5px); } #panel.dim .card { display: flow-root; } }

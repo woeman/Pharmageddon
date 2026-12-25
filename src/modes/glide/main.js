@@ -41,7 +41,8 @@ function show(html, actions = {}, dim = true) {
   for (const [id, run] of Object.entries(actions)) $(id)?.addEventListener('click', () => { sound.unlock(); run(); });
   panel.scrollTop = 0;
 }
-function hide() { panel.innerHTML = ''; panel.className = ''; }
+// The canvas takes the keyboard back, or space would press whatever button was used last.
+function hide() { panel.innerHTML = ''; panel.className = ''; canvas.focus({ preventScroll: true }); }
 const soundLabel = () => (sound.muted ? 'Sound is off' : 'Sound is on');
 function toggleSound() { sound.muted = !sound.muted; $('sound').textContent = soundLabel(); }
 function offDuty() { $('hud').hidden = true; for (const id of ['banner', 'sub', 'hint']) $(id).classList.remove('on'); if (!demo) outForAFly(); }
@@ -202,12 +203,15 @@ const fold = () => { sound.unlock(); if (live()) goFold(game); };
 // On the way down, because a tap while another finger is held may never become a click
 for (const kind of ['pointerdown', 'click']) $('slam').addEventListener(kind, fold);
 $('pause').addEventListener('click', pause);
+$('hud').addEventListener('mousedown', (e) => e.preventDefault()); // and pressing one with the mouse doesn't take it
 
 const HOLD = new Set([' ', 'ArrowDown', 's']);
 const key = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 addEventListener('keydown', (e) => {
   const k = key(e);
   if (k === 'Escape' || k === 'p') { if (!e.repeat) paused ? resume() : pause(); return; }
+  // Enter or space presses a screen's main button, for browsers where Tab skips buttons
+  if ((k === 'Enter' || k === ' ') && !e.repeat && (e.target === document.body || e.target === canvas) && panel.firstChild) { e.preventDefault(); panel.querySelector('#start, #go, #resume, #next-round')?.click(); return; }
   if (!live() || (e.target.closest?.('button') && (k === ' ' || k === 'Enter'))) return;
   if (HOLD.has(k)) keysDown.add(k); else if (k === 'f' || k === 'g' || k === 'Enter') { if (!e.repeat) fold(); } else return;
   e.preventDefault(); sound.unlock();
@@ -286,7 +290,7 @@ function hear(e) {
     case 'bounced': sound.play('raid', 4); sub('bounced'); break;
     case 'forward': sound.play('raid', -3); sub('forward'); break;
     case 'juno': sound.play('sting-cured'); sub(`${JUNO.name}, ${JUNO.age}, from the weather report, has hold of a sleeve. Get her down safely.`, 3600); break;
-    case 'ready': sound.play('buy', 4); if (!once('ready', 'Ready to fold')) sub('Ready to fold.'); break;
+    case 'ready': sound.play('buy', 4); if (!once('ready', matchMedia('(hover: hover)').matches ? 'Press F to fold' : 'Ready to fold')) sub('Ready to fold.'); break;
     case 'fold': sound.play('glide-snip'); sound.play('glide-lift', -4); banner('Paper dart!'); sub('fold'); break;
     case 'unfold': sound.play('glide-land', 3); break;
     case 'barbie': sound.play('glide-lift', 3); sub('barbie'); break;
