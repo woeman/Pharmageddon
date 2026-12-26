@@ -13,7 +13,7 @@ const FOLDERS = ['assets', 'data', 'src'];
 const SKIP = /\.(md|txt)$|(^|\/)\.|^assets\/icons\/(?!favicon)|^assets\/town\/looks\/[^/]+\//;
 
 // Saved straight away: the town, the code, the lettering and the small sounds.
-const CORE = /^(?!assets\/)|^assets\/(town|fonts|icons)\//;
+const CORE = /^(?!assets\/|src\/watch\/|watch\.html)|^assets\/(town|fonts|icons)\//;
 const size = (f) => statSync(ROOT + f).size;
 const isCore = (f) => CORE.test(f) || (f.startsWith('assets/audio/') && size(f) < 100e3);
 
