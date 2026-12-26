@@ -63,8 +63,9 @@ export function createView(canvas, { look = 1, curedLine = () => '', groan = () 
     dpr = Math.min(3, window.devicePixelRatio || 1);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    T = Math.max(36, Math.min(76, W / 9, H / 12.2));
-    const b = Math.round(Math.min(96, T * dpr));
+    const show = document.documentElement.dataset.watching && W > H; // closer in for a show, which has a wide screen to fill
+    T = Math.max(36, Math.min(show ? 118 : 76, W / 9, H / (show ? 9.1 : 12.2)));
+    const b = Math.round(Math.min(show ? 128 : 96, T * dpr));
     if (b !== B || !baked) { B = b; if (game) bake(); }
   }
   /** Fetch only the people this night needs. */

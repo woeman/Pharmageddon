@@ -235,7 +235,7 @@ self.OFFLINE_CORE = {
   "src/modes/stealth/progress.js": "e909e03c4e",
   "src/modes/stealth/sim.js": "bf11f7d2f3",
   "src/modes/stealth/stealth.css": "f0068347ee",
-  "src/modes/stealth/view.js": "8f9ab5860a",
+  "src/modes/stealth/view.js": "24a609217c",
   "src/modes/swipe/blade.js": "0a9d06a80d",
   "src/modes/swipe/config.js": "47a5fdbf14",
   "src/modes/swipe/main.js": "cddba0e375",
