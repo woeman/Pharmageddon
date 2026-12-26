@@ -45,6 +45,12 @@
   // Going behind another tab stops the frames, so nothing has to pause itself
   document.addEventListener('visibilitychange', (e) => e.stopImmediatePropagation(), true);
 
+  // In a sandbox the page counts as a stranger to its own pictures, and may only draw with the ones it asks for by name.
+  if (self.origin === 'null') {
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { if (!/^(data|blob):/.test(v)) this.crossOrigin = 'anonymous'; src.set.call(this, v); } });
+  }
+
   // ---- Time ----------------------------------------------------------------------
   const real = window.requestAnimationFrame.bind(window), STEP = 25, fast = Number(asked.get('fast')) || 0;
   const watch = window.watching = { held: false, now: 0, before: new Set(), fast };
@@ -89,7 +95,7 @@
     addEventListener(type, (e) => {
       if (!e.isTrusted) return;
       e.stopImmediatePropagation();
-      if (type === 'pointerdown' || type === 'keydown') parent.postMessage({ app: 'dose', event: 'touch' }, location.origin);
+      if (type === 'pointerdown' || type === 'keydown') parent.postMessage({ app: 'dose', event: 'touch' }, self.origin === 'null' ? '*' : self.origin);
     }, { capture: true, passive: true });
   }
   addEventListener('DOMContentLoaded', () => { document.body.append(Object.assign(document.createElement('script'), { type: 'module', src: 'src/watch/leg.js' })); });

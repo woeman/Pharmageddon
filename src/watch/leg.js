@@ -16,7 +16,7 @@
 //   key(k, s)     holds a key down for s seconds; keyDown(k) and keyUp(k) by themselves
 //   $             document.querySelector
 const asked = new URLSearchParams(location.search), time = window.watching;
-const tell = (event, more = {}) => parent.postMessage({ app: 'dose', event, ...more }, location.origin);
+const tell = (event, more = {}) => parent.postMessage({ app: 'dose', event, ...more }, self.origin === 'null' ? '*' : self.origin);
 const $ = (s) => document.querySelector(s);
 
 let seed = Number(asked.get('seed')) || (Math.random() * 1e9) | 0;
@@ -61,7 +61,7 @@ const key = async (k, s = 0.06) => { keyDown(k); await wait(s); keyUp(k); };
 
 // ---- Running it ---------------------------------------------------------------------
 addEventListener('message', ({ origin, data, source }) => {
-  if (origin !== location.origin || source !== parent || data?.app !== 'dose') return;
+  if (origin !== self.origin || source !== parent || data?.app !== 'dose') return;
   if (data.do === 'go') { go(); time.held = false; }
   if (data.do === 'hold') time.held = true;
   if (data.do === 'play') time.held = false;

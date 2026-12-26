@@ -32,7 +32,7 @@ export function createDispenser({ manner, rng }) {
     },
     /** A pill for the golden pestle: the one the front of the queue wants, or null to save it. */
     pestle(g) {
-      if (g.charge < 1 || (g.folk.length < 2 && g.folk[0]?.pos < 2)) return null;
+      if (g.charge < 1 || !g.folk.length || (g.folk.length < 2 && g.folk[0]?.pos < 2)) return null;
       const front = [...g.folk].sort((a, b) => b.pos - a.pos)[0], med = wanted(front)[0]?.med;
       const all = g.cells.flatMap((p, i) => (p?.kind === 'pill' && p.med === med && !p.power ? [i] : []));
       return all.length > 6 || front.pos > 3 ? all[Math.floor(rng() * all.length)] ?? null : null;

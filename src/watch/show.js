@@ -8,14 +8,15 @@
 // it used. The next one loads behind the one on screen. Every page of the game sends ?watch=1 here.
 import { NAMES, PICKS, SHOWS } from './shows.js';
 
-const HOME = 'https://woeman.github.io', friends = [...new Set([HOME, location.origin])];
+// The channel may be on another site, or in a sandbox, where nobody has a name to send to. None of this is a secret, so it goes to whoever holds the page.
+const own = self.origin === 'null' ? '*' : self.origin;
 const asked = new URLSearchParams(location.search), tv = asked.has('tv'), fast = Number(asked.get('fast')) || 0;
 const $ = (id) => document.getElementById(id), stage = $('stage'), cloth = $('cloth'), card = $('card'), title = $('name');
 const style = SHOWS[asked.get('style')] ? asked.get('style') : PICKS[Math.floor(Math.random() * PICKS.length)];
 const from = Math.max(0, (Number(asked.get('chapter')) || 1) - 1), legs = SHOWS[style].slice(from, asked.has('only') ? from + 1 : undefined);
 
 function tell(event, more = {}) {
-  if (parent !== window) for (const origin of friends) try { parent.postMessage({ app: 'watch', event, ...more }, origin); } catch { /* not a page that is listening */ }
+  if (parent !== window) parent.postMessage({ app: 'watch', event, ...more }, '*');
 }
 
 // ---- Time, which stops when the channel pauses ----------------------------------
@@ -35,13 +36,13 @@ const wait = (s) => until(() => false, s);
 const frames = new Map(); // window -> what is known about it
 addEventListener('message', ({ data, origin, source }) => {
   const f = frames.get(source);
-  if (f && origin === location.origin && data?.app === 'dose') {
+  if (f && origin === self.origin && data?.app === 'dose') {
     if (data.event === 'touch') { if (!tv) leave(f.leg.page); } else f[data.event] = data.reason ?? true;
     return;
   }
-  if (!friends.includes(origin) || source !== parent || data?.app !== 'watch' || !['play', 'pause'].includes(data.do)) return;
+  if (source !== parent || parent === window || data?.app !== 'watch' || !['play', 'pause'].includes(data.do)) return;
   playing = data.do === 'play';
-  for (const [win, f] of frames) if (f.gone) win.postMessage({ app: 'dose', do: playing ? 'play' : 'hold' }, location.origin);
+  for (const [win, f] of frames) if (f.gone) win.postMessage({ app: 'dose', do: playing ? 'play' : 'hold' }, own);
 });
 /** Back to the game itself, at whatever is on. */
 function leave(page) { location.replace(page); }
@@ -90,12 +91,12 @@ async function run() {
     // A slow connection gets time. A game that can't run is left out.
     if (await until(() => f.loaded || f.failed, 60) && !f.failed) {
       f.gone = true;
-      f.el.contentWindow.postMessage({ app: 'dose', do: 'go' }, location.origin);
+      f.el.contentWindow.postMessage({ app: 'dose', do: 'go' }, own);
       await until(() => f.ready || f.failed, 25);
     }
     if (!f.ready) { console.warn(`${leg.leg} did not start`, f.failed ?? ''); drop(f); if (i + 1 < legs.length) next = load(legs[i + 1], i + 1); continue; }
     f.el.classList.add('on');
-    if (!playing) f.el.contentWindow.postMessage({ app: 'dose', do: 'hold' }, location.origin);
+    if (!playing) f.el.contentWindow.postMessage({ app: 'dose', do: 'hold' }, own);
     if (!shown++) tell('ready', { game: 'pharmageddon', style, seconds: legs.reduce((sum, l) => sum + l.secs + 3, 0) });
     document.body.dataset.chapter = String(from + i + 1);
     tell('chapter', { title: leg.name ?? NAMES[leg.leg] });
