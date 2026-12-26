@@ -109,7 +109,7 @@ export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
     if (!W || !H) return;
     canvas.width = W * dpr; canvas.height = H * dpr;
     const tray = document.getElementById('tray').getBoundingClientRect();
-    const beside = W > H && H < 560; // a phone on its side: the tray stands to the right
+    const beside = W > H && (H < 560 || document.documentElement.dataset.watching); // a phone on its side, or a show on a wide screen: the tray stands to the right
     const room = beside ? W - (tray.width || 250) : W;
     floor = beside ? H : H - (tray.height || 120);
     // Clear of the money, wherever a notch has pushed it.

@@ -13,10 +13,19 @@
   // Somebody who has played a lot, so he looks his most epic
   put('business.v1', { cash: 4200, cures: 2400, best: all(games, 900), levels: { city: 2, paddington: 2, wynnum: 2 }, tillFrom: null, shifts: 0 });
   put('town.v1', { x: null, y: null, interns: { Bao: 3, Tilly: 3, Fergus: 3 }, outfits: ['town'], wearing: 'town', stage: 4, met: true, look: asked.get('look') || 'pixel' });
-  put('battle.v1', { active: 'repeat', beaten: all(['bulk', 'wellness'], 1) });
+  put('battle.v1', { active: 'repeat', beaten: all(['bulk', 'wellness'], 1), pets: { repeat: { xp: 40, training: ['brash', 'sly', 'puff', 'grit', 'timing', 'brace', 'cute'] } } });
+  put('garden.v1', { nights: run('n', 10, 1), shed: { compost: 3, worms: 3, paling: 2, labels: 2 }, sione: true, overtime: 5 });
+  put('match.v1', { shifts: run('s', 12, 1), stock: { hinge: 2, pocket: 2, wax: 1, jar: 2 }, fergus: true, late: 9, met: [] });
+  put('tower.v1', { shifts: run('t', 10, 1), shed: { stilt: 2, baking: 3, boots: 2, grip: 2 }, noor: true, closure: 6, met: ['shuffler', 'jogger', 'tradie', 'sunburnt', 'backpacker', 'council', 'influencer', 'peloton', 'frontrower', 'piano', 'ibis', 'intern', 'cone'] });
   put('chase.v1', { scenes: run('c', 7, 1), deli: {}, best: 0 });
+  put('fling.v1', { marks: all(['food', 'shade', 'overboard', 'keg', 'smoko', 'mack', 'bins', 'placebo', 'twoboats', 'binnight', 'openhome', 'agm'], 2), mack: true });
   put('runner.v1', { routes: run('r', 7, 1), depot: {}, best: 0, gus: true });
   put('glide.v1', { rounds: run('g', 7, { dry: false, whole: false }), shop: {}, best: 0, juno: true });
+  put('platform.v1', { sheets: run('s', 10, {}), gear: { reach: 2, tips: 2, chorus: 2 }, priya: true, extra: 1 });
+  put('stealth.v1', { nights: run('n', 10, {}), gear: { soles: 2, purse: 1, bag: 3, arm: 1, collar: 1 }, met: ['guard', 'browser', 'influencer', 'cleaner', 'camera', 'ibis', 'intern', 'manager'], bao: true, late: 3 });
+  put('league.v1', { won: [true, true, false], best: [12, 12, 5], tilly: true, met: ['ibis'], cloakroom: { float: 3, couch: 1, queue: 1, mortar: 2 } });
+  put('story.v1', { done: [...games, 'finale'], scraps: Array.from({ length: 12 }, (_, i) => i), secret: true, allies: all(['bulk', 'wellness', 'heritage', 'app', 'night', 'franchise'], true) }); // all told, so no scene stops him in the street
+  if (here === 'index') { put('fling.v1', {}); put('garden.v1', {}); put('platform.v1', {}); } // so there is still somebody to rescue in town
   if (asked.get('art')) far['pharmageddon.style'] = asked.get('art');
   for (const name of ['localStorage', 'sessionStorage']) {
     const kept = new Map(name === 'localStorage' ? Object.entries(far) : []);

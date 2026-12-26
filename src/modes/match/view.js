@@ -66,7 +66,7 @@ export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
     wide = W > H * 1.05;
     if (wide) {
       tray = H < 520 ? 62 : 84;
-      cell = Math.min((H - tray - 26) / rows, (W * 0.5) / cols, 92);
+      cell = Math.min((H - tray - 26) / rows, (W * 0.5) / cols, document.documentElement.dataset.watching ? 132 : 92);
       const bw = cell * cols;
       left = W - bw - Math.max(14, Math.min(60, (W - bw) * 0.06)); top = Math.max(10, (H - tray - cell * rows) / 2);
       scene = { x: 0, y: 0, w: left - Math.max(12, cell * 0.3), h: H };

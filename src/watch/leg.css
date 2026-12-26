@@ -10,3 +10,116 @@ html[data-watching] body { cursor: none; }
 #watch-hand.down { background: radial-gradient(circle, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.3) 60%, rgb(255 255 255 / 0) 70%); }
 #watch-hand.tap i { animation: watch-tap 0.35s ease-out; }
 @keyframes watch-tap { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+
+/* Herbs & Spite on a wide screen: the herbs stand to the left, as they do on a phone on its side */
+@media (orientation: landscape) and (min-height: 520px) {
+  [data-watching="garden"] #tray { top: 0; right: auto; width: 26vh; margin: 0; align-content: center; gap: 1vh; padding: 1vh; box-sizing: content-box; border-top: 0; border-right: 3px solid #29586b; }
+  [data-watching="garden"] #tray:empty { min-height: 0; }
+  [data-watching="garden"] .seed { width: 12.4vh; height: 17.6vh; }
+  [data-watching="garden"] .seed b { font-size: 2.6vh; }
+  [data-watching="garden"] .seed.tool b { font-size: 2.2vh; }
+  [data-watching="garden"] #hud { left: 28vh; max-width: 150vh; padding-top: 1vh; }
+  [data-watching="garden"] #hud::before { height: 12vh; }
+  [data-watching="garden"] :is(#yard, #yard button) { height: 9.6vh; }
+  [data-watching="garden"] #yard button { width: 9.6vh; }
+  [data-watching="garden"] #sione span { font-size: 1.8vh; }
+  [data-watching="garden"] #legend-go { left: auto; right: 24vh; top: auto; bottom: 1.4vh; width: 8.4vh; height: 8.4vh; }
+  [data-watching="garden"] .money { font-size: 5.4vh; }
+  [data-watching="garden"] .money small { font-size: 2.4vh; }
+  [data-watching="garden"] :is(.shift, .shift small) { font-size: 2.6vh; }
+  [data-watching="garden"] #banner { font-size: 5vh; }
+}
+
+/* Locum League: the dance floor gets the whole of a wide screen, with the score over it. */
+html[data-watching="league"] #speed { display: none; }
+html[data-watching="league"] #slam { grid-column: 1 / -1; }
+@media (orientation: landscape) {
+  html[data-watching="league"] #show:not([hidden]) { left: calc(100% - 8px); right: auto; width: 8px; padding: 0; background: none; display: block; }
+  html[data-watching="league"] #score { position: fixed; left: 34%; right: 34%; top: 12px; }
+  html[data-watching="league"] #slam { position: fixed; right: 18px; bottom: 18px; width: min(26vw, 260px); }
+  html[data-watching="league"] #banner { right: 0; }
+}
+/* Exact Change and A Bridge Too Pharm: no tips, and no buttons for thumbs. */
+html[data-watching="stealth"] #hint, html[data-watching="platform"] #hint, html[data-watching="platform"] #pad { display: none; }
+/* He counts the money out by himself, so only the coins he has put down are worth seeing. */
+html[data-watching="stealth"] #counter :is(p, .purse, .choices) { display: none; }
+html[data-watching="stealth"] #counter { max-width: 460px; }
+/* The Last Dose: he gets straight back up. */
+html[data-watching="finale"] #panel { visibility: hidden; }
+@media (orientation: landscape) { /* what people say goes to either side of his face */
+  html[data-watching="finale"] #speech:not(.low) { left: auto; right: 14px; top: 78px; max-width: 25%; transform: none; }
+  html[data-watching="finale"] #speech.him:not(.low) { left: 14px; right: auto; }
+}
+/* Take Two and Fling: no advice, he knows */
+html[data-watching="fling"] :is(#tip, #redo) { display: none !important; }
+
+/* Pecking Order: more room on a wide screen, and the shop out of focus on either side */
+#watch-sides { position: fixed; inset: -6vh; z-index: -1; background: 50% 12% / cover; filter: blur(1.6vh) brightness(0.6) saturate(1.2); }
+[data-watching="battle"] #hud { grid-template-columns: 1fr 1fr; }
+@media (min-aspect-ratio: 1 / 1) {
+  html[data-watching="battle"] { --l-left: calc(50% - min(50vw, 50vh) + 12px); --l-top: max(76px, 11.5vh); }
+  [data-watching="battle"] #game { width: min(100%, 100vh); box-shadow: 0 0 6vh #12051a; }
+  [data-watching="battle"] #place { width: 100%; height: 75cqh; aspect-ratio: auto; background-size: cover; background-position: 50% 9%; }
+  [data-watching="battle"] .side header { font-size: max(19px, 2.6vh); }
+  [data-watching="battle"] .blisters { grid-template-columns: repeat(20, 1fr); }
+  [data-watching="battle"] .grit { height: max(12px, 1.5vh); }
+  [data-watching="battle"] #tell b { font-size: max(17px, 2.5vh); }
+  [data-watching="battle"] #tell small { font-size: max(14px, 2vh); }
+  [data-watching="battle"] #tell small .icon { width: max(24px, 3vh); height: max(24px, 3vh); }
+  [data-watching="battle"] .move b { font-size: max(15px, 2.9vh); }
+  [data-watching="battle"] .move small { font-size: max(13px, 1.9vh); }
+  [data-watching="battle"] .move em { font-size: max(20px, 2.8vh); min-width: 1.7em; border-radius: 1em; }
+  [data-watching="battle"] .extra { font-size: max(16px, 2.3vh); }
+  [data-watching="battle"] #cutin blockquote { font-size: max(19px, 3vh); }
+  [data-watching="battle"] #cutin cite { font-size: max(21px, 3.2vh); }
+}
+/* The town: he knows what to press */
+html:is([data-watching="index"], [data-watching="town"]) #act { display: none !important; }
+
+/* Steep Dose on a wide screen: the tray stands to the right, as it does on a phone on its side */
+@media (orientation: landscape) and (min-height: 561px) {
+  html[data-watching="tower"] { --l-left: 12px; --l-top: 13vh; }
+  [data-watching="tower"] #tray { inset: 0 0 0 auto; width: 32vh; height: auto; border-radius: 0; padding: 12vh 1.6vh 1.6vh; }
+  [data-watching="tower"] #tools { height: auto; flex-wrap: wrap; gap: 1.4vh; }
+  [data-watching="tower"] #next { order: -1; flex: 1 0 100%; min-height: 14vh; }
+  [data-watching="tower"] #next b { font-size: 3vh; }
+  [data-watching="tower"] #next small { font-size: 1.8vh; }
+  [data-watching="tower"] #who span { font-size: 2.4vh; }
+  [data-watching="tower"] :is(#pestle, #speed) { height: 13vh; flex: 1; }
+  [data-watching="tower"] #pestle img { width: 11vh; }
+  [data-watching="tower"] #pestle span { font-size: 2.8vh; }
+  [data-watching="tower"] .gear { flex: 0 0 8.6vh; max-width: none; height: 11.5vh; }
+  [data-watching="tower"] .gear .pic { width: 7.4vh; height: 7.8vh; }
+  [data-watching="tower"] .gear b { font-size: 2.5vh; }
+  [data-watching="tower"] :is(.card2, .back) { flex: 1 0 100%; min-height: 12vh; }
+  [data-watching="tower"] :is(.card2, .card2.two) { grid-template-columns: 9.4vh 1fr; }
+  [data-watching="tower"] :is(.card2, .card2.two) .pic { width: 9.4vh; height: 10vh; }
+  [data-watching="tower"] :is(.card2, .card2.two) b { font-size: 2.7vh; }
+  [data-watching="tower"] :is(.card2 em, .back) { font-size: 2.7vh; }
+  [data-watching="tower"] #tip { right: calc(100% + 1.4vh); left: auto; bottom: 1.8vh; width: 46vh; font-size: 2.2vh; }
+  [data-watching="tower"] #tip b { font-size: 2.8vh; }
+  [data-watching="tower"] #tip.high { position: absolute; bottom: auto; top: 1.8vh; }
+  [data-watching="tower"] #hud { margin: 0; max-width: none; right: 0; z-index: 2; }
+  [data-watching="tower"] .money { font-size: 5vh; }
+  [data-watching="tower"] .money small { font-size: 2.4vh; }
+  [data-watching="tower"] #legend-go { width: 8vh; height: 8vh; }
+  [data-watching="tower"] .shift { text-align: right; font-size: 2.6vh; }
+  [data-watching="tower"] #stilts { justify-content: end; }
+}
+[data-watching="tower"] #speed { display: none; }
+@media (orientation: landscape) { [data-watching="tower"] #tray { background: none; box-shadow: none; } }
+
+/* Bitter Pill on a big screen: figures that can be read from the couch */
+@media (min-aspect-ratio: 1 / 1) and (min-height: 700px) {
+  [data-watching="match"] .money { font-size: 4.8vh; }
+  [data-watching="match"] #combo { font-size: 2.4vh; }
+  [data-watching="match"] .shift { font-size: 3vh; }
+  [data-watching="match"] .shift small { font-size: 2.1vh; }
+  [data-watching="match"] #banner { font-size: 4.4vh; }
+}
+/* On a television, words big enough to read from the couch. */
+@media (min-width: 1500px) and (min-height: 800px) {
+  html:is([data-watching="stealth"], [data-watching="platform"], [data-watching="finale"]) #hud .row, html:is([data-watching="stealth"], [data-watching="platform"]) #banner,
+  html[data-watching="stealth"] :is(#pocket, #counter), html[data-watching="finale"] :is(#speech, #slam), html[data-watching="league"] :is(#night, #licence, #tokens, #score, #slam, #tray),
+  html:is([data-watching="stealth"], [data-watching="platform"], [data-watching="league"]) #legend-go { zoom: 1.5; }
+}

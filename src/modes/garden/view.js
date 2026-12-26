@@ -47,13 +47,13 @@ export function createView(canvas, { look = 1, curedLine = () => '' } = {}) {
     if (!W || !H) return;
     canvas.width = W * dpr; canvas.height = H * dpr;
     const tray = document.getElementById('tray').getBoundingClientRect();
-    const beside = W > H && H < 520; // a phone on its side: the herbs stand to the left
+    const beside = W > H && (H < 520 || document.documentElement.dataset.watching); // a phone on its side, or a show on a wide screen: the herbs stand to the left
     from = beside ? tray.width : 0;
     const room = W - from;
     trayTop = beside ? H : H - (tray.height || H * 0.2);
     const stage = Math.min(room, beside ? H * 1.5 : H * 0.62);
-    const yard = beside ? 56 : Math.max(48, Math.min(104, H * 0.115));
-    const sky = beside ? 62 : Math.max(96, H * 0.165);
+    const yard = beside ? Math.max(56, H * 0.108) : Math.max(48, Math.min(104, H * 0.115));
+    const sky = beside ? Math.max(62, H * 0.119) : Math.max(96, H * 0.165);
     cell = { w: (stage * 0.96) / COLS, h: Math.min((trayTop - sky - yard) / ROWS, stage * 0.24) };
     left = from + (room - cell.w * COLS) / 2;
     top = trayTop - yard - cell.h * ROWS;

@@ -33,7 +33,8 @@ test("a style's CSS is whole and names its style", () => {
 });
 
 test('every page can wear a style', () => {
-  for (const page of readdirSync(root).filter((f) => f.endsWith('.html'))) {
+  // watch.html only holds the other pages, and each of them wears its own
+  for (const page of readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'watch.html')) {
     const html = readFileSync(new URL(page, root), 'utf8');
     assert.match(html, /src\/shared\/style\.(js|css)/, `${page} does not load the switch`);
   }
