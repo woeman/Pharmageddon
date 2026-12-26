@@ -50,6 +50,7 @@ if (!tv) for (const type of ['pointerdown', 'keydown']) addEventListener(type, (
 function load(leg, i) {
   const q = new URLSearchParams({ watch: 1, debug: 1, leg: leg.leg, secs: leg.secs, opts: JSON.stringify(leg.opts ?? {}) });
   for (const key of ['art', 'look']) if (leg[key]) q.set(key, leg[key]);
+  if (asked.has('dpr')) q.set('dpr', asked.get('dpr'));
   if (fast) q.set('fast', fast);
   const seed = asked.get('seed') ?? leg.seed;
   if (seed) q.set('seed', seed);
@@ -103,7 +104,7 @@ async function run() {
     const speed = fast ? 6 : 1;
     await until(() => f.over || f.failed, Math.max(1, (leg.secs - 14) / speed));
     if (legs[i + 1]) next = load(legs[i + 1], i + 1);
-    await until(() => f.over || f.failed, leg.secs * 0.7 + 60);
+    await until(() => f.over || f.failed, leg.secs * (fast ? 5 : 0.7) + 60);
     if (!f.over) console.warn(`${leg.leg} ran over`, f.failed ?? '');
     if (i + 1 === legs.length) break; // the last picture stays
     glimpse(legs[i + 1]);

@@ -1222,7 +1222,7 @@ self.OFFLINE_REST = {
   "src/watch/players/tower.js": "e61a3ae9dd",
   "src/watch/players/walks.js": "17e2271600",
   "src/watch/show.css": "c0f14ab545",
-  "src/watch/show.js": "38a164de58",
+  "src/watch/show.js": "9c17ee85e2",
   "src/watch/shows.js": "978b90f715",
   "watch.html": "85cb162f2b",
   "assets/audio/battle-calm.mp3": "732f95890d",
